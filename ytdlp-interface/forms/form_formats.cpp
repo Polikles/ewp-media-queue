@@ -283,7 +283,7 @@ void GUI::fm_formats()
 
 		if(sel.size() == 1)
 		{
-			auto item {lbq.at(lbq.selected().front())};
+			auto item {lbq.item_from_value(url)};
 			auto it {std::find_if(vidinfo["formats"].begin(), vidinfo["formats"].end(), [&](const auto &el)
 			{
 				return el["format_id"].get<std::string>() == nana::to_utf8(strfmt);
@@ -311,7 +311,7 @@ void GUI::fm_formats()
 		}
 		else
 		{
-			auto item {lbq.at(lbq.selected().front())};
+			auto item {lbq.item_from_value(url)};
 			auto begin {vidinfo["formats"].begin()}, end {vidinfo["formats"].end()};
 			auto it1 {std::find_if(begin, end, [&](const auto &el)
 			{

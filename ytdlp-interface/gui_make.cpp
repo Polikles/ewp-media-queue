@@ -98,10 +98,6 @@ void GUI::make_form()
 
 	l_url.events().mouse_leave([this]
 	{
-		auto sel {lbq.selected()};
-		if(sel.empty())
-			qurl.clear();
-		else qurl = lbq.at(sel.front()).value<lbqval_t>();
 		l_url.update_caption();
 		if(theme::is_dark())
 			l_url.fgcolor(theme::path_link_fg);
@@ -386,24 +382,19 @@ void GUI::make_form_bottom()
 
 	com_args.events().focus([&](const arg_focus &arg)
 	{
-		if(!arg.getting)
-		{
-			bottoms.current().argset = conf.argset = com_args.caption();
-		}
+		if(!arg.getting && !bot_showing)
+			conf.argset = com_args.caption();
 	});
 
 	com_args.events().selected([&]
 	{
-		conf.argset = com_args.caption();
-		if(conf.common_dl_options && api::focus_window() == com_args)
+		if(!bot_showing && api::focus_window() == com_args)
 		{
-			for(auto &pbot : bottoms)
-			{
-				auto &bot {*pbot.second};
-				bot.argset = com_args.caption();
-			}
+			conf.argset = com_args.caption();
+			apply_queue_option(&gui_bottom::argset, conf.argset);
+			if(conf.common_dl_options)
+				bottoms.propagate_args_options(bottoms.current());
 		}
-		else bottoms.current().argset = conf.argset;
 	});
 
 	com_args.events().text_changed([&]
@@ -413,15 +404,10 @@ void GUI::make_form_bottom()
 		else btnerase.enable(false);
 		if(api::focus_window() == com_args && !bot_showing)
 		{
+			conf.argset = com_args.caption();
+			apply_queue_option(&gui_bottom::argset, conf.argset);
 			if(conf.common_dl_options)
-			{
-				for(auto &pbot : bottoms)
-				{
-					auto &bot {*pbot.second};
-					bot.argset = com_args.caption();
-				}
-			}
-			else bottoms.current().argset = com_args.caption();
+				bottoms.propagate_args_options(bottoms.current());
 		}
 	});
 
@@ -444,15 +430,9 @@ void GUI::make_form_bottom()
 			if(com_args.caption_index() != -1)
 				com_args[argset].text(new_text);
 			com_args.caption(new_text);
+			apply_queue_option(&gui_bottom::argset, new_text);
 			if(conf.common_dl_options)
-			{
-				for(auto &pbot : bottoms)
-				{
-					auto &bot {*pbot.second};
-					bot.argset = new_text;
-				}
-			}
-			else bottoms.current().argset = com_args.caption();
+				bottoms.propagate_args_options(bottoms.current());
 		}
 	});
 
@@ -481,6 +461,8 @@ void GUI::make_form_bottom()
 
 	btncopy.events().click([&]
 	{
+		if(lbq.selected().size() != 1)
+			return;
 		auto &curbot {bottoms.current()};
 		bottoms.propagate_cb_options(curbot);
 		bottoms.propagate_args_options(curbot);
@@ -517,7 +499,7 @@ void GUI::make_form_bottom()
 		if(!bot_showing)
 		{
 			auto &curbot {bottoms.current()};
-			curbot.rate = tbrate.text();
+			apply_queue_option(&gui_bottom::rate, tbrate.text());
 			if(conf.common_dl_options && tbrate == api::focus_window())
 				bottoms.propagate_misc_options(curbot);
 		}
@@ -540,7 +522,8 @@ void GUI::make_form_bottom()
 		if(!bot_showing)
 		{
 			auto &curbot {bottoms.current()};
-			curbot.ratelim_unit = conf.ratelim_unit = com_rate.option();
+			conf.ratelim_unit = com_rate.option();
+			apply_queue_option(&gui_bottom::ratelim_unit, conf.ratelim_unit);
 			if(conf.common_dl_options && com_rate == api::focus_window())
 				bottoms.propagate_misc_options(curbot);
 		}
@@ -551,7 +534,8 @@ void GUI::make_form_bottom()
 		if(!bot_showing)
 		{
 			auto &curbot {bottoms.current()};
-			curbot.com_chap = conf.com_chap = com_chap.option();
+			conf.com_chap = com_chap.option();
+			apply_queue_option(&gui_bottom::com_chap, conf.com_chap);
 			if(conf.common_dl_options)
 				bottoms.propagate_misc_options(curbot);
 		}
@@ -651,6 +635,14 @@ void GUI::make_form_bottom()
 	l_outpath.events().click([this]
 	{
 		auto &outpath {bottoms.current().outpath};
+		auto set_folder = [this](const fs::path &path)
+		{
+			conf.outpath = path;
+			apply_queue_option(&gui_bottom::outpath, conf.outpath);
+			l_outpath.update_caption();
+			if(conf.common_dl_options)
+				bottoms.propagate_misc_options(bottoms.current());
+		};
 
 		auto clip_text = [&](const std::wstring &str, int max_pixels) -> std::wstring
 		{
@@ -676,13 +668,8 @@ void GUI::make_form_bottom()
 			auto res {fb()};
 			if(res.size())
 			{
-				auto &curbot {bottoms.current()};
 				conf.outpaths.insert(outpath);
-				auto newpath {util::to_relative_path(res.front())};
-				outpath = conf.outpath = newpath;
-				l_outpath.caption(outpath.u8string());
-				if(conf.common_dl_options)
-					bottoms.propagate_misc_options(curbot);
+				set_folder(util::to_relative_path(res.front()));
 			}
 		};
 
@@ -713,11 +700,8 @@ void GUI::make_form_bottom()
 				{
 					m.append(to_utf8(clip_text(path, dpi_scale(250))), [&](menu::item_proxy &)
 					{
-						outpath = conf.outpath = path;
-						l_outpath.update_caption();
+						set_folder(path);
 						conf.outpaths.insert(outpath);
-						if(conf.common_dl_options)
-							bottoms.propagate_misc_options(bottoms.current());
 					});
 				}
 			}
@@ -741,7 +725,8 @@ void GUI::make_form_bottom()
 		if(!bot_showing)
 		{
 			auto &curbot {bottoms.current()};
-			conf.cbtime = curbot.cbtime = cbtime.checked();
+			conf.cbtime = cbtime.checked();
+			apply_queue_option(&gui_bottom::cbtime, conf.cbtime);
 			if(conf.common_dl_options && cbtime == api::focus_window())
 				bottoms.propagate_cb_options(curbot);
 		}
@@ -751,7 +736,8 @@ void GUI::make_form_bottom()
 		if(!bot_showing)
 		{
 			auto &curbot {bottoms.current()};
-			conf.cbthumb = curbot.cbthumb = cbthumb.checked();
+			conf.cbthumb = cbthumb.checked();
+			apply_queue_option(&gui_bottom::cbthumb, conf.cbthumb);
 			if(conf.common_dl_options && cbthumb == api::focus_window())
 				bottoms.propagate_cb_options(curbot);
 		}
@@ -761,7 +747,8 @@ void GUI::make_form_bottom()
 		if(!bot_showing)
 		{
 			auto &curbot {bottoms.current()};
-			conf.cbsubs = curbot.cbsubs = cbsubs.checked();
+			conf.cbsubs = cbsubs.checked();
+			apply_queue_option(&gui_bottom::cbsubs, conf.cbsubs);
 			if(conf.common_dl_options && cbsubs == api::focus_window())
 				bottoms.propagate_cb_options(curbot);
 		}
@@ -771,7 +758,8 @@ void GUI::make_form_bottom()
 		if(!bot_showing)
 		{
 			auto &curbot {bottoms.current()};
-			conf.cbkeyframes = curbot.cbkeyframes = cbkeyframes.checked();
+			conf.cbkeyframes = cbkeyframes.checked();
+			apply_queue_option(&gui_bottom::cbkeyframes, conf.cbkeyframes);
 			if(conf.common_dl_options && cbkeyframes == api::focus_window())
 				bottoms.propagate_cb_options(curbot);
 		}
@@ -781,7 +769,8 @@ void GUI::make_form_bottom()
 		if(!bot_showing)
 		{
 			auto &curbot {bottoms.current()};
-			conf.cbmp3 = curbot.cbmp3 = cbmp3.checked();
+			conf.cbmp3 = cbmp3.checked();
+			apply_queue_option(&gui_bottom::cbmp3, conf.cbmp3);
 			if(conf.common_dl_options && cbmp3 == api::focus_window())
 				bottoms.propagate_cb_options(curbot);
 		}
@@ -791,7 +780,8 @@ void GUI::make_form_bottom()
 		if(!bot_showing)
 		{
 			auto &curbot {bottoms.current()};
-			conf.cbargs = curbot.cbargs = cbargs.checked();
+			conf.cbargs = cbargs.checked();
+			apply_queue_option(&gui_bottom::cbargs, conf.cbargs);
 			if(conf.common_dl_options && cbargs == api::focus_window())
 				bottoms.propagate_cb_options(curbot);
 		}
@@ -1207,10 +1197,7 @@ void GUI::make_message_handlers()
 
 	msg.make_before(WM_SHOW_BTNFMT, [&](UINT, WPARAM show, LPARAM, LRESULT *)
 	{
-		auto &plc {get_place()};
-		plc.field_display("btn_ytfmtlist", show);
-		plc.field_display("ytfm_spacer", show);
-		plc.collocate();
+		show_btnfmt(show);
 		return false;
 	});
 

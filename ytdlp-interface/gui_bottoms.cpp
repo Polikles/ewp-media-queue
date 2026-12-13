@@ -108,15 +108,7 @@ void GUI::gui_bottoms::show(std::wstring key)
 	gui->cbargs.check(bot.cbargs);
 	gui->com_args.caption(bot.argset);
 	gui->bot_showing = false;
-	if(conf.common_dl_options)
-		gui->gpopt.caption("Download options");
-	else
-	{
-		auto item {gui->lbq.item_from_value(key)};
-		if(item != gui->lbq.empty_item)
-			gui->gpopt.caption("Download options for queue item #" + item.text(0));
-	}
-	nana::api::refresh_window(gui->gpopt);
+	gui->update_queue_options_caption();
 	if(bot.outfile.empty())
 		gui->l_outpath.tooltip("");
 	else
@@ -124,9 +116,7 @@ void GUI::gui_bottoms::show(std::wstring key)
 		gui->l_outpath.tooltip("Custom file name:\n<bold>" + bot.outfile.filename().string() +
 			"</>\n(this overrides the output template from the settings)");
 	}
-	gui->show_btnfmt(!bot.vidinfo.empty());
-	if(!conf.common_dl_options && gui->lbq.item_count() > 1)
-		gui->show_btncopy(true);
+	gui->show_btnfmt(bot.queue_info_ready && !bot.vidinfo.empty());
 	gui->btndl.caption(bot.started ? "Stop download" : "Start download");
 }
 

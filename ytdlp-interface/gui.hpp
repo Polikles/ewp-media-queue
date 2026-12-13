@@ -296,6 +296,25 @@ private:
 	void queue_remove_items(const nana::listbox::index_pairs &items);
 	void queue_make_listbox();
 	std::wstring queue_pop_menu(int x, int y);
+	bool queue_options_editable(nana::listbox::item_proxy item);
+	void update_queue_options_caption();
+	template<typename T>
+	void apply_queue_option(T gui_bottom::*option, const T &value)
+	{
+		if(loading_cached_items)
+			return;
+		if(conf.common_dl_options || bottoms.size() == 1)
+		{
+			bottoms.current().*option = value;
+			return;
+		}
+		for(const auto &pos : lbq.selected())
+		{
+			auto item {lbq.at(pos)};
+			if(queue_options_editable(item))
+				bottoms.at(item.value<lbqval_t>().url).*option = value;
+		}
+	}
 
 	void make_columns_menu(nana::menu *m = nullptr);
 	bool process_queue_item(std::wstring url);

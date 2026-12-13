@@ -494,8 +494,8 @@ bool GUI::process_queue_item(std::wstring url)
 					cmd += L"--ffmpeg-location \"" + conf.ffmpeg_path.wstring() + L"\" ";
 			}
 		}
-		if(tbrate.to_double() && argset.find("-r ") == -1)
-			cmd += L"-r " + tbrate.caption_wstring() + (com_rate.option() ? L"M " : L"K ");
+		if(bottom.rate.find_first_of("123456789") != std::string::npos && argset.find("-r ") == -1)
+			cmd += L"-r " + nana::to_wstring(bottom.rate) + (bottom.ratelim_unit ? L"M " : L"K ");
 		if(bottom.cbmp3 && argset.find("--audio-format") == -1)
 		{
 			cmd += L"-x --audio-format mp3 ";
@@ -1120,9 +1120,6 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 					if(!j.contains("vidinfo") && !j.contains("playlist_info"))
 						throw std::invalid_argument {"Missing cached media information"};
 					bottom.from_json(j);
-					auto item {lbq.item_from_value(url)};
-					if(item != lbq.empty_item && item.selected())
-						bottoms.show(url);
 					if(j.contains("columns"))
 					{
 						const auto &columns {j.at("columns")};
@@ -1152,6 +1149,8 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 						lbq.set_line_text(url, {website, media_title, status, eta, format, format_note, ext, fsize}, false);
 					}
 					bottom.queue_info_ready = true;
+					if(qurl == url)
+						bottoms.show(url);
 					restored = true;
 				}
 				catch(const std::exception &)
@@ -2540,10 +2539,6 @@ HRESULT STDMETHODCALLTYPE GUI::DragLeave()
 
 HRESULT STDMETHODCALLTYPE GUI::Drop(IDataObject *pDataObj, DWORD, POINTL, DWORD*)
 {
-	auto sel {lbq.selected()};
-	if(sel.empty())
-		qurl.clear();
-	else qurl = lbq.at(sel.front()).value<lbqval_t>();
 	l_url.update_caption();
 	l_url.events().mouse_up.emit({}, l_url);
 	util::set_clipboard_text(hwnd, drop_cliptext_temp);

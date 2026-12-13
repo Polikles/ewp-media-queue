@@ -3,6 +3,12 @@ This is a Windows graphical interface for [yt-dlp](https://github.com/yt-dlp/yt-
 
 To use, unpack the archive in a new folder at a location of your choice, and run `ytdlp-interface.exe`.
 
+## Editing queued downloads
+
+Select one row to edit it or use Ctrl-click and Shift-click to select several rows. When **Each queue item has its own download options** is enabled in Settings, each edit in the **Download options** panel applies to the selected rows that are available to edit. Active and completed downloads are excluded. Other settings on those rows keep their values.
+
+Use **Select formats** on a single row to pick exact streams discovered for that URL. For a selection of several rows, use **Custom arguments** to apply a portable selector or download mode. Examples include `-f "bv*[height<=720]+ba/b[height<=720]"` for video up to 720p, `-f ba -x --audio-format wav` for WAV audio, and `--skip-download --write-subs` for available subtitle files.
+
 ## Download links for the latest version
 
 64 bit: https://github.com/ErrorFlynn/ytdlp-interface/releases/download/v2.20.0/ytdlp-interface.7z

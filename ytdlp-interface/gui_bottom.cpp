@@ -15,6 +15,8 @@ void GUI::show_btnfmt(bool show)
 {
 	if(std::this_thread::get_id() == main_thread_id)
 	{
+		if(!conf.common_dl_options && lbq.selected().size() > 1)
+			show = false;
 		auto &plc {get_place()};
 		plc.field_display("btn_ytfmtlist", show);
 		plc.field_display("ytfm_spacer", show);

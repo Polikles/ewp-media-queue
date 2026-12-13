@@ -4,6 +4,30 @@
 #include <nana/gui/filebox.hpp>
 
 
+bool GUI::queue_options_editable(nana::listbox::item_proxy item)
+{
+	const auto &url {item.value<lbqval_t>().url};
+	return item.text(3) != "done" && bottoms.contains(url) && !bottoms.at(url).started;
+}
+
+
+void GUI::update_queue_options_caption()
+{
+	const auto selected {lbq.selected()};
+	std::string caption {"Download options"};
+	if(!conf.common_dl_options)
+	{
+		if(selected.size() == 1)
+			caption += " for queue item #" + lbq.at(selected.front()).text(0);
+		else if(selected.size() > 1)
+			caption += " for " + std::to_string(selected.size()) + " selected items";
+	}
+	if(gpopt.caption() != caption)
+		gpopt.caption(caption);
+	show_btncopy(!conf.common_dl_options && selected.size() == 1 && lbq.item_count() > 1);
+}
+
+
 void GUI::queue_make_listbox()
 {
 	using namespace nana;
@@ -93,24 +117,36 @@ void GUI::queue_make_listbox()
 	lbq.events().selected([this](const arg_listbox &arg)
 	{
 		if(clearing_completed) return;
-		auto sel {lbq.selected()};
-		if(arg.item.selected())
+		const auto selected {lbq.selected()};
+		if(selected.empty())
 		{
-			if(!sel.empty() && arg.item.pos() == sel.front())
+			if(!arg.item.selected() && last_selected.empty())
+				arg.item.select(true);
+			else update_queue_options_caption();
+			return;
+		}
+
+		auto anchor {lbq.at(selected.front())};
+		last_selected = anchor.value<lbqval_t>().url;
+		if(!conf.common_dl_options && selected.size() > 1)
+		{
+			for(const auto &pos : selected)
 			{
-				last_selected = arg.item.value<lbqval_t>().url;
-				const auto &url {arg.item.value<lbqval_t>().url};
-				outbox.current(url);
-				if(url != qurl)
+				auto item {lbq.at(pos)};
+				if(queue_options_editable(item))
 				{
-					bottoms.show(url);
-					qurl = url;
-					l_url.update_caption();
+					anchor = item;
+					if(item.value<lbqval_t>().url == qurl)
+						break;
 				}
 			}
 		}
-		else if(last_selected.empty())
-			arg.item.select(true);
+		const auto url {anchor.value<lbqval_t>().url};
+		outbox.current(url);
+		if(url != qurl && bottoms.contains(url))
+			bottoms.show(url);
+		update_queue_options_caption();
+		show_btnfmt(bottoms.contains(url) && bottoms.at(url).queue_info_ready && !bottoms.at(url).vidinfo.empty());
 	});
 
 	lbq.set_deselect([&](mouse btn) { return btn == mouse::left_button; });
@@ -181,8 +217,6 @@ void GUI::queue_make_listbox()
 						item.text(7, prev_item.text(7));
 						item.text(8, prev_item.text(8));
 						item.check(prev_item.checked());
-						if(!conf.common_dl_options)
-							gpopt.caption("Download options for queue item #" + item.text(0));
 						item.fgcolor(item.checked() ? theme::list_check_highlight_fg : lbq.fgcolor());
 						item.select(false);
 					}
@@ -225,8 +259,6 @@ void GUI::queue_make_listbox()
 						item.text(7, next_item.text(7));
 						item.text(8, next_item.text(8));
 						item.check(next_item.checked());
-						if(!conf.common_dl_options)
-							gpopt.caption("Download options for queue item #" + item.text(0));
 						item.fgcolor(item.checked() ? theme::list_check_highlight_fg : lbq.fgcolor());
 						item.select(false);
 					}
@@ -266,8 +298,7 @@ void GUI::queue_make_listbox()
 				hovitem.text(8, seltext8);
 				hovitem.select(true);
 				hovitem.fgcolor(dragging_color);
-				if(!conf.common_dl_options)
-					gpopt.caption("Download options for queue item #" + lb.at(lbq.selected().front().item).text(0));
+				update_queue_options_caption();
 				lbq.auto_draw(true);
 			}
 		}
@@ -1338,21 +1369,9 @@ void GUI::queue_remove_item(std::wstring url, bool save)
 				outbox.erase(url);
 				if(cat && !lbq.at(cat).size())
 					lbq.erase(cat);
-				if(!conf.common_dl_options)
-				{
-					auto sel {lbq.selected()};
-					if(!sel.empty())
-					{
-						gpopt.caption("Download options for queue item #" + lbq.at(sel.front()).text(0));
-						PostMessage(hwnd, WM_REFRESH, reinterpret_cast<WPARAM>(gpopt.handle()), 0);
-					}
-					else
-					{
-						gpopt.caption("Download options");
-						show_btncopy(false);
-						show_btnfmt(false);
-					}
-				}
+				update_queue_options_caption();
+				if(lbq.selected().empty())
+					show_btnfmt(false);
 				if(save) queue_save();
 
 				if(thr_queue_remove.joinable())
