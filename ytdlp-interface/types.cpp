@@ -796,7 +796,7 @@ void settings_t::from_json(const nlohmann::json &j)
 	if(j.contains("pref_res")) // v1.2
 	{
 		if(!j.contains("json_hide_null")) // v2.2 added two options at the top
-			pref_res = j["pref_res"] + 2;
+			pref_res = j["pref_res"].get<unsigned>() + 2;
 		else pref_res = j["pref_res"];
 		pref_video = j["pref_video"];
 		pref_audio = j["pref_audio"];

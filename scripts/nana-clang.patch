@@ -1,0 +1,33 @@
+--- a/nana/source/gui/timer.cpp
++++ b/nana/source/gui/timer.cpp
+@@ -32,6 +32,10 @@
+ 	namespace detail
+ 	{
+     	class timer_core;
++		struct timer_core_deleter
++		{
++			void operator()(timer_core*) const;
++		};
+     }
+ 
+ #if defined(NANA_WINDOWS)
+@@ -99,7 +103,7 @@
+ 		static void _m_timer_proc(timer_identifier id);
+ #endif
+ 	private:
+-		std::map<timer_identifier, std::unique_ptr<detail::timer_core>>	timer_table_;
++		std::map<timer_identifier, std::unique_ptr<detail::timer_core, detail::timer_core_deleter>> timer_table_;
+ 	};
+ 
+ 	class detail::timer_core
+@@ -148,6 +152,10 @@
+ 		std::shared_ptr<nana::basic_event<arg_elapse>> evt_elapse_;
+ 	}; //end class timer_core
+ 
++	void detail::timer_core_deleter::operator()(timer_core* instance) const
++	{
++		delete instance;
++	}
+ 
+ #if defined(NANA_WINDOWS)
+ 	void __stdcall timer_driver::_m_timer_proc(HWND /*hwnd*/, UINT /*uMsg*/, UINT_PTR handle, DWORD /*dwTime*/)

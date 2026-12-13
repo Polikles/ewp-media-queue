@@ -212,7 +212,7 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 	if(m)
 	{
 		MENUITEMINFOA i {0};
-		i.cbSize = sizeof MENUITEMINFO;
+		i.cbSize = sizeof i;
 		i.fMask = MIIM_FTYPE | MIIM_STRING | MIIM_ID;
 		i.fType = MFT_STRING;
 		i.wID = 1337;

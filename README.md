@@ -17,6 +17,23 @@ Windows 7 32 bit: https://github.com/ErrorFlynn/ytdlp-interface/releases/downloa
 ---
 
 ## Building the source
+
+### Windows x64 from WSL
+
+Run the following from the repository root in x86-64 Ubuntu WSL with Python 3.12 or later, Git, Make, and `patch`:
+
+```bash
+python3 scripts/build-wsl.py
+```
+
+The build reads MSVC x64 headers and libraries, including ATL, and the Windows SDK from an existing Windows installation. The tested versions are MSVC 14.44 and SDK 10.0.26100.0. It uses Linux-native Clang, LLD, CMake, and 7-Zip, which it downloads from pinned, checksum-verified releases into the WSL cache on first use. Compilation and linking run inside WSL. The build applies the Nana compatibility patch to an extracted copy of the bundled library.
+
+The result is `dist/ytdlp-interface.exe`. To test it on Windows, put it in a test folder with the portable release's `yt-dlp.exe`, `ffmpeg.exe`, `ffprobe.exe`, `deno.exe`, and `7z.dll`. The finished GUI runs on Windows without WSL. Use `--output` to set the executable path and `--jobs` to set the compilation concurrency.
+
+The script detects a recent Visual Studio installation and Windows SDK on the Windows system drive. Use WSL paths in `MSVC_ROOT` and `WINDOWS_SDK_ROOT` for other installations. Set `WINDOWS_SDK_VERSION` to select an installed SDK version explicitly.
+
+### Visual Studio
+
 The project depends on four static libraries: [Nana C++ GUI library](https://github.com/cnjinhao/nana) v1.8 or later (at the time I'm writing this v1.8 is in development, so you must build branch `develop-1.8`), [libjpeg-turbo](https://github.com/libjpeg-turbo/libjpeg-turbo), libpng, and [bit7z](https://github.com/rikyoz/bit7z).
 
 The project uses a modified version of the Nana library (included in `ytdlp-interface dependencies.7z`). You can still link against the original library, but the modified version has features and behaviors not present in the original (as of June 2024). Most importantly, the modified library ensures that all interface elements follow the chosen color scheme, and that most interface elements scale properly with the system scale factor.

@@ -145,7 +145,7 @@ public:
 
 	DWORD get_dword(const string &value_name)
 	{
-		DWORD data {DWORD(-1)}, cbdata {sizeof DWORD};
+		DWORD data {DWORD(-1)}, cbdata {sizeof(DWORD)};
 		LSTATUS res {RegQueryValueExA(hkey, value_name.data(), 0, 0, reinterpret_cast<LPBYTE>(&data), &cbdata)};
 		if(res == ERROR_SUCCESS)
 			error.clear();
