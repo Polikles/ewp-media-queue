@@ -9,6 +9,8 @@ Select one row to edit it or use Ctrl-click and Shift-click to select several ro
 
 Use **Select formats** on a single row to pick exact streams discovered for that URL. For a selection of several rows, use **Custom arguments** to apply a portable selector or download mode. Examples include `-f "bv*[height<=720]+ba/b[height<=720]"` for video up to 720p, `-f ba -x --audio-format wav` for WAV audio, and `--skip-download --write-subs` for available subtitle files.
 
+The **Queue size** footer adds the available media-size estimates and counts entries without an estimate. Use the **Filesize** queue column to check individual estimates. Completed and skipped rows are excluded from the total. Playlists can be split into individual rows to inspect their sizes. Custom arguments, audio conversion, and section downloads may produce unknown sizes. The estimate covers media and excludes space needed for sidecars and temporary processing files.
+
 ## Download links for the latest version
 
 64 bit: https://github.com/ErrorFlynn/ytdlp-interface/releases/download/v2.20.0/ytdlp-interface.7z

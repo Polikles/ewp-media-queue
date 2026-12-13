@@ -1,7 +1,47 @@
 ﻿#include "gui.hpp"
 #include "queue_access.hpp"
 #include <codecvt>
+#include <limits>
 #include <nana/gui/filebox.hpp>
+
+
+void GUI::update_queue_size()
+{
+	std::uint64_t total {0};
+	size_t unknown {0};
+	for(size_t cat {0}; cat < lbq.size_categ(); ++cat)
+		for(auto item : lbq.at(cat))
+		{
+			const auto status {item.text(3)};
+			if(status == "done" || status == "skip")
+				continue;
+			const auto &url {item.value<lbqval_t>().url};
+			if(!bottoms.contains(url))
+				continue;
+			const auto size {bottoms.at(url).estimated_media_bytes()};
+			const auto label {size ? '~' + util::int_to_filesize(*size, false) : "---"};
+			if(item.text(8) != label)
+				item.text(8, label);
+			if(size && *size <= (std::numeric_limits<std::uint64_t>::max)() - total)
+				total += *size;
+			else
+				++unknown;
+		}
+
+	std::string caption {"Queue size: "};
+	if(total)
+		caption += '~' + util::int_to_filesize(total, false);
+	else if(!unknown)
+		caption += "0 B";
+	if(unknown)
+	{
+		if(total)
+			caption += " + ";
+		caption += std::to_string(unknown) + (unknown == 1 ? " item of unknown size" : " items of unknown size");
+	}
+	if(l_queue_size.caption() != caption)
+		l_queue_size.caption(caption);
+}
 
 
 bool GUI::queue_options_editable(nana::listbox::item_proxy item)

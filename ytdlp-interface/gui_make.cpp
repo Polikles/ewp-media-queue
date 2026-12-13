@@ -29,10 +29,11 @@ void GUI::make_form()
 	btn_settings.tooltip("Ctrl+S");
 
 	plc_queue.div(R"(
-		vert <lbq> <weight=20> 
+		vert <lbq> <weight=20 <weight=5> <l_queue_size>> <weight=5>
 		<weight=25 <btn_settings weight=106> <weight=15> <l_url> <weight=15> <btn_qact weight=126>>
 	)");
 	plc_queue["lbq"] << lbq;
+	plc_queue["l_queue_size"] << l_queue_size;
 	plc_queue["l_url"] << l_url;
 	plc_queue["btn_qact"] << btn_qact;
 	plc_queue["btn_settings"] << btn_settings;
@@ -58,6 +59,8 @@ void GUI::make_form()
 
 	btn_settings.events().click([this] { fm_settings(); });
 	btn_qact.tooltip("Pops up a menu with actions that can be performed on\nthe queue items (same as right-clicking on the queue).");
+	l_queue_size.tooltip("Estimated size of queued media. Completed and skipped items are excluded.\n"
+		"Subtitles, thumbnails, and temporary files may require additional space.");
 
 	l_url.events().mouse_enter([this]
 	{

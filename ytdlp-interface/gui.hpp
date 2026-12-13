@@ -8,6 +8,7 @@
 #include <atlbase.h> // CComPtr
 #include <Shobjidl.h> // ITaskbarList3
 #include <nana/gui/timer.hpp>
+#include <optional>
 
 #include "widgets.hpp"
 #include "themed_form.hpp"
@@ -113,6 +114,7 @@ private:
 
 		bool btnfmt_visible() { return pgui->get_place().field_visible("btn_ytfmtlist"); }
 		fs::path file_path();
+		std::optional<std::uint64_t> estimated_media_bytes() const;
 		bool using_custom_fmt() { return cbargs && argset.find("-f ") != -1; }
 		int playlist_selected();
 		bool vidinfo_contains(std::string key);
@@ -227,6 +229,7 @@ private:
 	nana::panel<false> queue_panel {*this};
 	nana::place plc_queue {queue_panel};
 	widgets::Listbox lbq {queue_panel, &g_exiting};
+	widgets::Label l_queue_size {queue_panel, "Queue size: 0 B"};
 	widgets::Button btn_qact {queue_panel, "Queue actions", true}, btn_settings {queue_panel, "Settings", true};
 	std::wstring qurl;
 	widgets::path_label l_url {queue_panel, &qurl};
@@ -295,6 +298,7 @@ private:
 	void queue_remove_all(size_t cat = 0);
 	void queue_remove_items(const nana::listbox::index_pairs &items);
 	void queue_make_listbox();
+	void update_queue_size();
 	std::wstring queue_pop_menu(int x, int y);
 	bool queue_options_editable(nana::listbox::item_proxy item);
 	void update_queue_options_caption();

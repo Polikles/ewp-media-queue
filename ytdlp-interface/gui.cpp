@@ -71,6 +71,7 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 					if(item.text(3) == "done")
 						completed_to_clear.insert(item.value<lbqval_t>().url);
 		clear_completed_items();
+		update_queue_size();
 		if(!lbq_url_to_select.empty())
 		{
 			auto item = lbq.item_from_value(lbq_url_to_select);

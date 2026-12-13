@@ -1,5 +1,84 @@
 #include "gui.hpp"
 #include <nana/gui/filebox.hpp>
+#include <limits>
+
+
+namespace
+{
+	std::optional<std::uint64_t> media_bytes(const nlohmann::json &media)
+	{
+		for(const auto *key : {"filesize", "filesize_approx"})
+		{
+			const auto size {media.find(key)};
+			if(size == media.end() || !size->is_number())
+				continue;
+			if(size->is_number_unsigned() && size->get<std::uint64_t>() > 0)
+				return size->get<std::uint64_t>();
+			const auto number {size->get<double>()};
+			if(number >= 1 && number < static_cast<double>((std::numeric_limits<std::uint64_t>::max)()))
+				return static_cast<std::uint64_t>(number);
+		}
+		return std::nullopt;
+	}
+}
+
+
+std::optional<std::uint64_t> GUI::gui_bottom::estimated_media_bytes() const
+{
+	if(!queue_info_ready || is_playlist() || is_ytchan || is_bcchan || !playlist_info.empty() ||
+		(cbargs && !argset.empty()) || cbmp3 || !sections.empty() ||
+		com_chap == 2 || (conf.cb_sblock_remove && !conf.sblock_remove.empty()))
+		return std::nullopt;
+
+	std::uint64_t total {0};
+	auto add_format_size = [&](const nlohmann::json &format)
+	{
+		const auto size {media_bytes(format)};
+		if(!size || *size > (std::numeric_limits<std::uint64_t>::max)() - total)
+			return false;
+		total += *size;
+		return true;
+	};
+
+	if(!use_strfmt)
+	{
+		const auto requested {vidinfo.find("requested_formats")};
+		if(requested == vidinfo.end() || !requested->is_array() || requested->empty())
+			return media_bytes(vidinfo);
+		for(const auto &format : *requested)
+			if(!add_format_size(format))
+				return media_bytes(vidinfo);
+	}
+	else
+	{
+		const auto formats {vidinfo.find("formats")};
+		if(formats == vidinfo.end() || !formats->is_array())
+			return std::nullopt;
+
+		const auto selector {nana::to_utf8(strfmt)};
+		std::istringstream format_ids {selector};
+		std::string id;
+		while(std::getline(format_ids, id, '+'))
+		{
+			if(id == "mergeall")
+			{
+				for(const auto &format : *formats)
+					if(format.contains("vcodec") && format["vcodec"] == "none" &&
+						format.contains("acodec") && format["acodec"].is_string() && format["acodec"] != "none" &&
+						!add_format_size(format))
+						return std::nullopt;
+				continue;
+			}
+			const auto format {std::find_if(formats->begin(), formats->end(), [&](const auto &candidate)
+			{
+				return candidate.contains("format_id") && candidate["format_id"] == id;
+			})};
+			if(format == formats->end() || !add_format_size(*format))
+				return std::nullopt;
+		}
+	}
+	return total ? std::optional {total} : std::nullopt;
+}
 
 
 void GUI::show_btncopy(bool show)
