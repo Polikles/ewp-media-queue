@@ -29,10 +29,19 @@ void GUI::make_form()
 	btn_settings.tooltip("Ctrl+S");
 
 	plc_queue.div(R"(
-		vert <lbq> <weight=20 <weight=5> <l_queue_size>> <weight=5>
+		vert <lbq> <weight=7>
+		<weight=26 <btn_start_queue weight=125> <weight=10> <btn_stop_queue weight=125> <weight=15> <l_queue_size>> <weight=10>
 		<weight=25 <btn_settings weight=106> <weight=15> <l_url> <weight=15> <btn_qact weight=126>>
 	)");
 	plc_queue["lbq"] << lbq;
+	plc_queue["btn_start_queue"] << btn_start_queue;
+	plc_queue["btn_stop_queue"] << btn_stop_queue;
+	btn_start_queue.enable(false);
+	btn_stop_queue.enable(false);
+	btn_start_queue.events().click([this] { request_downloads(false); });
+	btn_stop_queue.events().click([this] { stop_downloads(false); });
+	btn_start_queue.tooltip("Start ready and stopped items. Failed items require Retry.");
+	btn_stop_queue.tooltip("Stop active downloads and hold the rest of the queue.");
 	plc_queue["l_queue_size"] << l_queue_size;
 	plc_queue["l_url"] << l_url;
 	plc_queue["btn_qact"] << btn_qact;
@@ -188,9 +197,6 @@ void GUI::make_form()
 		conf.zoomed = is_zoomed(true);
 		if(conf.zoomed || is_zoomed(false)) restore();
 		conf.winrect = nana::rectangle {pos(), size()};
-		menu_working = false;
-		if(thr_menu_start_stop.joinable())
-			thr_menu_start_stop.join();
 		if(thr_updater.joinable())
 			thr_updater.join();
 		if(thr_releases_ffmpeg.joinable())
@@ -623,12 +629,11 @@ void GUI::make_form_bottom()
 	cbargs.tooltip(args_tip);
 	com_args.tooltip(args_tip);
 
-	btndl.events().click([this] { on_btn_dl(bottoms.current().url); });
-
+	btndl.events().click([this] { on_btn_dl(); });
 	btndl.events().key_press([this](const arg_keyboard &arg)
 	{
 		if(arg.key == '\r')
-			on_btn_dl(bottoms.current().url);
+			on_btn_dl();
 	});
 
 	btn_ytfmtlist.events().click([this] { fm_formats(); });
@@ -863,8 +868,7 @@ void GUI::make_message_handlers()
 							if(bottoms.contains(url))
 							{
 								bottom.timer_proc.stop();
-								bottom.started = false;
-								start_next_urls(url);
+								bottom.released_slot = true;
 							}
 						});
 						bottom.timer_proc.start();

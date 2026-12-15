@@ -390,7 +390,7 @@ std::wstring GUI::queue_pop_menu(int x, int y)
 	::widgets::Menu m;
 	m.item_pixels(24);
 	auto sel {lbq.selected()};
-	if(!sel.empty() && !thr_menu_start_stop.joinable())
+	if(!sel.empty() && !thr_queue_remove.joinable())
 	{
 		if(sel.size() == 1)
 		{
@@ -400,34 +400,18 @@ std::wstring GUI::queue_pop_menu(int x, int y)
 			auto &bottom {bottoms.current()};
 			const auto is_live {bottom.vidinfo_contains("is_live") && bottom.vidinfo["is_live"] ||
 							   bottom.vidinfo_contains("live_status") && bottom.vidinfo["live_status"] == "is_live"};
-			static std::vector<drawerbase::listbox::item_proxy> stoppable, startable;
 			std::vector<std::wstring> completed;
-			stoppable.clear();
-			startable.clear();
-			completed.clear();
-			for(auto &item : lbq.at(item.pos().cat))
-			{
-				const auto text {item.text(3)};
-				if(text == "done")
-					completed.push_back(item.value<lbqval_t>().url);
-				else if(text.find("stopped") == -1 && text.find("queued") == -1 && text.find("error") == -1 && text.find("skip") == -1)
-					stoppable.push_back(item);
-				else startable.push_back(item);
-			}
+			for(auto row : lbq.at(item.pos().cat))
+				if(row.text(3) == "done")
+					completed.push_back(row.value<lbqval_t>().url);
 
 			if(vidsel_item.m)
 				vidsel_item.m = &m;
 
-			auto verb {btndl.caption().substr(0, 5)};
-			if(verb.back() == ' ')
-				verb.pop_back();
-			if(item.text(3).find("stopped") != -1)
-				verb = "Resume";
-			m.append(verb + " " + item_name, [&, url, this](menu::item_proxy)
-			{
-				on_btn_dl(url);
-				api::refresh_window(btndl);
-			});
+			update_download_controls();
+			const auto verb = selection_action == download_action::stop ? "Stop " :
+				selection_action == download_action::retry ? "Retry " : "Start ";
+			m.append(verb + item_name, [this](menu::item_proxy) { on_btn_dl(); }).enabled(btndl.enabled());
 			m.append("Remove " + item_name, [&, url, this](menu::item_proxy)
 			{
 				url_of_item_to_delete = url;
@@ -585,7 +569,7 @@ std::wstring GUI::queue_pop_menu(int x, int y)
 					vidsel_item = {&m, vidsel_item.pos};				
 			}
 
-			if(item.text(2) != "...")
+			if(item.text(2) != "..." && !bottom.started)
 			{
 				m.append("Refresh (reacquire data)", [&, url](menu::item_proxy ip)
 				{
@@ -595,7 +579,7 @@ std::wstring GUI::queue_pop_menu(int x, int y)
 				});
 			}
 
-			if(std::find(startable.begin(), startable.end(), item) != startable.end())
+			if(!bottom.started && item.text(3) != "done" && item.text(3) != "error")
 				m.append("Do not download", [&](menu::item_proxy)
 				{
 					item.check(!item.checked());
@@ -615,51 +599,6 @@ std::wstring GUI::queue_pop_menu(int x, int y)
 				});
 			if(multiple_items)
 			{
-				if(!startable.empty())
-				{
-					m.append("Start all", [&](menu::item_proxy)
-					{
-						//thr_menu_start_stop = std::thread([&]
-						//{
-							//menu_working = true;
-							autostart_next_item = false;
-							for(auto item : startable)
-							{
-								//if(!menu_working) break;
-								auto url {item.value<lbqval_t>().url};
-								process_queue_item(url);
-							}
-						//});
-						//if(menu_working)
-							//api::refresh_window(btndl);
-						autostart_next_item = true;
-						//if(thr_menu_start_stop.joinable())
-							//thr_menu_start_stop.detach();
-					});
-				}
-				if(!stoppable.empty())
-				{
-					m.append("Stop all", [&](menu::item_proxy)
-					{
-						thr_menu_start_stop = std::thread([&]
-						{
-							menu_working = true;
-							autostart_next_item = false;
-							for(auto item : stoppable)
-							{
-								if(!menu_working) break;
-								auto url {item.value<lbqval_t>().url};
-								//on_btn_dl(url);
-								process_queue_item(url);
-							}
-							if(menu_working)
-								api::refresh_window(btndl);
-							autostart_next_item = true;
-							if(thr_menu_start_stop.joinable())
-								thr_menu_start_stop.detach();
-						});
-					});
-				}
 				if(completed.size() != lbq.at(item.pos().cat).size())
 				{
 					const auto cat {lbq.selected().front().cat};
@@ -672,54 +611,33 @@ std::wstring GUI::queue_pop_menu(int x, int y)
 		}
 		else
 		{
-			std::vector<std::wstring> startables, stoppables;
+			bool can_start {false}, can_stop {false}, can_retry {false};
 			std::vector<drawerbase::listbox::item_proxy> startables_not_done, skippers;
 
 			for(auto &ip : sel)
 			{
 				auto item {lbq.at(ip)};
 				auto url {item.value<lbqval_t>().url};
-				if(bottoms.at(url).started)
-					stoppables.push_back(url);
+				const auto &job {bottoms.at(url)};
+				if(job.started || job.pending_start)
+					can_stop = true;
 				else if(item.checked())
 					skippers.push_back(item);
-				else 
+				else if(item.text(3) == "error")
+					can_retry = true;
+				else if(item.text(3) != "done")
 				{
-					startables.push_back(url);
-					if(item.text(3) != "done")
-						startables_not_done.push_back(item);
+					can_start |= job.queue_info_ready;
+					startables_not_done.push_back(item);
 				}
 			}
 
-			std::string cmdtext {"Start/stop selected"};
-			if(startables.empty())
-				cmdtext = "Stop selected";
-			if(stoppables.empty())
-				cmdtext = "Start selected";
-
-			m.append(cmdtext, [startables, stoppables, this](menu::item_proxy)
-			{
-				thr_menu_start_stop = std::thread([this, startables, stoppables]
-				{
-					menu_working = true;
-					autostart_next_item = false;
-					for(auto url : stoppables)
-					{
-						if(!menu_working) break;
-						process_queue_item(url);
-					}
-					for(auto url : startables)
-					{
-						if(!menu_working) break;
-						process_queue_item(url);
-					}
-					if(menu_working)
-						api::refresh_window(btndl);
-					autostart_next_item = true;
-					if(thr_menu_start_stop.joinable())
-						thr_menu_start_stop.detach();
-				});
-			});
+			if(can_start)
+				m.append("Start selected", [this](menu::item_proxy) { request_downloads(true); });
+			if(can_stop)
+				m.append("Stop selected", [this](menu::item_proxy) { stop_downloads(true); });
+			if(can_retry)
+				m.append("Retry failed selection", [this](menu::item_proxy) { request_downloads(true, true); });
 
 			m.append("Remove selected", [this](menu::item_proxy)
 			{
@@ -817,6 +735,11 @@ std::wstring GUI::queue_pop_menu(int x, int y)
 
 		m.append_splitter();
 	}
+
+	update_download_controls();
+	m.append("Start queue", [this](menu::item_proxy) { request_downloads(false); }).enabled(btn_start_queue.enabled());
+	m.append("Stop queue", [this](menu::item_proxy) { stop_downloads(false); }).enabled(btn_stop_queue.enabled());
+	m.append_splitter();
 
 	auto update_inline_widgets = [this]
 	{
@@ -971,7 +894,7 @@ void GUI::queue_remove_all(size_t cat)
 
 void GUI::clear_completed_items()
 {
-	if(completed_to_clear.empty() || thr_queue_remove.joinable() || thr_menu_start_stop.joinable() || clearing_completed || queue_menu_open)
+	if(completed_to_clear.empty() || thr_queue_remove.joinable() || clearing_completed || queue_menu_open)
 		return;
 	std::unique_lock access {queue_access::mutex, std::try_to_lock};
 	if(!access.owns_lock()) return;
@@ -1068,7 +991,6 @@ void GUI::queue_remove_items(const nana::listbox::index_pairs &items)
 				const auto url = item.value<lbqval_t>().url;
 				if(!targets.contains(url) && (val.empty() || url == qurl)) val = url;
 			}
-		menu_working = true;
 		bottoms.show(to_wstring(val));
 		qurl = to_wstring(val);
 		l_url.update_caption();
@@ -1258,8 +1180,6 @@ void GUI::init_qitems()
 		items_initialized = true;
 	lbq.auto_draw(true);
 	adjust_lbq_headers();
-
-	queue_autostart_pending = conf.cb_queue_autostart && lbq.item_count();
 }
 
 
@@ -1297,7 +1217,7 @@ bool GUI::queue_save()
 
 void GUI::queue_save_item(gui_bottom &bottom, const qline_t &columns, bool include_output)
 {
-	if(bottom.vidinfo.empty() && bottom.playlist_info.empty())
+	if(bottom.vidinfo.empty() && bottom.playlist_info.empty() && columns[2] != "error")
 		return;
 
 	try
@@ -1331,7 +1251,7 @@ bool GUI::queue_save_data()
 			if(status == "done")
 				continue;
 			auto &bottom {bottoms.at(item.value<lbqval_t>())};
-			if(bottom.queue_info_ready && !bottom.started && !bottom.dl_thread.joinable())
+			if((bottom.queue_info_ready || status == "error") && !bottom.started && !bottom.dl_thread.joinable())
 				queue_save_item(bottom, {item.text(1), item.text(2), status, item.text(4),
 					item.text(5), item.text(6), item.text(7), item.text(8)}, true);
 		}
@@ -1369,8 +1289,6 @@ void GUI::queue_remove_item(std::wstring url, bool save)
 				{
 					bottom.working = false;
 					bottom.dl_thread.join();
-					if(!qurl.empty())
-						on_btn_dl(qurl);
 				}
 
 				auto prev_idx {std::stoi(item.text(0)) - 1};

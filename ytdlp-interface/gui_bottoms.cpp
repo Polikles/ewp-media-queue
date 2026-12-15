@@ -92,7 +92,6 @@ void GUI::gui_bottoms::show(std::wstring key)
 	gui->prog.value(bot.progval);
 	gui->prog.shadow_progress(1000, bot.progval_shadow);
 	gui->bot_showing = true;
-	gui->btndl.enable(index(key) > 0);
 	if(!conf.common_dl_options)
 		gui->l_outpath.source_path(&bot.outpath);
 	gui->qurl = bot.url;
@@ -117,7 +116,6 @@ void GUI::gui_bottoms::show(std::wstring key)
 			"</>\n(this overrides the output template from the settings)");
 	}
 	gui->show_btnfmt(bot.queue_info_ready && !bot.vidinfo.empty());
-	gui->btndl.caption(bot.started ? "Stop download" : "Start download");
 }
 
 

@@ -49,15 +49,15 @@ private:
 	std::wstring drop_cliptext_temp, lbq_url_to_select, lbq_erase_url_to_select;
 	std::atomic_int active_info_threads {0}, total_info_threads {0}, loading_cached_items {0};
 	std::atomic_bool save_queue {false}, queue_write_failed {false};
-	bool queue_loaded {false}, queue_write_warning_shown {false}, queue_autostart_pending {false};
+	bool queue_loaded {false}, queue_write_warning_shown {false}, run_active {false};
 	std::wstringstream multiple_url_text;
 	long minw {0}, minh {0}; // min frame size
 	unsigned size_latest_ffmpeg {0}, size_latest_ytdlp {0}, size_latest_deno {0}, number_of_processors {4};
-	bool menu_working {false}, thumbthr_working {false}, use_ffmpeg_location {false},
-		autostart_next_item {true}, lbq_can_drag {false}, no_draw_freeze {true},
+	bool thumbthr_working {false}, use_ffmpeg_location {false},
+		lbq_can_drag {false}, no_draw_freeze {true},
 		pwr_can_shutdown {false}, pwr_shutdown {false}, pwr_hibernate {false}, pwr_sleep {false}, start_suspend_fm {false}, 
 		close_when_finished {false}, bot_showing {false};
-	std::thread thr_updater, thr_versions, thr_ver_ffmpeg, thr_thumb, thr_menu_start_stop, thr_releases_ffmpeg, thr_releases_ytdlp,
+	std::thread thr_updater, thr_versions, thr_ver_ffmpeg, thr_thumb, thr_releases_ffmpeg, thr_releases_ytdlp,
 		thr_queue_remove, thr_ver_deno, thr_releases_deno, thr_updater_deno;
 	CComPtr<ITaskbarList3> i_taskbar;
 	UINT WM_TASKBAR_BUTTON_CREATED {0};
@@ -101,6 +101,8 @@ private:
 			is_scplaylist {false}, cbtime {false}, cbthumb {false}, cbsubs {false}, cbkeyframes {false}, cbmp3 {false}, cbargs {false};
 
 		std::atomic_bool working {false}, graceful_exit {false}, working_info {true}, started {false}, queue_info_ready {false};
+		std::atomic_bool finished {false};
+		bool pending_start {false}, succeeded {false}, released_slot {false};
 		fs::path outpath, outfile, merger_path, download_path, printed_path;
 		nlohmann::json vidinfo, playlist_info;
 		std::vector<bool> playlist_selection;
@@ -231,6 +233,7 @@ private:
 	widgets::Listbox lbq {queue_panel, &g_exiting};
 	widgets::Label l_queue_size {queue_panel, "Queue size: 0 B"};
 	widgets::Button btn_qact {queue_panel, "Queue actions", true}, btn_settings {queue_panel, "Settings", true};
+	widgets::Button btn_start_queue {queue_panel, "Start queue"}, btn_stop_queue {queue_panel, "Stop queue"};
 	std::wstring qurl;
 	widgets::path_label l_url {queue_panel, &qurl};
 	std::unordered_map<std::string, favicon_t> favicons;
@@ -318,7 +321,7 @@ private:
 	}
 
 	void make_columns_menu(nana::menu *m = nullptr);
-	bool process_queue_item(std::wstring url);
+	void start_download(std::wstring url);
 	void make_form();
 	void make_form_bottom();
 	void make_message_handlers();
@@ -338,9 +341,14 @@ private:
 	void show_output();
 	void add_url(std::wstring url, bool refresh = false, bool saveq = true, const size_t cat = 0, bool restoring = false);
 	void taskbar_overall_progress();
-	void on_btn_dl(std::wstring url);
+	enum class download_action { start, stop, retry };
+	download_action selection_action {download_action::start};
+	void on_btn_dl();
+	void request_downloads(bool selected_only, bool retry = false);
+	void stop_downloads(bool selected_only);
+	void update_download_controls();
+	void pump_downloads();
 	void queue_remove_item(std::wstring url, bool save = true);
-	unsigned start_next_urls(std::wstring current_url);
 	bool lbq_has_scrollbar();
 	void adjust_lbq_headers();
 	void write_settings() { events().unload.emit({}, *this); }

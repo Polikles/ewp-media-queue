@@ -405,8 +405,6 @@ void settings_t::to_jpreset(nlohmann::json &j) const
 	else for(auto &path : outpaths)
 		j["outpaths"].push_back(to_utf8(path));
 	j["common_dl_options"] = common_dl_options;
-	j["cb_autostart"] = cb_autostart;
-	j["cb_queue_autostart"] = cb_queue_autostart;
 	j["open_dialog_origin"] = open_dialog_origin;
 	j["playlist_indexing"] = to_utf8(playlist_indexing);
 	j["cb_zeropadding"] = cb_zeropadding;
@@ -467,8 +465,6 @@ void settings_t::from_jpreset(const nlohmann::json &j)
 		for(auto &el : j["outpaths"])
 			outpaths.insert(to_wstring(el.get<std::string>()));
 	common_dl_options = j["common_dl_options"];
-	cb_autostart = j["cb_autostart"];
-	cb_queue_autostart = j["cb_queue_autostart"];
 	open_dialog_origin = j["open_dialog_origin"];
 	playlist_indexing = to_wstring(j["playlist_indexing"].get<std::string>());
 	cb_zeropadding = j["cb_zeropadding"];
@@ -544,8 +540,6 @@ void settings_t::from_preset(const settings_t &p)
 	max_proc_dur = p.max_proc_dur;
 	outpaths = p.outpaths;
 	common_dl_options = p.common_dl_options;
-	cb_autostart = p.cb_autostart;
-	cb_queue_autostart = p.cb_queue_autostart;
 	open_dialog_origin = p.open_dialog_origin;
 	playlist_indexing = p.playlist_indexing;
 	cb_zeropadding = p.cb_zeropadding;
@@ -603,8 +597,6 @@ bool settings_t::equals_preset(const settings_t &p)
 		max_proc_dur == p.max_proc_dur &&
 		outpaths == p.outpaths &&
 		common_dl_options == p.common_dl_options &&
-		cb_autostart == p.cb_autostart &&
-		cb_queue_autostart == p.cb_queue_autostart &&
 		open_dialog_origin == p.open_dialog_origin &&
 		playlist_indexing == p.playlist_indexing &&
 		cb_zeropadding == p.cb_zeropadding &&
@@ -700,8 +692,6 @@ void settings_t::to_json(nlohmann::json &j) const
 	j["cb_lengthyproc"] = cb_lengthyproc;
 	j["max_proc_dur"] = max_proc_dur.count();
 	j["common_dl_options"] = common_dl_options;
-	j["cb_autostart"] = cb_autostart;
-	j["cb_queue_autostart"] = cb_queue_autostart;
 	j["gpopt_hidden"] = gpopt_hidden;
 	j["open_dialog_origin"] = open_dialog_origin;
 	j["playlist_indexing"] = to_utf8(playlist_indexing);
@@ -843,16 +833,11 @@ void settings_t::from_json(const nlohmann::json &j)
 			for(auto &el : j["outpaths"])
 				outpaths.insert(to_wstring(el.get<std::string>()));
 		common_dl_options = j["common_dl_options"];
-		cb_autostart = j["cb_autostart"];
 	}
 	else
 	{
 		output_template = output_template_default;
 		outpaths.insert(outpath);
-	}
-	if(j.contains("cb_queue_autostart")) // v1.6.1
-	{
-		cb_queue_autostart = j["cb_queue_autostart"];
 	}
 	if(j.contains("open_dialog_origin")) // v1.7
 	{

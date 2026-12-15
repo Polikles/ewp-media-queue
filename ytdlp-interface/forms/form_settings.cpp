@@ -19,7 +19,6 @@ void GUI::fm_settings()
 {
 	using widgets::theme;
 	static std::string start_page {"ytdlp"};
-	unsigned initial_maxdl {conf.max_concurrent_downloads};
 
 	themed_form fm {nullptr, *this, {}, appear::decorate<appear::minimize, appear::sizable>{}};
 	fm.center(820, 656);
@@ -163,8 +162,6 @@ void GUI::fm_settings()
 	widgets::cbox cbfps {ytdlp, "Prefer a higher framerate"}, cbtheme_dark {gui, "Dark"}, cbtheme_light {gui, "Light"},
 		cbtheme_system {gui, "System preference"}, cb_lengthyproc {queuing, "Start next item on lengthy processing"},
 		cb_common {queuing, "Each queue item has its own download options"},
-		cb_autostart {queuing, "When stopping a queue item, automatically start the next one"},
-		cb_queue_autostart {queuing, "When the program starts, automatically start processing the queue"},
 		cb_zeropadding {ytdlp, "Pad the indexed filenames with zeroes"}, cb_playlist_folder {ytdlp, "Put playlists in their own folders"},
 		cb_origin_progdir {gui, "Program folder"}, cb_origin_curdir {gui, "Currently selected folder"},
 		cb_mark {sblock, "Mark these categories:"}, cb_remove {sblock, "Remove these categories:"}, cb_proxy {ytdlp, "Use this proxy:"},
@@ -472,9 +469,7 @@ void GUI::fm_settings()
 	queuing.div(R"(vert		
 		<weight=25 <l_maxdl weight=196> <weight=10> <sb_maxdl weight=40> <> <cb_lengthyproc weight=290>> <weight=20>
 		<weight=25 <l_maxinfo weight=453> <weight=10> <sb_maxinfo weight=40>> <weight=20>
-		<weight=25 <cb_autostart weight=508>> <weight=20>
 		<weight=25 <cb_common weight=408>> <weight=20>
-		<weight=25 <cb_queue_autostart>> <weight=20>
 		<weight=25 <cb_save_errors>> <weight=20>
 		<weight=25 <cb_clear_done>> <weight=20>
 		<weight=25 <cb_add_on_focus>> <weight=20>
@@ -489,9 +484,7 @@ void GUI::fm_settings()
 	queuing["l_maxinfo"] << l_maxinfo;
 	queuing["sb_maxinfo"] << sb_maxinfo;
 	queuing["cb_lengthyproc"] << cb_lengthyproc;
-	queuing["cb_autostart"] << cb_autostart;
 	queuing["cb_common"] << cb_common;
-	queuing["cb_queue_autostart"] << cb_queue_autostart;
 	queuing["cb_save_errors"] << cb_save_errors;
 	queuing["cb_clear_done"] << cb_clear_done;
 	queuing["cb_add_on_focus"] << cb_add_on_focus;
@@ -791,9 +784,7 @@ void GUI::fm_settings()
 		com_res.option(conf.pref_res);
 		cbfps.check(conf.pref_fps);
 		cb_lengthyproc.check(conf.cb_lengthyproc);
-		cb_autostart.check(conf.cb_autostart);
 		cb_common.check(!conf.common_dl_options);
-		cb_queue_autostart.check(conf.cb_queue_autostart);
 		cb_zeropadding.check(conf.cb_zeropadding);
 		cb_playlist_folder.check(conf.cb_playlist_folder);
 		cb_premium.check(conf.cb_premium);
@@ -1003,8 +994,6 @@ void GUI::fm_settings()
 		conf.max_concurrent_downloads = sb_maxdl.to_int();
 		conf.max_data_threads = sb_maxinfo.to_int();
 		conf.cb_lengthyproc = cb_lengthyproc.checked();
-		conf.cb_autostart = cb_autostart.checked();
-		conf.cb_queue_autostart = cb_queue_autostart.checked();
 		conf.cb_playlist_folder = cb_playlist_folder.checked();
 		conf.cb_zeropadding = cb_zeropadding.checked();
 		conf.open_dialog_origin = cb_origin_curdir.checked();
@@ -1252,21 +1241,6 @@ void GUI::fm_settings()
 	{
 		start_page = tree.selected_page();
 		update_conf();
-
-		if(conf.max_concurrent_downloads > initial_maxdl && lbq.item_count() > 1)
-		{
-			for(size_t cat(0); cat < lbq.size_categ(); cat++)
-				for(auto item : lbq.at(cat))
-				{
-					auto url {item.value<lbqval_t>().url};
-					if(bottoms.at(url).started)
-					{
-						start_next_urls(url);
-						cat = lbq.size_categ();
-						break;
-					}
-				}
-		}
 
 		updater_working = false;
 		if(thr_updater.joinable())

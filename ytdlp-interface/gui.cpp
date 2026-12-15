@@ -65,6 +65,10 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 	tqueue.interval(std::chrono::milliseconds {350});
 	tqueue.elapse([this]
 	{
+		if(g_exiting || thr_queue_remove.joinable())
+			return;
+		pump_downloads();
+		if(g_exiting) return;
 		if(conf.cb_clear_done && !thr_queue_remove.joinable())
 			for(size_t cat = 0; cat < lbq.size_categ(); ++cat)
 				for(auto item : lbq.at(cat))
@@ -91,20 +95,6 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 			tmsg_parent = *this;
 			tmsg_title = "Queue recovery";
 			tmsg_text = "Some queue changes could not be saved.\n\n" + queue_storage::error_message();
-		}
-		if(queue_autostart_pending && !loading_cached_items)
-		{
-			queue_autostart_pending = false;
-			for(size_t cat {0}; cat < lbq.size_categ(); cat++)
-				for(auto item : lbq.at(cat))
-				{
-					const auto status {item.text(3)};
-					if(status == "queued" || status.starts_with("stopped"))
-					{
-						on_btn_dl(item.value<lbqval_t>());
-						return;
-					}
-				}
 		}
 	});
 	tqueue.start();
@@ -224,7 +214,7 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 }
 
 
-bool GUI::process_queue_item(std::wstring url)
+void GUI::start_download(std::wstring url)
 {
 	using widgets::theme;
 	auto &bottom {bottoms.at(url)};
@@ -235,8 +225,10 @@ bool GUI::process_queue_item(std::wstring url)
 
 	if(!bottom.started)
 	{
-		if(qurl == url)
-			btndl.caption("Stop download");
+		bottom.finished = false;
+		bottom.succeeded = false;
+		bottom.released_slot = false;
+		working = true;
 		bottom.started = true;
 		bottom.idx_error = 0;
 		taskbar_overall_progress();
@@ -260,7 +252,7 @@ bool GUI::process_queue_item(std::wstring url)
 				tbpipe.show(url);
 		}
 		else tbpipe.clear(url);
-		if(bottom.cbargs)
+		if(bottom.cbargs && qurl == url)
 		{
 			bool check {true};
 			const auto size {com_args.the_number_of_options()};
@@ -680,7 +672,6 @@ bool GUI::process_queue_item(std::wstring url)
 		bottom.dl_thread = std::thread([&, tempfile, display_cmd, cmd, url, expected_files, collection]
 		{
 			queue_access::worker access;
-			working = true;
 			auto ca {tbpipe.colored_area_access()};
 			bool ca_change {false};
 			if(outbox.current() == url)
@@ -699,12 +690,7 @@ bool GUI::process_queue_item(std::wstring url)
 				if(ca_change)
 					p->fgcolor = theme::is_dark() ? nana::color {"#f99"} : nana::color {"#832"};
 				SendMessage(hwnd, WM_REFRESH, reinterpret_cast<WPARAM>(tbpipe.handle()), 0);
-				if(qurl == url)
-					btndl.caption("Start download");
-				bottom.started = false;
-				working = false;
-				if(bottom.dl_thread.joinable())
-					bottom.dl_thread.detach();
+				bottom.finished = true;
 				return;
 			}
 			if(ca_change)
@@ -933,11 +919,8 @@ bool GUI::process_queue_item(std::wstring url)
 
 			if(working && bottoms.index(url) > 0)
 			{
-				if(bottom.timer_proc.started())
-					bottom.timer_proc.stop();
 				if(!verified)
 				{
-					lbq.set_line_text(url, {"", "", "error", "", "", "", "", ""});
 					auto progtext {prog.nana::progress::caption()};
 					auto pos1 {progtext.find('[')};
 					if(pos1 != -1)
@@ -955,13 +938,6 @@ bool GUI::process_queue_item(std::wstring url)
 						}
 					}
 				}
-				else lbq.set_line_text(url, {"", "", "done", " ", "", "", "", ""});
-				save_queue = true;
-
-				taskbar_overall_progress();
-				if(i_taskbar && lbq.item_count() == 1)
-					i_taskbar->SetProgressState(hwnd, TBPF_NOPROGRESS);
-				btndl.enabled(true);
 				tbpipe.append(url, "\n[GUI] " + conf.ytdlp_path.filename().string() + " process has exited\n");
 				if(tbpipe.current() == url)
 				{
@@ -971,70 +947,10 @@ bool GUI::process_queue_item(std::wstring url)
 					p->fgcolor = theme::is_dark() ? theme::path_link_fg : nana::color {"#569"};
 					SendMessage(hwnd, WM_REFRESH, reinterpret_cast<WPARAM>(tbpipe.handle()), 0);
 				}
-				if(qurl == url)
-					btndl.caption("Start download");
-				bottom.started = false;
-				if(!start_next_urls(url)) // if no more urls are startable
-				{
-					if(pwr_shutdown || pwr_hibernate || pwr_sleep)
-					{
-						auto items_currently_downloading {0};
-						for(const auto &bottom : bottoms)
-							if(bottom.second->started)
-								items_currently_downloading++;
-						if(!items_currently_downloading)
-							start_suspend_fm = true;
-					}
-				}
-				if(working && bottom.dl_thread.joinable())
-					bottom.dl_thread.detach();
-				if(close_when_finished)
-					close();
 			}
+			bottom.succeeded = verified;
+			bottom.finished = true;
 		});
-		return true; // started
-	}
-	else
-	{
-		btndl.enabled(false);
-		if(bottom.timer_proc.started())
-			bottom.timer_proc.stop();
-		if(bottom.dl_thread.joinable())
-		{
-			working = false;
-			bottom.dl_thread.join();
-		}
-		bottom.received_procmsg = false;
-		const auto fname {conf.ytdlp_path.filename().string()};
-		if(graceful_exit)
-			tbpipe.append(url, "\n[GUI] " + fname + " process was ended gracefully via Ctrl+C signal\n");
-		else tbpipe.append(url, "\n[GUI] " + fname + " process was ended forcefully via WM_CLOSE message\n");
-		auto item {lbq.item_from_value(url)};
-		auto text {item.text(3)};
-		auto pos {text.find(']')};
-		if(pos != -1)
-			lbq.set_line_text(url, {"", "", "stopped (" + text.substr(1, pos - 1) + ")", "", "", "", "", ""});
-		else if(text.find('%') != -1)
-			lbq.set_line_text(url, {"", "", "stopped (" + text + ")", "", "", "", "", ""});
-		else lbq.set_line_text(url, {"", "", "stopped", "", "", "", "", ""});
-		if(tbpipe.current() == url)
-		{
-			auto ca {tbpipe.colored_area_access()};
-			auto p {ca->get(tbpipe.text_line_count() - 2)};
-			p->count = 1;
-			if(graceful_exit)
-				p->fgcolor = theme::is_dark() ? theme::path_link_fg : nana::color {"#569"};
-			else p->fgcolor = theme::is_dark() ? nana::color {"#f99"} : nana::color {"#832"};
-		}
-		nana::API::refresh_window(tbpipe);
-		btndl.enabled(true);
-		if(qurl == url)
-			btndl.caption("Start download");
-		bottom.started = false;
-		if(conf.cb_autostart)
-			start_next_urls(url);
-		else if(i_taskbar) i_taskbar->SetProgressState(hwnd, TBPF_NOPROGRESS);
-		return false; // stopped
 	}
 }
 
@@ -1048,7 +964,12 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 	if(item == lbq.empty_item || refresh)
 	{
 		if(refresh)
-			lbq.set_line_text(url, {"...", "...", "", "...", "...", "...", "...", ""});
+		{
+			if(!bottoms.contains(url) || bottoms.at(url).started || bottoms.at(url).info_thread.joinable())
+				return;
+			bottoms.at(url).pending_start = false;
+			lbq.set_line_text(url, {"...", "...", "queued", "...", "...", "...", "...", "---"});
+		}
 		else SendMessage(hwnd, WM_LBQ_NEWITEM, cat, reinterpret_cast<LPARAM>(&url));
 
 		auto &bottom {bottoms.add(url)};
@@ -1061,7 +982,6 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 			if(lbq.selected().empty())
 			{
 				SendMessage(hwnd, WM_LBQ_SELECT, reinterpret_cast<LPARAM>(&url), true);
-				btndl.enable(true);
 			}
 		}
 		else
@@ -1116,7 +1036,8 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 				try
 				{
 					const auto j = queue_store().read_data(to_utf8(url));
-					if(!j.contains("vidinfo") && !j.contains("playlist_info"))
+					const bool has_media = j.contains("vidinfo") || j.contains("playlist_info");
+					if(!has_media && !(j.contains("columns") && j.at("columns").value("status", "") == "error"))
 						throw std::invalid_argument {"Missing cached media information"};
 					bottom.from_json(j);
 					if(j.contains("columns"))
@@ -1147,7 +1068,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 						auto fsize {columns.value("fsize", std::string {"---"})};
 						lbq.set_line_text(url, {website, media_title, status, eta, format, format_note, ext, fsize}, false);
 					}
-					bottom.queue_info_ready = true;
+					bottom.queue_info_ready = has_media;
 					if(qurl == url)
 						bottoms.show(url);
 					restored = true;
@@ -1350,6 +1271,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 								if(pos != -1)
 								{
 									auto strtime {media_info.substr(pos + 30, media_info.rfind('.') - pos - 30)};
+									bottom.queue_info_ready = true;
 									lbq.set_line_text(url, {"youtube.com", "[live event scheduled to begin in " + strtime + ']', "---", "---", "---", "---", "---"});
 									bottom.vidinfo.clear();
 									save_queue = true;
@@ -1468,6 +1390,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 							}
 							else
 							{
+								bottom.queue_info_ready = true;
 								lbq.set_line_text(url, {bottom.is_bcchan ? "bandcamp.com" : "youtube.com", tab + media_title, "", "---", "---", "---", "---", "---"});
 								bottom.vidinfo.clear();
 								if(vidsel_item.m && lbq.item_from_value(url).selected())
@@ -1698,7 +1621,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 						}
 						else
 						{
-							lbq.set_line_text(url, {" ", "yt-dlp failed to get info (see output)", " ", " ", " ", " ", " ", " "});
+							lbq.set_line_text(url, {" ", "yt-dlp failed to get info (see output)", "error", " ", " ", " ", " ", " "});
 
 							auto cmdline {bottom.playlist_vid_cmdinfo.empty() ? to_utf8(bottom.cmdinfo) : to_utf8(bottom.playlist_vid_cmdinfo)};
 							outbox.caption("[GUI] got error executing command line: " + cmdline + "\n\n" + media_info + "\n", url);
@@ -1777,6 +1700,13 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 						vidsel_item.m = nullptr;
 					}
 				}
+			}
+			if(!g_exiting && bottom.working_info && !bottom.queue_info_ready)
+			{
+				lbq.set_line_text(url, {"", "", "error", "---", "", "", "", "---"}, false);
+				auto item {lbq.item_from_value(url)};
+				if(item != lbq.empty_item)
+					queue_save_item(bottom, {item.text(1), item.text(2), "error", "---", "", "", "", "---"}, true);
 			}
 			if(--active_info_threads == 0)
 			{
@@ -2281,69 +2211,193 @@ void GUI::taskbar_overall_progress()
 }
 
 
-void GUI::on_btn_dl(std::wstring url)
+void GUI::request_downloads(bool selected_only, bool retry)
 {
-	use_ffmpeg_location = !ffmpeg_location_in_conf_file();
-	if(process_queue_item(url)) // if the current url was started (as opposed to stopped)
-		start_next_urls(url);    // also start the next ones if any are startable	
+	if(g_exiting || loading_cached_items || thr_queue_remove.joinable() || updater_working || updater_working_deno)
+		return;
+
+	for(size_t cat {0}; cat < lbq.size_categ(); ++cat)
+		for(auto item : lbq.at(cat))
+		{
+			if((selected_only && !item.selected()) || item.checked())
+				continue;
+			auto &job {bottoms.at(item.value<lbqval_t>().url)};
+			if(job.started || job.pending_start)
+				continue;
+			const auto status {item.text(3)};
+			if(retry && status == "error" && !job.queue_info_ready)
+			{
+				if(!job.info_thread.joinable())
+					add_url(job.url, true);
+				continue;
+			}
+			if(!job.queue_info_ready)
+				continue;
+			if(retry ? status == "error" : status == "queued" || status.starts_with("stopped"))
+				job.pending_start = true;
+		}
+	pump_downloads();
 }
 
 
-unsigned GUI::start_next_urls(std::wstring current_url)
+void GUI::stop_downloads(bool selected_only)
 {
-	using namespace nana;
-	using index_pair = drawerbase::listbox::index_pair;
-	unsigned urls_started {0};
-
-	if(autostart_next_item)
-	{
-		auto items_currently_downloading {0};
-
-		for(const auto &bottom : bottoms)
-			if(bottom.second->started)
-				++items_currently_downloading;
-
-		if(items_currently_downloading < conf.max_concurrent_downloads && lbq.item_count())
+	if(thr_queue_remove.joinable())
+		return;
+	for(size_t cat {0}; cat < lbq.size_categ(); ++cat)
+		for(auto item : lbq.at(cat))
 		{
-			std::vector<drawerbase::listbox::index_pair> preceding_startables;
-			auto current_item {lbq.item_from_value(current_url)};
-			auto current_pos {current_item != lbq.empty_item ? current_item.to_display() : index_pair{}};
-			for(size_t cat {0}; cat < lbq.size_categ() && items_currently_downloading < conf.max_concurrent_downloads; cat++)
+			if(selected_only && !item.selected())
+				continue;
+			auto &job {bottoms.at(item.value<lbqval_t>().url)};
+			job.pending_start = false;
+			if(job.started && !job.finished)
 			{
-				for(auto &item : lbq.at(cat))
-				{
-					if(item == current_item)
-						continue;
-					auto status_text {item.text(3)};
-					if(status_text == "queued")
-					{
-						auto pos {item.pos()};
-						if(pos.cat <= current_pos.cat && pos.item < current_pos.item)
-						{
-							if(preceding_startables.size() < 10)
-								preceding_startables.push_back(pos);
-						}
-						else if(pos.cat == current_pos.cat && pos.item > current_pos.item || pos.cat > current_pos.cat)
-						{
-							process_queue_item(item.value<lbqval_t>());
-							urls_started++;
-							if(++items_currently_downloading >= conf.max_concurrent_downloads)
-								break;
-						}
-					}
-				}
+				job.working = false;
+				item.text(3, "stopping");
 			}
-			if(items_currently_downloading < conf.max_concurrent_downloads)
-				for(auto &pos : preceding_startables)
-				{
-					process_queue_item(lbq.at(pos).value<lbqval_t>());
-					urls_started++;
-					if(++items_currently_downloading >= conf.max_concurrent_downloads)
-						break;
-				}
 		}
+	// Cancelling a run must not trigger the configured completion action.
+	run_active = false;
+	update_download_controls();
+}
+
+
+void GUI::update_download_controls()
+{
+	if(g_exiting || thr_queue_remove.joinable())
+		return;
+	bool selected_active {false}, selected_ready {false}, selected_failed {false};
+	bool active {false}, ready {false};
+	const bool multiple {lbq.selected().size() > 1};
+	for(size_t cat {0}; cat < lbq.size_categ(); ++cat)
+		for(auto item : lbq.at(cat))
+		{
+			const auto &url {item.value<lbqval_t>().url};
+			if(!bottoms.contains(url))
+				continue;
+			const auto &job {bottoms.at(url)};
+			const auto status {item.text(3)};
+			const bool busy {job.started || job.pending_start};
+			const bool eligible {!busy && job.queue_info_ready && !item.checked() &&
+				(status == "queued" || status.starts_with("stopped"))};
+			active |= busy;
+			ready |= eligible;
+			if(item.selected())
+			{
+				selected_active |= busy;
+				selected_ready |= eligible;
+				selected_failed |= !busy && status == "error";
+			}
+		}
+	const bool can_start {!loading_cached_items && !updater_working && !updater_working_deno};
+	btn_start_queue.enable(ready && can_start);
+	btn_stop_queue.enable(active);
+	btndl.enable(selected_active || (can_start && (selected_ready || selected_failed)));
+	selection_action = selected_active ? download_action::stop :
+		(selected_failed && !selected_ready ? download_action::retry : download_action::start);
+	std::string action {"Start"};
+	if(selection_action == download_action::stop)
+		action = "Stop";
+	else if(selection_action == download_action::retry)
+		action = "Retry";
+	action += multiple ? " selected" : " download";
+	if(btndl.caption() != action)
+		btndl.caption(action);
+}
+
+
+void GUI::on_btn_dl()
+{
+	update_download_controls();
+	if(!btndl.enabled())
+		return;
+	if(selection_action == download_action::stop)
+		stop_downloads(true);
+	else
+		request_downloads(true, selection_action == download_action::retry);
+}
+
+
+// Only the UI thread schedules downloads. Each Start action marks the current
+// eligible rows, so changing the selection or adding URLs cannot extend a run.
+void GUI::pump_downloads()
+{
+	if(g_exiting || thr_queue_remove.joinable())
+		return;
+
+	unsigned occupied {0};
+	bool active {false};
+	for(auto &[url, ptr] : bottoms)
+	{
+		auto &job {*ptr};
+		if(!job.started)
+			continue;
+		if(job.finished)
+		{
+			job.dl_thread.join();
+			if(job.timer_proc.started())
+				job.timer_proc.stop();
+			job.started = false;
+			job.received_procmsg = false;
+			auto item {lbq.item_from_value(url)};
+			if(item != lbq.empty_item)
+			{
+				if(job.succeeded)
+					item.text(3, "done");
+				else if(job.working)
+					item.text(3, "error");
+				else
+				{
+					item.text(3, "stopped");
+					item.text(4, "---");
+					outbox.append(url, "\n[GUI] Download stopped.\n");
+				}
+				if(item.text(3) != "done")
+					queue_save_item(job, {item.text(1), item.text(2), item.text(3), item.text(4),
+						item.text(5), item.text(6), item.text(7), item.text(8)}, true);
+			}
+			save_queue = true;
+			taskbar_overall_progress();
+			continue;
+		}
+		active = true;
+		if(!job.released_slot)
+			++occupied;
 	}
-	return urls_started;
+
+	for(size_t cat {0}; cat < lbq.size_categ(); ++cat)
+		for(auto item : lbq.at(cat))
+		{
+			auto &job {bottoms.at(item.value<lbqval_t>().url)};
+			if(!job.pending_start)
+				continue;
+			if(item.checked() || !job.queue_info_ready || item.text(3) == "done")
+			{
+				job.pending_start = false;
+				continue;
+			}
+			if(occupied >= std::max(1u, conf.max_concurrent_downloads) || updater_working || updater_working_deno)
+			{
+				active = true;
+				continue;
+			}
+			job.pending_start = false;
+			use_ffmpeg_location = !ffmpeg_location_in_conf_file();
+			start_download(job.url);
+			run_active = active = true;
+			++occupied;
+		}
+
+	update_download_controls();
+	if(run_active && !active)
+	{
+		run_active = false;
+		if(pwr_shutdown || pwr_hibernate || pwr_sleep)
+			start_suspend_fm = true;
+		else if(close_when_finished)
+			close();
+	}
 }
 
 
