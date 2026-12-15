@@ -386,7 +386,7 @@ void settings_t::to_jpreset(nlohmann::json &j) const
 	j["cbthumb"] = cbthumb;
 	j["cbtime"] = cbtime;
 	j["cbkeyframes"] = cbkeyframes;
-	j["cbmp3"] = cbmp3;
+	j["output_mode"] = mode;
 	j["pref_res"] = pref_res;
 	j["pref_video"] = pref_video;
 	j["pref_audio"] = pref_audio;
@@ -449,7 +449,7 @@ void settings_t::from_jpreset(const nlohmann::json &j)
 	cbthumb = j["cbthumb"];
 	cbtime = j["cbtime"];
 	cbkeyframes = j["cbkeyframes"];
-	cbmp3 = j["cbmp3"];
+	mode = j.value("output_mode", j.value("cbmp3", false) ? output_mode::mp3 : output_mode::video);
 	pref_res = j["pref_res"];
 	pref_video = j["pref_video"];
 	pref_audio = j["pref_audio"];
@@ -527,7 +527,7 @@ void settings_t::from_preset(const settings_t &p)
 	cbthumb = p.cbthumb;
 	cbtime = p.cbtime;
 	cbkeyframes = p.cbkeyframes;
-	cbmp3 = p.cbmp3;
+	mode = p.mode;
 	pref_res = p.pref_res;
 	pref_video = p.pref_video;
 	pref_audio = p.pref_audio;
@@ -584,7 +584,7 @@ bool settings_t::equals_preset(const settings_t &p)
 		cbthumb == p.cbthumb &&
 		cbtime == p.cbtime &&
 		cbkeyframes == p.cbkeyframes &&
-		cbmp3 == p.cbmp3 &&
+		mode == p.mode &&
 		pref_res == p.pref_res &&
 		pref_video == p.pref_video &&
 		pref_audio == p.pref_audio &&
@@ -677,7 +677,7 @@ void settings_t::to_json(nlohmann::json &j) const
 	j["cbthumb"] = cbthumb;
 	j["cbtime"] = cbtime;
 	j["cbkeyframes"] = cbkeyframes;
-	j["cbmp3"] = cbmp3;
+	j["output_mode"] = mode;
 	j["pref_res"] = pref_res;
 	j["pref_video"] = pref_video;
 	j["pref_audio"] = pref_audio;
@@ -779,7 +779,7 @@ void settings_t::from_json(const nlohmann::json &j)
 		cbthumb = j["cbthumb"];
 		cbtime = j["cbtime"];
 		cbkeyframes = j["cbkeyframes"];
-		cbmp3 = j["cbmp3"];
+		mode = j.value("output_mode", j.value("cbmp3", false) ? output_mode::mp3 : output_mode::video);
 	}
 	if(j.contains("pref_res")) // v1.2
 	{

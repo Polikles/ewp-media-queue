@@ -18,7 +18,38 @@ void GUI::update_queue_size()
 			const auto &url {item.value<lbqval_t>().url};
 			if(!bottoms.contains(url))
 				continue;
-			const auto size {bottoms.at(url).estimated_media_bytes()};
+			const auto &job = bottoms.at(url);
+			if(job.queue_info_ready && !job.use_strfmt && !job.using_custom_fmt() && !job.vidinfo.empty())
+			{
+				auto field = [&](const char *key)
+				{
+					const auto it = job.vidinfo.find(key);
+					return it != job.vidinfo.end() && it->is_string() ? it->get<std::string>() : std::string {"---"};
+				};
+				auto format = field("format_id"), note = field("format_note"), ext = field("ext");
+				if(job.mode == output_mode::subtitles)
+				{
+					format = "Subtitles";
+					note = job.sub_langs.empty() ? "Default" : job.sub_langs;
+					ext = job.sub_format.empty() ? "Auto" : job.sub_format;
+				}
+				else if(job.audio_only())
+				{
+					format = "Audio";
+					note = "Best audio";
+					ext = job.mode == output_mode::wav ? "wav" : job.mode == output_mode::mp3 ? "mp3" : "Auto";
+				}
+				else if(job.max_height)
+				{
+					format = "Video";
+					note = "Max " + std::to_string(job.max_height) + "p";
+					ext = "Auto";
+				}
+				if(item.text(5) != format) item.text(5, format);
+				if(item.text(6) != note) item.text(6, note);
+				if(item.text(7) != ext) item.text(7, ext);
+			}
+			const auto size {job.estimated_media_bytes()};
 			const auto label {size ? '~' + util::int_to_filesize(*size, false) : "---"};
 			if(item.text(8) != label)
 				item.text(8, label);
@@ -543,21 +574,7 @@ std::wstring GUI::queue_pop_menu(int x, int y)
 					{
 						fm_formats();
 					});
-					int subcount {0}, selcount {0};
-					try
-					{
-						const auto &jsubs {bottom.vidinfo.at("subtitles")};
-						for(auto it {jsubs.begin()}; it != jsubs.end(); it++)
-							if(it.key() != "live_chat" && it->is_array() && it->size() && it->front().contains("name"))
-								subcount++;
-					}
-					catch(...) {};
-					if(subcount && !bottom.sub_langs.empty())
-						selcount = std::ranges::count(bottom.sub_langs, ',') + 1;
-					m.append("Select subtitles (" + std::to_string(selcount) + '/' + std::to_string(subcount) + ')', [this](menu::item_proxy)
-					{
-						fm_subs();
-					});
+					m.append("Select subtitles", [this](menu::item_proxy) { fm_subs(); });
 				}
 
 				auto jitem = m.append("View JSON data", [this](menu::item_proxy)

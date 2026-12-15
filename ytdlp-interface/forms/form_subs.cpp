@@ -1,4 +1,5 @@
 #include "../gui.hpp"
+#include <set>
 
 
 void GUI::fm_subs()
@@ -29,7 +30,7 @@ void GUI::fm_subs()
 	::widgets::Combox com_subs {fm};
 	::widgets::Title l_message {fm, "No subtitles available!"};
 	::widgets::Label l_sub_format {fm, "Subtitle format:"};
-	::widgets::Text l_info {fm}, l_help {fm, "Selection applies when using <bold>--embed-subs</> or <bold>--write-subs</>"};
+	::widgets::Text l_info {fm}, l_help {fm, "Tracks from the current item. Apply to selected rows."};
 	::widgets::cbox cb_sub_selection {fm, "Make this selection the default for all downloads"};
 	::widgets::Button btn_ok {fm, "OK"}, btn_cancel {fm, "Cancel"}, btn_clear {fm};
 	nana::picture pic_help {fm};
@@ -61,7 +62,7 @@ void GUI::fm_subs()
 	lb_lang.column_resizable(false);
 	lb_lang.show_header(false);
 
-	btn_ok.tooltip("Use this selection when <bold>--embed-subs</> or <bold>--write-subs</> are used.");
+	btn_ok.tooltip("Apply language and format choices to the selected items.");
 	btn_clear.tooltip("Stop using this for all downloads by default");
 	btn_clear.events().click([&]
 	{
@@ -130,53 +131,36 @@ void GUI::fm_subs()
 			lang_codes.push_back(lang_code);
 	}
 
-	if(!vidinfo.empty() && vidinfo.contains("subtitles") && vidinfo.at("subtitles").is_object())
+	com_subs.push_back("Auto");
+	com_subs.push_back("vtt");
+	com_subs.push_back("srt");
+	com_subs.option(bottom.sub_format == "srt" ? 2 : bottom.sub_format == "vtt" ? 1 : 0);
+
+	// yt-dlp gives authored tracks priority when an automatic track has the same language.
+	std::set<std::string> seen;
+	lb_lang.auto_draw(false);
+	for(const auto &key : {"subtitles", "automatic_captions"})
 	{
-		const auto &jsubs {vidinfo.at("subtitles")};
-		if(!jsubs.empty() && jsubs.begin().key() != "live_chat")
+		auto found = vidinfo.find(key);
+		if(found == vidinfo.end() || !found->is_object())
+			continue;
+		for(auto it = found->begin(); it != found->end(); ++it)
 		{
-			lb_lang.auto_draw(false);
-			for(auto it {jsubs.begin()}; it != jsubs.end(); it++)
-			{
-				if(it.key() != "live_chat" && it->is_array() && it->size() && it->front().contains("name"))
-				{
-					lb_lang.at(0).push_back(" " + it->front()["name"].get<std::string>());
-					lb_lang.at(0).back().value(it.key());
-					if(!lang_codes.empty())
-					{
-						auto it_find {std::find(lang_codes.begin(), lang_codes.end(), it.key())};
-						if(it_find != lang_codes.end())
-							lb_lang.at(0).back().check(true);
-					}
-					if(com_subs.the_number_of_options() == 0)
-					{
-						com_subs["<any>"].text("<any>");
-						com_subs.option(0);
-					}
-					if(it == jsubs.begin())
-					{
-						for(auto &el : *it)
-						{
-							if(el.contains("ext"))
-							{
-								auto strfmt {' ' + el["ext"].get<std::string>()};
-								com_subs[strfmt].text(strfmt);
-							}
-						}
-					}
-				}
-			}
-			lb_lang.sort_col(0);
-			lb_lang.auto_draw(true);
+			if(it.key() == "live_chat" || !it->is_array() || it->empty() || !seen.insert(it.key()).second)
+				continue;
+			const auto &track = it->front();
+			std::string name = it.key();
+			if(track.contains("name") && track["name"].is_string())
+				name = track["name"].get<std::string>() + " (" + it.key() + ')';
+			if(std::string_view(key) == "automatic_captions")
+				name += " [auto]";
+			lb_lang.at(0).push_back(" " + name);
+			lb_lang.at(0).back().value(it.key());
+			if(std::find(lang_codes.begin(), lang_codes.end(), it.key()) != lang_codes.end())
+				lb_lang.at(0).back().check(true);
 		}
 	}
-
-	try
-	{
-		if(!bottom.sub_format.empty())
-			com_subs[bottom.sub_format].select();
-	}
-	catch(...) {}
+	lb_lang.auto_draw(true);
 
 	if(lb_lang.item_count())
 	{
@@ -216,27 +200,22 @@ void GUI::fm_subs()
 	btn_ok.events().click([&]
 	{
 		conf.cb_sub_selection = cb_sub_selection.checked();
-		if(conf.cb_sub_selection)
-			conf.sub_langs.clear();
-
-		auto &bottom {bottoms.current()};
-		if(com_subs.caption() == "<any>")
-			bottom.sub_format.clear();
-		else bottom.sub_format = com_subs.caption();
-		bottom.sub_langs.clear();
+		const std::string format = com_subs.option() ? com_subs.caption() : "";
+		std::string langs;
 		for(auto &ip : lb_lang.at(0))
 		{
 			if(ip.checked())
 			{
-				if(!bottom.sub_langs.empty())
-					bottom.sub_langs += L',';
-				bottom.sub_langs += ip.value<std::string>();
+				if(!langs.empty()) langs += ',';
+				langs += ip.value<std::string>();
 			}
 		}
+		set_media_option(&gui_bottom::sub_format, format);
+		set_media_option(&gui_bottom::sub_langs, langs);
 		if(conf.cb_sub_selection)
 		{
-			conf.sub_format = bottom.sub_format;
-			conf.sub_langs = bottom.sub_langs;
+			conf.sub_format = format;
+			conf.sub_langs = langs;
 		}
 		fm.close();
 	});

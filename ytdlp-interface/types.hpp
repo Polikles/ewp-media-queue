@@ -100,8 +100,16 @@ struct theme_t
 };
 
 
+enum class output_mode { video, original_audio, wav, mp3, subtitles };
+NLOHMANN_JSON_SERIALIZE_ENUM(output_mode, {
+	{output_mode::video, "video"}, {output_mode::original_audio, "original_audio"},
+	{output_mode::wav, "wav"}, {output_mode::mp3, "mp3"}, {output_mode::subtitles, "subtitles"}
+})
+
+
 struct settings_t
 {
+	output_mode mode {output_mode::video};
 	std::filesystem::path ytdlp_path, ffmpeg_path, outpath, cookies_path;
 	std::wstring output_template_default {L"%(title)s.%(ext)s"}, playlist_indexing_default {L"%(playlist_index)d - "},
 		output_template_default_bandcamp {L"%(artist)s - %(album)s - %(track_number)02d - %(track)s.%(ext)s"};
@@ -117,7 +125,7 @@ struct settings_t
 		max_concurrent_downloads {1}, output_buffer_size {30000}, pref_vcodec {0}, pref_acodec {0}, com_chap {0}, com_cookies {0},
 		max_data_threads {4};
 	std::chrono::milliseconds max_proc_dur {3000};
-	bool cbsubs {false}, cbthumb {false}, cbtime {true}, cbkeyframes {false}, cbmp3 {false},
+	bool cbsubs {false}, cbthumb {false}, cbtime {true}, cbkeyframes {false},
 		cbargs {false}, kwhilite {true}, pref_fps {false}, cb_lengthyproc {true}, common_dl_options {false},
 		gpopt_hidden {false}, open_dialog_origin {true}, cb_zeropadding {true}, cb_playlist_folder {true},
 		zoomed {false}, col_eta {false}, col_format {false}, col_format_note {true}, col_ext {true}, col_fsize {true},

@@ -26,7 +26,7 @@ namespace
 std::optional<std::uint64_t> GUI::gui_bottom::estimated_media_bytes() const
 {
 	if(!queue_info_ready || is_playlist() || is_ytchan || is_bcchan || !playlist_info.empty() ||
-		(cbargs && !argset.empty()) || cbmp3 || !sections.empty() ||
+		(cbargs && !argset.empty()) || mode == output_mode::mp3 || mode == output_mode::subtitles || !sections.empty() ||
 		com_chap == 2 || (conf.cb_sblock_remove && !conf.sblock_remove.empty()))
 		return std::nullopt;
 
@@ -40,6 +40,50 @@ std::optional<std::uint64_t> GUI::gui_bottom::estimated_media_bytes() const
 		return true;
 	};
 
+	if(audio_only() || max_height)
+	{
+		const auto formats {vidinfo.find("formats")};
+		if(formats == vidinfo.end() || !formats->is_array())
+			return std::nullopt;
+
+		// yt-dlp returns formats in ascending preference order. Mirror ba/b and the capped video selector.
+		const nlohmann::json *audio {}, *video {}, *combined {};
+		for(auto it = formats->rbegin(); it != formats->rend(); ++it)
+		{
+			const bool has_audio = it->contains("acodec") && (*it)["acodec"].is_string() && (*it)["acodec"] != "none";
+			const bool has_video = it->contains("vcodec") && (*it)["vcodec"].is_string() && (*it)["vcodec"] != "none";
+			if(has_audio && !has_video && !audio)
+				audio = &*it;
+			if(has_video && (audio_only() || (it->contains("height") && (*it)["height"].is_number() && (*it)["height"] <= max_height)))
+			{
+				if(!video) video = &*it;
+				if(has_audio && !combined) combined = &*it;
+			}
+		}
+		if(audio_only())
+		{
+			if(!audio) audio = combined;
+			if(mode == output_mode::original_audio)
+				return audio && audio != combined ? media_bytes(*audio) : std::nullopt;
+			if(!vidinfo.contains("duration") || !vidinfo["duration"].is_number())
+				return std::nullopt;
+			// Estimate 16-bit PCM, using a 48 kHz stereo fallback when the source omits audio metadata.
+			auto field = [&](const char *key, double fallback)
+			{
+				return audio && audio->contains(key) && (*audio)[key].is_number() && (*audio)[key] > 0
+					? (*audio)[key].get<double>() : fallback;
+			};
+			const double bytes = vidinfo["duration"].get<double>() * field("asr", 48000) * field("audio_channels", 2) * 2;
+			if(bytes > 0 && bytes < static_cast<double>((std::numeric_limits<std::uint64_t>::max)()))
+				return static_cast<std::uint64_t>(bytes) + 44;
+			return std::nullopt;
+		}
+		if(!audio || video == combined)
+			return combined ? media_bytes(*combined) : std::nullopt;
+		if(!video || !add_format_size(*video) || !add_format_size(*audio))
+			return std::nullopt;
+	}
+	else
 	if(!use_strfmt)
 	{
 		const auto requested {vidinfo.find("requested_formats")};
@@ -182,9 +226,9 @@ fs::path GUI::gui_bottom::file_path()
 				}
 				else file.clear();
 			}
-			else if(cbmp3)
+			else if(mode == output_mode::mp3 || mode == output_mode::wav)
 			{
-				file.replace_extension("mp3");
+				file.replace_extension(mode == output_mode::mp3 ? "mp3" : "wav");
 				if(!fs::exists(file))
 					file.clear();
 			}
@@ -251,7 +295,9 @@ GUI::gui_bottom::gui_bottom(GUI &gui)
 		cbthumb = prevbot->cbthumb;
 		cbtime = prevbot->cbtime;
 		cbkeyframes = prevbot->cbkeyframes;
-		cbmp3 = prevbot->cbmp3;
+		mode = prevbot->mode;
+		max_height = prevbot->max_height;
+		save_subs = prevbot->save_subs;
 		cbargs = prevbot->cbargs;
 		argset = prevbot->argset;
 	}
@@ -262,7 +308,7 @@ GUI::gui_bottom::gui_bottom(GUI &gui)
 		cbthumb = conf.cbthumb;
 		cbtime = conf.cbtime;
 		cbkeyframes = conf.cbkeyframes;
-		cbmp3 = conf.cbmp3;
+		mode = conf.mode;
 		cbargs = conf.cbargs;
 		argset = conf.argset;
 	}
@@ -438,7 +484,9 @@ void GUI::gui_bottom::from_json(const nlohmann::json &j)
 		com_chap = j.at("com_chap");
 		cbkeyframes = j.at("cbkeyframes");
 		cbthumb = j.at("cbthumb");
-		cbmp3 = j.at("cbmp3");
+		mode = j.value("output_mode", j.value("cbmp3", false) ? output_mode::mp3 : output_mode::video);
+		max_height = j.value("max_height", 0u);
+		save_subs = j.value("save_subs", false);
 		cbargs = j.at("cbargs");
 		argset = j.at("com_args").get<std::string>();
 		progtext = j.at("progtext").get<std::string>();
@@ -503,7 +551,9 @@ void GUI::gui_bottom::to_json(nlohmann::json &j, bool include_output)
 	j["com_chap"] = com_chap;
 	j["cbkeyframes"] = cbkeyframes;
 	j["cbthumb"] = cbthumb;
-	j["cbmp3"] = cbmp3;
+	j["output_mode"] = mode;
+	j["max_height"] = max_height;
+	j["save_subs"] = save_subs;
 	j["cbargs"] = cbargs;
 	j["com_args"] = argset;
 	j["progtext"] = include_output ? progtext : std::string{};

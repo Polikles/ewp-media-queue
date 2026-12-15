@@ -103,7 +103,11 @@ void GUI::gui_bottoms::show(std::wstring key)
 	gui->com_chap.option(bot.com_chap);
 	gui->cbkeyframes.check(bot.cbkeyframes);
 	gui->cbthumb.check(bot.cbthumb);
-	gui->cbmp3.check(bot.cbmp3);
+	gui->com_mode.option(static_cast<size_t>(bot.mode));
+	const auto height = std::find(heights.begin(), heights.end(), bot.max_height);
+	gui->com_height.option(height == heights.end() ? 0 : height - heights.begin());
+	gui->cb_save_subs.check(bot.save_subs);
+	gui->update_media_controls();
 	gui->cbargs.check(bot.cbargs);
 	gui->com_args.caption(bot.argset);
 	gui->bot_showing = false;
@@ -165,7 +169,11 @@ void GUI::gui_bottoms::propagate_cb_options(const gui_bottom &srcbot)
 		{
 			bot.cbargs = srcbot.cbargs;
 			bot.cbkeyframes = srcbot.cbkeyframes;
-			bot.cbmp3 = srcbot.cbmp3;
+			if(bot.mode != srcbot.mode || bot.max_height != srcbot.max_height)
+				bot.use_strfmt = false;
+			bot.mode = srcbot.mode;
+			bot.max_height = srcbot.max_height;
+			bot.save_subs = srcbot.save_subs;
 			bot.cbsubs = srcbot.cbsubs;
 			bot.cbthumb = srcbot.cbthumb;
 			bot.cbtime = srcbot.cbtime;

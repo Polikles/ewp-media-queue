@@ -821,7 +821,7 @@ void GUI::fm_settings()
 		cbthumb.check(conf.cbthumb);
 		cbtime.check(conf.cbtime);
 		cbkeyframes.check(conf.cbkeyframes);
-		cbmp3.check(conf.cbmp3);
+		com_mode.option(static_cast<size_t>(conf.mode));
 		cbargs.check(conf.cbargs);
 		bot_showing = false;
 

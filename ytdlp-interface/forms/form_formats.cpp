@@ -351,6 +351,9 @@ void GUI::fm_formats()
 		}
 
 		bottom.use_strfmt = true;
+		bottom.mode = output_mode::video;
+		bottom.max_height = 0;
+		bottoms.show(url);
 		if(bottom.using_custom_fmt())
 		{
 			::widgets::msgbox mbox {fm, "Warning: conflicting -f arguments"};

@@ -89,6 +89,7 @@ private:
 	version_t ver_ffmpeg, ver_ffmpeg_latest, ver_ytdlp, ver_ytdlp_latest;
 	semver_t ver_deno, ver_deno_latest;
 
+	inline static const std::vector<unsigned> heights {0, 2160, 1440, 1080, 720, 480, 360, 240, 144};
 	class gui_bottom
 	{
 		GUI *pgui {nullptr};
@@ -98,7 +99,13 @@ private:
 
 		bool is_ytlink {false}, use_strfmt {false}, received_procmsg {false}, info_thread_active {false}, is_gen_playlist {false},
 			is_ytplaylist {false}, is_ytchan {false}, is_bcplaylist {false}, is_bclink {false}, is_bcchan {false}, is_yttab {false},
-			is_scplaylist {false}, cbtime {false}, cbthumb {false}, cbsubs {false}, cbkeyframes {false}, cbmp3 {false}, cbargs {false};
+			is_scplaylist {false}, cbtime {false}, cbthumb {false}, cbsubs {false}, cbkeyframes {false}, save_subs {false}, cbargs {false};
+		output_mode mode {output_mode::video};
+		unsigned max_height {0};
+		bool audio_only() const
+		{
+			return mode == output_mode::original_audio || mode == output_mode::wav || mode == output_mode::mp3;
+		}
 
 		std::atomic_bool working {false}, graceful_exit {false}, working_info {true}, started {false}, queue_info_ready {false};
 		std::atomic_bool finished {false};
@@ -117,7 +124,7 @@ private:
 		bool btnfmt_visible() { return pgui->get_place().field_visible("btn_ytfmtlist"); }
 		fs::path file_path();
 		std::optional<std::uint64_t> estimated_media_bytes() const;
-		bool using_custom_fmt() { return cbargs && argset.find("-f ") != -1; }
+		bool using_custom_fmt() const { return cbargs && (argset.find("-f ") != -1 || argset.find("--format ") != -1); }
 		int playlist_selected();
 		bool vidinfo_contains(std::string key);
 		void apply_playsel_string();
@@ -250,7 +257,10 @@ private:
 	widgets::Label l_out {gpopt, "Download folder:"}, l_rate {gpopt, "Download rate limit:"}, l_chap {gpopt, "Chapters:"};
 	widgets::path_label l_outpath {gpopt, &conf.outpath};
 	widgets::Combox com_rate {gpopt}, com_args {gpopt}, com_chap {gpopt};
-	widgets::cbox cbkeyframes {gpopt, "Force keyframes at cuts"}, cbmp3 {gpopt, "Convert audio to MP3"}, 
+	widgets::Combox com_mode {gpopt}, com_height {gpopt};
+	widgets::Label l_mode {gpopt, "Output:"}, l_height {gpopt, "Max height:"};
+	widgets::Button btn_tracks {gpopt, "Subtitle tracks"};
+	widgets::cbox cbkeyframes {gpopt, "Force keyframes at cuts"}, cb_save_subs {gpopt, "Save subtitle files"},
 		cbsubs {gpopt, "Embed subtitles"}, cbthumb {gpopt, "Embed thumbnail"}, 
 		cbtime {gpopt, "File modification time = time of writing"}, cbargs {gpopt, "Custom arguments:"};
 	widgets::Separator separator {*this};
@@ -319,6 +329,20 @@ private:
 				bottoms.at(item.value<lbqval_t>().url).*option = value;
 		}
 	}
+
+	template<typename T>
+	void set_media_option(T gui_bottom::*option, const T &value)
+	{
+		if(loading_cached_items || bot_showing)
+			return;
+		if(!lbq.item_count())
+			bottoms.current().*option = value;
+		for(size_t cat {0}; cat < lbq.size_categ(); ++cat)
+			for(auto item : lbq.at(cat))
+				if((conf.common_dl_options || item.selected()) && queue_options_editable(item))
+					bottoms.at(item.value<lbqval_t>().url).*option = value;
+	}
+	void update_media_controls();
 
 	void make_columns_menu(nana::menu *m = nullptr);
 	void start_download(std::wstring url);

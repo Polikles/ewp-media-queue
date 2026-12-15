@@ -338,7 +338,14 @@ void GUI::start_download(std::wstring url)
 
 		if(!bottom.using_custom_fmt())
 		{
-			if(bottom.use_strfmt)
+			if(bottom.audio_only())
+				cmd += L" -f \"ba/b\"";
+			else if(bottom.mode == output_mode::video && bottom.max_height)
+			{
+				const auto height = std::to_wstring(bottom.max_height);
+				cmd += L" -f \"bv*[height<=" + height + L"]+ba/b[height<=" + height + L"]\"";
+			}
+			else if(bottom.use_strfmt)
 			{
 				if(bottom.fmt1.empty() && conf.pref_audio == 6)
 				{
@@ -455,23 +462,33 @@ void GUI::start_download(std::wstring url)
 		if(cmd.back() != ' ')
 			cmd.push_back(' ');
 
-		const auto &argset {bottom.argset};
-		if(bottom.com_chap == 1 && argset.find("--embed-chapters") == -1)
+		const std::string argset = bottom.cbargs ? argset_without_label(bottom.argset) : "";
+		const bool subtitles_only = bottom.mode == output_mode::subtitles ||
+			(argset.find("--skip-download") != -1 && (argset.find("--write-subs") != -1 || argset.find("--write-auto-subs") != -1));
+		const bool embed = bottom.cbsubs && bottom.mode == output_mode::video && !subtitles_only;
+		if(!subtitles_only && bottom.com_chap == 1 && argset.find("--embed-chapters") == -1)
 			cmd += L"--embed-chapters ";
-		if(bottom.cbsubs && argset.find("--embed-subs") == -1)
+		if(embed && argset.find("--embed-subs") == -1)
 			cmd += L"--embed-subs ";
-		if(bottom.cbsubs || argset.find("--embed-subs") != -1 || argset.find("--write-subs") != -1)
+		if(subtitles_only || bottom.save_subs || embed)
 		{
-			if(!bottom.sub_format.empty())
-				cmd += L"--sub-format " + nana::to_wstring(bottom.sub_format) + L" ";
-			else if(!conf.sub_format.empty())
-				cmd += L"--sub-format " + nana::to_wstring(conf.sub_format) + L" ";
-			if(!bottom.sub_langs.empty())
-				cmd += L"--sub-langs " + nana::to_wstring(bottom.sub_langs) + L" ";
-			else if(!conf.sub_format.empty())
-				cmd += L"--sub-langs " + nana::to_wstring(conf.sub_langs) + L" ";
+			if(subtitles_only || bottom.save_subs)
+				cmd += L"--write-subs ";
+			cmd += L"--write-auto-subs ";
 		}
-		if(bottom.cbthumb && argset.find("--embed-thumbnail") == -1)
+		if(subtitles_only || bottom.save_subs || embed || argset.find("--embed-subs") != -1 ||
+			argset.find("--write-subs") != -1 || argset.find("--write-auto-subs") != -1)
+		{
+			const auto &format = bottom.sub_format.empty() ? conf.sub_format : bottom.sub_format;
+			const auto &langs = bottom.sub_langs.empty() ? conf.sub_langs : bottom.sub_langs;
+			if(format == "srt" || format == "vtt")
+				cmd += L"--sub-format vtt/best --convert-subs " + nana::to_wstring(format) + L" ";
+			else if(!format.empty())
+				cmd += L"--sub-format " + nana::to_wstring(format) + L" ";
+			if(!langs.empty())
+				cmd += L"--sub-langs " + nana::to_wstring(langs) + L" ";
+		}
+		if(!subtitles_only && bottom.mode != output_mode::wav && bottom.cbthumb && argset.find("--embed-thumbnail") == -1)
 			cmd += L"--embed-thumbnail ";
 		if(bottom.cbtime && argset.find("--no-mtime") == -1)
 			cmd += L"--no-mtime ";
@@ -487,16 +504,23 @@ void GUI::start_download(std::wstring url)
 		}
 		if(bottom.rate.find_first_of("123456789") != std::string::npos && argset.find("-r ") == -1)
 			cmd += L"-r " + nana::to_wstring(bottom.rate) + (bottom.ratelim_unit ? L"M " : L"K ");
-		if(bottom.cbmp3 && argset.find("--audio-format") == -1)
+		if(bottom.audio_only() && !subtitles_only)
 		{
-			cmd += L"-x --audio-format mp3 ";
-			if(argset.find("--audio-quality") == -1) 
-				L"--audio-quality 0 ";
+			cmd += L"-x ";
+			if(argset.find("--audio-format") == -1)
+			{
+				cmd += L"--audio-format ";
+				cmd += bottom.mode == output_mode::wav ? L"wav " : bottom.mode == output_mode::mp3 ? L"mp3 " : L"best ";
+			}
+			if(bottom.mode == output_mode::mp3 && argset.find("--audio-quality") == -1)
+				cmd += L"--audio-quality 0 ";
 		}
-		if(bottom.com_chap == 2 && argset.find("--split-chapters") == -1)
+		if(!subtitles_only && bottom.com_chap == 2 && argset.find("--split-chapters") == -1)
 			cmd += L"--split-chapters -o chapter:\"" + bottom.outpath.wstring() + L"\\%(title)s - %(section_number)s -%(section_title)s.%(ext)s\" ";
 		if(bottom.cbargs && !argset.empty())
-			cmd += nana::to_wstring(argset_without_label(argset)) + L" ";
+			cmd += nana::to_wstring(argset) + L" ";
+		if(subtitles_only)
+			cmd += L"--skip-download ";
 		for(auto &section : bottom.sections)
 		{
 			auto arg
@@ -556,13 +580,13 @@ void GUI::start_download(std::wstring url)
 				}
 			}
 
-			if(!mark.empty() && bottom.argset.find("--sponsorblock-mark ") == -1)
+			if(!mark.empty() && argset.find("--sponsorblock-mark ") == -1)
 				cmd += L"--sponsorblock-mark " + mark + L' ';
-			if(!remove.empty() && bottom.argset.find("--sponsorblock-remove ") == -1)
+			if(!remove.empty() && argset.find("--sponsorblock-remove ") == -1)
 				cmd += L"--sponsorblock-remove " + remove + L' ';
 		}
 
-		if(conf.cb_proxy && !conf.proxy.empty() && bottom.argset.find("--proxy ") == -1)
+		if(conf.cb_proxy && !conf.proxy.empty() && argset.find("--proxy ") == -1)
 			cmd += L"--proxy " + conf.proxy + L' ';
 
 		auto display_cmd {cmd};
@@ -587,7 +611,9 @@ void GUI::start_download(std::wstring url)
 		if(!temp_error && GetTempFileNameW(tempdir.c_str(), L"ytd", 0, receipt))
 		{
 			tempfile = receipt;
-			cmd += L"--print-to-file after_move:filepath \"" + tempfile.wstring() + L"\" ";
+			cmd += subtitles_only ? L"--print-to-file \"after_video:%(requested_subtitles.:.filepath)j\" "
+				: L"--print-to-file after_move:filepath ";
+			cmd += L"\"" + tempfile.wstring() + L"\" ";
 		}
 		const bool collection = bottom.is_ytplaylist || bottom.is_ytchan || bottom.is_bcplaylist ||
 			bottom.is_scplaylist || bottom.is_gen_playlist || bottom.is_bcchan || bottom.is_yttab;
@@ -669,7 +695,7 @@ void GUI::start_download(std::wstring url)
 			queue_save_item(bottom, {item.text(1), item.text(2), "queued", "---",
 				item.text(5), item.text(6), item.text(7), item.text(8)});
 
-		bottom.dl_thread = std::thread([&, tempfile, display_cmd, cmd, url, expected_files, collection]
+		bottom.dl_thread = std::thread([&, tempfile, display_cmd, cmd, url, expected_files, collection, subtitles_only]
 		{
 			queue_access::worker access;
 			auto ca {tbpipe.colored_area_access()};
@@ -886,6 +912,15 @@ void GUI::start_download(std::wstring url)
 			bottom.received_procmsg = false;
 			std::set<fs::path> outputs;
 			bool paths_valid = true;
+			size_t receipts {0};
+			auto verify_file = [&](const std::string &name)
+			{
+				auto path = fs::u8path(name);
+				std::error_code ec;
+				if(!fs::is_regular_file(path, ec) || !fs::file_size(path, ec) || ec ||
+					!outputs.insert(path.lexically_normal()).second)
+					paths_valid = false;
+			};
 			if(!tempfile.empty())
 			{
 				std::ifstream input {tempfile, std::ios::binary};
@@ -895,11 +930,21 @@ void GUI::start_download(std::wstring url)
 					if(!line.empty() && line.back() == '\r') line.pop_back();
 					try
 					{
-						auto path = fs::u8path(line);
-						std::error_code ec;
-						if(!fs::is_regular_file(path, ec) || !fs::file_size(path, ec) || ec)
-							paths_valid = false;
-						else outputs.insert(path.lexically_normal());
+						if(subtitles_only)
+						{
+							// Each video produces one array, potentially containing several language files.
+							const auto tracks = nlohmann::json::parse(line, nullptr, false);
+							if(!tracks.is_array() || tracks.empty())
+							{
+								paths_valid = false;
+								continue;
+							}
+							for(const auto &track : tracks)
+								if(track.is_string()) verify_file(track.get<std::string>());
+								else paths_valid = false;
+						}
+						else verify_file(line);
+						++receipts;
 					}
 					catch(const fs::filesystem_error &) { paths_valid = false; }
 				}
@@ -911,7 +956,7 @@ void GUI::start_download(std::wstring url)
 			if(!outputs.empty())
 				bottom.printed_path = collection ? outputs.begin()->parent_path() : *outputs.begin();
 			const bool verified = working && res != "failed" && paths_valid && expected_files > 0 &&
-				outputs.size() == static_cast<size_t>(expected_files);
+				receipts == static_cast<size_t>(expected_files);
 			if(verified && !queue_store().mark_done(nana::to_utf8(url)))
 				queue_write_failed = true;
 			if(working && res != "failed" && !verified)
@@ -2221,7 +2266,10 @@ void GUI::request_downloads(bool selected_only, bool retry)
 		{
 			if((selected_only && !item.selected()) || item.checked())
 				continue;
-			auto &job {bottoms.at(item.value<lbqval_t>().url)};
+			const auto &url = item.value<lbqval_t>().url;
+			if(!bottoms.contains(url))
+				continue;
+			auto &job {bottoms.at(url)};
 			if(job.started || job.pending_start)
 				continue;
 			const auto status {item.text(3)};
@@ -2249,7 +2297,10 @@ void GUI::stop_downloads(bool selected_only)
 		{
 			if(selected_only && !item.selected())
 				continue;
-			auto &job {bottoms.at(item.value<lbqval_t>().url)};
+			const auto &url = item.value<lbqval_t>().url;
+			if(!bottoms.contains(url))
+				continue;
+			auto &job {bottoms.at(url)};
 			job.pending_start = false;
 			if(job.started && !job.finished)
 			{
@@ -2369,7 +2420,10 @@ void GUI::pump_downloads()
 	for(size_t cat {0}; cat < lbq.size_categ(); ++cat)
 		for(auto item : lbq.at(cat))
 		{
-			auto &job {bottoms.at(item.value<lbqval_t>().url)};
+			const auto &url = item.value<lbqval_t>().url;
+			if(!bottoms.contains(url))
+				continue;
+			auto &job {bottoms.at(url)};
 			if(!job.pending_start)
 				continue;
 			if(item.checked() || !job.queue_info_ready || item.text(3) == "done")

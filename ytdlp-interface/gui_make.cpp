@@ -296,6 +296,18 @@ void GUI::make_form()
 }
 
 
+void GUI::update_media_controls()
+{
+	const auto mode = static_cast<output_mode>(com_mode.option());
+	com_height.enabled(mode == output_mode::video);
+	cbsubs.enabled(mode == output_mode::video);
+	cb_save_subs.enabled(mode != output_mode::subtitles);
+	cbthumb.enabled(mode != output_mode::subtitles && mode != output_mode::wav);
+	btn_tracks.enabled(!qurl.empty() && bottoms.contains(qurl) && bottoms.at(qurl).queue_info_ready);
+}
+
+
+
 void GUI::make_form_bottom()
 {
 	using namespace nana;
@@ -326,13 +338,14 @@ void GUI::make_form_bottom()
 	gpopt.enable_format_caption(true);
 
 	gpopt.div(R"(vert margin=20
-			<weight=25 <l_out weight=122> <weight=15> <l_outpath> > <weight=20>
+			<weight=25 <l_out weight=122> <weight=15> <l_outpath> > <weight=10>
+			<weight=25 <l_mode weight=68> <com_mode weight=185> <> <l_height weight=98> <com_height weight=110> <> <btn_tracks weight=155>> <weight=10>
 			<weight=25 
 				<l_rate weight=144> <weight=15> <tbrate weight=45> <weight=15> <com_rate weight=55> 
 				<> <cbtime weight=304> <> <cbsubs weight=140>
-			> <weight=20>
-			<weight=25 <l_chap weight=67> <weight=10> <com_chap weight=65> <> <cbkeyframes weight=194> <> <cbthumb weight=152> <> <cbmp3 weight=181>>
-			<weight=20> <weight=24 <cbargs weight=164> <weight=15> <com_args> <weight=10> <btnlabel weight=24> <weight=10> <btnerase weight=24>>
+			> <weight=10>
+			<weight=25 <l_chap weight=67> <weight=10> <com_chap weight=65> <> <cbkeyframes weight=194> <> <cbthumb weight=152> <> <cb_save_subs weight=181>>
+			<weight=10> <weight=24 <cbargs weight=164> <weight=15> <com_args> <weight=10> <btnlabel weight=24> <weight=10> <btnerase weight=24>>
 		)");
 
 	gpopt["l_out"] << l_out;
@@ -342,7 +355,12 @@ void GUI::make_form_bottom()
 	gpopt["com_rate"] << com_rate;
 	gpopt["l_chap"] << l_chap;
 	gpopt["cbkeyframes"] << cbkeyframes;
-	gpopt["cbmp3"] << cbmp3;
+	gpopt["l_mode"] << l_mode;
+	gpopt["com_mode"] << com_mode;
+	gpopt["l_height"] << l_height;
+	gpopt["com_height"] << com_height;
+	gpopt["btn_tracks"] << btn_tracks;
+	gpopt["cb_save_subs"] << cb_save_subs;
 	gpopt["com_chap"] << com_chap;
 	gpopt["cbsubs"] << cbsubs;
 	gpopt["cbthumb"] << cbthumb;
@@ -605,10 +623,8 @@ void GUI::make_form_bottom()
 	cbtime.tooltip("Do not use the Last-modified header to set the file modification time (<bold>--no-mtime</>)");
 	cbsubs.tooltip("Embed subtitles in the video (only for mp4, webm and mkv videos) (<bold>--embed-subs</>)");
 	cbthumb.tooltip("Embed thumbnail in the video as cover art (<bold>--embed-thumbnail</>)");
-	cbmp3.tooltip("Convert the source audio to MPEG Layer 3 format and save it to an .mp3 file.\n"
-		"The video is discarded if present, so it's preferable to download an audio-only\n"
-		"format if one is available. (<bold>-x --audio-format mp3</>)\n\n"
-		"To download the best audio-only format available, use the custom\nargument <bold>-f ba</>");
+	cb_save_subs.tooltip("Keep separate subtitle files alongside the media when tracks are available.");
+	btn_tracks.tooltip("Choose site-provided subtitles and the output format for the selected items.");
 	btnlabel.tooltip("Label this argument set");
 	btnerase.tooltip("Remove this argument set from the list");
 	btncopy.tooltip("Copy the options for this queue item to all the other queue items.");
@@ -723,7 +739,15 @@ void GUI::make_form_bottom()
 	cbthumb.check(conf.cbthumb);
 	cbtime.check(conf.cbtime);
 	cbkeyframes.check(conf.cbkeyframes);
-	cbmp3.check(conf.cbmp3);
+	com_mode.editable(false);
+	for(const auto *name : {"Video", "Audio (original)", "Audio (WAV)", "Audio (MP3)", "Subtitles only"})
+		com_mode.push_back(name);
+	com_mode.option(static_cast<size_t>(conf.mode));
+	com_height.editable(false);
+	for(auto height : heights)
+		com_height.push_back(height ? std::to_string(height) + "p" : "Default");
+	com_height.option(0);
+	update_media_controls();
 	cbargs.check(conf.cbargs);
 
 	cbtime.events().checked([&]
@@ -770,17 +794,29 @@ void GUI::make_form_bottom()
 				bottoms.propagate_cb_options(curbot);
 		}
 	});
-	cbmp3.events().checked([&]
+	com_mode.events().selected([&]
 	{
-		if(!bot_showing)
-		{
-			auto &curbot {bottoms.current()};
-			conf.cbmp3 = cbmp3.checked();
-			apply_queue_option(&gui_bottom::cbmp3, conf.cbmp3);
-			if(conf.common_dl_options && cbmp3 == api::focus_window())
-				bottoms.propagate_cb_options(curbot);
-		}
+		if(bot_showing || loading_cached_items)
+			return;
+		conf.mode = static_cast<output_mode>(com_mode.option());
+		set_media_option(&gui_bottom::mode, conf.mode);
+		set_media_option(&gui_bottom::use_strfmt, false);
+		update_media_controls();
+		update_queue_size();
 	});
+	com_height.events().selected([&]
+	{
+		if(bot_showing || loading_cached_items || com_height.option() >= heights.size())
+			return;
+		set_media_option(&gui_bottom::max_height, heights[com_height.option()]);
+		set_media_option(&gui_bottom::use_strfmt, false);
+		update_queue_size();
+	});
+	cb_save_subs.events().checked([&]
+	{
+		set_media_option(&gui_bottom::save_subs, cb_save_subs.checked());
+	});
+	btn_tracks.events().click([this] { fm_subs(); });
 	cbargs.events().checked([&]
 	{
 		if(!bot_showing)
