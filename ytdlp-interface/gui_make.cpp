@@ -303,7 +303,7 @@ void GUI::update_media_controls()
 	cbsubs.enabled(mode == output_mode::video);
 	cb_save_subs.enabled(mode != output_mode::subtitles);
 	cbthumb.enabled(mode != output_mode::subtitles && mode != output_mode::wav);
-	btn_tracks.enabled(!qurl.empty() && bottoms.contains(qurl) && bottoms.at(qurl).queue_info_ready);
+
 }
 
 
@@ -339,7 +339,7 @@ void GUI::make_form_bottom()
 
 	gpopt.div(R"(vert margin=20
 			<weight=25 <l_out weight=122> <weight=15> <l_outpath> > <weight=10>
-			<weight=25 <l_mode weight=68> <com_mode weight=185> <> <l_height weight=98> <com_height weight=110> <> <btn_tracks weight=155>> <weight=10>
+			<weight=25 <l_mode weight=77> <com_mode weight=185> <> <l_height weight=108> <com_height weight=110> <> <btn_tracks weight=155>> <weight=10>
 			<weight=25 
 				<l_rate weight=144> <weight=15> <tbrate weight=45> <weight=15> <com_rate weight=55> 
 				<> <cbtime weight=304> <> <cbsubs weight=140>
@@ -816,7 +816,11 @@ void GUI::make_form_bottom()
 	{
 		set_media_option(&gui_bottom::save_subs, cb_save_subs.checked());
 	});
-	btn_tracks.events().click([this] { fm_subs(); });
+	btn_tracks.enabled(false);
+	btn_tracks.events().click([this]
+	{
+		if(bottoms.contains(qurl) && bottoms.at(qurl).queue_info_ready) fm_subs();
+	});
 	cbargs.events().checked([&]
 	{
 		if(!bot_showing)
@@ -1038,6 +1042,8 @@ void GUI::make_message_handlers()
 						item.select(true);
 					lbq.auto_draw(true);
 					lbq.events().selected.remove(hsel);
+					update_queue_options_caption();
+					show_btnfmt(false);
 				}
 			}
 		}
@@ -1069,7 +1075,9 @@ void GUI::make_message_handlers()
 
 	msg.make_before(WM_KEYDOWN, [&](UINT, WPARAM wparam, LPARAM, LRESULT *)
 	{
-		if(queue_panel.visible())
+		if(queue_panel.visible() && api::focus_window() != tbrate && api::focus_window() != com_args &&
+			api::focus_window() != com_mode && api::focus_window() != com_height && api::focus_window() != com_rate &&
+			api::focus_window() != com_chap)
 		{
 			if(wparam == VK_UP)
 			{
@@ -1108,7 +1116,7 @@ void GUI::make_message_handlers()
 					}
 				}
 			}
-			else if(wparam == VK_HOME && api::focus_window() != com_args && api::focus_window() == tbrate)
+			else if(wparam == VK_HOME)
 			{
 				if(!lbq.first_visible().empty())
 				{
@@ -1144,7 +1152,7 @@ void GUI::make_message_handlers()
 					}
 				}
 			}
-			else if(wparam == VK_END && api::focus_window() != com_args && api::focus_window() == tbrate)
+			else if(wparam == VK_END)
 			{
 				if(!lbq.first_visible().empty())
 				{

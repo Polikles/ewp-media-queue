@@ -2341,6 +2341,10 @@ void GUI::update_download_controls()
 				selected_failed |= !busy && status == "error";
 			}
 		}
+	const bool tracks_ready = !loading_cached_items && bottoms.contains(qurl) && !qurl.empty() &&
+		bottoms.at(qurl).queue_info_ready && !bottoms.at(qurl).started;
+	if(btn_tracks.enabled() != tracks_ready)
+		btn_tracks.enabled(tracks_ready);
 	const bool can_start {!loading_cached_items && !updater_working && !updater_working_deno};
 	btn_start_queue.enable(ready && can_start);
 	btn_stop_queue.enable(active);

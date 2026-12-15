@@ -26,12 +26,15 @@ void GUI::update_queue_size()
 					const auto it = job.vidinfo.find(key);
 					return it != job.vidinfo.end() && it->is_string() ? it->get<std::string>() : std::string {"---"};
 				};
-				auto format = field("format_id"), note = field("format_note"), ext = field("ext");
+				auto format = field("format_id"), note = field("resolution"), ext = field("ext");
+				if(note == "---") note = field("format_note");
 				if(job.mode == output_mode::subtitles)
 				{
 					format = "Subtitles";
-					note = job.sub_langs.empty() ? "Default" : job.sub_langs;
-					ext = job.sub_format.empty() ? "Auto" : job.sub_format;
+					note = job.sub_langs.empty() ? conf.sub_langs : job.sub_langs;
+					ext = job.sub_format.empty() ? conf.sub_format : job.sub_format;
+					if(note.empty()) note = "Default";
+					if(ext.empty()) ext = "Auto";
 				}
 				else if(job.audio_only())
 				{

@@ -822,6 +822,7 @@ void GUI::fm_settings()
 		cbtime.check(conf.cbtime);
 		cbkeyframes.check(conf.cbkeyframes);
 		com_mode.option(static_cast<size_t>(conf.mode));
+		update_media_controls();
 		cbargs.check(conf.cbargs);
 		bot_showing = false;
 

@@ -165,7 +165,7 @@ void GUI::gui_bottoms::propagate_cb_options(const gui_bottom &srcbot)
 	for(auto &pbot : *this)
 	{
 		auto &bot {*pbot.second};
-		if(&bot != &srcbot)
+		if(&bot != &srcbot && !bot.started)
 		{
 			bot.cbargs = srcbot.cbargs;
 			bot.cbkeyframes = srcbot.cbkeyframes;
@@ -174,6 +174,8 @@ void GUI::gui_bottoms::propagate_cb_options(const gui_bottom &srcbot)
 			bot.mode = srcbot.mode;
 			bot.max_height = srcbot.max_height;
 			bot.save_subs = srcbot.save_subs;
+			bot.sub_langs = srcbot.sub_langs;
+			bot.sub_format = srcbot.sub_format;
 			bot.cbsubs = srcbot.cbsubs;
 			bot.cbthumb = srcbot.cbthumb;
 			bot.cbtime = srcbot.cbtime;
@@ -187,7 +189,7 @@ void GUI::gui_bottoms::propagate_args_options(const gui_bottom &srcbot)
 	for(auto &pbot : *this)
 	{
 		auto &bot {*pbot.second};
-		if(&bot != &srcbot)
+		if(&bot != &srcbot && !bot.started)
 		{
 			bot.argset = srcbot.argset;
 		}
@@ -200,7 +202,7 @@ void GUI::gui_bottoms::propagate_misc_options(const gui_bottom &srcbot)
 	for(auto &pbot : *this)
 	{
 		auto &bot {*pbot.second};
-		if(&bot != &srcbot)
+		if(&bot != &srcbot && !bot.started)
 		{
 			bot.com_chap = srcbot.com_chap;
 			bot.rate = srcbot.rate;
