@@ -715,7 +715,6 @@ void settings_t::to_json(nlohmann::json &j) const
 	j["window"]["dpi"] = nana::api::screen_dpi(true);
 	for(auto &path : outpaths)
 		j["outpaths"].push_back(to_utf8(path));
-	j["get_releases_at_startup"] = get_releases_at_startup;
 	j["queue_columns"]["eta"] = col_eta;
 	j["queue_columns"]["format"] = col_format;
 	j["queue_columns"]["format_note"] = col_format_note;
@@ -730,7 +729,6 @@ void settings_t::to_json(nlohmann::json &j) const
 	j["cbsnap"] = cbsnap;
 	j["limit_output_buffer"] = limit_output_buffer;
 	j["output_buffer_size"] = output_buffer_size;
-	j["update_self_only"] = update_self_only;
 	j["pref_vcodec"] = pref_vcodec;
 	j["pref_acodec"] = pref_acodec;
 	j["argset"] = argset;
@@ -875,9 +873,8 @@ void settings_t::from_json(const nlohmann::json &j)
 			dpi = j["window"]["dpi"];
 		else dpi = nana::api::screen_dpi(true);
 	}
-	if(j.contains("get_releases_at_startup")) // v2.0
+	if(j.contains("queue_columns") && j["queue_columns"].contains("format"))
 	{
-		get_releases_at_startup = j["get_releases_at_startup"];
 		col_format = j["queue_columns"]["format"];
 		col_format_note = j["queue_columns"]["format_note"];
 		col_ext = j["queue_columns"]["ext"];
@@ -921,9 +918,8 @@ void settings_t::from_json(const nlohmann::json &j)
 		limit_output_buffer = j["limit_output_buffer"];
 		output_buffer_size = j["output_buffer_size"];
 	}
-	if(j.contains("update_self_only")) // v2.7
+	if(j.contains("pref_vcodec"))
 	{
-		update_self_only = j["update_self_only"];
 		pref_vcodec = j["pref_vcodec"];
 		pref_acodec = j["pref_acodec"];
 		argset = j["argset"];

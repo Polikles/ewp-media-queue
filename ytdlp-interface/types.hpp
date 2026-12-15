@@ -120,10 +120,10 @@ struct settings_t
 	bool cbsubs {false}, cbthumb {false}, cbtime {true}, cbkeyframes {false}, cbmp3 {false},
 		cbargs {false}, kwhilite {true}, pref_fps {false}, cb_lengthyproc {true}, common_dl_options {false}, cb_autostart {false},
 		cb_queue_autostart {false}, gpopt_hidden {false}, open_dialog_origin {true}, cb_zeropadding {true}, cb_playlist_folder {true},
-		zoomed {false}, get_releases_at_startup {false}, col_eta {false}, col_format {false}, col_format_note {true}, col_ext {true}, col_fsize {true},
+		zoomed {false}, col_eta {false}, col_format {false}, col_format_note {true}, col_ext {true}, col_fsize {true},
 		json_hide_null {false}, col_site_icon {true}, col_site_text {false}, ytdlp_nightly {true}, audio_multistreams {false},
 		cb_sblock_mark {false}, cb_sblock_remove {false}, cb_proxy {false}, cbsnap {true}, limit_output_buffer {true},
-		update_self_only {false}, cb_premium {true}, cbminw {false}, cb_save_errors {false}, cb_ffplay {false}, cb_clear_done {false},
+		cb_premium {true}, cbminw {false}, cb_save_errors {false}, cb_ffplay {false}, cb_clear_done {false},
 		cb_formats_fsize_bytes {false}, cb_add_on_focus {false}, cb_custom_dark_theme {false}, cb_custom_light_theme {false},
 		cb_display_custom_filenames {false}, cb_aria {false}, cb_sub_selection {false}, cb_cookies {false};
 	nana::rectangle winrect;

@@ -16,6 +16,7 @@
 #include "msgbox.hpp"
 #include "util.hpp"
 #include "queue_storage.hpp"
+#include "version.h"
 
 #undef min
 #undef max
@@ -42,7 +43,6 @@ public:
 
 private:
 
-	nlohmann::json releases;
 	fs::path self_path, appdir;
 	std::thread::id main_thread_id;
 	std::string inet_error, url_latest_ffmpeg, url_latest_ytdlp, url_latest_deno, url_latest_ytdlp_relnotes, url_latest_deno_relnotes;
@@ -57,11 +57,11 @@ private:
 		autostart_next_item {true}, lbq_can_drag {false}, no_draw_freeze {true},
 		pwr_can_shutdown {false}, pwr_shutdown {false}, pwr_hibernate {false}, pwr_sleep {false}, start_suspend_fm {false}, 
 		close_when_finished {false}, bot_showing {false};
-	std::thread thr_updater, thr_releases, thr_versions, thr_ver_ffmpeg, thr_thumb, thr_menu_start_stop, thr_releases_ffmpeg, thr_releases_ytdlp,
+	std::thread thr_updater, thr_versions, thr_ver_ffmpeg, thr_thumb, thr_menu_start_stop, thr_releases_ffmpeg, thr_releases_ytdlp,
 		thr_queue_remove, thr_ver_deno, thr_releases_deno, thr_updater_deno;
 	CComPtr<ITaskbarList3> i_taskbar;
 	UINT WM_TASKBAR_BUTTON_CREATED {0};
-	const std::string ver_tag {"v2.20.0"}, title {"ytdlp-interface " + ver_tag.substr(0, 5)};
+	const std::string ver_tag {"v" YTDLP_INTERFACE_VERSION}, title {"ytdlp-interface " + ver_tag};
 	const unsigned MINW {900}, MINH {700}; // min client area size
 	std::wstring last_selected;
 	std::unordered_set<std::wstring> completed_to_clear;
@@ -87,7 +87,7 @@ private:
 
 	
 	version_t ver_ffmpeg, ver_ffmpeg_latest, ver_ytdlp, ver_ytdlp_latest;
-	semver_t cur_ver {ver_tag}, ver_deno, ver_deno_latest;
+	semver_t ver_deno, ver_deno_latest;
 
 	class gui_bottom
 	{
@@ -262,29 +262,26 @@ private:
 	widgets::Label l_ver, l_ver_ytdlp, l_ver_ffmpeg, l_ver_deno, l_channel, l_ytdlp, l_ffmpeg, l_deno;
 	widgets::path_label l_ytdlp_path, l_ffmpeg_path;
 	widgets::Text l_vertext, l_ytdlp_text, l_ffmpeg_text, l_deno_text;
-	widgets::Button btn_changes, btn_update, btn_update_ytdlp, btn_update_ffmpeg, btn_update_deno;
-	widgets::cbox cb_startup, cb_selfonly, cb_chan_stable, cb_chan_nightly, cb_ffplay;
+	widgets::Button btn_update_ytdlp, btn_update_ffmpeg, btn_update_deno;
+	widgets::cbox cb_chan_stable, cb_chan_nightly, cb_ffplay;
 	nana::radio_group rgp_chan;
-	widgets::Progress prog_updater, prog_updater_misc, prog_updater_deno;
+	widgets::Progress prog_updater_misc, prog_updater_deno;
 	widgets::Separator sep1, sep2, sep3;
-	nana::timer updater_t0, updater_t1, updater_t2, updater_t3;
+	nana::timer updater_t1, updater_t2, updater_t3;
 	bool updater_working {false}, updater_working_deno {false};
 
 	widgets::Title fm_alert_title;
 	widgets::Text fm_alert_text;
 
 	void updater_init_page(nana::window parent_for_msgbox);
-	void updater_display_version();
 	void updater_display_version_ffmpeg();
 	void updater_display_version_ytdlp();
 	void updater_display_version_deno();
-	void updater_update_self(themed_form &parent);
 	void updater_update_deno(themed_form &parent);
 	void updater_update_misc(bool ytdlp, fs::path target = "");
 	bool updater_check_paths(bool ffmpeg_only);
 	void fm_settings();
 	void fm_settings_info(nana::window owner);
-	void fm_changes(nana::window parent);
 	void fm_json(nana::window parent = nullptr, const nlohmann::json *j = nullptr, const std::string key_path_to_expand = "");
 	void fm_sections();
 	void fm_playlist();
@@ -326,7 +323,6 @@ private:
 	void make_form_bottom();
 	void make_message_handlers();
 	bool apply_theme(bool dark);
-	void get_releases(nana::window parent_for_msgbox);
 	void get_latest_ffmpeg(nana::window parent_for_msgbox);
 	void get_latest_ytdlp(nana::window parent_for_msgbox);
 	void get_latest_deno(nana::window parent_for_msgbox);
@@ -338,7 +334,6 @@ private:
 	bool is_ytchan(std::wstring url);
 	bool is_scplaylist(std::wstring url);
 	void make_updater_page(themed_form &parent);
-	bool is_tag_a_new_version(std::string tag_name) { return semver_t {tag_name} > semver_t {ver_tag}; }
 	void show_queue(bool freeze_redraw = true);
 	void show_output();
 	void add_url(std::wstring url, bool refresh = false, bool saveq = true, const size_t cat = 0, bool restoring = false);

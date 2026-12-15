@@ -28,39 +28,6 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 		{
 			g_enable_log = true;
 		}
-		else if(first_arg == L"update")
-		{
-			const fs::path arc_path {argv[2]}, target_dir {argv[3]};
-			const bool self_only {argc == 5 && std::wstring {argv[4]} == L"self_only"};
-			const auto pid {util::other_instance(target_dir / modpath.filename())};
-			if(pid)
-			{
-				auto hwnds {util::hwnds_from_pid(pid)};
-				for(auto hwnd : hwnds)
-					if(IsWindow(hwnd))
-						SendMessage(hwnd, WM_CLOSE, 0, 0);
-			}
-			auto res {util::extract_7z(arc_path, target_dir, 0, self_only)};
-			fs::remove(arc_path, ec);
-			fs::remove(fs::temp_directory_path() / "7z.dll", ec);
-			if(!res.empty())
-			{
-				msgbox mbox {"ytdlp-interface - updating failed"};
-				mbox.icon(msgbox::icon_error);
-				(mbox << "failed to extract the downloaded 7z archive: " << res)();
-			}
-			else
-			{
-				auto newself {target_dir / "ytdlp-interface.exe"};
-				ShellExecuteW(NULL, L"open", newself.wstring().data(), L"cleanup", NULL, SW_SHOW);
-			}
-			LocalFree(argv);
-			return 0;
-		}
-		else if(first_arg == L"cleanup")
-		{
-			fs::remove(fs::temp_directory_path() / "ytdlp-interface.exe", ec);
-		}
 		else if(first_arg == L"ytdlp_status")
 		{
 			if(argc > 3)

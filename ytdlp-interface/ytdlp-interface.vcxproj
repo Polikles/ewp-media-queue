@@ -201,7 +201,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="forms\form_alert.cpp" />
-    <ClCompile Include="forms\form_changes.cpp" />
+    <ClInclude Include="version.h" />
     <ClCompile Include="forms\form_colors.cpp" />
     <ClCompile Include="forms\form_formats.cpp" />
     <ClCompile Include="forms\form_input.cpp" />

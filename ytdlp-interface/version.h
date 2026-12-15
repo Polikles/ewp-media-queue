@@ -1,0 +1,4 @@
+#pragma once
+
+#define YTDLP_INTERFACE_VERSION "0.1.0-dev"
+#define YTDLP_INTERFACE_VERSION_NUMBER 0,1,0,0

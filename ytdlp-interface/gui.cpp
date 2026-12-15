@@ -159,8 +159,6 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 	else if(conf.cbtheme == 0) dark_theme(true);
 	if(conf.cbtheme == 1) dark_theme(false);
 
-	if(conf.get_releases_at_startup)
-		get_releases(*this);
 	caption(title);
 	snap(conf.cbsnap);
 	make_form();
@@ -1911,84 +1909,6 @@ void GUI::show_output()
 	outbox.highlight(conf.kwhilite);
 	outbox.enable_caret();
 	SendMessage(hwnd, WM_SETREDRAW, TRUE, 0);
-}
-
-
-void GUI::get_releases(nana::window parent_for_msgbox)
-{
-	thr_releases = std::thread {[parent_for_msgbox, this]
-	{
-		using json = nlohmann::json;
-		const std::string strtoken {conf.github_token.empty() ? "" : "Authorization: token " + conf.github_token};
-		auto jtext {util::get_inet_res("https://api.github.com/repos/ErrorFlynn/ytdlp-interface/releases", &inet_error, false, strtoken)};
-		if(!jtext.empty())
-		{
-			try { releases = json::parse(jtext); }
-			catch(nlohmann::detail::exception e)
-			{
-				releases.clear();
-				tmsg_parent = parent_for_msgbox;
-				tmsg_title = "ytdlp-interface JSON error";
-				std::string str;
-				if(jtext.size() > 600)
-					str = " (showing the first 600 characters)";
-				tmsg_text = "Got an unexpected response when checking GitHub for a new version" + str + ":\n\n" + jtext.substr(0, 600) +
-					"\n\nError from the JSON parser:\n\n" + e.what();
-				if(thr_releases.joinable())
-					thr_releases.detach();
-				return;
-			}
-			if(releases.is_array())
-			{
-				if(releases[0].contains("tag_name"))
-				{					
-					std::string tag_name {releases[0]["tag_name"]};
-					if(tag_name.size() < 4)
-					{
-						releases.clear();
-						tmsg_parent = parent_for_msgbox;
-						tmsg_title = "ytdlp-interface error";
-						tmsg_text = std::string {"Got an unexpected response when checking GitHub for a new version. "} +
-							"The response is valid JSON and is properly formatted, but the value of the key \"tag_name\" " +
-							"for the latest release is less that 4 characters in length: \"" + tag_name + "\"";						
-					}
-					else if(is_tag_a_new_version(tag_name) && conf.get_releases_at_startup)
-						caption(title + "   (" + tag_name + " is available)");
-				}
-				else
-				{
-					tmsg_parent = parent_for_msgbox;
-					tmsg_title = "ytdlp-interface error";
-					std::string str;
-					if(jtext.size() > 600)
-					{
-						jtext.erase(600);
-						str = " (showing the first 600 characters)";
-					}
-					tmsg_text = "Got an unexpected response when checking GitHub for a new version" + str + ":\n\n" + jtext +
-						"\n\nThe response is valid JSON and is formatted as an array (as expected), but the first element " +
-						"does not contain the key \"tag_name\".";
-					releases.clear();
-				}
-			}
-			else
-			{
-				tmsg_parent = parent_for_msgbox;
-				tmsg_title = "ytdlp-interface error";
-				std::string str;
-				if(jtext.size() > 600)
-				{
-					jtext.erase(600);
-					str = " (showing the first 600 characters)";
-				}
-				tmsg_text = "Got an unexpected response when checking GitHub for a new version" + str + ":\n\n" + jtext +
-					"\n\nThe response is valid JSON, but is not formatted as an array.";
-				releases.clear();
-			}
-		}
-		if(thr_releases.joinable())
-			thr_releases.detach();
-	}};
 }
 
 

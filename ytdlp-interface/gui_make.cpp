@@ -193,8 +193,6 @@ void GUI::make_form()
 			thr_menu_start_stop.join();
 		if(thr_updater.joinable())
 			thr_updater.join();
-		if(thr_releases.joinable())
-			thr_releases.detach();
 		if(thr_releases_ffmpeg.joinable())
 			thr_releases_ffmpeg.detach();
 		if(thr_releases_ytdlp.joinable())

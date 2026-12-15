@@ -11,15 +11,9 @@ Use **Select formats** on a single row to pick exact streams discovered for that
 
 The **Queue size** footer adds the available media-size estimates and counts entries without an estimate. Use the **Filesize** queue column to check individual estimates. Completed and skipped rows are excluded from the total. Playlists can be split into individual rows to inspect their sizes. Custom arguments, audio conversion, and section downloads may produce unknown sizes. The estimate covers media and excludes space needed for sidecars and temporary processing files.
 
-## Download links for the latest version
+## Fork releases
 
-64 bit: https://github.com/ErrorFlynn/ytdlp-interface/releases/download/v2.20.0/ytdlp-interface.7z
-
-32 bit: https://github.com/ErrorFlynn/ytdlp-interface/releases/download/v2.20.0/ytdlp-interface_x86.7z
-
-Windows 7 64 bit: https://github.com/ErrorFlynn/ytdlp-interface/releases/download/v2.20.0/ytdlp-interface_win7.7z
-
-Windows 7 32 bit: https://github.com/ErrorFlynn/ytdlp-interface/releases/download/v2.20.0/ytdlp-interface_x86_win7.7z
+This fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) has its own version in `ytdlp-interface/version.h`. The window title, Settings, and Windows file properties show the fork version. Install GUI builds manually. Settings provides separate update controls for yt-dlp, FFmpeg and Deno.
 
 
 ---

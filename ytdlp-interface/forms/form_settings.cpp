@@ -83,7 +83,7 @@ void GUI::fm_settings()
 	)");
 
 	std::string vertext {ver_tag + " (" + (X64 ? "64-bit)" : "32-bit)") +
-		"\n<color=0x url=\"https://github.com/ErrorFlynn/ytdlp-interface\">https://github.com/ErrorFlynn/ytdlp-interface</>"};
+		"\n<color=0x url=\"https://github.com/Polikles/ytdlp-interface\">https://github.com/Polikles/ytdlp-interface</>"};
 	std::string about_text {""};
 
 	about_label l_about_ver {about, ""};
@@ -1013,7 +1013,6 @@ void GUI::fm_settings()
 		conf.cb_proxy = cb_proxy.checked();
 		conf.proxy = tb_proxy.caption_wstring();
 		conf.cookie_options = tb_cookies.caption();
-		conf.update_self_only = cb_selfonly.checked();
 		conf.cb_premium = cb_premium.checked();
 		conf.cb_save_errors = cb_save_errors.checked();
 		conf.cb_clear_done = cb_clear_done.checked();
@@ -1057,7 +1056,6 @@ void GUI::fm_settings()
 			nana::api::refresh_window(gpopt);
 		}
 
-		conf.get_releases_at_startup = cb_startup.checked();
 		conf.cb_ffplay = cb_ffplay.checked();
 
 		lb_presets.auto_draw(false);
@@ -1275,8 +1273,6 @@ void GUI::fm_settings()
 			thr_updater.join();
 		if(thr_updater_deno.joinable())
 			thr_updater_deno.join();
-		if(thr_releases.joinable())
-			thr_releases.detach();
 		if(thr_releases_ffmpeg.joinable())
 			thr_releases_ffmpeg.detach();
 		if(thr_releases_ytdlp.joinable())
@@ -1473,11 +1469,7 @@ void GUI::make_updater_page(themed_form &parent)
 {
 	updater.div(R"(vert
 		<weight=5> <sep1 weight=3> <weight=20>
-		<weight=30 <l_ver weight=101> <weight=10> <l_vertext> <weight=20> <btn_changes weight=150> >
-		<weight=15> <cb_startup weight=25>
-		<weight=15> <cb_selfonly weight=25>
-		<weight=20>
-		<weight=30 <btn_update weight=100> <weight=20> <prog> > <weight=25>
+		<weight=30 <l_ver weight=115> <weight=10> <l_vertext>> <weight=25>
 		<sep2 weight=3> <weight=20>
 		<weight=25 <l_ytdlp weight=132> <weight=10> <l_ytdlp_path> > <weight=20>
 		<weight=25 <l_ffmpeg weight=132> <weight=10> <l_ffmpeg_path> > <weight=20>
@@ -1507,26 +1499,21 @@ void GUI::make_updater_page(themed_form &parent)
 	l_ffmpeg.create(updater, "FFmpeg folder:");
 	l_ytdlp_path.create(updater, &conf.ytdlp_path);
 	l_ffmpeg_path.create(updater, &conf.ffmpeg_path);
-	l_ver.create(updater, "Latest version:");
+	l_ver.create(updater, "GUI version:");
 	l_ver_ytdlp.create(updater, "Latest yt-dlp version:");
 	l_ver_ffmpeg.create(updater, "Latest FFmpeg version:");
 	l_ver_deno.create(updater, "Latest Deno version:");
 	l_channel.create(updater, "yt-dlp release channel:");
-	l_vertext.create(updater, "checking...");
+	l_vertext.create(updater, ver_tag + " (manual updates)");
 	l_ytdlp_text.create(updater, "checking...");
 	l_ffmpeg_text.create(updater, "checking...");
 	l_deno_text.create(updater, "checking...");
-	btn_changes.create(updater, "Release notes");
-	btn_update.create(updater, "Update");
 	btn_update_ytdlp.create(updater, "Update yt-dlp");
 	btn_update_ffmpeg.create(updater, "Update FFmpeg");
 	btn_update_deno.create(updater, "Update Deno");
-	cb_startup.create(updater, "Check at program startup and display any new version in the title bar");
-	cb_selfonly.create(updater, "Only extract ytdlp-interface.exe from the downloaded archive");
 	cb_chan_stable.create(updater, "Stable");
 	cb_chan_nightly.create(updater, "Nightly");
 	cb_ffplay.create(updater, "When updating ffmpeg, also extract \"ffplay.exe\"");
-	prog_updater.create(updater);
 	prog_updater_misc.create(updater);
 	prog_updater_deno.create(updater);
 	sep1.create(updater, "ytdlp-interface");
@@ -1534,13 +1521,8 @@ void GUI::make_updater_page(themed_form &parent)
 	sep3.create(updater, "JavaScript runtime");
 
 	updater["sep1"] << sep1;
-	updater["cb_startup"] << cb_startup;
-	updater["cb_selfonly"] << cb_selfonly;
 	updater["l_ver"] << l_ver;
 	updater["l_vertext"] << l_vertext;
-	updater["btn_changes"] << btn_changes;
-	updater["btn_update"] << btn_update;
-	updater["prog"] << prog_updater;
 	updater["sep2"] << sep2;
 	updater["l_channel"] << l_channel;
 	updater["cb_chan_stable"] << cb_chan_stable;
@@ -1563,8 +1545,6 @@ void GUI::make_updater_page(themed_form &parent)
 	updater["btn_update_deno"] << btn_update_deno;
 	updater["prog_deno"] << prog_updater_deno;
 
-	cb_selfonly.check(conf.update_self_only);
-	cb_startup.check(conf.get_releases_at_startup);
 	cb_ffplay.check(conf.cb_ffplay);
 	cb_chan_stable.radio(true);
 	cb_chan_nightly.radio(true);
@@ -1573,23 +1553,12 @@ void GUI::make_updater_page(themed_form &parent)
 		"but there's a relatively long time until one comes out.");
 	cb_chan_nightly.tooltip("\"Nightly\" releases come out every day around midnight\nUTC and contain the latest patches and changes. "
 		"This is\nthe recommended channel for regular users of yt-dlp.");
-	std::string selfonly_tip {"To update the program, an archive is downloaded from GitHub,\nwhich contains the following files:\n\n<bold>7z.dll\n"};
-	selfonly_tip += win7 || !X64 ? "libwinpthread-1.dll\nqjs.exe\n" : "deno.exe\n";
-	selfonly_tip += "ffmpeg.exe\nffprobe.exe\nyt-dlp.exe\nytdlp-interface.exe</>\n\nCheck this option if you don't want your current "
-		"versions of\nyt-dlp and ffmpeg to be overwritten with those in the archive.";
-	cb_selfonly.tooltip(selfonly_tip);
-
 	if(!rgp_chan.size())
 	{
 		rgp_chan.add(cb_chan_stable);
 		rgp_chan.add(cb_chan_nightly);
 	}
 
-	btn_changes.typeface(nana::paint::font_info {"Segoe UI", 12, {800}});
-	btn_changes.enabled(false);
-	btn_changes.events().click([&] { fm_changes(updater.parent()); });
-	btn_update.typeface(nana::paint::font_info {"Segoe UI", 12, {800}});
-	btn_update.enabled(false);
 	btn_update_ytdlp.typeface(nana::paint::font_info {"Segoe UI", 12, {800}});
 	btn_update_ytdlp.enabled(false);
 	btn_update_ffmpeg.typeface(nana::paint::font_info {"Segoe UI", 12, {800}});
@@ -1775,11 +1744,6 @@ void GUI::make_updater_page(themed_form &parent)
 		}
 	});
 
-	btn_update.events().click([&parent, this]
-	{
-		updater_update_self(parent);
-	});
-
 	btn_update_ffmpeg.events().click([&parent, this]
 	{
 		bool use_ytdlp_folder {!conf.ffmpeg_path.empty() && conf.ffmpeg_path == conf.ytdlp_path.parent_path()};
@@ -1855,16 +1819,6 @@ void GUI::make_updater_page(themed_form &parent)
 	btn_update_deno.events().click([&parent, this]
 	{
 		updater_update_deno(parent);
-	});
-
-	updater_t0.interval(std::chrono::milliseconds {100});
-	updater_t0.elapse([this]
-	{
-		if(!thr_releases.joinable())
-		{
-			updater_display_version();
-			updater_t0.stop();
-		}
 	});
 
 	updater_t1.interval(std::chrono::milliseconds {300});
@@ -1949,85 +1903,6 @@ void GUI::make_updater_page(themed_form &parent)
 		}
 	});
 }
-
-
-void GUI::updater_display_version()
-{
-	if(releases.empty())
-	{
-		l_vertext.error_mode(true);
-		l_vertext.caption("failed to get from GitHub!");
-		if(!inet_error.empty())
-			l_vertext.tooltip(inet_error);
-	}
-	else
-	{
-		std::string tag_name {releases[0]["tag_name"]}, vertext;
-		if(is_tag_a_new_version(tag_name))
-		{
-			if(!X64 && releases[0]["assets"].size() < 2)
-			{
-				l_vertext.error_mode(true);
-				l_vertext.caption(tag_name + " lacks a 32-bit package!");
-				return;
-			}
-			if(win7 && releases[0]["assets"].size() < 4)
-			{
-				l_vertext.error_mode(true);
-				l_vertext.caption(tag_name + " lacks a Win7 package!");
-				return;
-			}
-			vertext = tag_name + " (new version)";
-			btn_update.enabled(true);
-
-			std::map<std::string, std::string> arc_urls;
-			auto j_assets {releases[0]["assets"]};
-			for(const auto &asset : j_assets)
-			{
-				if(asset.contains("name"))
-				{
-					const auto name {asset["name"].get<std::string>()};
-					arc_urls[name] = asset["browser_download_url"];
-				}
-			}
-			std::string arc_url;
-			if(X64)
-			{
-				if(win7)
-				{
-					if(arc_urls.contains("ytdlp-interface_win7.7z"))
-						arc_url = arc_urls["ytdlp-interface_win7.7z"];
-					else arc_url = j_assets[2]["browser_download_url"];
-				}
-				else
-				{
-					if(arc_urls.contains("ytdlp-interface.7z"))
-						arc_url = arc_urls["ytdlp-interface.7z"];
-					else arc_url = j_assets[0]["browser_download_url"];
-				}
-			}
-			else
-			{
-				if(win7)
-				{
-					if(arc_urls.contains("ytdlp-interface_x86_win7.7z"))
-						arc_url = arc_urls["ytdlp-interface_x86_win7.7z"];
-					else arc_url = j_assets[3]["browser_download_url"];
-				}
-				else
-				{
-					if(arc_urls.contains("ytdlp-interface_x86.7z"))
-						arc_url = arc_urls["ytdlp-interface_x86.7z"];
-					else arc_url = j_assets[1]["browser_download_url"];
-				}
-			}
-			btn_update.tooltip(arc_url);
-		}
-		else vertext = tag_name + " (current)";
-		l_vertext.caption(vertext);
-		btn_changes.enabled(true);
-	}
-};
 
 
 void GUI::updater_display_version_ffmpeg()
@@ -2115,163 +1990,6 @@ void GUI::updater_display_version_deno()
 }
 
 
-void GUI::updater_update_self(themed_form &parent)
-{
-	queue_save_data();
-	static fs::path arc_path;
-	static bool btnffmpeg_state, btnytdlp_state;
-	arc_path = fs::temp_directory_path() / (X64 ? (win7 ? "ytdlp-interface_win7.7z" : "ytdlp-interface.7z") : (win7 ? "ytdlp-interface_x86_win7.7z" : "ytdlp-interface_x86.7z"));
-	if(btn_update.caption() == "Update")
-	{
-		btn_update.caption("Cancel");
-		btnffmpeg_state = btn_update_ffmpeg.enabled();
-		btnytdlp_state = btn_update_ytdlp.enabled();
-		btn_update_ffmpeg.enabled(false);
-		btn_update_ytdlp.enabled(false);
-		thr_updater = std::thread {[&parent, this]
-		{
-			updater_working = true;
-			if(!X64 && releases[0]["assets"].size() < 2)
-			{
-				::widgets::msgbox mbox {parent, "ytdlp-interface update error"};
-				mbox.icon(nana::msgbox::icon_error);
-				(mbox << "The latest release on GitHub doesn't seem to contain a 32-bit package!")();
-				btn_update.caption("Update");
-				thr_updater.detach();
-				return;
-			}
-			if(win7 && releases[0]["assets"].size() < 4)
-			{
-				::widgets::msgbox mbox {parent, "ytdlp-interface update error"};
-				mbox.icon(nana::msgbox::icon_error);
-				(mbox << "The latest release on GitHub doesn't seem to contain a Windows 7 package!")();
-				btn_update.caption("Update");
-				thr_updater.detach();
-				return;
-			}
-			//               0    1       2        3
-			// asset order: x64, x86, x64_win7, x86_win7
-			std::map<std::string, unsigned> arc_sizes;
-			std::map<std::string, std::string> arc_urls;
-			const auto &j_assets {releases[0]["assets"]};
-			for(const auto &asset : j_assets)
-			{
-				if(asset.contains("name"))
-				{
-					const auto name {asset["name"].get<std::string>()};
-					arc_sizes[name] = asset["size"];
-					arc_urls[name] = asset["browser_download_url"];
-				}
-			}
-			std::string arc_url;
-			unsigned arc_size {0}, progval {0};
-			if(X64)
-			{
-				if(win7)
-				{
-					if(arc_sizes.contains("ytdlp-interface_win7.7z"))
-						arc_size = arc_sizes["ytdlp-interface_win7.7z"];
-					else arc_size = j_assets[2]["size"];
-					if(arc_urls.contains("ytdlp-interface_win7.7z"))
-						arc_url = arc_urls["ytdlp-interface_win7.7z"];
-					else arc_url = j_assets[2]["browser_download_url"];
-				}
-				else
-				{
-					if(arc_sizes.contains("ytdlp-interface.7z"))
-						arc_size = arc_sizes["ytdlp-interface.7z"];
-					else arc_size = j_assets[0]["size"];
-					if(arc_urls.contains("ytdlp-interface.7z"))
-						arc_url = arc_urls["ytdlp-interface.7z"];
-					else arc_url = j_assets[0]["browser_download_url"];
-				}
-			}
-			else
-			{
-				if(win7)
-				{
-					if(arc_sizes.contains("ytdlp-interface_x86_win7.7z"))
-						arc_size = arc_sizes["ytdlp-interface_x86_win7.7z"];
-					else arc_size = j_assets[3]["size"];
-					if(arc_urls.contains("ytdlp-interface_x86_win7.7z"))
-						arc_url = arc_urls["ytdlp-interface_x86_win7.7z"];
-					else arc_url = j_assets[3]["browser_download_url"];
-				}
-				else
-				{
-					if(arc_sizes.contains("ytdlp-interface_x86.7z"))
-						arc_size = arc_sizes["ytdlp-interface_x86.7z"];
-					else arc_size = j_assets[1]["size"];
-					if(arc_urls.contains("ytdlp-interface_x86.7z"))
-						arc_url = arc_urls["ytdlp-interface_x86.7z"];
-					else arc_url = j_assets[1]["browser_download_url"];
-				}
-			}
-			prog_updater.amount(arc_size);
-			prog_updater.value(0);
-			auto arc_name {arc_url.substr(arc_url.rfind('/') + 1)};
-			auto cb_progress = [&, arc_name](unsigned prog_chunk)
-			{
-				progval += prog_chunk;
-				auto total {util::int_to_filesize(arc_size, false)},
-					pct {std::to_string(progval / (arc_size / 100)) + '%'};
-				prog_updater.caption(arc_name + " : " + pct + " of " + total);
-				prog_updater.value(progval);
-			};
-			auto dl_error {util::dl_inet_res(arc_url, arc_path, &updater_working, cb_progress)};
-
-			if(updater_working)
-			{
-				if(dl_error.empty())
-				{
-					auto tempself {fs::temp_directory_path() / self_path.filename()};
-					if(fs::exists(tempself))
-						fs::remove(tempself);
-					try
-					{
-						prog_updater.caption("Unpacking archive and restarting...");
-						fs::copy_file(self_path, tempself);
-						auto temp_7zlib {fs::temp_directory_path() / "7z.dll"};
-						std::error_code ec;
-						fs::remove(temp_7zlib, ec);
-						fs::copy_file(appdir / "7z.dll", temp_7zlib);
-						std::wstring params {L"update \"" + arc_path.wstring() + L"\" \"" + appdir.wstring() + L"\""};
-						if(conf.update_self_only)
-							params += L" self_only";
-						ShellExecuteW(NULL, L"runas", tempself.wstring().data(), params.data(), NULL, SW_SHOW);
-						updater_working = false;
-						thr_updater.detach();
-						ExitProcess(0);
-						return;
-					}
-					catch(fs::filesystem_error const &e) {
-						::widgets::msgbox mbox {parent, "File copy error"};
-						mbox.icon(nana::msgbox::icon_error);
-						(mbox << e.what())();
-					}
-				}
-				else prog_updater.caption(dl_error);
-				btn_update.caption("Update");
-				btn_update_ffmpeg.enabled(btnffmpeg_state);
-				btn_update_ytdlp.enabled(btnytdlp_state);
-				updater_working = false;
-				thr_updater.detach();
-			}
-		}};
-	}
-	else
-	{
-		btn_update.caption("Update");
-		prog_updater.caption("");
-		prog_updater.value(0);
-		btn_update_ffmpeg.enabled(btnffmpeg_state);
-		btn_update_ytdlp.enabled(btnytdlp_state);
-		updater_working = false;
-		thr_updater.detach();
-	}
-}
-
-
 void GUI::updater_update_deno(themed_form &parent)
 {
 	if(btn_update_deno.caption() != "Cancel")
@@ -2346,7 +2064,7 @@ void GUI::updater_update_misc(bool ytdlp, fs::path target)
 	static fs::path arc_path;
 	arc_path = fs::temp_directory_path() / url_latest_ffmpeg.substr(url_latest_ffmpeg.rfind('/') + 1);
 
-	static bool btnffmpeg_state, btnytdlp_state, btnupdate_state;
+	static bool btnffmpeg_state, btnytdlp_state;
 
 	static widgets::Button *btn;
 	btn = ytdlp ? &btn_update_ytdlp : &btn_update_ffmpeg;
@@ -2357,7 +2075,6 @@ void GUI::updater_update_misc(bool ytdlp, fs::path target)
 	{
 		btnffmpeg_state = btn_update_ffmpeg.enabled();
 		btnytdlp_state = btn_update_ytdlp.enabled();
-		btnupdate_state = btn_update.enabled();
 		btn->caption("Cancel");
 		thr_updater = std::thread {[ytdlp, target, this]
 		{
@@ -2377,7 +2094,6 @@ void GUI::updater_update_misc(bool ytdlp, fs::path target)
 				prog_updater_misc.value(progval);
 			};
 			std::string download_result;
-			btn_update.enabled(false);
 			if(ytdlp)
 			{
 				btn_update_ffmpeg.enabled(false);
@@ -2468,7 +2184,6 @@ void GUI::updater_update_misc(bool ytdlp, fs::path target)
 				btn_update_ffmpeg.caption(btntext_ffmpeg);
 				btn_update_ffmpeg.enabled(btnffmpeg_state);
 				btn_update_ytdlp.enabled(btnytdlp_state);
-				btn_update.enabled(btnupdate_state);
 				updater_working = false;
 				thr_updater.detach();
 			}
@@ -2481,7 +2196,6 @@ void GUI::updater_update_misc(bool ytdlp, fs::path target)
 		btn_update_ffmpeg.caption(btntext_ffmpeg);
 		btn_update_ffmpeg.enabled(btnffmpeg_state);
 		btn_update_ytdlp.enabled(btnytdlp_state);
-		btn_update.enabled(btnupdate_state);
 		thr_updater.detach();
 	}
 };
@@ -2493,7 +2207,6 @@ void GUI::updater_init_page(nana::window parent_for_msgbox)
 	l_ffmpeg_text.caption("checking...");
 	l_deno_text.error_mode(false);
 	l_deno_text.caption("checking...");
-	l_vertext.caption("checking...");
 
 	if(prog_updater_misc.value() == prog_updater_misc.amount())
 	{
@@ -2506,19 +2219,6 @@ void GUI::updater_init_page(nana::window parent_for_msgbox)
 		prog_updater_deno.value(0);
 		prog_updater_deno.caption("");
 	}
-
-	if(conf.get_releases_at_startup)
-	{
-		if(thr_releases.joinable())
-			updater_t0.start();
-		else updater_display_version();
-	}
-	else if(releases.empty())
-	{
-		get_releases(parent_for_msgbox);
-		updater_t0.start();
-	}
-	else updater_display_version();
 
 	if(url_latest_ffmpeg.empty())
 	{
