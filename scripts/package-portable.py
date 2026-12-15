@@ -1,0 +1,44 @@
+"""Assemble a local Windows test archive from a WSL build and a portable runtime."""
+
+import argparse
+import hashlib
+from pathlib import Path
+import re
+import tempfile
+import zipfile
+
+
+REPO = Path(__file__).resolve().parents[1]
+TOOLS = ('yt-dlp.exe', 'ffmpeg.exe', 'ffprobe.exe', 'deno.exe', '7z.dll')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('runtime', type=Path, help='Directory containing the five portable runtime files')
+    args = parser.parse_args()
+    version = re.search(r'^#define YTDLP_INTERFACE_VERSION "([0-9A-Za-z.-]+)"$',
+                        (REPO / 'ytdlp-interface/version.h').read_text(), re.MULTILINE)
+    if not version:
+        parser.error('Cannot read the fork version')
+    dist = REPO / 'dist'
+    target = dist / f'ytdlp-interface-{version[1]}-win64.zip'
+    # Never include settings, queue records, caches, or media from the test directory.
+    files = [dist / 'ytdlp-interface.exe', REPO / 'LICENSE', *(args.runtime / name for name in TOOLS)]
+    for path in files:
+        if not path.is_file() or not path.stat().st_size:
+            parser.error(f'Missing or empty input {path}')
+    with tempfile.TemporaryDirectory(dir=dist) as work:
+        staged = Path(work) / target.name
+        with zipfile.ZipFile(staged, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=3) as archive:
+            for path in files:
+                archive.write(path, path.name)
+        with zipfile.ZipFile(staged) as archive:
+            if archive.testzip() is not None or archive.namelist() != [p.name for p in files]:
+                parser.error('Archive verification failed')
+        staged.replace(target)
+    with target.open('rb') as stream:
+        print(hashlib.file_digest(stream, 'sha256').hexdigest(), target)
+
+
+if __name__ == '__main__':
+    main()
