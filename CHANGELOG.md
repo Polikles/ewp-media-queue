@@ -1,0 +1,16 @@
+# Fork changelog
+
+Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
+
+## 0.1.0-dev (unreleased)
+
+- Build and package a portable Windows x64 test copy from WSL.
+- Edit destinations and download options for a selected subset of staged jobs.
+- Choose video height, original audio, WAV, MP3, or subtitles only. Keep source subtitles as separate files and choose available automatic tracks.
+- Show a queue subtotal and call out unknown estimates. Estimate the final WAV size separately from compressed source audio.
+- Start or stop the whole queue or a selection. Keep failed items for manual retry and restore pending work without starting transfers.
+- Use the fork version in the title, settings and Windows executable properties. Install GUI builds manually. Tool updates remain separate.
+
+### Upgrade notes
+
+Use a fresh folder for tests. The fork reads the previous MP3 checkbox from saved jobs and settings. New saves use named output modes. Back up the entire old configuration before switching builds.
