@@ -2,6 +2,12 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.1.1-dev (unreleased)
+
+- **Audio (original first)** preserves supported streams, with an MP3 fallback on the downloaded source if extraction cannot copy the audio.
+- Match the selected audio language independently for each item when subtitles are requested. Manual track selections still take priority.
+- Include the local yt-dlp extension in the portable folder and add [offline regression checks](docs/testing.md#offline-media-tests).
+
 ## 0.1.0-dev (unreleased)
 
 - Build and package a portable Windows x64 test copy from WSL.

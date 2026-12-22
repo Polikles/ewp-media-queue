@@ -1,6 +1,6 @@
 # ytdlp-interface for Windows
 
-This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.1.0-dev**.
+This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.1.1-dev**.
 
 ## What changed in this fork
 
@@ -17,7 +17,7 @@ The comparison uses the [upstream revision this fork started from](https://githu
 
 ## Get started
 
-1. Extract the portable test ZIP to a new writable folder. Keep the executable and its companion tools together. Launch `ytdlp-interface.exe` directly on Windows. WSL is only needed for [building and packaging](docs/build.md).
+1. Extract the portable test ZIP to a new writable folder. Keep the executable, companion tools and `queue-tools` folder together. Launch `ytdlp-interface.exe` directly on Windows. WSL is only needed for [building and packaging](docs/build.md).
 2. Add media links and let yt-dlp inspect them. For a playlist, check which entries are selected before starting. Site availability and sign-in requirements depend on the source.
 3. Select rows with Ctrl-click or Shift-click. Keep **Each queue item has its own download options** enabled for independent editing. Choose a destination and output mode below the queue.
 4. Use **Start selected** for a subset or **Start queue** for all ready items. A single selection uses **Start download**. Items added later wait for a new start request.
@@ -26,14 +26,16 @@ The comparison uses the [upstream revision this fork started from](https://githu
 ## Choose a format
 
 - **Video** uses the configured preferences. Use **Max height** to cap the video resolution for a selection. Use **Select formats** on a single item for exact streams. Changing the output mode or height clears the manual stream selection.
-- **Audio (original)** asks yt-dlp for its best audio extraction. **Audio (WAV)** and **Audio (MP3)** use FFmpeg. For local transcription, open the resulting audio or video in [EwP Transcripts](https://github.com/Polikles/ewp-transcripts).
-- **Subtitles only** downloads tracks supplied by the site. **Subtitle tracks** lists languages from the current item and labels automatic tracks. Choose Auto, VTT or SRT. The selection applies to the selected rows, whose available tracks may differ. Use **Save subtitle files** for separate files alongside media, or **Embed subtitles** for compatible video formats.
+- `Audio (original first)` prefers an audio-only stream and can also extract audio from video. It keeps the encoded audio when possible. If the codec lacks an output mapping or the copy fails, it encodes MP3 from the same download. **Audio (WAV)** and **Audio (MP3)** use FFmpeg. For local transcription, open the resulting audio or video in [EwP Transcripts](https://github.com/Polikles/ewp-transcripts).
+- **Subtitles only** downloads tracks supplied by the site. **Subtitle tracks** lists languages from the current item and labels automatic tracks. Choose Auto, VTT or SRT. With no tracks checked, each item follows its audio language. Authored subtitles take priority over automatic captions. Select tracks explicitly to override that choice for all selected rows. Use **Save subtitle files** for separate files alongside media, or **Embed subtitles** for compatible video formats.
+
+When the audio language is unknown or a matching track is missing, the media can still download. A subtitle-only job stays in the queue with an error so you can select a track manually. Look in **Show output** for the selected language or reason.
 
 The **Queue size** footer excludes completed and skipped rows. WAV estimates use duration, sample rate and channel count for 16-bit PCM, with a 48 kHz stereo fallback. MP3, subtitle files, unsplit playlists, custom arguments and some sources have unknown sizes. The total excludes temporary processing space and separate captions.
 
 ## Maintenance and privacy
 
-Install GUI updates manually. Close the app and back up your settings and pending queue before replacing the executable. This fork does not install GUI releases from ErrorFlynn. The portable `yt-dlp.exe` also works from the command line.
+Install GUI updates manually. Close the app and back up your settings and pending queue before replacing the executable and its matching `queue-tools` folder. This fork does not install GUI releases from ErrorFlynn. The portable `yt-dlp.exe` also works from the command line.
 
 Treat settings, output logs and the `unfinished_qitems` folder as private. They can contain source URLs and inspection metadata. Keep them out of commits, test packages and screenshots.
 

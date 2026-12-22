@@ -9,4 +9,14 @@ Use a disposable portable directory, a writable destination, three small videos 
 5. Inspect a captioned source. Save a single language as SRT using **Subtitles only**. Check the file contents and verify there is no media file for that job. Try original audio with a separate VTT file. Verify that a missing subtitle track leaves a subtitle-only job in error. Retry after choosing an available output.
 6. Inspect a permitted unlisted source without signing in. Check that the format and subtitle menus show the discovered options. Compare known sizes plus unknown counts before and after restart. Record site rate limits separately from local conversion results.
 
+## Offline media tests
+
+From the repository root, point the test runner at the extracted portable directory on Windows.
+
+```powershell
+python -B scripts/test-media.py C:\path\to\extracted-package
+```
+
+The runner uses Python for testing only. It generates short samples in a temporary directory and serves them on loopback. It checks AAC and Opus packet hashes, unsupported audio, a deliberately failed copy, the number of source requests, mixed playlist languages, manual overrides, translations, missing metadata and subtitle receipts. Repeat after changing the engine or the media extension.
+
 When documenting a new GUI, use approved screens with synthetic names and local media. Exclude real URLs, user paths, logs and account details.
