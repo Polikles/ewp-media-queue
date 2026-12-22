@@ -27,7 +27,7 @@ namespace
 					continue;
 
 				const wchar_t *reason = nullptr;
-				if(shared.contains(file.identity))
+				if(!file.identity.empty() && shared.contains(file.identity))
 					reason = L"Another queue item uses this file";
 				else if(!output_files::unchanged(file))
 					reason = L"Missing, changed or inaccessible";
@@ -39,7 +39,7 @@ namespace
 					continue;
 				}
 				report.failed[url].push_back(file);
-				report.details += std::wstring(reason) + L"\r\n" + file.path.wstring() + L"\r\n\r\n";
+				report.details += file.path.filename().wstring() + L"  -  " + reason + L"\r\n" + file.path.wstring() + L"\r\n\r\n";
 			}
 		if(SUCCEEDED(com)) CoUninitialize();
 		return report;
@@ -52,6 +52,8 @@ void GUI::confirm_removal(removal scope)
 	using ::widgets::theme;
 	if(g_exiting || removing_items || loading_cached_items || !queue_loaded) return;
 
+	const auto selected = lbq.selected();
+	if(scope == removal::group && selected.empty()) return;
 	targets_t targets;
 	manifest jobs;
 	std::unordered_set<std::string> shared;
@@ -63,6 +65,7 @@ void GUI::confirm_removal(removal scope)
 			const auto &url = item.value<lbqval_t>().url;
 			auto &job = bottoms.at(url);
 			if((scope == removal::selected && !item.selected()) ||
+				(scope == removal::group && cat != selected.front().cat) ||
 				(scope == removal::completed && item.text(3) != "done"))
 			{
 				for(const auto &file : job.outputs) shared.insert(file.identity);
@@ -73,10 +76,14 @@ void GUI::confirm_removal(removal scope)
 			if(job.started || job.pending_start || job.info_thread.joinable()) ++active;
 			// A running worker can still produce new files. They are outside
 			// the list shown for consent and must stay on disk.
-			if(job.started) continue;
+			if(job.started)
+			{
+				for(const auto &file : job.outputs) shared.insert(file.identity);
+				continue;
+			}
 			for(const auto &file : job.outputs)
 			{
-				preview += L"      " + file.path.wstring() + L"\r\n";
+				preview += L"      " + file.path.filename().wstring() + L"\r\n      " + file.path.wstring() + L"\r\n";
 				jobs[url].push_back(file);
 			}
 		}
@@ -86,6 +93,7 @@ void GUI::confirm_removal(removal scope)
 	themed_form fm {nullptr, *this, {}, appear::decorate<appear::sizable>{}};
 	fm.center(720, 395);
 	const std::string caption = scope == removal::all ? "Clear queue" :
+		scope == removal::group ? "Remove this playlist" :
 		scope == removal::completed ? "Remove completed items" : "Remove selected items";
 	fm.caption(title + " - " + caption);
 	fm.snap(conf.cbsnap);
@@ -110,7 +118,11 @@ void GUI::confirm_removal(removal scope)
 	fm["detail"] << detail;
 	fm["remove"] << remove;
 	fm["cancel"] << cancel;
+	for(auto label : {&summary, &hint, &detail})
+		label->text_align(align::left, align_v::center);
 	items.multi_lines(true);
+	items.line_wrapped(true);
+	items.padding(5, 6, 5, 6);
 	items.editable(false);
 	items.caption(preview);
 	disk.check(false);

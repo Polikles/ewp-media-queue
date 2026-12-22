@@ -335,7 +335,7 @@ private:
 	std::unique_ptr<themed_form> fm_alert(std::string main, std::string sub, bool show = true);
 	std::pair<bool, std::string> input_box(nana::window owner, std::string caption, std::string prompt, std::string init_text = "");
 
-	enum class removal { selected, completed, all };
+	enum class removal { selected, group, completed, all };
 	void confirm_removal(removal scope);
 	void queue_make_listbox();
 	void update_queue_size();

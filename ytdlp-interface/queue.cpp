@@ -739,6 +739,9 @@ void GUI::queue_pop_menu(int x, int y)
 		for(size_t cat = 0; cat < lbq.size_categ(); ++cat)
 			for(auto row : lbq.at(cat))
 				completed |= row.text(3) == "done";
+		if(!sel.empty() && sel.front().cat && std::all_of(sel.begin(), sel.end(),
+			[&](const auto &row) { return row.cat == sel.front().cat; }))
+			m.append("Remove this playlist", [&](menu::item_proxy) { action = removal::group; });
 		m.append("Remove completed items", [&](menu::item_proxy) { action = removal::completed; }).enabled(completed);
 		m.append("Clear queue", [&](menu::item_proxy) { action = removal::all; });
 		m.append_splitter();
