@@ -39,9 +39,6 @@ namespace fs = std::filesystem;
 struct lbqval_t
 {
 	std::wstring url;
-	nana::paint::image *pimg {nullptr};
-	operator const nana::paint::image *() const { return pimg; }
-	operator const nana::paint::image *() { return pimg; }
 	operator const std::wstring &() const { return url; }
 	operator const std::wstring &() { return url; }
 	bool operator == (const lbqval_t &o)
@@ -235,7 +232,6 @@ namespace widgets
 		}
 
 		size_t item_count();
-		std::string favicon_url_from_value(std::wstring val);
 		item_proxy item_from_value(std::wstring val);
 		void hilight_checked(bool enable) { hilite_checked = enable; refresh_theme(); }
 		void refresh_theme();
@@ -780,6 +776,7 @@ class inline_widget : public nana::listbox::inline_notifier_interface
 	index_type pos_;
 	nana::label text;
 	nana::picture pic;
+	nana::paint::image link_icon;
 	widgets::Listbox *lb {nullptr};
 	int conf {3};
 	HWND hwnd {nullptr};

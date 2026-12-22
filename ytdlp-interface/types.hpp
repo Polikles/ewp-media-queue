@@ -26,7 +26,6 @@
 #define WM_COLORED_AREA_CLEAR (WM_APP + 0x0010)
 #define WM_PROGEX_CAPTION (WM_APP + 0x0011)
 #define WM_OUTBOX_APPEND (WM_APP + 0x0012)
-#define WM_QUEUE_FAVICON (WM_APP + 0x0014)
 #define WM_PROGEX_VALUE (WM_APP + 0x0013)
 
 using qline_t = std::array<std::string, 8>;
@@ -58,25 +57,6 @@ struct semver_t
 	bool operator != (const semver_t &o);
 
 	std::string string() const noexcept;
-};
-
-
-struct favicon_t
-{
-	using image = nana::paint::image;
-	using callback = std::function<void(image &)>;
-
-	favicon_t() = default;
-	~favicon_t();
-	void add(std::string favicon_url, callback fn);
-	operator const image &() const { return img; }
-
-private:
-	image img;
-	std::thread thr;
-	std::mutex mtx;
-	bool working {false};
-	std::vector<callback> callbacks;
 };
 
 

@@ -1204,22 +1204,11 @@ void GUI::make_message_handlers()
 	{
 		auto stridx {std::to_string(lbq.at(cat).size() + 1)};
 		lbq.at(cat).append({stridx, "...", "...", "queued", "...", "...", "...", "..."});
-		lbq.at(cat).back().value(lbqval_t {*reinterpret_cast<std::wstring*>(url), nullptr});
+		lbq.at(cat).back().value(lbqval_t {*reinterpret_cast<std::wstring*>(url)});
 		//adjust_lbq_headers();
 		return false;
 	});
 
-
-	msg.make_before(WM_QUEUE_FAVICON, [&](UINT, WPARAM url, LPARAM image, LRESULT *)
-	{
-		auto item = lbq.item_from_value(*reinterpret_cast<const std::wstring*>(url));
-		if(item != lbq.empty_item)
-		{
-			item.value<lbqval_t>().pimg = reinterpret_cast<nana::paint::image*>(image);
-			api::refresh_window(lbq);
-		}
-		return false;
-	});
 
 	msg.make_before(WM_LBQ_ITEMBG, [&](UINT, WPARAM url, LPARAM bg, LRESULT *)
 	{

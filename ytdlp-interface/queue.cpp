@@ -343,7 +343,6 @@ void GUI::queue_make_listbox()
 					seltext8 {lb.at(selected.item).text(8)};
 
 				lbqval_t selval {lb.at(selected.item).value<lbqval_t>()};
-				std::string sel_favicon_url {lbq.favicon_url_from_value(selval)};
 				bool selcheck {lb.at(selected.item).checked()};
 
 				auto hovitem {lb.at(hovered.item)};
@@ -816,7 +815,7 @@ void GUI::queue_pop_menu(int x, int y)
 	make_columns_menu(m.create_sub_menu(m.append("Extra columns").index()));
 	auto m2 {m.create_sub_menu(m.append("Website column").index())};
 
-	m2->append("Favicon", [&](menu::item_proxy)
+	m2->append("Link icon", [&](menu::item_proxy)
 	{
 		conf.col_site_icon = !conf.col_site_icon;
 		update_inline_widgets();

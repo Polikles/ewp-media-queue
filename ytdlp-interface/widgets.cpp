@@ -362,38 +362,6 @@ size_t Listbox::item_count()
 }
 
 
-std::string Listbox::favicon_url_from_value(std::wstring val)
-{
-	if(val.find(L"bandcamp.com") != -1)
-	{
-		std::string res, error;
-		res = util::get_inet_res(nana::to_utf8(val), &error, true);
-		if(!res.empty())
-		{
-			auto pos1 {res.find(R"(<link rel="shortcut icon" href=")")};
-			if(pos1 != -1)
-			{
-				pos1 += 32;
-				auto pos2 {res.find('\"', pos1)};
-				if(pos2 != -1)
-					return res.substr(pos1, pos2 - pos1);
-			}
-		}
-	}
-	if(val.find(L"://") == -1)
-		val = L"https://" + val;
-	auto pos {val.rfind('.')};
-	if(pos != -1)
-	{
-		while(++pos < val.size())
-			if(!isalpha(val[pos]))
-				break;
-		return nana::to_utf8(val.substr(0, pos)) + "/favicon.ico";
-	}
-	return "";
-}
-
-
 nana::listbox::item_proxy Listbox::item_from_value(std::wstring val)
 {
 	const auto this_thread_id {std::this_thread::get_id()};
@@ -1499,6 +1467,9 @@ void inline_widget::create(nana::window wd)
 	using widgets::theme;
 
 	pic.create(wd);
+	// Queue rendering and restoration must not contact the source for an icon.
+	link_icon.open(arr_url22_png, sizeof arr_url22_png);
+	pic.load(link_icon);
 	pic.align(nana::align::center, nana::align_v::center);
 	pic.transparent(true);
 	pic.stretchable(true);
@@ -1557,8 +1528,6 @@ void inline_widget::set(const value_type &value)
 			else
 			{
 				clip_text(value);
-				auto pimg {lb->at(pos_).value<lbqval_t>().pimg};
-				if(pimg) pic.load(*pimg);
 			}
 			if(lb->column_at(1).visible())
 			{

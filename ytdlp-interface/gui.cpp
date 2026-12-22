@@ -1043,17 +1043,6 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 				return;
 			}
 
-			auto favicon_url {lbq.favicon_url_from_value(url)};
-			if(!favicon_url.empty())
-			{
-				std::function<void(paint::image&)> cbfn = [url, this](paint::image &img)
-				{
-					if(!g_exiting)
-						SendMessage(hwnd, WM_QUEUE_FAVICON, reinterpret_cast<WPARAM>(&url), reinterpret_cast<LPARAM>(&img));
-				};
-				favicons[favicon_url].add(favicon_url, cbfn);
-			}
-
 			bool restored {false};
 			if(has_data)
 			{

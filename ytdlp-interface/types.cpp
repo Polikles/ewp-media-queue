@@ -1,5 +1,4 @@
 #include "types.hpp"
-#include "icons.hpp"
 #include "util.hpp"
 #include "gui.hpp"
 
@@ -97,51 +96,6 @@ bool semver_t::operator == (const semver_t &o)
 bool semver_t::operator!=(const semver_t &o)
 {
 	return major != o.major || minor != o.minor || patch != o.patch;
-}
-
-
-void favicon_t::add(std::string favicon_url, callback fn)
-{
-	if(img.empty())
-	{
-		std::lock_guard<std::mutex> lock {mtx};
-		callbacks.push_back(std::move(fn));
-		if(!thr.joinable())
-			thr = std::thread {[favicon_url, this]
-			{
-				working = true;
-				if(!favicon_url.empty())
-				{
-					std::string res, error;
-					res = util::get_inet_res(favicon_url, &error);
-					if(working)
-					{
-						std::lock_guard<std::mutex> lock {mtx};
-						if(!img.open(res.data(), res.size()))
-							img.open(arr_url22_png, sizeof arr_url22_png);
-						while(!callbacks.empty())
-						{
-							callbacks.back()(img);
-							callbacks.pop_back();
-						}
-						working = false;
-						if(thr.joinable())
-							thr.detach();
-					}
-				}
-			}};
-	}
-	else fn(img);
-}
-
-
-favicon_t::~favicon_t()
-{
-	if(thr.joinable())
-	{
-		working = false;
-		thr.join();
-	}
 }
 
 

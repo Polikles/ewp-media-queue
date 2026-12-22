@@ -272,7 +272,6 @@ private:
 	widgets::Button btn_start_queue {queue_panel, "Start queue"}, btn_stop_queue {queue_panel, "Stop queue"};
 	std::wstring qurl;
 	widgets::path_label l_url {queue_panel, &qurl};
-	std::unordered_map<std::string, favicon_t> favicons;
 
 
 /*** bottom ***/
