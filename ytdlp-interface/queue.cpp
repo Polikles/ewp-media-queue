@@ -1,5 +1,7 @@
 ﻿#include "gui.hpp"
 #include "queue_access.hpp"
+#include "queue_export.hpp"
+#include <commdlg.h>
 #include <codecvt>
 #include <limits>
 #include <nana/gui/filebox.hpp>
@@ -7,6 +9,47 @@
 
 namespace
 {
+	// Write beside the chosen file so a failed write cannot truncate a
+	// previous batch. The common dialog handles overwrite confirmation.
+	void export_links(HWND owner, const std::vector<queue_export::row> &rows, queue_export::scope which)
+	{
+		const auto data = queue_export::batch(rows, which);
+		auto error = [owner](const wchar_t *message)
+		{
+			MessageBoxW(owner, message, L"Export links to TXT", MB_ICONWARNING | MB_OK);
+		};
+		if(!data) return error(L"A queue entry contains an invalid URL. No file was written.");
+		if(data->empty()) return error(L"No links match this export.");
+		wchar_t path[32768] {L"queue.txt"};
+		OPENFILENAMEW dialog {sizeof(dialog)};
+		dialog.hwndOwner = owner;
+		dialog.lpstrTitle = L"Export private links for yt-dlp (URLs only)";
+		dialog.lpstrFile = path;
+		dialog.nMaxFile = static_cast<DWORD>(std::size(path));
+		dialog.lpstrFilter = L"Text files (*.txt)\0*.txt\0";
+		dialog.lpstrDefExt = L"txt";
+		dialog.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_DONTADDTORECENT;
+		if(!GetSaveFileNameW(&dialog))
+		{
+			if(CommDlgExtendedError()) error(L"Could not open the save dialog.");
+			return;
+		}
+		const fs::path file = path;
+		if(_wcsicmp(file.extension().c_str(), L".txt"))
+			return error(L"Choose a filename ending in .txt.");
+		wchar_t temp[MAX_PATH] {};
+		if(!GetTempFileNameW(file.parent_path().c_str(), L"ytq", 0, temp))
+			return error(L"Cannot create a temporary file in this folder.");
+		std::ofstream out {fs::path(temp), std::ios::binary};
+		out << *data;
+		out.close();
+		if(!out || !MoveFileExW(temp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+		{
+			DeleteFileW(temp);
+			error(L"Could not save the list. Check folder permissions and available space.");
+		}
+	}
+
 	bool show_in_explorer(const output_files::list &files)
 	{
 		std::map<fs::path, std::vector<fs::path>> folders;
@@ -447,6 +490,7 @@ void GUI::queue_pop_menu(int x, int y)
 
 	if(removing_items || queue_menu_open || loading_cached_items) return;
 	std::optional<removal> action;
+	std::optional<queue_export::scope> export_scope;
 	::widgets::Menu m;
 	m.item_pixels(24);
 	auto sel {lbq.selected()};
@@ -735,6 +779,11 @@ void GUI::queue_pop_menu(int x, int y)
 
 	if(lbq.item_count())
 	{
+		auto exports = m.create_sub_menu(m.append("Export links to TXT").index());
+		exports->append("Unfinished (exclude skipped)", [&](menu::item_proxy) { export_scope = queue_export::scope::unfinished; });
+		exports->append("Selected", [&](menu::item_proxy) { export_scope = queue_export::scope::selected; }).enabled(!sel.empty());
+		exports->append("Entire queue", [&](menu::item_proxy) { export_scope = queue_export::scope::all; });
+		m.append_splitter();
 		bool completed = false;
 		for(size_t cat = 0; cat < lbq.size_categ(); ++cat)
 			for(auto row : lbq.at(cat))
@@ -828,6 +877,15 @@ void GUI::queue_pop_menu(int x, int y)
 	queue_menu_open = false;
 	vidsel_item.m = nullptr;
 	if(action) confirm_removal(*action);
+	if(export_scope)
+	{
+		std::vector<queue_export::row> rows;
+		for(size_t cat = 0; cat < lbq.size_categ(); ++cat)
+			for(auto row : lbq.at(cat))
+				rows.push_back({to_utf8(row.value<lbqval_t>().url), row.selected(),
+					row.text(3) == "done", row.checked() || row.text(3) == "skip"});
+		export_links(hwnd, rows, *export_scope);
+	}
 }
 
 

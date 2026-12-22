@@ -235,6 +235,7 @@
     <ClInclude Include="forms\form_colors.hpp" />
     <ClInclude Include="gui.hpp" />
     <ClInclude Include="intake.hpp" />
+    <ClInclude Include="queue_export.hpp" />
     <ClInclude Include="disk_space.hpp" />
     <ClInclude Include="output_files.hpp" />
     <ClInclude Include="recycle_bin.hpp" />
