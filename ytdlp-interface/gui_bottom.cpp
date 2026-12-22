@@ -42,133 +42,6 @@ void GUI::show_btnfmt(bool show)
 }
 
 
-fs::path GUI::gui_bottom::file_path()
-{
-	if(!printed_path.empty())
-	{
-		if(printed_path.extension().string() != "NA")
-		{
-			if(fs::exists(printed_path))
-				return printed_path;
-		}
-		if(!merger_path.empty())
-		{
-			printed_path.replace_extension(merger_path.extension());
-			if(fs::exists(printed_path))
-				return printed_path;
-			if(!download_path.empty())
-			{
-				printed_path.replace_extension(download_path.extension());
-				if(fs::exists(printed_path))
-					return printed_path;
-			}
-			if(vidinfo_contains("ext"))
-			{
-				std::string ext {vidinfo["ext"]};
-				printed_path.replace_extension(ext);
-				if(fs::exists(printed_path))
-					return printed_path;
-			}
-		}
-	}
-
-	if(!merger_path.empty() && fs::exists(merger_path))
-		return merger_path;
-	if(!download_path.empty() && fs::exists(download_path))
-		return download_path;
-
-	fs::path file;
-	if(vidinfo_contains("filename"))
-		file = fs::u8path(vidinfo["filename"].get<std::string>());
-
-	if(!file.empty())
-	{
-		file = outpath / file;
-		if(!fs::exists(file))
-		{
-			if(cbargs && argset.find("-f ") != -1)
-			{
-				auto pos {argset.find("-f ")};
-				if(pos != -1)
-				{
-					pos += 1;
-					while(pos < argset.size() && isspace(argset[++pos]));
-					std::string num;
-					while(pos < argset.size())
-					{
-						char c {argset[pos++]};
-						if(isdigit(c))
-							num += c;
-						else break;
-					}
-					if(!num.empty())
-					{
-						for(auto &fmt : vidinfo["formats"])
-						{
-							std::string format_id {fmt["format_id"]}, ext {fmt["ext"]};
-							if(format_id == num)
-							{
-								file.replace_extension(ext);
-								break;
-							}
-						}
-						if(!fs::exists(file))
-							file.clear();
-					}
-					else file.clear();
-				}
-				else file.clear();
-			}
-			else if(mode == output_mode::mp3 || mode == output_mode::wav)
-			{
-				file.replace_extension(mode == output_mode::mp3 ? "mp3" : "wav");
-				if(!fs::exists(file))
-					file.clear();
-			}
-			else if(use_strfmt)
-			{
-				using nana::to_utf8;
-				std::string ext1, ext2, vcodec;
-				for(auto &fmt : vidinfo["formats"])
-				{
-					std::string format_id {fmt["format_id"]}, ext {fmt["ext"]};
-					if(ext1.empty() && format_id == to_utf8(fmt1))
-					{
-						ext1 = to_utf8(ext);
-						if(fmt.contains("vcodec") && fmt["vcodec"] != "none")
-							vcodec = fmt["vcodec"];
-						if(fmt2.empty()) break;
-					}
-					else if(!fmt2.empty() && format_id == to_utf8(fmt2))
-					{
-						ext2 = to_utf8(ext);
-						if(fmt.contains("vcodec") && fmt["vcodec"] != "none")
-							vcodec = fmt["vcodec"];
-						if(!ext1.empty()) break;
-					}
-				}
-				if(ext2.empty())
-					file.replace_extension(ext1);
-				else
-				{
-					std::string ext;
-					if(ext2 == "webm")
-						ext = (ext1 == "webm" || ext1 == "weba") ? "webm" : "mkv";
-					else if(ext1 == "webm" || ext1 == "weba")
-						ext = vcodec.starts_with("av01") ? "webm" : "mkv";
-					else ext = "mp4";
-					file.replace_extension(ext);
-				}
-				if(!fs::exists(file))
-					file.clear();
-			}
-			else file.clear();
-		}
-	}
-	return file;
-}
-
-
 GUI::gui_bottom::gui_bottom(GUI &gui)
 {
 	using namespace nana;
@@ -316,6 +189,7 @@ void GUI::gui_bottom::from_json(const nlohmann::json &j)
 {
 	using nana::to_wstring;
 
+	outputs = j.value("outputs", output_files::list {});
 	if(j.contains("vidinfo"))
 	{
 		vidinfo = j.at("vidinfo");
@@ -398,6 +272,7 @@ void GUI::gui_bottom::from_json(const nlohmann::json &j)
 void GUI::gui_bottom::to_json(nlohmann::json &j, bool include_output)
 {
 	using namespace nana;
+	if(!outputs.empty()) j["outputs"] = outputs;
 	if(!playlist_source.url.empty())
 		j["playlist_source"] = {{"url", to_utf8(playlist_source.url)}, {"position", playlist_source.position}};
 	if(!vidinfo.empty())

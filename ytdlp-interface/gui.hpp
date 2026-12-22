@@ -16,6 +16,7 @@
 #include "msgbox.hpp"
 #include "util.hpp"
 #include "queue_storage.hpp"
+#include "output_files.hpp"
 #include "playlists.hpp"
 #include "version.h"
 
@@ -132,7 +133,8 @@ private:
 		std::atomic_bool working {false}, graceful_exit {false}, working_info {true}, started {false}, queue_info_ready {false};
 		std::atomic_bool finished {false};
 		bool pending_start {false}, succeeded {false}, released_slot {false};
-		fs::path outpath, outfile, merger_path, download_path, printed_path;
+		fs::path outpath, outfile;
+		output_files::list outputs, received_outputs;
 		playlists::origin playlist_source;
 		nlohmann::json vidinfo, playlist_info;
 		std::vector<bool> playlist_selection;
@@ -145,7 +147,6 @@ private:
 		nana::timer timer_proc;
 
 		bool btnfmt_visible() { return pgui->get_place().field_visible("btn_ytfmtlist"); }
-		fs::path file_path();
 		disk_space::estimate storage_estimate() const;
 		bool using_custom_fmt() const { return cbargs && (argset.find("-f ") != -1 || argset.find("--format ") != -1); }
 		int playlist_selected();

@@ -633,7 +633,7 @@ void GUI::start_download(std::wstring url)
 		{
 			tempfile = receipt;
 			if(!subtitles_only)
-				cmd += L"--print-to-file after_move:filepath ";
+				cmd += L"--print-to-file \"after_move:[%(filepath)j,%(requested_subtitles.:.filepath|null)j]\" ";
 			else if(match_audio)
 				cmd += L"--print-to-file \"after_video:%(requested_downloads.0.requested_subtitles.:.filepath)j\" ";
 			else
@@ -722,7 +722,7 @@ void GUI::start_download(std::wstring url)
 			queue_save_item(bottom, {item.text(1), item.text(2), "queued", "---",
 				item.text(5), item.text(6), item.text(7), item.text(8)});
 
-		bottom.dl_thread = std::thread([&, tempfile, display_cmd, cmd, url, expected_files, collection, subtitles_only]
+		bottom.dl_thread = std::thread([&, tempfile, display_cmd, cmd, url, expected_files, subtitles_only]
 		{
 			queue_access::worker access;
 			auto ca {tbpipe.colored_area_access()};
@@ -829,20 +829,6 @@ void GUI::start_download(std::wstring url)
 							cds.cbData = url.size() * 2;
 							cds.lpData = const_cast<std::wstring&>(url).data();
 							SendMessageW(hwnd, WM_COPYDATA, NULL, reinterpret_cast<LPARAM>(&cds));
-
-							if(text.find("[Merger]") == 0)
-							{
-								auto pos {text.find('\"')};
-								if(pos++ != -1)
-								{
-									auto pos2 {text.find('\"', pos)};
-									if(pos2 != -1)
-									{
-										try { bottom.merger_path = fs::u8path(text.substr(pos, pos2 - pos)); }
-										catch(...) { bottom.merger_path.clear(); }
-									}
-								}
-							}
 						}
 						else if(total != -1)
 						{
@@ -872,26 +858,7 @@ void GUI::start_download(std::wstring url)
 					}
 					if(total == -1)
 					{
-						if(text.find("[download]") == 0)
-						{
-							auto pos {text.find("has already been downloaded")};
-							if(pos != -1)
-							{
-								try { bottom.download_path = fs::u8path(text.substr(11, pos - 2)); }
-								catch(...) { bottom.download_path.clear(); }
-							}
-							else
-							{
-								pos = text.find("Destination: ");
-								if(pos != -1)
-								{
-									try { bottom.download_path = fs::u8path(text.substr(24)); }
-									catch(...) { bottom.download_path.clear(); }
-								}
-								else bottom.download_path.clear();
-							}
-							return;
-						}
+						if(text.find("[download]") == 0) return;
 						else if(playlist_completed == -1 && playlist_total == -1) // aria2c fragmented download
 						{
 							SendMessage(hwnd, WM_PROGEX_CAPTION, reinterpret_cast<WPARAM>(&prog), reinterpret_cast<LPARAM>(&text));
@@ -931,23 +898,9 @@ void GUI::start_download(std::wstring url)
 					outbox.set_keyword(text);
 				else outbox.append(url, text);
 			};
-			bottom.printed_path.clear();
-			bottom.merger_path.clear();
-			bottom.download_path.clear();
-			auto outpath {bottom.outpath};
 			const auto res {util::run_piped_process(cmd, &working, cb_append, cb_progress, &graceful_exit, tempfile.filename().string())};
 			bottom.received_procmsg = false;
-			std::set<fs::path> outputs;
-			bool paths_valid = true;
-			size_t receipts {0};
-			auto verify_file = [&](const std::string &name)
-			{
-				auto path = fs::u8path(name);
-				std::error_code ec;
-				if(!fs::is_regular_file(path, ec) || !fs::file_size(path, ec) || ec ||
-					!outputs.insert(path.lexically_normal()).second)
-					paths_valid = false;
-			};
+			output_files::receipts outputs;
 			if(!tempfile.empty())
 			{
 				std::ifstream input {tempfile, std::ios::binary};
@@ -955,35 +908,17 @@ void GUI::start_download(std::wstring url)
 				while(std::getline(input, line))
 				{
 					if(!line.empty() && line.back() == '\r') line.pop_back();
-					try
-					{
-						if(subtitles_only)
-						{
-							// Each video produces one array, potentially containing several language files.
-							const auto tracks = nlohmann::json::parse(line, nullptr, false);
-							if(!tracks.is_array() || tracks.empty())
-							{
-								paths_valid = false;
-								continue;
-							}
-							for(const auto &track : tracks)
-								if(track.is_string()) verify_file(track.get<std::string>());
-								else paths_valid = false;
-						}
-						else verify_file(line);
-						++receipts;
-					}
-					catch(const fs::filesystem_error &) { paths_valid = false; }
+					try { outputs.parse(line, subtitles_only); }
+					catch(const fs::filesystem_error &) { outputs.valid = false; }
 				}
-				paths_valid = paths_valid && input.eof() && !input.bad();
+				outputs.valid = outputs.valid && input.eof() && !input.bad();
 				input.close();
 				std::error_code ec;
 				fs::remove(tempfile, ec);
 			}
-			if(!outputs.empty())
-				bottom.printed_path = collection ? outputs.begin()->parent_path() : *outputs.begin();
-			const bool verified = working && res != "failed" && paths_valid && expected_files > 0 &&
-				receipts == static_cast<size_t>(expected_files);
+			const bool verified = working && res != "failed" && outputs.valid && expected_files > 0 &&
+				outputs.count == static_cast<size_t>(expected_files);
+			bottom.received_outputs = std::move(outputs.files);
 			if(verified && !queue_store().mark_done(nana::to_utf8(url)))
 				queue_write_failed = true;
 			if(working && res != "failed" && !verified)
@@ -2463,6 +2398,7 @@ void GUI::pump_downloads()
 		if(job.finished)
 		{
 			job.dl_thread.join();
+			if(!job.received_outputs.empty()) job.outputs = std::move(job.received_outputs);
 			if(job.timer_proc.started())
 				job.timer_proc.stop();
 			job.started = false;
@@ -2474,8 +2410,9 @@ void GUI::pump_downloads()
 				{
 					item.text(3, "done");
 					if(job.mode == output_mode::original_audio && !job.is_playlist() &&
-						!job.is_ytchan && !job.is_bcchan && !job.is_yttab && job.printed_path.has_extension())
-						item.text(7, nana::to_utf8(job.printed_path.extension().wstring().substr(1)));
+						!job.is_ytchan && !job.is_bcchan && !job.is_yttab && !job.outputs.empty() &&
+						job.outputs.front().path.has_extension())
+						item.text(7, nana::to_utf8(job.outputs.front().path.extension().wstring().substr(1)));
 				}
 				else if(job.working)
 					item.text(3, "error");

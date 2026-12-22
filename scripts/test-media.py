@@ -54,7 +54,7 @@ def check(runtime, plugins, root, server):
         return [s['codec_name'] for s in json.loads(data)['streams']]
 
     audio = ['-f', 'ba/b', '--use-postprocessor', 'QueueOriginalAudio',
-             '--print-to-file', 'after_move:filepath', 'received.txt']
+             '--print-to-file', 'after_move:[%(filepath)j,%(requested_subtitles.:.filepath|null)j]', 'received.txt']
     for case, name, ext, codec, extra in [
         ('aac-copy', 'source.mp4', 'm4a', 'aac', []),
         ('opus-copy', 'source.webm', 'opus', 'opus', []),
@@ -64,7 +64,9 @@ def check(runtime, plugins, root, server):
     ]:
         out = download(case, audio + extra, info=dict(id='source', title='source', extractor='generic',
                        extractor_key='Generic', url=origin + '/' + name, ext=name.split('.')[-1]))
-        media = out / (out / 'received.txt').read_text(encoding='utf-8').strip()
+        path, tracks = json.loads((out / 'received.txt').read_text(encoding='utf-8'))
+        assert not tracks
+        media = out / path
         assert media.suffix == '.' + ext and streams(media) == [codec], media
         assert sorted(p.name for p in out.iterdir()) == ['input.json', 'received.txt', media.name]
         assert server.requests.count('/' + name) == 1, server.requests
@@ -116,6 +118,14 @@ def check(runtime, plugins, root, server):
     out = download('audio and captions', [*audio, *match], item('both', 'pl', ['en', 'pl']))
     assert sorted(server.requests) == ['/pl.vtt', '/source.mp4'], server.requests
     assert (out / 'both.pl.vtt').is_file() and streams(out / 'both.m4a') == ['aac']
+    media, tracks = json.loads((out / 'received.txt').read_text(encoding='utf-8'))
+    assert out / media == out / 'both.m4a' and [out / path for path in tracks] == [out / 'both.pl.vtt']
+    multi = ['--write-subs', '--sub-langs', 'en,pl', '--convert-subs', 'srt', *audio[-3:]]
+    out = download('video and two captions', multi, item('many', 'pl', ['en', 'pl']))
+    media, tracks = json.loads((out / 'received.txt').read_text(encoding='utf-8'))
+    assert out / media == out / 'many.mp4'
+    assert {out / path for path in tracks} == {out / 'many.en.srt', out / 'many.pl.srt'}
+    assert all((out / path).is_file() for path in [media, *tracks])
     print('All checks passed.')
 
 

@@ -5,6 +5,38 @@
 #include <nana/gui/filebox.hpp>
 
 
+namespace
+{
+	bool show_in_explorer(const output_files::list &files)
+	{
+		std::map<fs::path, std::vector<fs::path>> folders;
+		for(const auto &file : files)
+			if(output_files::unchanged(file))
+				folders[file.path.parent_path()].push_back(file.path);
+
+		bool ok = !folders.empty();
+		for(const auto &[folder, paths] : folders)
+		{
+			auto parent = ILCreateFromPathW(folder.c_str());
+			std::vector<PIDLIST_ABSOLUTE> items;
+			std::vector<PCUITEMID_CHILD> children;
+			for(const auto &path : paths)
+				if(auto id = ILCreateFromPathW(path.c_str()))
+				{
+					items.push_back(id);
+					children.push_back(ILFindLastID(id));
+				}
+
+			if(!parent || children.empty() || FAILED(SHOpenFolderAndSelectItems(parent,
+				static_cast<UINT>(children.size()), children.data(), 0)) || children.size() != paths.size())
+				ok = false;
+			for(auto id : items) ILFree(id);
+			ILFree(parent);
+		}
+		return ok;
+	}
+}
+
 void GUI::update_queue_size()
 {
 	std::uint64_t total {0};
@@ -450,43 +482,33 @@ std::wstring GUI::queue_pop_menu(int x, int y)
 				url_of_item_to_delete = url;
 			});
 
-			fs::path file;
-			if(!bottom.is_ytplaylist && !bottom.is_bcplaylist)
+			m.append_splitter();
+			m.append("Show in File Explorer", [this, url](menu::item_proxy)
 			{
-				file = bottom.file_path();
-				if(!file.empty())
+				if(!show_in_explorer(bottoms.at(url).outputs))
 				{
-					if(fs::exists(file))
-						m.append_splitter();
-					else file.clear();
+					::widgets::msgbox message {*this, "Show in File Explorer"};
+					message.icon(MB_ICONWARNING) << "Could not select the recorded files. They may have been moved, changed or removed.";
+					message();
 				}
-			}
+			}).enabled(!bottom.outputs.empty());
 
-			m.append("Open folder of " + item_name, [&, file](menu::item_proxy)
+			m.append("Open destination folder", [&, this](menu::item_proxy)
 			{
-				if(!file.empty())
-				{
-					auto comres {CoInitialize(0)};
-					if(comres == S_OK || comres == S_FALSE)
-					{
-						auto pidlist {ILCreateFromPathW(file.wstring().data())};
-						SHOpenFolderAndSelectItems(pidlist, 0, 0, 0);
-						ILFree(pidlist);
-						CoUninitialize();
-					}
-					else ShellExecuteW(NULL, L"open", bottom.outpath.wstring().data(), NULL, NULL, SW_NORMAL);
-				}
-				else
-				{
-					if(bottom.is_ytplaylist && fs::exists(bottom.printed_path))
-						ShellExecuteW(NULL, L"open", bottom.printed_path.wstring().data(), NULL, NULL, SW_NORMAL);
-					else ShellExecuteW(NULL, L"open", bottom.outpath.wstring().data(), NULL, NULL, SW_NORMAL);
-				}
+				ShellExecuteW(hwnd, L"open", bottom.outpath.c_str(), nullptr, nullptr, SW_NORMAL);
 			});
 
-			if(!file.empty()) m.append("Open file of " + item_name, [&, file](menu::item_proxy)
+			if(!bottom.outputs.empty()) m.append("Open file of " + item_name, [this, url](menu::item_proxy)
 			{
-				ShellExecuteW(NULL, L"open", file.wstring().data(), NULL, NULL, SW_NORMAL);
+				const auto &file = bottoms.at(url).outputs.front();
+				if(output_files::unchanged(file))
+					ShellExecuteW(hwnd, L"open", file.path.c_str(), nullptr, nullptr, SW_NORMAL);
+				else
+				{
+					::widgets::msgbox message {*this, "Open file"};
+					message.icon(MB_ICONWARNING) << "The recorded file is missing or has changed.";
+					message();
+				}
 			});
 
 			if(!bottom.started && !bottom.is_ytplaylist && !bottom.is_bcplaylist && !bottom.is_ytchan && 
