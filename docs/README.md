@@ -1,0 +1,17 @@
+# EwP Media Queue documentation
+
+## Use the application
+
+- [English guide](guide.md) and [Polska instrukcja](pl/guide.md) cover installation, migration, GUI controls, lists, single and repeated downloads, and updates.
+- [CLI contract](cli.md) covers arguments, JSON Lines, exit codes and retry semantics.
+- [Fork overview](../README.md) compares this project with [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface). The [changelog](../CHANGELOG.md) tracks releases from the [upstream baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Preserve the [MIT notice](../LICENSE).
+
+## Maintain the fork
+
+- [Architecture and scope](architecture.md) maps responsibilities and private local data.
+- [ADR 0001](adr/0001-portable-fork.md) records the Windows fork and engine boundary.
+- [ADR 0002](adr/0002-batch-handoff.md) records TXT interchange, CLI outcomes and the external pipeline boundary.
+- [Build and packaging](build.md) and [acceptance procedures](testing.md) cover WSL and Windows respectively.
+- [0.7.0-dev verification report](reports/0.7.0-dev.md) records the package, tests, limitations and digests.
+
+Update both user guides with each workflow change. Record decisions separately from observations. Keep release evidence reproducible without private URLs, user paths or credentials. Add screenshots only after the visual design is approved.

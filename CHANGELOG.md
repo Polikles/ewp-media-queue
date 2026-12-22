@@ -2,6 +2,13 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.7.0-dev (unreleased)
+
+- Name the fork EwP Media Queue and its GUI `ewp-media-queue.exe`. Copy earlier local portable settings on first use and preserve the original.
+- Share UTF-8 intake between the GUI and CLI. Ignore blank and full comment lines, preserve URL fragments and handle comma-separated links in the same order.
+- Add `ewp-fetch.exe` with offline planning, single or sequential downloads, four media modes, per-item JSON Lines results and an optional TXT list of completed URLs. Include a URL key in output names to distinguish identical source basenames.
+- Ship English and Polish guides and a CLI reference. Record the architecture and Windows checks in the fork.
+
 ## 0.6.0-dev (unreleased)
 
 - Export unfinished, selected or all queue URLs as UTF-8 text for yt-dlp batch input. Preserve the order and protect an existing list if writing fails.

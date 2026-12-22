@@ -1,6 +1,10 @@
-# ytdlp-interface for Windows
+# EwP Media Queue
 
-This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.6.0-dev**.
+[English user guide](docs/guide.md) · [Polska instrukcja użytkownika](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Engineering documentation](docs/README.md)
+
+This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.7.0-dev**.
+
+Use `ewp-media-queue.exe` to prepare an editable queue. Use `ewp-fetch.exe` for one URL or a recurring TXT batch with per-item JSON results. Both work with the bundled Windows tools. The application stops at media and source subtitles. A separate pipeline wrapper can consume the files and call [EwP Transcripts](https://github.com/Polikles/ewp-transcripts).
 
 ## What changed in this fork
 
@@ -13,7 +17,8 @@ This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFl
 | Review storage | Individual file estimates | Output estimates and a per-volume space check including temporary files |
 | Run a batch | Optional automatic starts | Explicit start and stop for the queue or selection, manual retry after failures |
 | Find and remove files | Open a single inferred output or folder and remove queue entries | Select recorded media and subtitles in Explorer, confirm queue changes and optionally move files to the Recycle Bin |
-| Reuse the queue | GUI queue records | Export unfinished, selected or all URLs for a CLI batch |
+| Reuse the queue | GUI queue records | Import annotated UTF-8 lists and export unfinished, selected or all URLs |
+| Automate downloads | Call yt-dlp directly | Standalone CLI with offline planning, single and batch runs, a TXT success list and JSON Lines results |
 | Install updates | GUI releases from the original project | Manual GUI updates, an optional yt-dlp startup check and a verified installation after you click. Separate FFmpeg and Deno controls |
 | Build | Visual Studio projects | A repeatable Windows x64 build and local packaging from WSL |
 
@@ -21,8 +26,8 @@ The comparison uses the [upstream revision this fork started from](https://githu
 
 ## Get started
 
-1. Extract the portable test ZIP to a new writable folder. Keep the executable, companion tools and `queue-tools` folder together. Launch `ytdlp-interface.exe` directly on Windows. WSL is only needed for [building and packaging](docs/build.md).
-2. Choose **Add links...** or press Ctrl+V in the main window. Type or paste HTTP(S) links on separate lines or separate them with a comma and space. **Import TXT...** appends a UTF-8 list to the editor. Review duplicates and malformed entries, choose the output and folder, then select **Add to queue** or [**Review playlists...**](#youtube-playlists).
+1. Extract the portable test ZIP to a new writable folder. Keep the executable, companion tools and `queue-tools` folder together. Launch `ewp-media-queue.exe` directly on Windows. WSL is only needed for [building and packaging](docs/build.md).
+2. Choose **Add links...** or press Ctrl+V in the main window. Type or paste HTTP(S) links on separate lines or separate them with a comma and space. **Import TXT...** appends a UTF-8 list to the editor. Blank lines and lines starting with `#` after optional spaces or tabs are ignored. Review duplicates and malformed entries, choose the output and folder, then select **Add to queue** or [**Review playlists...**](#youtube-playlists).
 3. Select rows with Ctrl-click or Shift-click. Keep **Each queue item has its own download options** enabled for independent editing. Choose a destination and output mode below the queue.
 4. Use **Start selected** for a subset or **Start queue** for all ready items. A single selection uses **Start download**. Items added later wait for a new start request.
 5. Use **Stop queue** to stop active transfers and hold the remaining jobs. Reopening the application restores unfinished jobs without starting them. Select failed jobs separately to retry. If inspection failed, retry inspects the link again before you start the download.
@@ -46,7 +51,7 @@ The chooser applies to YouTube playlist links, including links passed to the exe
 ## Choose a format
 
 - **Video** uses the configured preferences. Use **Max height** to cap the video resolution for a selection. Use **Select formats** on a single item for exact streams. Changing the output mode or height clears the manual stream selection.
-- `Audio (original first)` prefers an audio-only stream and can also extract audio from video. It keeps the encoded audio when possible. If the codec lacks an output mapping or the copy fails, it encodes MP3 from the same download. **Audio (WAV)** and **Audio (MP3)** use FFmpeg. For local transcription, open the resulting audio or video in [EwP Transcripts](https://github.com/Polikles/ewp-transcripts).
+- `Audio (original first)` prefers an audio-only stream and can also extract audio from video. It keeps the encoded audio when possible. If the codec lacks an output mapping or the copy fails, it encodes MP3 from the same download. **Audio (WAV)** and **Audio (MP3)** use FFmpeg. Feed the resulting file to your downstream tools independently.
 - **Subtitles only** downloads tracks supplied by the site. **Subtitle tracks** lists languages from the current item and labels automatic tracks. Choose Auto, VTT or SRT. With no tracks checked, each item follows its audio language. Authored subtitles take priority over automatic captions. Select tracks explicitly to override that choice for all selected rows. Use **Save subtitle files** for separate files alongside media, or **Embed subtitles** for compatible video formats.
 
 When the audio language is unknown or a matching track is missing, the media can still download. A subtitle-only job stays in the queue with an error so you can select a track manually. Look in **Show output** for the selected language or reason.
@@ -74,6 +79,17 @@ Right-click a job and choose **Show in File Explorer** to select its recorded me
 - A locked, missing, changed or shared file can prevent recycling. Check the paths shown in the error report. Affected entries and their remaining outputs are retained across restart for manual follow-up. Files already moved are in the Windows Recycle Bin. To keep the remaining files, remove the entries with the box clear.
 
 As in earlier builds, reopening restores unfinished work. Completed entries normally leave the queue at shutdown. Entries kept after a recycling error are an exception.
+
+## Process a recurring batch
+
+In PowerShell, preview an exported list and run the eligible rows. Use a separate completed file for each output mode and folder.
+
+```powershell
+.\ewp-fetch.exe --batch-file .\queue.txt --plan --completed-file .\done-wav.txt
+.\ewp-fetch.exe --batch-file .\queue.txt --mode wav --output-dir .\audio --completed-file .\done-wav.txt
+```
+
+Only `completed` results identify usable files. Capture stdout separately from diagnostics. See the [CLI contract](docs/cli.md) for a single URL, retry semantics and exit codes.
 
 ## Export links for the CLI
 
@@ -105,7 +121,7 @@ For a WAV batch with the bundled FFmpeg, use the same executable without launchi
 
 ## Maintenance and privacy
 
-Install GUI updates manually. Close the app and back up your settings and pending queue before replacing the executable and its matching `queue-tools` folder. This fork does not install GUI releases from ErrorFlynn. The portable `yt-dlp.exe` also works from the command line.
+Install application updates manually. Close both programs and back up your settings and pending queue. Keep both executables and the matching `queue-tools` folder together. Follow the [migration guide](docs/guide.md#start-and-upgrade) to copy settings from the previous portable version. This fork does not install GUI releases from ErrorFlynn. The portable `yt-dlp.exe` also works from the command line.
 
 The startup option controls the yt-dlp check only. Opening **Updater** can also query FFmpeg and Deno release information.
 

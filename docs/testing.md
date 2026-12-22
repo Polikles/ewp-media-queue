@@ -76,7 +76,7 @@ Use a disposable portable profile with three small, locally served MP4 files. Fo
 
 ## Brief Windows file locks
 
-In an isolated profile, hold a read handle without delete sharing on `ytdlp-interface.json` while adding three links. Release it 50 ms after `ytdlp-interface.json.tmp` appears. Confirm the settings file contains all three links and survives a restart. Repeat with a lock longer than the retry window and check that a persistent failure still triggers the queue recovery warning. Release the handle before closing the GUI.
+In an isolated profile, hold a read handle without delete sharing on `ewp-media-queue.json` while adding three links. Release it 50 ms after `ewp-media-queue.json.tmp` appears. Confirm the settings file contains all three links and survives a restart. Repeat with a lock longer than the retry window and check that a persistent failure still triggers the queue recovery warning. Release the handle before closing the GUI.
 
 ## Queue export and engine updates
 
@@ -97,6 +97,18 @@ On Windows use an isolated portable installation with the playlist fixture above
 4. During a slow inspection and then a rate-limited transfer, verify the install button is disabled. Stop the transfer. With all jobs idle, cancel an update during download and check the original file and temporary directory cleanup.
 5. In PowerShell, hold the test file open with `$lock = [IO.File]::Open((Resolve-Path .\yt-dlp.exe).Path, 'Open', 'Read', 'Read')`. Attempt the update. Expect an error and an unchanged executable. Release the handle with `$lock.Dispose()` before retrying.
 6. On success, compare the installed SHA-256 with the official release asset digest. Check that selecting a channel with an older release cannot downgrade the engine. Close the GUI and verify `.\yt-dlp.exe --ignore-config --no-plugin-dirs --version` and the exported batches again. Run the offline suite below on the updated copy.
+
+## Portable upgrade, annotated lists and the CLI
+
+1. Close the GUI. In a disposable writable installation place an earlier `ytdlp-interface.json` with a known destination beside the executables. Remove any new settings from this test copy first. Check that the first launch creates `ewp-media-queue.json`, preserves the old file byte for byte and selects the intended destination.
+2. Use **Import TXT...** for UTF-8 with a BOM, three valid local URLs, blank lines, an indented comment and a line beginning with `#` followed by a comma and an additional valid link. Verify exactly three ready and zero skipped. Stage, inspect and restart. Check the three rows remain idle.
+3. Run the following in PowerShell from the repository root. The test uses a loopback server and disposable folders.
+
+```powershell
+python -B scripts/test-cli.py C:\path\to\extracted-package
+```
+
+Check offline planning, invalid inputs, an empty list, non-ASCII paths, same-name sources, all four modes, failure followed by success and a second run with no requests for completed items. Use FFprobe to verify output codecs. Keep external pipeline and transcription software out of this test.
 
 ## Offline media tests
 
