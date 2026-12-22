@@ -110,6 +110,27 @@ python -B scripts/test-cli.py C:\path\to\extracted-package
 
 Check offline planning, invalid inputs, an empty list, non-ASCII paths, same-name sources, all four modes, failure followed by success and a second run with no requests for completed items. Use FFprobe to verify output codecs. Keep external pipeline and transcription software out of this test.
 
+## CLI help, network activity and failure categories
+
+In WSL run the classification checks from the repository root.
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic tests/diagnostics.cpp -o /tmp/ewp-diagnostics-test
+/tmp/ewp-diagnostics-test
+```
+
+On Windows use a clean test profile with no roaming EwP settings, ambient yt-dlp configuration or extra plugins. Close other test instances. The network test opens disposable GUI windows and makes one normal startup release check. Other fixtures use the loopback interface. Run both scripts from the repository root.
+
+```powershell
+python -B scripts/test-cli.py C:\path\to\extracted-package
+python -B scripts/test-privacy.py C:\path\to\extracted-package
+```
+
+1. Check `--help` and `-h` in isolation from the engine. Require identical nonempty stdout, no stderr, version, all options, example usage, exit codes, no created files and exit 0. Check invalid invocations return 2 without result rows.
+2. Compare HTTP 401, 403, 404, 410 and 429 from the local source with CLI `error_kind`, the original engine diagnostics and saved GUI titles. A bad item must leave later work eligible. Check the failed state after restart.
+3. Compare a default startup with one after disabling engine checks. Verify a synthetic legacy token is absent from the new settings and the old file stays intact. A restored queue with completed inspections should generate no local requests.
+4. Use `--observe` with a disposable older build for comparison. Sampling can miss transient connections. Check the server log for each media and icon request. Review [the verification report](reports/0.8.0-dev.md) before interpreting the results.
+
 ## Offline media tests
 
 From the repository root, point the test runner at the extracted portable directory on Windows.
