@@ -1,5 +1,10 @@
 #pragma once
 
+#include <chrono>
+#include <thread>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -98,6 +103,17 @@ namespace queue_storage
 		if(failure.empty())
 		{
 			fs::rename(temporary, path, ec);
+#ifdef _WIN32
+			// Windows can report a locked source as a sharing violation and a
+			// locked destination as access denied. Retry only the atomic rename.
+			// Persistent failures still reach the recovery warning.
+			for(int delay : {10, 20, 40, 80})
+			{
+				if(ec.value() != ERROR_SHARING_VIOLATION && ec.value() != ERROR_ACCESS_DENIED) break;
+				std::this_thread::sleep_for(std::chrono::milliseconds {delay});
+				fs::rename(temporary, path, ec);
+			}
+#endif
 			if(!ec) return true;
 			failure = "Replacing file, system error " + std::to_string(ec.value());
 		}
