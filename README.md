@@ -1,12 +1,13 @@
 # ytdlp-interface for Windows
 
-This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.2.0-dev**.
+This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.3.0-dev**.
 
 ## What changed in this fork
 
 | Workflow | Upstream baseline | This fork |
 | --- | --- | --- |
 | Add links | Paste a link or multiple lines | Review pasted links or UTF-8 TXT files, see skipped entries, and set options before inspection |
+| Add a YouTube playlist | Add a group and split it from the queue menu | Pick the linked video, all eligible entries or checked rows before creating individual jobs |
 | Edit queued jobs | Edit one job or share settings across the queue | Change one option or folder on a selection, including non-adjacent rows |
 | Choose outputs | Manual streams, an MP3 checkbox and custom arguments | Video with a height limit, original audio, WAV, MP3 and subtitles only |
 | Review storage | Individual file estimates | Per-item estimates, a known subtotal and a count of unknown sizes |
@@ -19,12 +20,26 @@ The comparison uses the [upstream revision this fork started from](https://githu
 ## Get started
 
 1. Extract the portable test ZIP to a new writable folder. Keep the executable, companion tools and `queue-tools` folder together. Launch `ytdlp-interface.exe` directly on Windows. WSL is only needed for [building and packaging](docs/build.md).
-2. Choose **Add links...** or press Ctrl+V in the main window. Type or paste HTTP(S) links on separate lines or separate them with a comma and space. **Import TXT...** appends a UTF-8 list to the editor. Review duplicates and malformed entries, choose the output and folder, then select **Add to queue**. Inspection starts for accepted entries in input order. For a playlist, check which entries are selected before starting.
+2. Choose **Add links...** or press Ctrl+V in the main window. Type or paste HTTP(S) links on separate lines or separate them with a comma and space. **Import TXT...** appends a UTF-8 list to the editor. Review duplicates and malformed entries, choose the output and folder, then select **Add to queue** or [**Review playlists...**](#youtube-playlists).
 3. Select rows with Ctrl-click or Shift-click. Keep **Each queue item has its own download options** enabled for independent editing. Choose a destination and output mode below the queue.
 4. Use **Start selected** for a subset or **Start queue** for all ready items. A single selection uses **Start download**. Items added later wait for a new start request.
 5. Use **Stop queue** to stop active transfers and hold the remaining jobs. Reopening the application restores unfinished jobs without starting them. Select failed jobs separately to retry. If inspection failed, retry inspects the link again before you start the download.
 
 The add dialog starts with the last destination. **Default** selects your Windows Downloads folder. Cancel leaves the queue and folder unchanged. With per-item settings enabled, newly added rows start with custom arguments off. Existing rows keep their settings. If shared options are enabled and jobs already exist, new jobs inherit those options.
+
+## YouTube playlists
+
+When a link includes a playlist, choose the output and destination in **Add links...** and click **Review playlists...**. The app asks yt-dlp for a list of videos in the background.
+
+- **This video only** adds the video named in the link. You can use it while the list loads or if the playlist is inaccessible. A playlist-only link has no such button.
+- **Entire playlist** adds every available video once. The list identifies unavailable entries, duplicates and videos already added.
+- **Use selected** adds the checked videos in playlist order. Click a row or its checkbox. You can select one video or several non-adjacent ones.
+
+For a mixed batch, choose a scope for each playlist. **Skip link** leaves that playlist out. **Back** discards all the proposed selections and returns to the editor. The queue changes only after the last choice.
+
+Each new row targets a video ID and goes through its own format inspection. Reordering the source playlist later does not change those targets. Rows use the chosen folder directly and wait for an explicit start. To adjust just a few rows, keep per-item options enabled and select them before changing the output or folder.
+
+The chooser applies to YouTube playlist links, including links passed to the executable. Older grouped jobs and collections on other sites retain their existing controls.
 
 ## Choose a format
 

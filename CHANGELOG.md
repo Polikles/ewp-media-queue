@@ -2,6 +2,12 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.3.0-dev (unreleased)
+
+- Choose the linked video, checked entries or all available videos when adding YouTube playlists. Mark unavailable and repeated entries and keep mixed batches in order.
+- Inspect and edit each chosen video separately. Retain the source link and position when known. Use stable video IDs after a restart.
+- Save initial batch options before inspection and respect the configured inspection limit after an interrupted session.
+
 ## 0.2.0-dev (unreleased)
 
 - Review pasted URLs and UTF-8 TXT files before adding them to the queue. Preserve query strings and report invalid or repeated entries by line and position.
