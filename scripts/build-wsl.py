@@ -215,7 +215,7 @@ def build(args):
         resource_script.write_bytes((project / 'ytdlp-interface.rc').read_bytes() + b'\n1 24 "manifest.xml"\n')
         subprocess.run([llvm / 'llvm-rc', *(arg for path in [*includes, project] for arg in ('/I', path)),
                         '/D', 'NDEBUG', '/FO', resource, resource_script], cwd=project, check=True)
-        executable = work / 'ytdlp-interface.exe'
+        executable = work / 'ewp-media-queue.exe'
         system_libraries = ('dwmapi wininet kernel32 user32 gdi32 winspool comdlg32 advapi32 shell32 ole32 '
                             'oleaut32 uuid odbc32 odbccp32 powrprof winhttp imm32 msimg32 uxtheme comctl32').split()
         subprocess.run([llvm / 'lld-link', '/nologo', '/subsystem:windows', '/entry:wWinMainCRTStartup',
@@ -236,7 +236,7 @@ def build(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, default=REPO / 'dist/ytdlp-interface.exe')
+    parser.add_argument('--output', type=Path, default=REPO / 'dist/ewp-media-queue.exe')
     parser.add_argument('--jobs', type=int, default=min(4, os.cpu_count() or 1))
     args = parser.parse_args()
     if args.jobs < 1:

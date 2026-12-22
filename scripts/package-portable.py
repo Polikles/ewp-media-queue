@@ -21,10 +21,10 @@ def main():
     if not version:
         parser.error('Cannot read the fork version')
     dist = REPO / 'dist'
-    target = dist / f'ytdlp-interface-{version[1]}-win64.zip'
+    target = dist / f'ewp-media-queue-{version[1]}-win64.zip'
     # Never include settings, queue records, caches, or media from the test directory.
     plugin = 'queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py'
-    files = {'ytdlp-interface.exe': dist / 'ytdlp-interface.exe', 'LICENSE': REPO / 'LICENSE',
+    files = {'ewp-media-queue.exe': dist / 'ewp-media-queue.exe', 'LICENSE': REPO / 'LICENSE',
              plugin: dist / plugin, **{name: args.runtime / name for name in TOOLS}}
     for path in files.values():
         if not path.is_file() or not path.stat().st_size:

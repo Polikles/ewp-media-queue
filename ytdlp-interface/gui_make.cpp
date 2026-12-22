@@ -164,7 +164,7 @@ void GUI::make_form()
 		if(!queue_save_data() && errno)
 		{
 			std::string error {std::strerror(errno)};
-			::widgets::msgbox mbox {*this, "ytdlp-interface - error writing settings file"};
+			::widgets::msgbox mbox {*this, "EwP Media Queue - error writing settings file"};
 			mbox.icon(msgbox::icon_error);
 			(mbox << confpath.string() << "\n\nAn error occured when trying to save the settings file:\n\n" << error)();
 		}

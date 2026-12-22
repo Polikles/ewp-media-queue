@@ -1894,7 +1894,7 @@ void GUI::get_latest_ffmpeg(nana::window parent_for_msgbox)
 			catch(nlohmann::detail::exception e)
 			{
 				tmsg_parent = parent_for_msgbox;
-				tmsg_title = "ytdlp-interface error";
+				tmsg_title = "EwP Media Queue error";
 				std::string str;
 				if(jtext.size() > 600)
 				{
@@ -1948,7 +1948,7 @@ void GUI::get_latest_deno(nana::window parent_for_msgbox)
 			catch(nlohmann::detail::exception e)
 			{
 				tmsg_parent = parent_for_msgbox;
-				tmsg_title = "ytdlp-interface JSON error";
+				tmsg_title = "EwP Media Queue JSON error";
 				std::string str;
 				if(jtext.size() > 600)
 					str = " (showing the first 600 characters)";

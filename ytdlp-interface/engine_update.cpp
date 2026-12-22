@@ -16,7 +16,7 @@ namespace engine
 
 		std::string fetch(const wchar_t *host, const std::string &path, unsigned maximum, progress *work = nullptr)
 		{
-			internet session {WinHttpOpen(L"ytdlp-interface", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+			internet session {WinHttpOpen(L"EwP-Media-Queue", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
 				WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0), WinHttpCloseHandle};
 			if(!session || !WinHttpSetTimeouts(session.get(), 6000, 10000, 10000, 20000))
 				throw std::runtime_error("Cannot initialize the HTTPS connection.");

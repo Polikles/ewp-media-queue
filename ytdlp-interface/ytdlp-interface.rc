@@ -78,12 +78,12 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "FileDescription", "Graphical interface for yt-dlp.exe"
+            VALUE "FileDescription", "EwP Media Queue for Windows"
             VALUE "FileVersion", YTDLP_INTERFACE_VERSION
-            VALUE "InternalName", "ytdlp-interface.exe"
+            VALUE "InternalName", "ewp-media-queue.exe"
             VALUE "LegalCopyright", "Copyright (C) 2023"
-            VALUE "OriginalFilename", "ytdlp-interface.exe"
-            VALUE "ProductName", "ytdlp-interface"
+            VALUE "OriginalFilename", "ewp-media-queue.exe"
+            VALUE "ProductName", "EwP Media Queue"
             VALUE "ProductVersion", YTDLP_INTERFACE_VERSION
         END
     END

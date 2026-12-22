@@ -501,7 +501,7 @@ std::string util::get_inet_res(std::string res_url, std::string *error, bool tru
 		return str;
 	};*/
 
-	const char *agent {res_url.contains("github.com") ? "ytdlp-interface" : "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"};
+	const char *agent {res_url.contains("github.com") ? "EwP-Media-Queue" : "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"};
 	auto hinet {InternetOpenA(agent, INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0)};
 	if(hinet)
 	{
@@ -542,7 +542,7 @@ std::string util::dl_inet_res(std::string res, fs::path fname, bool *working, st
 	if(!f.good())
 		return "Failed to open file for writing: " + fname.string();
 
-	auto hinet {InternetOpenA("ytdlp-interface", INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0)};
+	auto hinet {InternetOpenA("EwP-Media-Queue", INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0)};
 	if(hinet)
 	{
 		auto hfile {InternetOpenUrlA(hinet, res.data(), NULL, 0, 0, 0)};
@@ -596,7 +596,7 @@ std::string util::dl_inet_res(std::string res, fs::path fname, bool *working, st
 }
 
 
-std::string util::extract_7z(fs::path arc_path, fs::path out_path, unsigned ffmpeg, bool ytdlp_interface)
+std::string util::extract_7z(fs::path arc_path, fs::path out_path, unsigned ffmpeg)
 {
 	using namespace bit7z;
 
@@ -625,10 +625,6 @@ std::string util::extract_7z(fs::path arc_path, fs::path out_path, unsigned ffmp
 				if(ffmpeg > 1)
 					extractor.extractMatching(arc_path, L"*\\bin\\ffplay.exe", out_path);
 			}
-		}
-		else if(ytdlp_interface)
-		{
-			extractor.extractMatching(arc_path, L"ytdlp-interface.exe", out_path);
 		}
 		else if(arc_path.string().contains("deno-"))
 		{

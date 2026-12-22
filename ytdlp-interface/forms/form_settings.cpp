@@ -81,7 +81,7 @@ void GUI::fm_settings(bool open_updater)
 		<weight=28 <l_esc> <weight=20> <l_close>>
 	)");
 
-	std::string vertext {ver_tag + " (" + (X64 ? "64-bit)" : "32-bit)") +
+	std::string vertext {ver_tag + " (" + (X64 ? "64-bit)" : "32-bit)") + "  -  Fork of ErrorFlynn/ytdlp-interface" +
 		"\n<color=0x url=\"https://github.com/Polikles/ytdlp-interface\">https://github.com/Polikles/ytdlp-interface</>"};
 	std::string about_text {""};
 
@@ -142,8 +142,8 @@ void GUI::fm_settings(bool open_updater)
 		g_str.rectangle(true, theme::fmbg);
 		g_str.typeface(paint::font_info {"Candara Bold Italic", 20});
 		g_str.palette(true, theme::title_fg.blend(theme::is_dark() ? colors::black : colors::white, .05));
-		g_str.string({}, "ytdlp-interface");
-		auto tsize {g_str.text_extent_size("ytdlp-interface")};
+		g_str.string({}, "EwP Media Queue");
+		auto tsize {g_str.text_extent_size("EwP Media Queue")};
 		paint::image_process::selector().stretch("proximal interpolation");
 		g_str.stretch(rectangle {{}, tsize}, g, rectangle {{int(g.width()/2 - (tsize.width*2)/2), 0}, {tsize.width*2, tsize.height}});
 		paint::image_process::selector().stretch("bilinear interpolation");
@@ -1147,9 +1147,9 @@ void GUI::fm_settings(bool open_updater)
 
 		ffmpeg_tip {"Here you can tell the program where to put the FFmpeg files when\nit updates FFmpeg (via Settings->Updater). "
 			"If the folder you choose\nis not the yt-dlp folder, the program will offer to set up yt-dlp\n(via config file) "
-			"to look for the FFmpeg files in that folder.\n<bold>.\\ </>means the program folder (where ytdlp-interface.exe is located)."},
+			"to look for the FFmpeg files in that folder.\n<bold>.\\ </>means the program folder (where ewp-media-queue.exe is located)."},
 
-		ytdlp_tip {"<bold>.\\ </>means the program folder (where ytdlp-interface.exe is located)."},
+		ytdlp_tip {"<bold>.\\ </>means the program folder (where ewp-media-queue.exe is located)."},
 		
 		maxinfo_tip {"When a URL is added to the queue, the program uses yt-dlp to get info about it,\nand about the media that can be "
 			"downloaded from it. When adding multiple\nURLs to the queue (either by pasting a list of URLs or by splitting a playlist), "
@@ -1308,7 +1308,7 @@ void GUI::fm_settings(bool open_updater)
 		if(!fn_write_conf() && errno)
 		{
 			std::string error {std::strerror(errno)};
-			widgets::msgbox mbox {fm, "ytdlp-interface - error writing settings file"};
+			widgets::msgbox mbox {fm, "EwP Media Queue - error writing settings file"};
 			mbox.icon(MB_ICONERROR);
 			(mbox << confpath.string() << "\n\nAn error occured when trying to save the settings file:\n\n" << error)();
 		}
@@ -1495,7 +1495,7 @@ void GUI::make_updater_page(themed_form &parent)
 	cb_ffplay.create(updater, "When updating ffmpeg, also extract \"ffplay.exe\"");
 	prog_updater_misc.create(updater);
 	prog_updater_deno.create(updater);
-	sep1.create(updater, "ytdlp-interface");
+	sep1.create(updater, "EwP Media Queue");
 	sep2.create(updater, "ffmpeg & yt-dlp");
 	sep3.create(updater, "JavaScript runtime");
 
@@ -1650,7 +1650,7 @@ void GUI::make_updater_page(themed_form &parent)
 								err << conf_path.string() << "\n\nCould not open the file for writing! "
 									"Make sure the yt-dlp folder isn't \"Program Files\" or any other "
 									"folder that requires elevated priviliges for write access. Otherwise, "
-									"you must use \"Run as administrator\" to launch ytdlp-interface.";
+									"you must use \"Run as administrator\" to launch EwP Media Queue.";
 								err.show();
 							}
 						}
@@ -1693,7 +1693,7 @@ void GUI::make_updater_page(themed_form &parent)
 										err << "Could not open file for writing! "
 											"Make sure the yt-dlp folder isn't \"Program Files\" or any other "
 											"folder that requires elevated priviliges for write access. Otherwise, "
-											"you must use \"Run as administrator\" to launch ytdlp-interface.";
+											"you must use \"Run as administrator\" to launch EwP Media Queue.";
 										err.show();
 									}
 								}

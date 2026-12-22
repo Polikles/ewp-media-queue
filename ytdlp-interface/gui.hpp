@@ -65,7 +65,7 @@ private:
 		thr_ver_deno, thr_releases_deno, thr_updater_deno;
 	CComPtr<ITaskbarList3> i_taskbar;
 	UINT WM_TASKBAR_BUTTON_CREATED {0};
-	const std::string ver_tag {"v" YTDLP_INTERFACE_VERSION}, title {"ytdlp-interface " + ver_tag};
+	const std::string ver_tag {"v" YTDLP_INTERFACE_VERSION}, title {"EwP Media Queue " + ver_tag};
 	const unsigned MINW {900}, MINH {700}; // min client area size
 	std::wstring last_selected;
 	bool removing_items {false}, erasing_rows {false}, queue_menu_open {false};

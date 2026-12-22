@@ -93,10 +93,23 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 	else if(fs::exists(appdir / ytdlp_fname))
 		GUI::conf.ytdlp_path = ".\\" + ytdlp_fname;
 
-	fs::path confpath {util::get_sys_folder(FOLDERID_RoamingAppData) + L"\\ytdlp-interface.json"};
-	auto appdir_confpath {appdir / "ytdlp-interface.json"};
+	fs::path confpath {util::get_sys_folder(FOLDERID_RoamingAppData) + L"\\ewp-media-queue.json"};
+	auto appdir_confpath {appdir / "ewp-media-queue.json"};
 	if(util::is_dir_writable(appdir))
 	{
+		// Prefer a previous portable installation in this folder only. Leave its
+		// original settings untouched and never import an upstream AppData file.
+		auto legacy = appdir / "ytdlp-interface.json";
+		if(!fs::exists(appdir_confpath) && fs::is_regular_file(legacy, ec))
+		{
+			if(!fs::copy_file(legacy, appdir_confpath, ec))
+			{
+				msgbox box {"EwP Media Queue"};
+				box.icon(msgbox::icon_error);
+				(box << "Cannot copy earlier settings. Check write access to this folder.")();
+				return 1;
+			}
+		}
 		if(fs::exists(confpath) && !fs::exists(appdir_confpath))
 		{
 			fs::rename(confpath, appdir_confpath, ec);
@@ -114,7 +127,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 		try { f >> jconf; }
 		catch(nlohmann::detail::exception e)
 		{
-			msgbox mbox {"ytdlp-interface JSON error"};
+			msgbox mbox {"EwP Media Queue JSON error"};
 			mbox.icon(msgbox::icon_error);
 			(mbox << confpath.string() << "\n\nAn exception occured when trying to load the settings file:\n\n" << e.what())();
 		}
@@ -158,7 +171,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 		if(!gui.fn_write_conf() && errno)
 		{
 			std::string error {std::strerror(errno)};
-			msgbox mbox {"ytdlp-interface - error writing settings file"};
+			msgbox mbox {"EwP Media Queue - error writing settings file"};
 			mbox.icon(msgbox::icon_error);
 			(mbox << confpath.string() << "\n\nAn error occured when trying to save the settings file:\n\n" << error)();
 		}
