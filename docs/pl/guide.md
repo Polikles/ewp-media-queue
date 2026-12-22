@@ -37,7 +37,7 @@ W **Queue actions → Export links to TXT** wybierz niezakończone zadania bez p
 
 ## Pojedynczy adres i cykliczna partia w PowerShellu
 
-Otwórz PowerShell w folderze programu. Zapisz listę jako `queue.txt`. Pierwsze polecenie sprawdza listę bez łączenia się z siecią. Drugie pobiera partię WAV. Trzecie pokazuje pobranie dźwięku z jednego adresu.
+Otwórz PowerShell w folderze programu. Polecenia `.\ewp-fetch.exe --help` i `.\ewp-fetch.exe -h` wyświetlają listę opcji, przykłady i kody zakończenia. Zapisz listę jako `queue.txt`. Pierwsze polecenie sprawdza listę bez łączenia się z siecią. Drugie pobiera partię WAV. Trzecie pokazuje pobranie dźwięku z jednego adresu.
 
 ```powershell
 .\ewp-fetch.exe --batch-file .\queue.txt --plan
@@ -49,8 +49,14 @@ Wybierz jeden tryb na uruchomienie, domyślnie `video`. Pozostałe to `wav`, `mp
 
 Program wypisuje jeden obiekt JSON na pozycję. `planned` oznacza plan, `skipped` pominięcie, `completed` gotowy plik ze ścieżką `path`, a `failed` błąd. Kod zakończenia 0 oznacza powodzenie, 1 błąd co najmniej jednej pozycji, a 2 problem z wejściem, konfiguracją lub zapisem. Niepoprawny adres lub duplikat zatrzymuje partię przed pobieraniem. Po błędzie pobierania program przechodzi do kolejnego zadania. Playlisty najpierw rozwiń w GUI i wyeksportuj wybrane filmy.
 
+## Gdy pobieranie się nie uda
+
+**Sign-in required** oznacza, że źródło wymaga logowania. **Access denied** może wynikać z braku uprawnień. Przy **Unavailable** sprawdź adres i dostępność materiału. Przy **Rate limited** odczekaj przed ponowieniem. Szczegóły znajdziesz w **Show output**. W CLI pole `error_kind` podaje kategorię błędu, a oryginalny komunikat trafia na stderr.
+
 ## Aktualizacje i prywatność
 
 Przejdź do **Settings → Updater**. Możesz wyłączyć sprawdzanie przy starcie. **Update yt-dlp** instaluje nowszą wersję po kliknięciu, gdy aplikacja nie sprawdza ani nie pobiera materiałów. Wcześniej zakończ zadania CLI. Program konsolowy korzysta z sąsiedniego `yt-dlp.exe`. Upewnij się, że GUI wskazuje ten sam plik. Samą aplikację aktualizujesz ręcznie.
+
+Ikony kolejki są lokalne. Przywracanie sprawdzonych zadań nie pobiera ikon. Niedokończona inspekcja może ponownie połączyć się ze źródłem. Po otwarciu **Updater** aplikacja może sprawdzić wersje FFmpeg i Deno w GitHubie, nawet gdy wyłączysz sprawdzanie yt-dlp przy starcie. Pole tokenu możesz pozostawić puste. Jeżeli go wpiszesz, aplikacja użyje go wyłącznie w bieżącej sesji do sprawdzania FFmpeg i Deno. Wcześniejsze pliki ustawień i kopie zapasowe mogą nadal zawierać stary token. Program ignoruje dawne pole tokenu i zachowuje oryginalny plik z poprzedniej wersji.
 
 Chroń listy TXT, ustawienia, kolejkę, logi i wyniki JSON. Adresy mogą zapewniać dostęp do materiałów niepublicznych. Za transkrypcję i dalsze przetwarzanie odpowiada osobny program.

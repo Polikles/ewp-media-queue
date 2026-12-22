@@ -6,6 +6,8 @@ Use the Windows console program beside the portable tools. It runs one yt-dlp pr
 
 ## Commands
 
+Run `ewp-fetch.exe --help` or `ewp-fetch.exe -h` to list all options and examples. Both forms and `--version` work without yt-dlp. Use them on their own. They write to stdout and return 0. Unknown options, no arguments or mixing help with a download return 2 with diagnostics on stderr.
+
 ```powershell
 .\ewp-fetch.exe --help
 .\ewp-fetch.exe --version
@@ -38,6 +40,20 @@ Read stdout as UTF-8 JSON Lines. Each row has a one-based `index`, the input `ur
 | `skipped` | An exact URL was already in the supplied success list. No request was made for this row. |
 | `completed` | yt-dlp reported a final file that exists. Use the returned absolute `path`. It can refer to an existing file. Never infer the extension from the mode. |
 | `failed` | Inspect diagnostics and retry deliberately. The process continues after an individual engine failure. A file may already exist after a recording error. |
+
+### Failure details
+
+When `status` is `failed`, use `error_kind` for triage and keep stderr for the original diagnostic. These categories interpret the final English yt-dlp error. Different sites and engine releases may use different wording.
+
+| `error_kind` | Evidence or action |
+| --- | --- |
+| `sign_in_required` | HTTP 401 or an explicit request to sign in. Review authorized access manually. |
+| `access_denied` | HTTP 403 or restricted media. Login alone may be insufficient. |
+| `unavailable` | HTTP 404, HTTP 410 or an explicit removal or unavailability message. Check the URL. |
+| `rate_limited` | HTTP 429 or an equivalent response. Defer the job. |
+| `unsupported_url` | The engine rejected the URL. Malformed input caught before launch instead returns 2 without a job record. |
+| `engine_error` | Other engine failure. Inspect stderr before deciding whether to retry. |
+| `local_error` | A local problem prevented launch, verification or recording. Check the executable, output and success list. |
 
 The optional `engine_exit` is the yt-dlp process result. A zero value alone does not establish a valid handoff. Require `status == "completed"` and verify the path. Output names include the source ID, a stable URL key and the mode to distinguish different lessons with the same basename.
 

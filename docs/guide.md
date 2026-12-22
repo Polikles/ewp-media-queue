@@ -35,7 +35,7 @@ Blank and comment lines are ignored. A comma followed by a space separates links
 
 ## Repeat a batch in PowerShell
 
-Open PowerShell in the portable folder. Save a list as `queue.txt`. Preview it without network access, then run a WAV batch. Use the same command later to skip successful URLs.
+Open PowerShell in the portable folder. Run `.\ewp-fetch.exe --help` or `.\ewp-fetch.exe -h` for options, examples and exit codes. Save a list as `queue.txt`. Preview it without network access, then run a WAV batch. Use the same command later to skip successful URLs.
 
 ```powershell
 .\ewp-fetch.exe --batch-file .\queue.txt --plan
@@ -45,8 +45,14 @@ Open PowerShell in the portable folder. Save a list as `queue.txt`. Preview it w
 
 Each result line is JSON. Only pass a `completed` result with a valid `path` to another tool. Use one success list per mode and destination. The list records exact URLs even if a file is later moved. To fetch a missing file again, remove its line from the success list. See the [CLI reference](cli.md) for errors and scheduled use.
 
+## Troubleshoot a failed item
+
+**Sign-in required** means the source asks for authentication. **Access denied** can also mean missing permissions. **Unavailable** suggests checking the link. For **Rate limited**, wait before retrying. Use **Show output** for the original reason. In the CLI, look for `error_kind` on failed rows and read stderr separately.
+
 ## Updates and privacy
 
 Open **Settings → Updater** to check versions. The startup check is optional. **Update yt-dlp** installs a newer version after you click while jobs are idle. Close independent CLI jobs first. The CLI uses the adjacent `yt-dlp.exe`. Check the GUI points to the same file. Install EwP Media Queue updates manually.
+
+Queue icons are local. Restoring inspected jobs does not fetch icons. An unfinished inspection may still need the source. Opening **Updater** can check FFmpeg and Deno on GitHub even with the yt-dlp startup check off. Leave the optional token blank for public checks. If entered, it applies only to FFmpeg and Deno for this session. Earlier settings and backups may contain an old token. The app ignores that field and leaves original migration files untouched.
 
 Keep TXT lists, settings, job records, logs and JSON results private. Links can grant access to unlisted materials. A separate application handles transcription and further processing.
