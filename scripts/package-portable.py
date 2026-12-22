@@ -25,6 +25,7 @@ def main():
     # Never include settings, queue records, caches, or media from the test directory.
     plugin = 'queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py'
     files = {'ewp-media-queue.exe': dist / 'ewp-media-queue.exe', 'LICENSE': REPO / 'LICENSE',
+             'ewp-fetch.exe': dist / 'ewp-fetch.exe',
              plugin: dist / plugin, **{name: args.runtime / name for name in TOOLS}}
     for path in files.values():
         if not path.is_file() or not path.stat().st_size:

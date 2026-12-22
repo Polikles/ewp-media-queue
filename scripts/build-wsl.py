@@ -1,4 +1,4 @@
-"""Build the Windows x64 GUI with Linux-native tools in WSL."""
+"""Build the Windows x64 GUI and CLI with Linux-native tools in WSL."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -207,6 +207,27 @@ def build(args):
         os.environ.setdefault('SOURCE_DATE_EPOCH', subprocess.check_output(
             ['git', '-C', REPO, 'show', '-s', '--format=%ct', 'HEAD'], text=True).strip())
 
+        # The console program shares the parser and resource version with the GUI.
+        cli = work / 'ewp-fetch.exe'
+        cli_obj, cli_res = work / 'fetch.obj', work / 'fetch.res'
+        subprocess.run([clang, '/nologo', '/c', '/std:c++latest', '/EHsc', '/utf-8', '/MT', '/O1',
+                        '/DNDEBUG', '/DUNICODE', '/D_UNICODE', project / 'fetch.cpp', f'/Fo{cli_obj}'], check=True)
+        subprocess.run([llvm / 'llvm-rc', *(arg for path in [*includes, project] for arg in ('/I', path)),
+                        '/D', 'NDEBUG', '/D', 'EWP_CLI', '/FO', cli_res, project / 'ytdlp-interface.rc'],
+                       cwd=project, check=True)
+        subprocess.run([llvm / 'lld-link', '/nologo', '/subsystem:console', '/entry:wmainCRTStartup',
+                        '/Brepro', f'/out:{cli}', *(f'/libpath:{p}' for p in libraries),
+                        cli_obj, cli_res, 'kernel32.lib'], check=True)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        cli_output = args.output.parent / cli.name
+        with tempfile.NamedTemporaryFile(dir=cli_output.parent, delete=False) as staged:
+            with cli.open('rb') as source:
+                shutil.copyfileobj(source, staged)
+        Path(staged.name).replace(cli_output)
+        print(f'Built {cli_output}', flush=True)
+        if args.cli_only:
+            return
+
         objects = compile_sources(work, clang, project, deps, args.jobs)
         jpeg = compile_jpeg(work, cmake, clang, llvm, deps, args.jobs)
         resource_script = work / 'ytdlp-interface.rc'
@@ -237,6 +258,7 @@ def build(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=REPO / 'dist/ewp-media-queue.exe')
+    parser.add_argument('--cli-only', action='store_true', help='Rebuild just ewp-fetch.exe')
     parser.add_argument('--jobs', type=int, default=min(4, os.cpu_count() or 1))
     args = parser.parse_args()
     if args.jobs < 1:
