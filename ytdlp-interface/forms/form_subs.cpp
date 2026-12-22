@@ -30,7 +30,7 @@ void GUI::fm_subs()
 	::widgets::Combox com_subs {fm};
 	::widgets::Title l_message {fm, "No subtitles available!"};
 	::widgets::Label l_sub_format {fm, "Subtitle format:"};
-	::widgets::Text l_info {fm}, l_help {fm, "Tracks from the current item. Apply to selected rows."};
+	::widgets::Text l_info {fm}, l_help {fm, "No tracks checked = match each item's audio language."};
 	::widgets::cbox cb_sub_selection {fm, "Make this selection the default for all downloads"};
 	::widgets::Button btn_ok {fm, "OK"}, btn_cancel {fm, "Cancel"}, btn_clear {fm};
 	nana::picture pic_help {fm};
@@ -62,7 +62,7 @@ void GUI::fm_subs()
 	lb_lang.column_resizable(false);
 	lb_lang.show_header(false);
 
-	btn_ok.tooltip("Apply language and format choices to the selected items.");
+	btn_ok.tooltip("Select tracks to override automatic matching. Leave all unchecked to follow each item's audio.");
 	btn_clear.tooltip("Stop using this for all downloads by default");
 	btn_clear.events().click([&]
 	{
@@ -123,9 +123,9 @@ void GUI::fm_subs()
 	}
 
 	std::vector<std::string> lang_codes;
-	if(!bottom.sub_langs.empty())
+	if(!bottom.match_audio_language())
 	{
-		std::stringstream ss {bottom.sub_langs};
+		std::stringstream ss {bottom.subtitle_languages()};
 		std::string lang_code;
 		while(std::getline(ss, lang_code, ','))
 			lang_codes.push_back(lang_code);
@@ -211,7 +211,7 @@ void GUI::fm_subs()
 			}
 		}
 		set_media_option(&gui_bottom::sub_format, format);
-		set_media_option(&gui_bottom::sub_langs, langs);
+		set_media_option(&gui_bottom::sub_langs, langs.empty() ? std::string {gui_bottom::match_audio} : langs);
 		if(conf.cb_sub_selection)
 		{
 			conf.sub_format = format;

@@ -31,15 +31,14 @@ void GUI::update_queue_size()
 				if(job.mode == output_mode::subtitles)
 				{
 					format = "Subtitles";
-					note = job.sub_langs.empty() ? conf.sub_langs : job.sub_langs;
+					note = job.match_audio_language() ? "Audio language" : job.subtitle_languages();
 					ext = job.sub_format.empty() ? conf.sub_format : job.sub_format;
-					if(note.empty()) note = "Default";
 					if(ext.empty()) ext = "Auto";
 				}
 				else if(job.audio_only())
 				{
 					format = "Audio";
-					note = "Best audio";
+					note = job.mode == output_mode::original_audio ? "Original or MP3" : "Best audio";
 					ext = job.mode == output_mode::wav ? "wav" : job.mode == output_mode::mp3 ? "mp3" : "Auto";
 				}
 				else if(job.max_height)

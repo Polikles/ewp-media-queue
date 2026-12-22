@@ -102,6 +102,17 @@ private:
 			is_scplaylist {false}, cbtime {false}, cbthumb {false}, cbsubs {false}, cbkeyframes {false}, save_subs {false}, cbargs {false};
 		output_mode mode {output_mode::video};
 		unsigned max_height {0};
+		// An empty preference inherits the configured default. A row can opt back into matching.
+		static constexpr const char *match_audio = "@audio";
+		const std::string &subtitle_languages() const
+		{
+			return sub_langs.empty() ? conf.sub_langs : sub_langs;
+		}
+		bool match_audio_language() const
+		{
+			const auto &langs = subtitle_languages();
+			return langs.empty() || langs == match_audio;
+		}
 		bool audio_only() const
 		{
 			return mode == output_mode::original_audio || mode == output_mode::wav || mode == output_mode::mp3;

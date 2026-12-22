@@ -339,7 +339,7 @@ void GUI::make_form_bottom()
 
 	gpopt.div(R"(vert margin=20
 			<weight=25 <l_out weight=122> <weight=15> <l_outpath> > <weight=10>
-			<weight=25 <l_mode weight=77> <com_mode weight=185> <> <l_height weight=108> <com_height weight=110> <> <btn_tracks weight=155>> <weight=10>
+			<weight=25 <l_mode weight=77> <com_mode weight=204> <> <l_height weight=108> <com_height weight=110> <> <btn_tracks weight=155>> <weight=10>
 			<weight=25 
 				<l_rate weight=144> <weight=15> <tbrate weight=45> <weight=15> <com_rate weight=55> 
 				<> <cbtime weight=304> <> <cbsubs weight=140>
@@ -623,7 +623,9 @@ void GUI::make_form_bottom()
 	cbtime.tooltip("Do not use the Last-modified header to set the file modification time (<bold>--no-mtime</>)");
 	cbsubs.tooltip("Embed subtitles in the video (only for mp4, webm and mkv videos) (<bold>--embed-subs</>)");
 	cbthumb.tooltip("Embed thumbnail in the video as cover art (<bold>--embed-thumbnail</>)");
-	cb_save_subs.tooltip("Keep separate subtitle files alongside the media when tracks are available.");
+	com_mode.tooltip("Audio (original first) keeps the source audio without re-encoding when possible. "
+		"If copying fails, it converts the same download to MP3.");
+	cb_save_subs.tooltip("Keep separate subtitle files alongside the media. By default, match the audio language.");
 	btn_tracks.tooltip("Choose site-provided subtitles and the output format for the selected items.");
 	btnlabel.tooltip("Label this argument set");
 	btnerase.tooltip("Remove this argument set from the list");
@@ -740,7 +742,7 @@ void GUI::make_form_bottom()
 	cbtime.check(conf.cbtime);
 	cbkeyframes.check(conf.cbkeyframes);
 	com_mode.editable(false);
-	for(const auto *name : {"Video", "Audio (original)", "Audio (WAV)", "Audio (MP3)", "Subtitles only"})
+	for(const auto *name : {"Video", "Audio (original first)", "Audio (WAV)", "Audio (MP3)", "Subtitles only"})
 		com_mode.push_back(name);
 	com_mode.option(static_cast<size_t>(conf.mode));
 	com_height.editable(false);

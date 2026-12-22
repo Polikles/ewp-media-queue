@@ -466,6 +466,14 @@ void GUI::start_download(std::wstring url)
 		const bool subtitles_only = bottom.mode == output_mode::subtitles ||
 			(argset.find("--skip-download") != -1 && (argset.find("--write-subs") != -1 || argset.find("--write-auto-subs") != -1));
 		const bool embed = bottom.cbsubs && bottom.mode == output_mode::video && !subtitles_only;
+		const bool custom_langs = argset.find("--sub-lang") != std::string::npos ||
+			argset.find("--all-subs") != std::string::npos;
+		const bool match_audio = (subtitles_only || bottom.save_subs || embed) &&
+			bottom.match_audio_language() && !custom_langs;
+		const bool copy_audio = bottom.mode == output_mode::original_audio && !subtitles_only &&
+			argset.find("--audio-format") == std::string::npos;
+		if(copy_audio || match_audio)
+			cmd += L"--plugin-dirs \"" + (appdir / "queue-tools").wstring() + L"\" ";
 		if(!subtitles_only && bottom.com_chap == 1 && argset.find("--embed-chapters") == -1)
 			cmd += L"--embed-chapters ";
 		if(embed && argset.find("--embed-subs") == -1)
@@ -480,13 +488,17 @@ void GUI::start_download(std::wstring url)
 			argset.find("--write-subs") != -1 || argset.find("--write-auto-subs") != -1)
 		{
 			const auto &format = bottom.sub_format.empty() ? conf.sub_format : bottom.sub_format;
-			const auto &langs = bottom.sub_langs.empty() ? conf.sub_langs : bottom.sub_langs;
 			if(format == "srt" || format == "vtt")
 				cmd += L"--sub-format vtt/best --convert-subs " + nana::to_wstring(format) + L" ";
 			else if(!format.empty())
 				cmd += L"--sub-format " + nana::to_wstring(format) + L" ";
-			if(!langs.empty())
-				cmd += L"--sub-langs " + nana::to_wstring(langs) + L" ";
+			if(match_audio)
+			{
+				// Suppress the engine's English default. The plugin chooses per resolved playlist entry.
+				cmd += L"--sub-langs \"(?!)\" --use-postprocessor QueueAudioLanguage:when=video ";
+			}
+			else if(!custom_langs && !bottom.match_audio_language())
+				cmd += L"--sub-langs " + nana::to_wstring(bottom.subtitle_languages()) + L" ";
 		}
 		if(!subtitles_only && bottom.mode != output_mode::wav && bottom.cbthumb && argset.find("--embed-thumbnail") == -1)
 			cmd += L"--embed-thumbnail ";
@@ -504,13 +516,15 @@ void GUI::start_download(std::wstring url)
 		}
 		if(bottom.rate.find_first_of("123456789") != std::string::npos && argset.find("-r ") == -1)
 			cmd += L"-r " + nana::to_wstring(bottom.rate) + (bottom.ratelim_unit ? L"M " : L"K ");
-		if(bottom.audio_only() && !subtitles_only)
+		if(copy_audio)
+			cmd += L"--use-postprocessor QueueOriginalAudio ";
+		else if(bottom.audio_only() && !subtitles_only)
 		{
 			cmd += L"-x ";
 			if(argset.find("--audio-format") == -1)
 			{
 				cmd += L"--audio-format ";
-				cmd += bottom.mode == output_mode::wav ? L"wav " : bottom.mode == output_mode::mp3 ? L"mp3 " : L"best ";
+				cmd += bottom.mode == output_mode::wav ? L"wav " : L"mp3 ";
 			}
 			if(bottom.mode == output_mode::mp3 && argset.find("--audio-quality") == -1)
 				cmd += L"--audio-quality 0 ";
@@ -611,8 +625,12 @@ void GUI::start_download(std::wstring url)
 		if(!temp_error && GetTempFileNameW(tempdir.c_str(), L"ytd", 0, receipt))
 		{
 			tempfile = receipt;
-			cmd += subtitles_only ? L"--print-to-file \"after_video:%(requested_subtitles.:.filepath)j\" "
-				: L"--print-to-file after_move:filepath ";
+			if(!subtitles_only)
+				cmd += L"--print-to-file after_move:filepath ";
+			else if(match_audio)
+				cmd += L"--print-to-file \"after_video:%(requested_downloads.0.requested_subtitles.:.filepath)j\" ";
+			else
+				cmd += L"--print-to-file \"after_video:%(requested_subtitles.:.filepath)j\" ";
 			cmd += L"\"" + tempfile.wstring() + L"\" ";
 		}
 		const bool collection = bottom.is_ytplaylist || bottom.is_ytchan || bottom.is_bcplaylist ||
