@@ -225,6 +225,11 @@ def build(args):
         with tempfile.NamedTemporaryFile(dir=args.output.parent, delete=False) as staged:
             with executable.open('rb') as source:
                 shutil.copyfileobj(source, staged)
+        plugin = Path('queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py')
+        output_plugin = args.output.parent / plugin
+        output_plugin.parent.mkdir(parents=True, exist_ok=True)
+        if output_plugin.resolve() != (REPO / plugin).resolve():
+            shutil.copyfile(REPO / plugin, output_plugin)
         Path(staged.name).replace(args.output)
         print(f'Built {args.output}', flush=True)
 

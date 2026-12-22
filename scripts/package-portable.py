@@ -23,17 +23,21 @@ def main():
     dist = REPO / 'dist'
     target = dist / f'ytdlp-interface-{version[1]}-win64.zip'
     # Never include settings, queue records, caches, or media from the test directory.
-    files = [dist / 'ytdlp-interface.exe', REPO / 'LICENSE', *(args.runtime / name for name in TOOLS)]
-    for path in files:
+    plugin = 'queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py'
+    files = {'ytdlp-interface.exe': dist / 'ytdlp-interface.exe', 'LICENSE': REPO / 'LICENSE',
+             plugin: dist / plugin, **{name: args.runtime / name for name in TOOLS}}
+    for path in files.values():
         if not path.is_file() or not path.stat().st_size:
             parser.error(f'Missing or empty input {path}')
+    if files[plugin].read_bytes() != (REPO / plugin).read_bytes():
+        parser.error('Media plugin changed since the last build. Run build-wsl.py first.')
     with tempfile.TemporaryDirectory(dir=dist) as work:
         staged = Path(work) / target.name
         with zipfile.ZipFile(staged, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=3) as archive:
-            for path in files:
-                archive.write(path, path.name)
+            for name, path in files.items():
+                archive.write(path, name)
         with zipfile.ZipFile(staged) as archive:
-            if archive.testzip() is not None or archive.namelist() != [p.name for p in files]:
+            if archive.testzip() is not None or archive.namelist() != list(files):
                 parser.error('Archive verification failed')
         staged.replace(target)
     with target.open('rb') as stream:
