@@ -263,7 +263,7 @@ private:
 	widgets::Listbox lbq {queue_panel, &g_exiting};
 	widgets::Label l_queue_size {queue_panel, "Queue size: 0 B"};
 	widgets::Button btn_qact {queue_panel, "Queue actions", true}, btn_settings {queue_panel, "Settings", true};
-	widgets::Button btn_add_links {queue_panel, "Add links..."};
+	widgets::Button btn_add_links {queue_panel, "Add links..."}, btn_disk_space {queue_panel, "Disk space..."};
 	widgets::Button btn_start_queue {queue_panel, "Start queue"}, btn_stop_queue {queue_panel, "Stop queue"};
 	std::wstring qurl;
 	widgets::path_label l_url {queue_panel, &qurl};
@@ -337,6 +337,7 @@ private:
 	void queue_remove_items(const nana::listbox::index_pairs &items);
 	void queue_make_listbox();
 	void update_queue_size();
+	bool check_disk_space(const std::unordered_set<std::wstring> &targets = {});
 	std::wstring queue_pop_menu(int x, int y);
 	bool queue_options_editable(nana::listbox::item_proxy item);
 	void update_queue_options_caption();

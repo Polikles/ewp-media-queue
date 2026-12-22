@@ -212,6 +212,7 @@
     <ClCompile Include="forms\form_settings.cpp" />
     <ClCompile Include="forms\form_subs.cpp" />
     <ClCompile Include="forms\form_add_links.cpp" />
+    <ClCompile Include="forms\form_disk_space.cpp" />
     <ClCompile Include="forms\form_suspend.cpp" />
     <ClCompile Include="gui.cpp" />
     <ClCompile Include="gui_bottom.cpp" />

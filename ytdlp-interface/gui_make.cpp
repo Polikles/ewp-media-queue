@@ -30,7 +30,7 @@ void GUI::make_form()
 
 	plc_queue.div(R"(
 		vert <lbq> <weight=7>
-		<weight=26 <btn_add_links weight=125> <weight=10> <btn_start_queue weight=125> <weight=10> <btn_stop_queue weight=125> <weight=15> <l_queue_size>> <weight=10>
+		<weight=26 <btn_add_links weight=125> <weight=10> <btn_start_queue weight=125> <weight=10> <btn_stop_queue weight=125> <weight=10> <btn_disk_space weight=124> <weight=12> <l_queue_size>> <weight=10>
 		<weight=25 <btn_settings weight=106> <weight=15> <l_url> <weight=15> <btn_qact weight=126>>
 	)");
 	plc_queue["lbq"] << lbq;
@@ -45,6 +45,9 @@ void GUI::make_form()
 	btn_stop_queue.events().click([this] { stop_downloads(false); });
 	btn_start_queue.tooltip("Start ready and stopped items. Failed items require Retry.");
 	btn_stop_queue.tooltip("Stop active downloads and hold the rest of the queue.");
+	plc_queue["btn_disk_space"] << btn_disk_space;
+	btn_disk_space.events().click([this] { check_disk_space(); });
+	btn_disk_space.tooltip("Check free space, estimated output and temporary files on each destination volume.");
 	plc_queue["l_queue_size"] << l_queue_size;
 	plc_queue["l_url"] << l_url;
 	plc_queue["btn_qact"] << btn_qact;
@@ -72,7 +75,7 @@ void GUI::make_form()
 	btn_settings.events().click([this] { fm_settings(); });
 	btn_qact.tooltip("Pops up a menu with actions that can be performed on\nthe queue items (same as right-clicking on the queue).");
 	l_queue_size.tooltip("Estimated size of queued media. Completed and skipped items are excluded.\n"
-		"Subtitles, thumbnails, and temporary files may require additional space.");
+		"Use Disk space to include temporary files and compare with available space.");
 
 	l_url.events().mouse_enter([this]
 	{

@@ -2320,6 +2320,8 @@ void GUI::request_downloads(bool selected_only, bool retry)
 	if(g_exiting || loading_cached_items || thr_queue_remove.joinable() || updater_working || updater_working_deno)
 		return;
 
+	std::unordered_set<std::wstring> targets;
+	std::vector<std::wstring> reinspect;
 	for(size_t cat {0}; cat < lbq.size_categ(); ++cat)
 		for(auto item : lbq.at(cat))
 		{
@@ -2335,14 +2337,24 @@ void GUI::request_downloads(bool selected_only, bool retry)
 			if(retry && status == "error" && !job.queue_info_ready)
 			{
 				if(!job.info_thread.joinable())
-					add_url(job.url, true);
+					reinspect.push_back(job.url);
 				continue;
 			}
 			if(!job.queue_info_ready)
 				continue;
 			if(retry ? status == "error" : status == "queued" || status.starts_with("stopped"))
-				job.pending_start = true;
+				targets.insert(url);
 		}
+
+	// Do not arm any transfer until the whole request has passed the disk
+	// check. A modal warning can run the queue timer while awaiting a choice.
+	if(!targets.empty() && !check_disk_space(targets)) return;
+	if(g_exiting || thr_queue_remove.joinable() || updater_working || updater_working_deno) return;
+	for(const auto &url : reinspect)
+		add_url(url, true);
+	for(const auto &url : targets)
+		if(bottoms.contains(url) && !bottoms.at(url).started)
+			bottoms.at(url).pending_start = true;
 	pump_downloads();
 }
 
@@ -2405,6 +2417,7 @@ void GUI::update_download_controls()
 	if(btn_tracks.enabled() != tracks_ready)
 		btn_tracks.enabled(tracks_ready);
 	const bool can_start {!loading_cached_items && !updater_working && !updater_working_deno};
+	btn_disk_space.enable(!loading_cached_items && lbq.item_count());
 	btn_start_queue.enable(ready && can_start);
 	btn_stop_queue.enable(active);
 	btndl.enable(selected_active || (can_start && (selected_ready || selected_failed)));

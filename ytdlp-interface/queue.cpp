@@ -70,7 +70,7 @@ void GUI::update_queue_size()
 	{
 		if(total)
 			caption += " + ";
-		caption += std::to_string(unknown) + (unknown == 1 ? " item of unknown size" : " items of unknown size");
+		caption += std::to_string(unknown) + " unknown";
 	}
 	if(l_queue_size.caption() != caption)
 		l_queue_size.caption(caption);
