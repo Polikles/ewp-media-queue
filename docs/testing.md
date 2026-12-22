@@ -78,6 +78,26 @@ Use a disposable portable profile with three small, locally served MP4 files. Fo
 
 In an isolated profile, hold a read handle without delete sharing on `ytdlp-interface.json` while adding three links. Release it 50 ms after `ytdlp-interface.json.tmp` appears. Confirm the settings file contains all three links and survives a restart. Repeat with a lock longer than the retry window and check that a persistent failure still triggers the queue recovery warning. Release the handle before closing the GUI.
 
+## Queue export and engine updates
+
+Run both suites in WSL from the repository root.
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic tests/queue_export.cpp -o /tmp/ytdlp-export-test
+/tmp/ytdlp-export-test
+g++ -std=c++20 -Wall -Wextra -pedantic tests/engine_update.cpp -o /tmp/ytdlp-update-test
+/tmp/ytdlp-update-test
+```
+
+On Windows use an isolated portable installation with the playlist fixture above. Verify the absolute target with **Copy path** before testing an update. Use a disposable copy of the official Windows executable, never an engine in use by another application.
+
+1. Prepare five rows in a known order. Complete the first, mark the second **Do not download** and select the second and fourth. Export all three scopes through **Export links to TXT**. Expect positions 3, 4 and 5 for unfinished, 2 and 4 for selected and all five for the entire queue. Check UTF-8 without a BOM and CRLF line endings. Cancel one Save As dialog and check the queue stays unchanged.
+2. Run `.\yt-dlp.exe --ignore-config --simulate --print id --batch-file .\queue.txt` for each saved list. Confirm the same IDs in the same order. Keep the fixture installed for these checks.
+3. Record the engine version and `Get-FileHash .\yt-dlp.exe`. Turn off **Check yt-dlp at startup**, restart and check for **Not checked**. Click **Check yt-dlp** or choose a channel offering a newer tag. Compare both versions. Verify the hash stays unchanged until installation. Repeat with startup checks enabled and follow the notice to **Updater**.
+4. During a slow inspection and then a rate-limited transfer, verify the install button is disabled. Stop the transfer. With all jobs idle, cancel an update during download and check the original file and temporary directory cleanup.
+5. In PowerShell, hold the test file open with `$lock = [IO.File]::Open((Resolve-Path .\yt-dlp.exe).Path, 'Open', 'Read', 'Read')`. Attempt the update. Expect an error and an unchanged executable. Release the handle with `$lock.Dispose()` before retrying.
+6. On success, compare the installed SHA-256 with the official release asset digest. Check that selecting a channel with an older release cannot downgrade the engine. Close the GUI and verify `.\yt-dlp.exe --ignore-config --no-plugin-dirs --version` and the exported batches again. Run the offline suite below on the updated copy.
+
 ## Offline media tests
 
 From the repository root, point the test runner at the extracted portable directory on Windows.

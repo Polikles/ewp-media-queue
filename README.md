@@ -1,6 +1,6 @@
 # ytdlp-interface for Windows
 
-This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.5.0-dev**.
+This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.6.0-dev**.
 
 ## What changed in this fork
 
@@ -13,7 +13,8 @@ This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFl
 | Review storage | Individual file estimates | Output estimates and a per-volume space check including temporary files |
 | Run a batch | Optional automatic starts | Explicit start and stop for the queue or selection, manual retry after failures |
 | Find and remove files | Open a single inferred output or folder and remove queue entries | Select recorded media and subtitles in Explorer, confirm queue changes and optionally move files to the Recycle Bin |
-| Install updates | GUI releases from the original project | Independent versioning and manual GUI replacement. Separate controls for yt-dlp, FFmpeg and Deno |
+| Reuse the queue | GUI queue records | Export unfinished, selected or all URLs for a CLI batch |
+| Install updates | GUI releases from the original project | Manual GUI updates, an optional yt-dlp startup check and a verified installation after you click. Separate FFmpeg and Deno controls |
 | Build | Visual Studio projects | A repeatable Windows x64 build and local packaging from WSL |
 
 The comparison uses the [upstream revision this fork started from](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). See the [fork changelog](CHANGELOG.md) for release notes.
@@ -74,9 +75,39 @@ Right-click a job and choose **Show in File Explorer** to select its recorded me
 
 As in earlier builds, reopening restores unfinished work. Completed entries normally leave the queue at shutdown. Entries kept after a recycling error are an exception.
 
+## Export links for the CLI
+
+Choose **Queue actions → Export links to TXT** or right-click a queue row. **Unfinished (exclude skipped)** includes pending, active, stopped and failed jobs. **Selected** includes exactly the highlighted rows. **Entire queue** includes everything still on screen, even completed and skipped items. Exporting does not start, stop or edit jobs.
+
+The UTF-8 file contains one URL per line in queue order. It does not carry format selections, folder overrides, cookies or GUI options. Treat the file as private. URLs can contain unlisted video IDs, access tokens or signed query strings. A legacy grouped playlist exports its source URL. Use separate video rows to retain a subset.
+
+Open PowerShell in the portable folder to check the engine and preview a batch without downloading media.
+
+```powershell
+.\yt-dlp.exe --version
+.\yt-dlp.exe --ignore-config --simulate --print title --batch-file .\queue.txt
+```
+
+For a WAV batch with the bundled FFmpeg, use the same executable without launching the GUI.
+
+```powershell
+.\yt-dlp.exe --ignore-config --ffmpeg-location . --extract-audio --audio-format wav --paths .\audio --batch-file .\queue.txt
+```
+
+## Manage yt-dlp
+
+**yt-dlp updater** opens **Settings → Updater**. **Copy path** copies the absolute executable path for another tool or script. The GUI and your CLI can use that same Windows executable. Keep the installation folder stable if a pipeline relies on its path.
+
+- **Check yt-dlp at startup** checks the chosen channel in the background. Turn it off to use **Check yt-dlp** on demand. New installations start on Stable. Existing settings keep their channel. Selecting a different channel checks its latest release.
+- **yt-dlp update available** opens the version comparison. Click **Update yt-dlp** to install once inspections and transfers finish. Stop any independent CLI jobs using the executable first. An older release on another channel is never offered as an upgrade.
+- The updater checks the exact Windows asset from the official [Stable](https://github.com/yt-dlp/yt-dlp/releases) or [Nightly](https://github.com/yt-dlp/yt-dlp-nightly-builds/releases) repository over HTTPS. It verifies the staged file against the size and SHA-256 digest in the [GitHub release metadata](https://docs.github.com/en/rest/releases/releases#get-the-latest-release), then checks its reported version before replacing the target in place. The hash and executable come from the same provider. There is no independent signature verification.
+- If a check fails, the file is locked or the download is cancelled, review the status in **Updater** and retry when ready. Custom builds with other executable names require manual updates. The engine check needs no account or private repository token.
+
 ## Maintenance and privacy
 
 Install GUI updates manually. Close the app and back up your settings and pending queue before replacing the executable and its matching `queue-tools` folder. This fork does not install GUI releases from ErrorFlynn. The portable `yt-dlp.exe` also works from the command line.
+
+The startup option controls the yt-dlp check only. Opening **Updater** can also query FFmpeg and Deno release information.
 
 Treat settings, output logs and the `unfinished_qitems` folder as private. They can contain source URLs and inspection metadata. Keep them out of commits, test packages and screenshots.
 

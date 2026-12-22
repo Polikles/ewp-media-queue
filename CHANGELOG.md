@@ -2,6 +2,13 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.6.0-dev (unreleased)
+
+- Export unfinished, selected or all queue URLs as UTF-8 text for yt-dlp batch input. Preserve the order and protect an existing list if writing fails.
+- Show a non-blocking yt-dlp update notice and an optional startup check. Compare full Stable and Nightly tags and expose the absolute engine path for CLI use.
+- Require an explicit click with the queue idle. Verify size, SHA-256 and executable version in a temporary directory beside the target before replacing the engine.
+- Fix first-page selection in Settings and prevent **Do not download** from marking the wrong row. Limit the shutdown scan to yt-dlp processes started by the GUI.
+
 ## 0.5.0-dev (unreleased)
 
 - Select the recorded media and separate subtitle files for a job with **Show in File Explorer**.
