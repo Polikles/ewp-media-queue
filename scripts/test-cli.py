@@ -1,0 +1,121 @@
+"""Exercise the packaged CLI against a disposable loopback HTTP server."""
+
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+    def do_GET(self):
+        self.server.requests.append(self.path)
+        super().do_GET()
+
+
+def check(app, root, server):
+    cli = app / 'ewp-fetch.exe'
+
+    def run(*args, expected=0):
+        proc = subprocess.run([cli, *args], cwd=root, encoding='utf-8', errors='replace',
+                              capture_output=True, timeout=90)
+        assert proc.returncode == expected, (proc.returncode, proc.stdout, proc.stderr)
+        return [json.loads(line) for line in proc.stdout.splitlines()]
+
+    assert subprocess.check_output([cli, '--version'], text=True).strip()
+    origin = f'http://127.0.0.1:{server.server_port}'
+    first = origin + '/lesson-1.mp4?a=b,c&second=1#chapter'
+    last = origin + '/lesson-2.mp4'
+    batch = root / 'lista ćwiczeń.txt'
+    out = root / 'result & audio Ł'
+    batch.write_text(f'# disabled, {last}\n\n \t# note, invalid\n{first}, {last}\n',
+                     encoding='utf-8-sig', newline='\r\n')
+    rows = run('--batch-file', batch, '--plan', '--output-dir', out)
+    assert [r['url'] for r in rows] == [first, last] and all(r['status'] == 'planned' for r in rows)
+    assert run(first, '--plan')[0]['index'] == 1
+    assert not out.exists()
+    empty = root / 'empty.txt'
+    empty.write_text('# none\n\n', encoding='utf-8')
+    assert not run('--batch-file', empty, '--output-dir', out)
+    for data in [b'\xff', b'https://x/a\0bad', f'{first}\nwrong'.encode(),
+                 f'{first}\n{first}'.encode()]:
+        bad = root / 'bad.txt'
+        bad.write_bytes(data)
+        assert not run('--batch-file', bad, '--output-dir', out, expected=2)
+    for args in ([first, '--batch-file', batch], [first, '--mode', 'unknown'],
+                 ['--batch-file', batch, '--completed-file', batch],
+                 ['https://www.youtube.com/playlist?list=PLQueueTest']):
+        assert not run(*args, '--output-dir', out, expected=2)
+    assert not out.exists() and not server.requests
+    print('Offline input checks passed', flush=True)
+
+    def verify(row, suffix, codec):
+        path = Path(row['path'])
+        assert row['status'] == 'completed' and row['engine_exit'] == 0
+        assert path.parent == out and path.suffix == suffix and path.is_file(), row
+        raw = subprocess.check_output([app / 'ffprobe.exe', '-v', 'error', '-show_entries',
+                                       'stream=codec_name', '-of', 'json', path])
+        assert codec in {stream['codec_name'] for stream in json.loads(raw)['streams']}, row
+
+    opts = ['--batch-file', batch, '--output-dir', out, '--mode', 'wav', '--completed-file', root / 'wav-done.txt']
+    (root / 'wav-done.txt').write_text('# completed downloads', encoding='utf-8')
+    rows = run(*opts)
+    assert [r['index'] for r in rows] == [1, 2]
+    for row in rows:
+        verify(row, '.wav', 'pcm_s16le')
+    assert all('/lesson-' in p for p in server.requests)
+    saved = (root / 'wav-done.txt').read_text(encoding='utf-8').splitlines()
+    assert saved == ['# completed downloads', first, last], saved
+    before = server.requests.copy()
+    assert [r['status'] for r in run(*opts)] == ['skipped', 'skipped']
+    assert [r['status'] for r in run(*opts, '--plan')] == ['skipped', 'skipped']
+    assert server.requests == before
+    print('WAV batch and offline repeat passed', flush=True)
+    (root / 'extra').mkdir()
+    shutil.copyfile(root / 'lesson-1.mp4', root / 'extra/lesson-1.mp4')
+    batch.write_text(f'{first}\n{origin}/extra/lesson-1.mp4\n', encoding='utf-8')
+    a, b = run(*opts)
+    assert a['status'] == 'skipped' and b['path'] != rows[0]['path']
+    verify(b, '.wav', 'pcm_s16le')
+    print('Distinct paths for same-name URLs passed', flush=True)
+    for mode, suffix, codec in [('video', '.mp4', 'h264'), ('original', '.m4a', 'aac'), ('mp3', '.mp3', 'mp3')]:
+        row, = run(first, '--mode', mode, '--output-dir', out)
+        verify(row, suffix, codec)
+        print(mode, 'passed', flush=True)
+
+    batch.write_text(f'{origin}/missing.mp4\n{last}\n', encoding='utf-8')
+    log = root / 'video-done.txt'
+    fail, ok = run('--batch-file', batch, '--output-dir', out, '--completed-file', log, expected=1)
+    assert log.read_text(encoding='utf-8').splitlines() == [last]
+    assert fail['status'] == 'failed' and fail['engine_exit'] != 0 and 'path' not in fail
+    verify(ok, '.mp4', 'h264')
+    print('Continued after HTTP 404. All checks passed.', flush=True)
+
+
+def main():
+    app = Path(sys.argv[1]).resolve()
+    with tempfile.TemporaryDirectory() as work:
+        root = Path(work)
+        source = root / 'lesson-1.mp4'
+        subprocess.run([app / 'ffmpeg.exe', '-nostdin', '-v', 'error', '-f', 'lavfi', '-i',
+                        'color=blue:s=320x240:r=15', '-f', 'lavfi', '-i', 'sine=frequency=440',
+                        '-t', '1', '-c:v', 'libx264', '-c:a', 'aac', source], check=True)
+        shutil.copyfile(source, root / 'lesson-2.mp4')
+        with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=root)) as server:
+            server.requests = []
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            try:
+                check(app, root, server)
+            finally:
+                server.shutdown()
+
+
+if __name__ == '__main__':
+    main()
