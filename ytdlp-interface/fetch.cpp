@@ -9,6 +9,8 @@
 #include <algorithm>
 #include <climits>
 #include <iterator>
+#include <thread>
+#include "diagnostics.hpp"
 #include "playlists.hpp"
 #include "version.h"
 #include "queue_storage.hpp"
@@ -153,7 +155,7 @@ namespace
 
 	using handle = std::unique_ptr<void, decltype(&CloseHandle)>;
 
-	DWORD run(const fs::path &engine, const std::vector<std::wstring> &args, std::string &receipt)
+	DWORD run(const fs::path &engine, const std::vector<std::wstring> &args, std::string &receipt, std::string &errors)
 	{
 		auto command = quote(engine.wstring());
 		for(const auto &arg : args) command += L" " + quote(arg);
@@ -163,17 +165,39 @@ namespace
 		handle read {reader, CloseHandle}, write {writer, CloseHandle};
 		if(!SetHandleInformation(reader, HANDLE_FLAG_INHERIT, 0))
 			throw std::runtime_error("Cannot isolate engine pipe.");
+		HANDLE error_reader {}, error_writer {};
+		if(!CreatePipe(&error_reader, &error_writer, &attrs, 0))
+			throw std::runtime_error("Cannot open diagnostics pipe.");
+		handle error_read {error_reader, CloseHandle}, error_write {error_writer, CloseHandle};
+		if(!SetHandleInformation(error_reader, HANDLE_FLAG_INHERIT, 0))
+			throw std::runtime_error("Cannot isolate diagnostics pipe.");
 		STARTUPINFOW start {sizeof(start)};
 		start.dwFlags = STARTF_USESTDHANDLES;
 		start.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
 		start.hStdOutput = writer;
-		start.hStdError = GetStdHandle(STD_ERROR_HANDLE);
+		start.hStdError = error_writer;
 		PROCESS_INFORMATION process {};
 		if(!CreateProcessW(engine.c_str(), command.data(), nullptr, nullptr, TRUE, 0,
 			nullptr, engine.parent_path().c_str(), &start, &process))
 			throw std::runtime_error("Cannot start yt-dlp.exe.");
 		handle child {process.hProcess, CloseHandle}, thread {process.hThread, CloseHandle};
 		write.reset();
+		error_write.reset();
+		// Drain both pipes concurrently. Forward diagnostics unchanged and retain
+		// only a bounded tail for classification, separate from the JSON receipt.
+		std::jthread diagnostics_reader {[&errors, error_reader]
+		{
+			char data[4096];
+			DWORD length {};
+			constexpr size_t limit = 16 * 1024;
+			while(ReadFile(error_reader, data, sizeof(data), &length, nullptr) && length)
+			{
+				DWORD sent {};
+				WriteFile(GetStdHandle(STD_ERROR_HANDLE), data, length, &sent, nullptr);
+				errors.append(data, length);
+				if(errors.size() > limit) errors.erase(0, errors.size() - limit);
+			}
+		}};
 		char buffer[4096];
 		DWORD count {}, code {};
 		bool overflow = false;
@@ -205,10 +229,14 @@ namespace
 			args.insert(args.end(), {L"-f", L"ba/b", L"--extract-audio", L"--audio-format", opt.mode});
 		args.insert(args.end(), {L"--", url});
 
-		std::string output;
-		auto code = run(root / "yt-dlp.exe", args, output);
+		std::string output, errors;
+		auto code = run(root / "yt-dlp.exe", args, output, errors);
 		json record {{"engine_exit", code}, {"status", "failed"}};
-		if(code != 0) return record;
+		if(code != 0)
+		{
+			record["error_kind"] = std::string(diagnostics::classify(errors).code);
+			return record;
+		}
 		auto path = json::parse(output, nullptr, false);
 		if(!path.is_string() || !fs::is_regular_file(wide(path.get<std::string>())))
 			throw std::runtime_error("Expected one final media file. Use individual video URLs.");
@@ -279,6 +307,7 @@ int wmain(int argc, wchar_t **argv)
 				{
 					std::cerr << "Item " << index << ": " << error.what() << '\n';
 					result["status"] = "failed";
+					result["error_kind"] = "local_error";
 				}
 				if(result["status"] == "failed") failed = true;
 			}

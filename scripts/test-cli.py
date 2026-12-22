@@ -17,7 +17,10 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         self.server.requests.append(self.path)
-        super().do_GET()
+        if self.path.startswith('/status-'):
+            self.send_error(int(self.path[8:11]))
+        else:
+            super().do_GET()
 
 
 def check(app, root, server):
@@ -119,7 +122,20 @@ def check(app, root, server):
     assert log.read_text(encoding='utf-8').splitlines() == [last]
     assert fail['status'] == 'failed' and fail['engine_exit'] != 0 and 'path' not in fail
     verify(ok, '.mp4', 'h264')
-    print('Continued after HTTP 404. All checks passed.', flush=True)
+    assert fail['error_kind'] == 'unavailable'
+    print('Continued after HTTP 404', flush=True)
+    cases = {401: 'sign_in_required', 403: 'access_denied', 404: 'unavailable',
+             410: 'unavailable', 429: 'rate_limited'}
+    batch.write_text(''.join(f'{origin}/status-{code}.mp4\n' for code in cases), encoding='utf-8')
+    result = subprocess.run([cli, '--batch-file', batch, '--output-dir', out], cwd=root,
+                            encoding='utf-8', capture_output=True, timeout=90)
+    assert result.returncode == 1, result
+    records = [json.loads(line) for line in result.stdout.splitlines()]
+    assert [row['error_kind'] for row in records] == list(cases.values()), (records, result.stderr)
+    assert all(row['status'] == 'failed' and row['engine_exit'] and 'path' not in row for row in records)
+    for code in cases:
+        assert f'HTTP Error {code}' in result.stderr, result.stderr
+    print('All HTTP diagnostics and CLI checks passed', flush=True)
 
 
 def main():
