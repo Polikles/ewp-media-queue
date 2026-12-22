@@ -704,7 +704,6 @@ void settings_t::to_json(nlohmann::json &j) const
 	j["cb_display_custom_filenames"] = cb_display_custom_filenames;
 	j["cb_cookies"] = cb_cookies;
 	j["cookies_path"] = cookies_path;
-	j["github_token"] = github_token;
 }
 
 
@@ -928,10 +927,6 @@ void settings_t::from_json(const nlohmann::json &j)
 		cb_cookies = j["cb_cookies"];
 		cookies_path = j["cookies_path"].get<std::string>();
 	}
-	if(j.contains("github_token")) // v2.20
-	{
-		github_token = j["github_token"].get<std::string>();
-		if(j["queue_columns"].contains("eta"))
-			col_eta = j["queue_columns"]["eta"];
-	}
+	if(j.contains("queue_columns") && j["queue_columns"].contains("eta"))
+		col_eta = j["queue_columns"]["eta"];
 }

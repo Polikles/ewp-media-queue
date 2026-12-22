@@ -516,15 +516,15 @@ void GUI::fm_settings(bool open_updater)
 	widgets::Label l_token_info {gui, ""};
 	l_token_info.text_align(nana::align::left, nana::align_v::top);
 	widgets::Textbox tb_token {gui};
-	tb_token.caption(conf.github_token);
+	tb_token.caption(session_github_token);
 	tb_token.padding(0, 5, 0, 5);
-	tb_token.line_wrapped(true);
+	tb_token.multi_lines(false);
+	tb_token.mask(L'*');
 	tb_token.typeface(nana::paint::font_info {"Tahoma", 10});
 
-	std::string token_info_text {"The program queries GitHub for version information using GitHub's REST API. Unauthenticated queries are limited to 60 requests per hour, "
-		"while authenticated ones are limited to 5000 requests per hour. If you have a GitHub "
-		"<color=0x url=\"https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens\">Personal Access Token</>, "
-		"you can paste it below, and it will be used whenever asking GitHub for version information."};
+	std::string token_info_text {"Public release checks work without an account. Leave this field blank unless you need a "
+		"<color=0x url=\"https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens\">Personal Access Token</> "
+		"for FFmpeg and Deno checks on GitHub. It is kept only until you exit. The yt-dlp check always runs without a token."};
 	l_token_info.format(true);
 	bool token_info_hilite {false};
 	l_token_info.events().mouse_move([&](const nana::arg_mouse &arg)
@@ -1011,7 +1011,7 @@ void GUI::fm_settings(bool open_updater)
 		conf.cb_display_custom_filenames = cb_display_custom_filenames.checked();
 		conf.cb_aria = cb_aria.checked();
 		conf.cb_cookies = cb_cookies.checked();
-		conf.github_token = tb_token.caption();
+		session_github_token = tb_token.caption();
 
 		conf.sblock_mark.clear();
 		for(auto ip : lbmark.at(0))
@@ -1318,7 +1318,7 @@ void GUI::fm_settings(bool open_updater)
 	{
 		if(name == "updater")
 		{
-			conf.github_token = tb_token.caption();
+			session_github_token = tb_token.caption();
 			if(!engine_page)
 			{
 				updater_check_paths(false);

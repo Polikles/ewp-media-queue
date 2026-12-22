@@ -37,8 +37,48 @@ user.GetWindowThreadProcessId.argtypes = [w.HWND, c.POINTER(w.DWORD)]
 user.PostMessageW.argtypes = [w.HWND, w.UINT, w.WPARAM, w.LPARAM]
 
 
+class Entry(c.Structure):
+    _fields_ = [('size', w.DWORD), ('usage', w.DWORD), ('pid', w.DWORD),
+                ('heap', c.c_size_t), ('module', w.DWORD), ('threads', w.DWORD),
+                ('parent', w.DWORD), ('priority', w.LONG), ('flags', w.DWORD),
+                ('image', w.WCHAR * 260)]
+
+
+kernel = c.WinDLL('kernel32', use_last_error=True)
+kernel.CreateToolhelp32Snapshot.restype = w.HANDLE
+kernel.CloseHandle.argtypes = [w.HANDLE]
+for method in (kernel.Process32FirstW, kernel.Process32NextW):
+    method.argtypes = [w.HANDLE, c.POINTER(Entry)]
+
+
+def descendants(pid):
+    # Keep only numeric parent relationships in memory for the current sample.
+    snapshot = kernel.CreateToolhelp32Snapshot(2, 0)
+    if snapshot == c.c_void_p(-1).value:
+        raise c.WinError(c.get_last_error())
+    parents = {}
+    try:
+        row = Entry()
+        row.size = c.sizeof(row)
+        if not kernel.Process32FirstW(snapshot, c.byref(row)):
+            raise c.WinError(c.get_last_error())
+        while True:
+            parents[row.pid] = row.parent
+            if not kernel.Process32NextW(snapshot, c.byref(row)):
+                break
+    finally:
+        kernel.CloseHandle(snapshot)
+    family = {pid}
+    while True:
+        children = {child for child, parent in parents.items() if parent in family}
+        if children.issubset(family):
+            return family
+        family.update(children)
+
+
 def ports(pid):
-    # TCP_TABLE_OWNER_PID_ALL. Keep only the address class and port of this GUI PID.
+    # TCP_TABLE_OWNER_PID_ALL. Discard addresses and all unrelated process data.
+    related = descendants(pid)
     for family, stride, addr, size, port in [(2, 24, 12, 4, 16), (23, 56, 24, 16, 44)]:
         length = w.DWORD(65536)
         for _ in range(3):
@@ -50,11 +90,13 @@ def ports(pid):
             raise OSError(status, 'Unable to sample Windows TCP connections')
         for i in range(struct.unpack_from('<I', data)[0]):
             offset = 4 + stride * i
-            if struct.unpack_from('<I', data, offset + stride - 4)[0] == pid:
+            owner = struct.unpack_from('<I', data, offset + stride - 4)[0]
+            if owner in related:
                 target = ipaddress.ip_address(data[offset + addr:offset + addr + size])
                 number = struct.unpack_from('!H', data, offset + port)[0]
                 if number:
-                    yield ('loopback' if target.is_loopback else 'external', number)
+                    yield ('gui' if owner == pid else 'child',
+                           'loopback' if target.is_loopback else 'external', number)
 
 
 def close(app):
@@ -102,7 +144,7 @@ def check(root, server, observe):
                 time.sleep(.025)
         finally:
             close(app)
-        print(label, 'GUI TCP', sorted(seen), 'HTTP GET', server.requests, flush=True)
+        print(label, 'TCP', sorted(seen), 'HTTP GET', server.requests, flush=True)
         return seen
 
     phase('default startup')
@@ -110,8 +152,19 @@ def check(root, server, observe):
     assert settings['check_yt_dlp_on_startup']
     settings.update(check_yt_dlp_on_startup=False, cb_add_on_focus=False,
                     cb_save_errors=True, outpath=str(root))
-    conf.write_text(json.dumps(settings), encoding='utf-8')
+    legacy = root / 'ytdlp-interface.json'
+    settings['github_token'] = 'SYNTHETIC_IGNORED_FIELD'
+    original = json.dumps(settings).encode('utf-8')
+    if observe:
+        conf.write_bytes(original)
+    else:
+        conf.rename(legacy)
+        legacy.write_bytes(original)
     idle = phase('startup check disabled')
+    if not observe:
+        assert 'github_token' not in json.loads(conf.read_text(encoding='utf-8-sig'))
+        assert legacy.read_bytes() == original
+        print('Legacy settings preserved and synthetic token excluded', flush=True)
     urls = [origin + '/lesson.mp4'] + [origin + f'/status-{code}.mp4' for code in (401, 403, 404, 410, 429)]
     during = phase('inspection', urls, duration=16)
     requests = list(server.requests)
@@ -125,7 +178,9 @@ def check(root, server, observe):
         print(url[len(origin):], jobs.get(url), flush=True)
     if observe:
         return
-    assert not idle and not during and not restored, (idle, during, restored)
+    assert not idle and not restored, (idle, restored)
+    assert all(role == 'child' and scope == 'loopback' and port == server.server_port
+               for role, scope, port in during), during
     assert not server.requests and not any('favicon' in path for path in requests)
     assert '/lesson.mp4' in requests and jobs[urls[0]][0] == 'queued'
     for url, prefix in zip(urls[1:], ['Sign-in required', 'Access denied', 'Unavailable',

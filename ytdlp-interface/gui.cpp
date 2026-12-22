@@ -1875,14 +1875,20 @@ void GUI::show_output()
 }
 
 
+static std::string release_headers(const std::string &token)
+{
+	if(token.empty() || token.find_first_of("\r\n") != token.npos) return {};
+	return "Authorization: token " + token;
+}
+
 void GUI::get_latest_ffmpeg(nana::window parent_for_msgbox)
 {
 	using json = nlohmann::json;
 
+	const auto strtoken = release_headers(session_github_token);
 	thr_releases_ffmpeg = std::thread {[=]
 	{
 		std::string jtext;
-		const std::string strtoken {conf.github_token.empty() ? "" : "Authorization: token " + conf.github_token};
 		if(win7)
 			jtext = util::get_inet_res("https://api.github.com/repos/kusaanko/FFmpeg-Auto-Build/releases/latest", &inet_error, false, strtoken);
 		else jtext = util::get_inet_res("https://api.github.com/repos/yt-dlp/FFmpeg-Builds/releases/latest", &inet_error, false, strtoken);
@@ -1935,10 +1941,10 @@ void GUI::get_latest_ffmpeg(nana::window parent_for_msgbox)
 
 void GUI::get_latest_deno(nana::window parent_for_msgbox)
 {
-	thr_releases_deno = std::thread {[parent_for_msgbox, this]
+	const auto strtoken = release_headers(session_github_token);
+	thr_releases_deno = std::thread {[parent_for_msgbox, this, strtoken]
 	{
 		using json = nlohmann::json;
-		const std::string strtoken {conf.github_token.empty() ? "" : "Authorization: token " + conf.github_token};
 		auto jtext {util::get_inet_res("https://api.github.com/repos/denoland/deno/releases/latest", &inet_error, false, strtoken)};
 		if(!jtext.empty())
 		{

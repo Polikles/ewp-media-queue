@@ -93,47 +93,43 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 	else if(fs::exists(appdir / ytdlp_fname))
 		GUI::conf.ytdlp_path = ".\\" + ytdlp_fname;
 
-	fs::path confpath {util::get_sys_folder(FOLDERID_RoamingAppData) + L"\\ewp-media-queue.json"};
-	auto appdir_confpath {appdir / "ewp-media-queue.json"};
-	if(util::is_dir_writable(appdir))
+	const fs::path roaming = fs::path(util::get_sys_folder(FOLDERID_RoamingAppData)) / "ewp-media-queue.json";
+	const auto local = appdir / "ewp-media-queue.json";
+	const auto legacy = appdir / "ytdlp-interface.json";
+	const bool portable = util::is_dir_writable(appdir);
+	auto confpath = portable ? local : roaming;
+	auto source = confpath;
+	if(!fs::exists(source))
 	{
-		// Prefer a previous portable installation in this folder only. Leave its
-		// original settings untouched and never import an upstream AppData file.
-		auto legacy = appdir / "ytdlp-interface.json";
-		if(!fs::exists(appdir_confpath) && fs::is_regular_file(legacy, ec))
-		{
-			if(!fs::copy_file(legacy, appdir_confpath, ec))
-			{
-				msgbox box {"EwP Media Queue"};
-				box.icon(msgbox::icon_error);
-				(box << "Cannot copy earlier settings. Check write access to this folder.")();
-				return 1;
-			}
-		}
-		if(fs::exists(confpath) && !fs::exists(appdir_confpath))
-		{
-			fs::rename(confpath, appdir_confpath, ec);
-			if(ec) fs::copy_file(confpath, appdir_confpath, ec);
-		}
-		confpath = appdir_confpath;
+		// Read the original in place. Never move a user's settings or copy a
+		// previous release's token into a new installation, even temporarily.
+		if(portable && fs::is_regular_file(legacy, ec)) source = legacy;
+		else if(fs::is_regular_file(portable ? roaming : local, ec)) source = portable ? roaming : local;
 	}
-	else if(fs::exists(appdir_confpath) && !fs::exists(confpath))
-		fs::copy_file(appdir_confpath, confpath, ec);
 
 	nlohmann::json jconf;
-	if(fs::exists(confpath))
+	if(fs::exists(source))
 	{
-		std::ifstream f {confpath};
+		std::ifstream f {source};
 		try { f >> jconf; }
-		catch(nlohmann::detail::exception e)
+		catch(const nlohmann::detail::exception &)
 		{
 			msgbox mbox {"EwP Media Queue JSON error"};
 			mbox.icon(msgbox::icon_error);
-			(mbox << confpath.string() << "\n\nAn exception occured when trying to load the settings file:\n\n" << e.what())();
+			(mbox << source.string() << "\n\nCannot parse the settings file. Check the original before retrying.")();
+			return 1;
 		}
 		if(!jconf.empty())
 		{
+			jconf.erase("github_token");
 			GUI::conf.from_json(jconf);
+			if(source != confpath && !queue_storage::write_json(confpath, jconf, 4))
+			{
+				msgbox box {"EwP Media Queue"};
+				box.icon(msgbox::icon_error);
+				(box << "Cannot import earlier settings. Check write access to this folder.")();
+				return 1;
+			}
 			std::error_code ec;
 			if(!fs::exists(GUI::conf.ffmpeg_path, ec))
 			{
