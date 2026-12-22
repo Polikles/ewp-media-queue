@@ -1060,7 +1060,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 		{
 			if(!restoring && !queue_store().reset(to_utf8(url)))
 				queue_write_failed = true;
-			if(!source.url.empty())
+			if(options || !source.url.empty())
 			{
 				// Closing during inspection must not lose the chosen scope or options.
 				bottom.playlist_source = source;
@@ -1091,22 +1091,28 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 			total_info_threads++;
 			bottom.info_thread_id = GetCurrentThreadId();
 
-			while(active_info_threads >= (has_data ? number_of_processors : conf.max_data_threads))
+			auto take_slot = [&](unsigned limit)
 			{
+				while(bottom.working_info)
 				{
+					int active = active_info_threads.load();
+					if(active < std::max(1u, limit))
+					{
+						if(!active_info_threads.compare_exchange_weak(active, active + 1)) continue;
+						bottom.info_thread_active = true;
+						return true;
+					}
 					queue_access::idle_wait idle;
 					Sleep(100);
 				}
-				if(!bottom.working_info)
-				{
-					if(has_data)
-						--loading_cached_items;
-					total_info_threads--;
-					return;
-				}
+				--total_info_threads;
+				return false;
+			};
+			if(!take_slot(has_data ? number_of_processors : conf.max_data_threads))
+			{
+				if(has_data) --loading_cached_items;
+				return;
 			}
-			active_info_threads++;
-			bottom.info_thread_active = true;
 
 			auto favicon_url {lbq.favicon_url_from_value(url)};
 			if(!favicon_url.empty())
@@ -1169,6 +1175,14 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 					bottom.playlist_info.clear();
 				}
 				--loading_cached_items;
+				if(!restored)
+				{
+					// Cached jobs can be read in parallel. An interrupted inspection
+					// needs a network slot under the user's yt-dlp process limit.
+					bottom.info_thread_active = false;
+					--active_info_threads;
+					if(!take_slot(conf.max_data_threads)) return;
+				}
 			}
 			if(!restored && bottoms.contains(url))
 			{
