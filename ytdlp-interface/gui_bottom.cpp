@@ -428,6 +428,11 @@ void GUI::gui_bottom::from_json(const nlohmann::json &j)
 		vidinfo = j.at("vidinfo");
 	}
 
+	if(j.contains("playlist_source"))
+	{
+		const auto &source = j.at("playlist_source");
+		playlist_source = {to_wstring(source.at("url").get<std::string>()), source.value("position", size_t{})};
+	}
 	if(j.contains("playlist_info"))
 	{
 		playlist_info = j.at("playlist_info");
@@ -500,6 +505,8 @@ void GUI::gui_bottom::from_json(const nlohmann::json &j)
 void GUI::gui_bottom::to_json(nlohmann::json &j, bool include_output)
 {
 	using namespace nana;
+	if(!playlist_source.url.empty())
+		j["playlist_source"] = {{"url", to_utf8(playlist_source.url)}, {"position", playlist_source.position}};
 	if(!vidinfo.empty())
 		j["vidinfo"] = vidinfo;
 	if(!playlist_info.empty())

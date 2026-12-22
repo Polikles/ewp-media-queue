@@ -701,6 +701,8 @@ void GUI::start_download(std::wstring url)
 		}
 		if((bottom.is_ytplaylist || bottom.is_bcplaylist || bottom.is_scplaylist || bottom.is_gen_playlist) && !bottom.playsel_string.empty())
 			cmd2 += L" -I " + bottom.playsel_string + L" --compat-options no-youtube-unavailable-videos";
+		if(!bottom.playlist_source.url.empty())
+			cmd2 += L" --no-playlist";
 		cmd2 += L" \"" + url + L'\"';
 		display_cmd += cmd2;
 		cmd += cmd2;
@@ -1018,7 +1020,8 @@ void GUI::start_download(std::wstring url)
 }
 
 
-void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, bool restoring, const batch_options *options)
+void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, bool restoring, const batch_options *options,
+	const playlists::origin &source)
 {
 	using namespace nana;
 
@@ -1050,6 +1053,12 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 		{
 			if(!restoring && !queue_store().reset(to_utf8(url)))
 				queue_write_failed = true;
+			if(!source.url.empty())
+			{
+				// Closing during inspection must not lose the chosen scope or options.
+				bottom.playlist_source = source;
+				queue_save_item(bottom, {"...", "...", "queued", "---", "", "", "", "---"});
+			}
 			if(saveq)
 				queue_save();
 			if(lbq.selected().empty())
@@ -1110,7 +1119,8 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 				{
 					const auto j = queue_store().read_data(to_utf8(url));
 					const bool has_media = j.contains("vidinfo") || j.contains("playlist_info");
-					if(!has_media && !(j.contains("columns") && j.at("columns").value("status", "") == "error"))
+					const bool needs_inspection = !has_media && j.value("pending_inspection", false);
+					if(!has_media && !needs_inspection && !(j.contains("columns") && j.at("columns").value("status", "") == "error"))
 						throw std::invalid_argument {"Missing cached media information"};
 					bottom.from_json(j);
 					if(j.contains("columns"))
@@ -1144,7 +1154,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 					bottom.queue_info_ready = has_media;
 					if(qurl == url)
 						bottoms.show(url);
-					restored = true;
+					restored = !needs_inspection;
 				}
 				catch(const std::exception &)
 				{
@@ -1320,7 +1330,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 					}
 					else // YouTube video
 					{
-						std::wstring cmd {L" --no-warnings -j " + qjs + cookies + (conf.output_template.empty() ? L"" : L"-o \"" +
+						std::wstring cmd {L" --no-warnings --no-playlist -j " + qjs + cookies + (conf.output_template.empty() ? L"" : L"-o \"" +
 							conf.output_template + L'\"') + fmt_sort + L'\"' + url + L'\"'};
 						if(conf.cb_proxy && !conf.proxy.empty())
 							cmd = L" --proxy " + conf.proxy + cmd;

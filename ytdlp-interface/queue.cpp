@@ -1236,13 +1236,15 @@ bool GUI::queue_save()
 
 void GUI::queue_save_item(gui_bottom &bottom, const qline_t &columns, bool include_output)
 {
-	if(bottom.vidinfo.empty() && bottom.playlist_info.empty() && columns[2] != "error")
+	const bool pending = bottom.vidinfo.empty() && bottom.playlist_info.empty() && columns[2] != "error";
+	if(pending && bottom.playlist_source.url.empty())
 		return;
 
 	try
 	{
 		nlohmann::json data;
 		bottom.to_json(data, include_output);
+		if(pending) data["pending_inspection"] = true;
 		const auto &status {columns[2]};
 		const bool idle {status == "skip" || status == "error" || status.starts_with("stopped")};
 		data["columns"] = {

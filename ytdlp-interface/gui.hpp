@@ -16,6 +16,7 @@
 #include "msgbox.hpp"
 #include "util.hpp"
 #include "queue_storage.hpp"
+#include "playlists.hpp"
 #include "version.h"
 
 #undef min
@@ -131,6 +132,7 @@ private:
 		std::atomic_bool finished {false};
 		bool pending_start {false}, succeeded {false}, released_slot {false};
 		fs::path outpath, outfile, merger_path, download_path, printed_path;
+		playlists::origin playlist_source;
 		nlohmann::json vidinfo, playlist_info;
 		std::vector<bool> playlist_selection;
 		std::vector<std::pair<std::wstring, std::wstring>> sections;
@@ -385,7 +387,8 @@ private:
 	void make_updater_page(themed_form &parent);
 	void show_queue(bool freeze_redraw = true);
 	void show_output();
-	void add_url(std::wstring url, bool refresh = false, bool saveq = true, const size_t cat = 0, bool restoring = false, const batch_options *options = nullptr);
+	void add_url(std::wstring url, bool refresh = false, bool saveq = true, const size_t cat = 0, bool restoring = false, const batch_options *options = nullptr,
+		const playlists::origin &source = {});
 	void taskbar_overall_progress();
 	enum class download_action { start, stop, retry };
 	download_action selection_action {download_action::start};
