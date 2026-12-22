@@ -39,6 +39,27 @@ Expect `QueueTest` and `Sample course`. For transfer tests, serve a directory co
 5. Change the mode and folder of two non-adjacent rows together. Change the middle row separately. Restart and start only these three jobs. Verify the three destinations and file types with FFprobe.
 6. In a clean installation without the fixture, repeat listing and subset inspection on a permitted public YouTube playlist. Verify real format lists and detection of already queued IDs when switching between long and short links.
 
+## Destination space on Windows
+
+Run the media and volume calculations in WSL.
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic tests/disk_space.cpp -o /tmp/ytdlp-space-test
+/tmp/ytdlp-space-test
+```
+
+Use a disposable portable profile with three small, locally served MP4 files. For simulated sizes, close the GUI first and edit only the disposable records under `unfinished_qitems`. Keep the original URLs and local files. Restore the unmodified records before real transfers.
+
+1. Give one video two `data.vidinfo.requested_formats` entries of 300 and 20 MiB using `filesize` in bytes. Use another folder on that volume for an MP3 job with an 18 MiB audio source. With early slot release enabled, expect 320 MiB of known output, 338 MiB of temporary files and a partial total of 658 MiB. Check the full destination path for both rows.
+2. Assign a second volume to a WAV job. Use 120 seconds of 48 kHz stereo and a 12 MiB source. Expect about 21.97 MiB output and 33.97 MiB needed on that volume. Compare each free value with Windows. Use only disposable writable folders for transfers.
+3. Set one destination to a missing test folder. Request a start. Create the folder, refresh the warning and check the new volume grouping. Refresh should wait for another click before starting.
+4. To simulate a shortage without allocating space, give a merge two source sizes totaling 60% of the volume's free bytes. The output alone fits, but the merge needs about 120%. Test **Start queue**, single selection and retry of a failed transfer. Cancel each warning and check the destination for unexpected files.
+5. Start only the smaller local jobs. The oversized unselected job should remain idle. Confirm that completed and skipped rows are excluded. Verify that changing a destination or output mode and reopening the report updates the affected volumes.
+
+## Brief Windows file locks
+
+In an isolated profile, hold a read handle without delete sharing on `ytdlp-interface.json` while adding three links. Release it 50 ms after `ytdlp-interface.json.tmp` appears. Confirm the settings file contains all three links and survives a restart. Repeat with a lock longer than the retry window and check that a persistent failure still triggers the queue recovery warning. Release the handle before closing the GUI.
+
 ## Offline media tests
 
 From the repository root, point the test runner at the extracted portable directory on Windows.

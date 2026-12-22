@@ -2,6 +2,13 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.4.0-dev (unreleased)
+
+- Review media estimates, temporary files, available space and shortfalls per destination volume in **Disk space...**. Inspect the full path of a selected job.
+- Check space before starting the queue, a selection or a retry. Allow cancellation, a fresh check or an explicit override when space is low or a destination cannot be checked.
+- Include input sizes for audio conversion, merge inputs, output rewrites and overlapping jobs. Show partial estimates when sizes are missing.
+- Retry atomic queue and settings replacement briefly when a Windows reader holds a temporary sharing lock.
+
 ## 0.3.0-dev (unreleased)
 
 - Choose the linked video, checked entries or all available videos when adding YouTube playlists. Mark unavailable and repeated entries and keep mixed batches in order.

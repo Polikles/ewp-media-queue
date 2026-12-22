@@ -1,6 +1,6 @@
 # ytdlp-interface for Windows
 
-This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.3.0-dev**.
+This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.4.0-dev**.
 
 ## What changed in this fork
 
@@ -10,7 +10,7 @@ This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFl
 | Add a YouTube playlist | Add a group and split it from the queue menu | Pick the linked video, all eligible entries or checked rows before creating individual jobs |
 | Edit queued jobs | Edit one job or share settings across the queue | Change one option or folder on a selection, including non-adjacent rows |
 | Choose outputs | Manual streams, an MP3 checkbox and custom arguments | Video with a height limit, original audio, WAV, MP3 and subtitles only |
-| Review storage | Individual file estimates | Per-item estimates, a known subtotal and a count of unknown sizes |
+| Review storage | Individual file estimates | Output estimates and a per-volume space check including temporary files |
 | Run a batch | Optional automatic starts | Explicit start and stop for the queue or selection, manual retry after failures |
 | Install updates | GUI releases from the original project | Independent versioning and manual GUI replacement. Separate controls for yt-dlp, FFmpeg and Deno |
 | Build | Visual Studio projects | A repeatable Windows x64 build and local packaging from WSL |
@@ -49,7 +49,18 @@ The chooser applies to YouTube playlist links, including links passed to the exe
 
 When the audio language is unknown or a matching track is missing, the media can still download. A subtitle-only job stays in the queue with an error so you can select a track manually. Look in **Show output** for the selected language or reason.
 
-The **Queue size** footer excludes completed and skipped rows. WAV estimates use duration, sample rate and channel count for 16-bit PCM, with a 48 kHz stereo fallback. MP3, subtitle files, unsplit playlists, custom arguments and some sources have unknown sizes. The total excludes temporary processing space and separate captions.
+## Check disk space
+
+**Queue size** shows the estimated media output for unfinished, unskipped rows. **Disk space...** groups those jobs by destination volume. Select a row to see its full folder path. Use **Refresh** to read current free space and recalculate after inspection or a drive change.
+
+- **Output** estimates the files you keep. WAV uses duration, sample rate and channel count for 16-bit PCM, with a 48 kHz stereo fallback.
+- **Temporary** allows for the source streams that may coexist with a merge or conversion. A direct download that only renames a partial file needs no extra copy. If post-processing can release a download slot early, the calculation allows all conversions to overlap. Otherwise it uses the largest temporary requirements up to the download limit.
+- **Needed** adds output and temporary space. **Free** is the space Windows reports as available to your account. Folders sharing a volume draw on the same budget.
+- **?** marks missing estimates. **Partial** means the known amounts fit, with some sizes still unknown. Examples include variable-rate MP3 output, subtitles, artwork, grouped playlists and custom arguments. A known input file still counts toward temporary space when its output size is unknown.
+
+Starting or retrying downloads checks the requested jobs and includes active or waiting jobs on the same volumes. If the known amount exceeds free space or a destination is unavailable, choose **Cancel** to change the queue, **Refresh** to check again or **Start anyway** to proceed. Unknown sizes alone do not interrupt a start.
+
+These are planning estimates. A check does not reserve space. Active and resumed jobs count at full size. The calculation assumes the GUI destination for media and work files. External yt-dlp settings or custom path overrides can send files elsewhere.
 
 ## Maintenance and privacy
 
