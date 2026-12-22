@@ -35,6 +35,18 @@ namespace intake
 		size_t line = 1, entry = 1;
 		while(!text.empty())
 		{
+			// A comment owns the entire physical line, even when it contains
+			// comma-separated links. Never strip a fragment from a real URL.
+			if(entry == 1)
+			{
+				auto first = text.find_first_not_of(L" \t");
+				if(first != text.npos && text[first] == L'#')
+				{
+					auto newline = text.find_first_of(L"\r\n", first);
+					if(newline == text.npos) break;
+					text.remove_prefix(newline);
+				}
+			}
 			size_t end = 0;
 			while(end < text.size() && text[end] != L'\n' && text[end] != L'\r')
 			{

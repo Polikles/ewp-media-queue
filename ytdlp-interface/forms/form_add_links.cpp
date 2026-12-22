@@ -48,7 +48,7 @@ void GUI::fm_add_links(std::wstring text)
 	const bool shared = conf.common_dl_options && lbq.item_count();
 	auto folder = conf.outpath;
 	::widgets::Textbox links {fm}, issues {fm};
-	::widgets::Label hint {fm, "One URL per line or separate links with a comma and space."},
+	::widgets::Label hint {fm, "Separate links by line or comma + space. # starts a comment line."},
 		count {fm, ""}, location {fm, "Folder"}, format {fm, "Output"}, height_label {fm, "Max height"},
 		status {fm, shared ? "Using shared queue options" : "Downloads wait for Start"};
 	::widgets::Button import_file {fm, "Import TXT..."}, browse {fm, "Browse..."}, reset {fm, "Default"},
