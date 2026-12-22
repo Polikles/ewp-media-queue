@@ -1,127 +1,20 @@
 #include "gui.hpp"
 #include <nana/gui/filebox.hpp>
-#include <limits>
 
 
-namespace
+disk_space::estimate GUI::gui_bottom::storage_estimate() const
 {
-	std::optional<std::uint64_t> media_bytes(const nlohmann::json &media)
-	{
-		for(const auto *key : {"filesize", "filesize_approx"})
-		{
-			const auto size {media.find(key)};
-			if(size == media.end() || !size->is_number())
-				continue;
-			if(size->is_number_unsigned() && size->get<std::uint64_t>() > 0)
-				return size->get<std::uint64_t>();
-			const auto number {size->get<double>()};
-			if(number >= 1 && number < static_cast<double>((std::numeric_limits<std::uint64_t>::max)()))
-				return static_cast<std::uint64_t>(number);
-		}
-		return std::nullopt;
-	}
-}
+	if(!queue_info_ready || is_playlist() || is_ytchan || is_bcchan || is_yttab || !playlist_info.empty() ||
+		(cbargs && !argset.empty()) || !sections.empty() || com_chap == 2 ||
+		(conf.cb_sblock_remove && !conf.sblock_remove.empty()))
+		return {};
 
-
-std::optional<std::uint64_t> GUI::gui_bottom::estimated_media_bytes() const
-{
-	if(!queue_info_ready || is_playlist() || is_ytchan || is_bcchan || !playlist_info.empty() ||
-		(cbargs && !argset.empty()) || mode == output_mode::mp3 || mode == output_mode::subtitles || !sections.empty() ||
-		com_chap == 2 || (conf.cb_sblock_remove && !conf.sblock_remove.empty()))
-		return std::nullopt;
-
-	std::uint64_t total {0};
-	auto add_format_size = [&](const nlohmann::json &format)
-	{
-		const auto size {media_bytes(format)};
-		if(!size || *size > (std::numeric_limits<std::uint64_t>::max)() - total)
-			return false;
-		total += *size;
-		return true;
-	};
-
-	if(audio_only() || max_height)
-	{
-		const auto formats {vidinfo.find("formats")};
-		if(formats == vidinfo.end() || !formats->is_array())
-			return std::nullopt;
-
-		// yt-dlp returns formats in ascending preference order. Mirror ba/b and the capped video selector.
-		const nlohmann::json *audio {}, *video {}, *combined {};
-		for(auto it = formats->rbegin(); it != formats->rend(); ++it)
-		{
-			const bool has_audio = it->contains("acodec") && (*it)["acodec"].is_string() && (*it)["acodec"] != "none";
-			const bool has_video = it->contains("vcodec") && (*it)["vcodec"].is_string() && (*it)["vcodec"] != "none";
-			if(has_audio && !has_video && !audio)
-				audio = &*it;
-			if(has_video && (audio_only() || (it->contains("height") && (*it)["height"].is_number() && (*it)["height"] <= max_height)))
-			{
-				if(!video) video = &*it;
-				if(has_audio && !combined) combined = &*it;
-			}
-		}
-		if(audio_only())
-		{
-			if(!audio) audio = combined;
-			if(mode == output_mode::original_audio)
-				return audio && audio != combined ? media_bytes(*audio) : std::nullopt;
-			if(!vidinfo.contains("duration") || !vidinfo["duration"].is_number())
-				return std::nullopt;
-			// Estimate 16-bit PCM, using a 48 kHz stereo fallback when the source omits audio metadata.
-			auto field = [&](const char *key, double fallback)
-			{
-				return audio && audio->contains(key) && (*audio)[key].is_number() && (*audio)[key] > 0
-					? (*audio)[key].get<double>() : fallback;
-			};
-			const double bytes = vidinfo["duration"].get<double>() * field("asr", 48000) * field("audio_channels", 2) * 2;
-			if(bytes > 0 && bytes < static_cast<double>((std::numeric_limits<std::uint64_t>::max)()))
-				return static_cast<std::uint64_t>(bytes) + 44;
-			return std::nullopt;
-		}
-		if(!audio || video == combined)
-			return combined ? media_bytes(*combined) : std::nullopt;
-		if(!video || !add_format_size(*video) || !add_format_size(*audio))
-			return std::nullopt;
-	}
-	else
-	if(!use_strfmt)
-	{
-		const auto requested {vidinfo.find("requested_formats")};
-		if(requested == vidinfo.end() || !requested->is_array() || requested->empty())
-			return media_bytes(vidinfo);
-		for(const auto &format : *requested)
-			if(!add_format_size(format))
-				return media_bytes(vidinfo);
-	}
-	else
-	{
-		const auto formats {vidinfo.find("formats")};
-		if(formats == vidinfo.end() || !formats->is_array())
-			return std::nullopt;
-
-		const auto selector {nana::to_utf8(strfmt)};
-		std::istringstream format_ids {selector};
-		std::string id;
-		while(std::getline(format_ids, id, '+'))
-		{
-			if(id == "mergeall")
-			{
-				for(const auto &format : *formats)
-					if(format.contains("vcodec") && format["vcodec"] == "none" &&
-						format.contains("acodec") && format["acodec"].is_string() && format["acodec"] != "none" &&
-						!add_format_size(format))
-						return std::nullopt;
-				continue;
-			}
-			const auto format {std::find_if(formats->begin(), formats->end(), [&](const auto &candidate)
-			{
-				return candidate.contains("format_id") && candidate["format_id"] == id;
-			})};
-			if(format == formats->end() || !add_format_size(*format))
-				return std::nullopt;
-		}
-	}
-	return total ? std::optional {total} : std::nullopt;
+	const bool embed = cbsubs && mode == output_mode::video;
+	const bool thumbnail = cbthumb && mode != output_mode::wav;
+	const bool rewrite = embed || thumbnail || com_chap == 1 || conf.cb_sblock_mark ||
+		(mode == output_mode::video && (conf.pref_video == 3 || (use_strfmt && fmt1.empty() && conf.pref_audio == 6)));
+	return disk_space::media(vidinfo, {mode, max_height, use_strfmt ? nana::to_utf8(strfmt) : "",
+		rewrite, save_subs || embed || thumbnail});
 }
 
 

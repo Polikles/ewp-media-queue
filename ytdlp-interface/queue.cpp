@@ -13,7 +13,7 @@ void GUI::update_queue_size()
 		for(auto item : lbq.at(cat))
 		{
 			const auto status {item.text(3)};
-			if(status == "done" || status == "skip")
+			if(status == "done" || status == "skip" || item.checked())
 				continue;
 			const auto &url {item.value<lbqval_t>().url};
 			if(!bottoms.contains(url))
@@ -51,7 +51,7 @@ void GUI::update_queue_size()
 				if(item.text(6) != note) item.text(6, note);
 				if(item.text(7) != ext) item.text(7, ext);
 			}
-			const auto size {job.estimated_media_bytes()};
+			const auto size {job.storage_estimate().output};
 			const auto label {size ? '~' + util::int_to_filesize(*size, false) : "---"};
 			if(item.text(8) != label)
 				item.text(8, label);

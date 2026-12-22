@@ -146,7 +146,7 @@ private:
 
 		bool btnfmt_visible() { return pgui->get_place().field_visible("btn_ytfmtlist"); }
 		fs::path file_path();
-		std::optional<std::uint64_t> estimated_media_bytes() const;
+		disk_space::estimate storage_estimate() const;
 		bool using_custom_fmt() const { return cbargs && (argset.find("-f ") != -1 || argset.find("--format ") != -1); }
 		int playlist_selected();
 		bool vidinfo_contains(std::string key);

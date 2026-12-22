@@ -1,0 +1,149 @@
+#pragma once
+
+#include "disk_space.hpp"
+#include "json.hpp"
+#include <sstream>
+
+enum class output_mode { video, original_audio, wav, mp3, subtitles };
+
+namespace disk_space
+{
+	using nlohmann::json;
+
+	inline amount positive_bytes(double value)
+	{
+		if(value >= 1 && value < static_cast<double>((std::numeric_limits<bytes>::max)()))
+			return static_cast<bytes>(value);
+		return {};
+	}
+
+	inline amount media_bytes(const json &media)
+	{
+		for(const auto *key : {"filesize", "filesize_approx"})
+		{
+			const auto it = media.find(key);
+			if(it == media.end() || !it->is_number()) continue;
+			if(it->is_number_unsigned() && it->get<bytes>()) return it->get<bytes>();
+			if(auto value = positive_bytes(it->get<double>())) return value;
+		}
+		return {};
+	}
+
+	struct options
+	{
+		output_mode mode {output_mode::video};
+		unsigned height {};
+		std::string selector;
+		bool rewrite {}, extras {};
+	};
+
+	inline bool stream(const json &format, const char *codec)
+	{
+		auto it = format.find(codec);
+		return it != format.end() && it->is_string() && *it != "none";
+	}
+
+	inline estimate media(const json &info, const options &opt)
+	{
+		if(opt.mode == output_mode::subtitles)
+			return {std::nullopt, 0};
+
+		const auto formats = info.find("formats");
+		const bool have_formats = formats != info.end() && formats->is_array() && !formats->empty();
+		const bool audio_only = opt.mode != output_mode::video;
+		auto video = [&](amount size, bool merge) -> estimate
+		{
+			// A direct .part becomes the final file. Merges and rewrites can
+			// temporarily retain the original streams alongside their result.
+			return {size, merge || opt.rewrite ? size : amount{0}, opt.extras};
+		};
+
+		if(audio_only || opt.height)
+		{
+			// Mirror ba/b and the capped video selector, in reverse preference order.
+			const json *audio {}, *picture {}, *combined {};
+			auto consider = [&](const json &format)
+			{
+				const bool a = stream(format, "acodec"), v = stream(format, "vcodec");
+				if(a && !v && !audio) audio = &format;
+				const auto height = format.find("height");
+				if(v && (audio_only || (height != format.end() && height->is_number() && *height <= opt.height)))
+				{
+					if(!picture) picture = &format;
+					if(a && !combined) combined = &format;
+				}
+			};
+			if(have_formats)
+				for(auto it = formats->rbegin(); it != formats->rend(); ++it) consider(*it);
+			else consider(info);
+
+			if(audio_only)
+			{
+				const auto *source = audio ? audio : combined;
+				auto input = source ? media_bytes(*source) : (have_formats ? amount{} : media_bytes(info));
+				amount output;
+				if(opt.mode == output_mode::original_audio && audio)
+					output = input;
+				if(opt.mode == output_mode::wav && info.contains("duration") && info["duration"].is_number())
+				{
+					auto field = [&](const char *key, double fallback)
+					{
+						return source && source->contains(key) && (*source)[key].is_number() && (*source)[key] > 0
+							? (*source)[key].get<double>() : fallback;
+					};
+					output = positive_bytes(info["duration"].get<double>() * field("asr", 48000) * field("audio_channels", 2) * 2);
+					if(output && !add(*output, 44)) output.reset();
+				}
+				// The input survives extraction until FFmpeg has finished writing.
+				// MP3 VBR and audio extracted from combined streams have unknown output sizes.
+				if(opt.rewrite && input && output) input = (std::max)(*input, *output);
+				return {output, input, opt.extras};
+			}
+			if(!picture || !audio || picture == combined)
+				return video(combined ? media_bytes(*combined) : amount{}, false);
+			auto v = media_bytes(*picture), a = media_bytes(*audio);
+			return video(v && a && add(*v, *a) ? v : amount{}, true);
+		}
+
+		bytes total {};
+		size_t streams {};
+		auto include = [&](const json &format)
+		{
+			++streams;
+			const auto size = media_bytes(format);
+			return size && add(total, *size);
+		};
+		if(opt.selector.empty())
+		{
+			const auto requested = info.find("requested_formats");
+			if(requested == info.end() || !requested->is_array() || requested->empty())
+				return video(media_bytes(info), false);
+			for(const auto &format : *requested)
+				if(!include(format)) return video(media_bytes(info), requested->size() > 1);
+		}
+		else
+		{
+			if(!have_formats) return {};
+			std::istringstream format_ids {opt.selector};
+			std::string id;
+			while(std::getline(format_ids, id, '+'))
+			{
+				if(id == "mergeall")
+				{
+					const auto before = streams;
+					for(const auto &format : *formats)
+						if(format.contains("vcodec") && format["vcodec"] == "none" &&
+							stream(format, "acodec") && !include(format)) return {};
+					if(before == streams) return {};
+					continue;
+				}
+				const auto format = std::find_if(formats->begin(), formats->end(), [&](const auto &candidate)
+				{
+					return candidate.contains("format_id") && candidate["format_id"] == id;
+				});
+				if(format == formats->end() || !include(*format)) return {};
+			}
+		}
+		return video(total ? amount{total} : amount{}, streams > 1);
+	}
+}

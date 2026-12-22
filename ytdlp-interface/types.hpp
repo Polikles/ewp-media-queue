@@ -6,7 +6,7 @@
 #include <iostream>
 #include <thread>
 #include <mutex>
-#include "json.hpp"
+#include "media_estimate.hpp"
 
 #define WM_SET_QLINE_TEXT (WM_APP + 0x0001)
 #define WM_LBQ_AUTODRAW (WM_APP + 0x0002)
@@ -100,7 +100,6 @@ struct theme_t
 };
 
 
-enum class output_mode { video, original_audio, wav, mp3, subtitles };
 NLOHMANN_JSON_SERIALIZE_ENUM(output_mode, {
 	{output_mode::video, "video"}, {output_mode::original_audio, "original_audio"},
 	{output_mode::wav, "wav"}, {output_mode::mp3, "mp3"}, {output_mode::subtitles, "subtitles"}

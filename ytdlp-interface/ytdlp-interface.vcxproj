@@ -233,6 +233,8 @@
     <ClInclude Include="forms\form_colors.hpp" />
     <ClInclude Include="gui.hpp" />
     <ClInclude Include="intake.hpp" />
+    <ClInclude Include="disk_space.hpp" />
+    <ClInclude Include="media_estimate.hpp" />
     <ClInclude Include="playlists.hpp" />
     <ClInclude Include="hsl_picker.hpp" />
     <ClInclude Include="icons.hpp" />
