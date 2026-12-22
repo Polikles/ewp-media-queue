@@ -2,6 +2,13 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.8.0-dev (unreleased)
+
+- Expand `ewp-fetch --help` with every option, examples, results and exit codes. Support `-h`. Test help and version without the engine.
+- Explain common yt-dlp failures in inspection rows, the playlist chooser and download output. Add `error_kind` to failed CLI results and keep the original diagnostics on stderr.
+- Replace network requests for website icons with a bundled link icon. Test default and disabled startup checks, local inspections and cache restoration on Windows.
+- Keep the optional FFmpeg and Deno GitHub token in memory for one session. Ignore stored tokens when loading settings. Import settings without moving the original or copying its token.
+
 ## 0.7.0-dev (unreleased)
 
 - Name the fork EwP Media Queue and its GUI `ewp-media-queue.exe`. Copy earlier local portable settings on first use and preserve the original.

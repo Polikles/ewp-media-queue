@@ -11,7 +11,9 @@
 - [Architecture and scope](architecture.md) maps responsibilities and private local data.
 - [ADR 0001](adr/0001-portable-fork.md) records the Windows fork and engine boundary.
 - [ADR 0002](adr/0002-batch-handoff.md) records TXT interchange, CLI outcomes and the external pipeline boundary.
+- [ADR 0003](adr/0003-network-and-diagnostics.md) describes network access, session credentials and failure categories.
 - [Build and packaging](build.md) and [acceptance procedures](testing.md) cover WSL and Windows respectively.
+- [0.8.0-dev verification report](reports/0.8.0-dev.md) covers standalone CLI help, network observations, credential migration and diagnostics.
 - [0.7.0-dev verification report](reports/0.7.0-dev.md) records the package, tests, limitations and digests.
 
 Update both user guides with each workflow change. Record decisions separately from observations. Keep release evidence reproducible without private URLs, user paths or credentials. Add screenshots only after the visual design is approved.

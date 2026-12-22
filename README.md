@@ -2,7 +2,7 @@
 
 [English user guide](docs/guide.md) · [Polska instrukcja użytkownika](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Engineering documentation](docs/README.md)
 
-This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.7.0-dev**.
+This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.8.0-dev**.
 
 Use `ewp-media-queue.exe` to prepare an editable queue. Use `ewp-fetch.exe` for one URL or a recurring TXT batch with per-item JSON results. Both work with the bundled Windows tools. The application stops at media and source subtitles. A separate pipeline wrapper can consume the files and call [EwP Transcripts](https://github.com/Polikles/ewp-transcripts).
 
@@ -82,14 +82,14 @@ As in earlier builds, reopening restores unfinished work. Completed entries norm
 
 ## Process a recurring batch
 
-In PowerShell, preview an exported list and run the eligible rows. Use a separate completed file for each output mode and folder.
+Run `.\ewp-fetch.exe --help` or `.\ewp-fetch.exe -h` in PowerShell for all options and examples. Preview an exported list and run the eligible rows. Use a separate completed file for each output mode and folder.
 
 ```powershell
 .\ewp-fetch.exe --batch-file .\queue.txt --plan --completed-file .\done-wav.txt
 .\ewp-fetch.exe --batch-file .\queue.txt --mode wav --output-dir .\audio --completed-file .\done-wav.txt
 ```
 
-Only `completed` results identify usable files. Capture stdout separately from diagnostics. See the [CLI contract](docs/cli.md) for a single URL, retry semantics and exit codes.
+Only `completed` results identify usable files. Failed rows include `error_kind` for triage. Capture stdout separately from diagnostics. See the [CLI contract](docs/cli.md) for a single URL, retry semantics and exit codes.
 
 ## Export links for the CLI
 
@@ -124,6 +124,8 @@ For a WAV batch with the bundled FFmpeg, use the same executable without launchi
 Install application updates manually. Close both programs and back up your settings and pending queue. Keep both executables and the matching `queue-tools` folder together. Follow the [migration guide](docs/guide.md#start-and-upgrade) to copy settings from the previous portable version. This fork does not install GUI releases from ErrorFlynn. The portable `yt-dlp.exe` also works from the command line.
 
 The startup option controls the yt-dlp check only. Opening **Updater** can also query FFmpeg and Deno release information.
+
+The website column uses a local icon. Restoring inspected jobs does not fetch remote icons. A pending inspection may still contact a source. The optional GitHub token for FFmpeg and Deno lasts for the current session only. Older settings and backups may contain an earlier token. See the [network and privacy report](docs/reports/0.8.0-dev.md) for what was checked.
 
 Treat settings, output logs and the `unfinished_qitems` folder as private. They can contain source URLs and inspection metadata. Keep them out of commits, test packages and screenshots.
 
