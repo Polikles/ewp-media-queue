@@ -190,6 +190,7 @@ void GUI::gui_bottom::from_json(const nlohmann::json &j)
 	using nana::to_wstring;
 
 	outputs = j.value("outputs", output_files::list {});
+	keep_completed = !outputs.empty() && j.value("keep_completed", false);
 	if(j.contains("vidinfo"))
 	{
 		vidinfo = j.at("vidinfo");
@@ -273,6 +274,7 @@ void GUI::gui_bottom::to_json(nlohmann::json &j, bool include_output)
 {
 	using namespace nana;
 	if(!outputs.empty()) j["outputs"] = outputs;
+	if(keep_completed) j["keep_completed"] = true;
 	if(!playlist_source.url.empty())
 		j["playlist_source"] = {{"url", to_utf8(playlist_source.url)}, {"position", playlist_source.position}};
 	if(!vidinfo.empty())

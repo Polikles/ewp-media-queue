@@ -221,7 +221,7 @@ void GUI::queue_make_listbox()
 
 	lbq.events().selected([this](const arg_listbox &arg)
 	{
-		if(clearing_completed) return;
+		if(erasing_rows) return;
 		const auto selected {lbq.selected()};
 		if(selected.empty())
 		{
@@ -428,13 +428,7 @@ void GUI::queue_make_listbox()
 			dragstop_fn();
 		else if(arg.button == mouse::right_button)
 		{
-			auto url {queue_pop_menu(arg.pos.x, arg.pos.y)};
-			if(!url.empty())
-			{
-				lbq.auto_draw(false);
-				queue_remove_item(url);
-				lbq.auto_draw(true);
-			}
+			queue_pop_menu(arg.pos.x, arg.pos.y);
 		}
 	});
 
@@ -447,15 +441,16 @@ void GUI::queue_make_listbox()
 }
 
 
-std::wstring GUI::queue_pop_menu(int x, int y)
+void GUI::queue_pop_menu(int x, int y)
 {
 	using namespace nana;
 
-	std::wstring url_of_item_to_delete;
+	if(removing_items || queue_menu_open || loading_cached_items) return;
+	std::optional<removal> action;
 	::widgets::Menu m;
 	m.item_pixels(24);
 	auto sel {lbq.selected()};
-	if(!sel.empty() && !thr_queue_remove.joinable())
+	if(!sel.empty())
 	{
 		if(sel.size() == 1)
 		{
@@ -465,11 +460,6 @@ std::wstring GUI::queue_pop_menu(int x, int y)
 			auto &bottom {bottoms.current()};
 			const auto is_live {bottom.vidinfo_contains("is_live") && bottom.vidinfo["is_live"] ||
 							   bottom.vidinfo_contains("live_status") && bottom.vidinfo["live_status"] == "is_live"};
-			std::vector<std::wstring> completed;
-			for(auto row : lbq.at(item.pos().cat))
-				if(row.text(3) == "done")
-					completed.push_back(row.value<lbqval_t>().url);
-
 			if(vidsel_item.m)
 				vidsel_item.m = &m;
 
@@ -477,10 +467,7 @@ std::wstring GUI::queue_pop_menu(int x, int y)
 			const auto verb = selection_action == download_action::stop ? "Stop " :
 				selection_action == download_action::retry ? "Retry " : "Start ";
 			m.append(verb + item_name, [this](menu::item_proxy) { on_btn_dl(); }).enabled(btndl.enabled());
-			m.append("Remove " + item_name, [&, url, this](menu::item_proxy)
-			{
-				url_of_item_to_delete = url;
-			});
+			m.append("Remove " + item_name, [&](menu::item_proxy) { action = removal::selected; });
 
 			m.append_splitter();
 			m.append("Show in File Explorer", [this, url](menu::item_proxy)
@@ -548,28 +535,24 @@ std::wstring GUI::queue_pop_menu(int x, int y)
 						mitem.enabled(false);
 						vidsel_item = {&m, mitem.index()};
 					}
-					else m.append("Split playlist (add videos to queue)", [&, count, url](menu::item_proxy)
+					else m.append("Split playlist (add videos to queue)", [&, count, url, item](menu::item_proxy)
 					{
 						lbq.item_from_value(url).select(false);
-						url_of_item_to_delete = url;
+						split_source = url;
 						lbq.auto_draw(false);
 						auto cat {lbq.append(item.text(2))};
 						cat.inline_factory(1, nana::pat::make_factory<inline_widget>());
-						std::wstring first_url_in_list;
 						for(unsigned n {0}; n < count; n++)
 						{
 							if(bottom.playlist_selection[n])
 							{
 								auto url {to_wstring(bottom.playlist_info["entries"][n]["url"].get<std::string>())};
-								if(!n) first_url_in_list = url;
 								add_url(url, false, false, cat.position());
 							}
 						}
 						queue_save();
-						if(!first_url_in_list.empty())
-							lbq_erase_url_to_select = first_url_in_list;
 						lbq.auto_draw(true);
-					});
+					}).enabled(!bottom.started && !bottom.pending_start && split_source.empty());
 				}
 				else if(bottom.is_yttab)
 				{
@@ -630,25 +613,6 @@ std::wstring GUI::queue_pop_menu(int x, int y)
 					lbq.refresh_theme();
 					taskbar_overall_progress();
 				}).checked(item.checked());
-
-			const bool multiple_items = lbq.at(item.pos().cat).size() > 1;
-			if(multiple_items || !completed.empty()) m.append_splitter();
-			if(!completed.empty())
-				m.append("Clear completed", [this, completed](menu::item_proxy)
-				{
-					completed_to_clear.insert(completed.begin(), completed.end());
-				});
-			if(multiple_items)
-			{
-				if(completed.size() != lbq.at(item.pos().cat).size())
-				{
-					const auto cat {lbq.selected().front().cat};
-					m.append(cat ? "Remove this playlist" : "Remove all", [this, cat](menu::item_proxy)
-					{
-						queue_remove_all(cat);
-					});
-				}
-			}
 		}
 		else
 		{
@@ -680,15 +644,7 @@ std::wstring GUI::queue_pop_menu(int x, int y)
 			if(can_retry)
 				m.append("Retry failed selection", [this](menu::item_proxy) { request_downloads(true, true); });
 
-			m.append("Remove selected", [this](menu::item_proxy)
-			{
-				const auto sel {lbq.selected()};
-				if(sel.empty()) return;
-				if(sel.size() == lbq.at(sel.front().cat).size() &&
-					std::all_of(sel.begin(), sel.end(), [&](const auto &p) { return p.cat == sel.front().cat; }))
-					queue_remove_all(sel.front().cat);
-				else queue_remove_items(sel);
-			});
+			m.append("Remove selected", [&](menu::item_proxy) { action = removal::selected; });
 
 			m.append("Refresh selected", [&, sel](menu::item_proxy)
 			{
@@ -777,6 +733,16 @@ std::wstring GUI::queue_pop_menu(int x, int y)
 		m.append_splitter();
 	}
 
+	if(lbq.item_count())
+	{
+		bool completed = false;
+		for(size_t cat = 0; cat < lbq.size_categ(); ++cat)
+			for(auto row : lbq.at(cat))
+				completed |= row.text(3) == "done";
+		m.append("Remove completed items", [&](menu::item_proxy) { action = removal::completed; }).enabled(completed);
+		m.append("Clear queue", [&](menu::item_proxy) { action = removal::all; });
+		m.append_splitter();
+	}
 	update_download_controls();
 	m.append("Start queue", [this](menu::item_proxy) { request_downloads(false); }).enabled(btn_start_queue.enabled());
 	m.append("Stop queue", [this](menu::item_proxy) { stop_downloads(false); }).enabled(btn_stop_queue.enabled());
@@ -858,118 +824,55 @@ std::wstring GUI::queue_pop_menu(int x, int y)
 	m.popup_await(lbq, x, y);
 	queue_menu_open = false;
 	vidsel_item.m = nullptr;
-	return url_of_item_to_delete;
+	if(action) confirm_removal(*action);
 }
 
 
-void GUI::queue_remove_all(size_t cat)
+bool GUI::workers_stopped(const std::wstring &url)
 {
-	if(!thr_queue_remove.joinable())
+	auto &job = bottoms.at(url);
+	auto stopped = [](std::thread &thread)
 	{
-		bottoms.show(L"");
-		qurl.clear();
-		l_url.update_caption();
-		auto *pfm {fm_alert("Shutting down active yt-dlp instances", "Please wait...", false).release()};
-		activate();
-		thr_queue_remove = std::thread([this, cat, pfm]
-		{
-			if(active_info_threads || bottoms.joinable_dl_threads())
-			{
-				pfm->show();
-				PostMessage(hwnd, WM_REFRESH, reinterpret_cast<WPARAM>(pfm->handle()), 0);
-				subclass::eat_mouse = true;
-			}
-			for(auto &item : lbq.at(cat))
-			{
-				auto url {item.value<lbqval_t>().url};
-				auto &bottom {bottoms.at(url)};
-				bottom.working_info = false;
-				bottom.working = false;
-			}
-			lbq.auto_draw(false);
-			auto item {lbq.at(cat).begin()};
-			while(item != lbq.at(cat).end() && !g_exiting)
-			{
-				auto url {item.value<lbqval_t>().url};
-				auto &bottom {bottoms.at(url)};
-				if(bottom.timer_proc.started())
-					bottom.timer_proc.stop();
-
-				if(bottom.info_thread.joinable())
-				{
-					bottom.info_thread.join();
-				}
-				if(bottom.dl_thread.joinable())
-				{
-					//fm_alert_text.caption(url);
-					bottom.dl_thread.join();
-				}
-				item = lbq.listbox::erase(item);
-				bottoms.erase(url);
-				outbox.erase(url);
-			}
-			if(cat)
-			{
-				lbq.erase(cat);
-				if(lbq.at(cat - 1).size())
-					lbq_url_to_select = lbq.at(cat - 1).back().value<lbqval_t>();
-			}
-			else
-			{
-				auto vis {lbq.visibles()};
-				if(!vis.empty() && lbq.size_item(vis.front().cat))
-					lbq_url_to_select = lbq.at(vis.front().cat).at(0).value<lbqval_t>();
-			}
-			adjust_lbq_headers();
-			lbq.auto_draw(true);
-			queue_save();
-			pfm->close();
-			std::default_delete<themed_form>(pfm);
-			subclass::eat_mouse = false;
-			if(thr_queue_remove.joinable())
-				thr_queue_remove.detach();
-		});
-	}
+		return !thread.joinable() || WaitForSingleObject(thread.native_handle(), 0) == WAIT_OBJECT_0;
+	};
+	return stopped(job.info_thread) && stopped(job.dl_thread);
 }
 
 
-void GUI::clear_completed_items()
+void GUI::clear_automatic_items()
 {
-	if(completed_to_clear.empty() || thr_queue_remove.joinable() || clearing_completed || queue_menu_open)
-		return;
+	if(removing_items || queue_menu_open || (split_source.empty() && !conf.cb_clear_done)) return;
 	std::unique_lock access {queue_access::mutex, std::try_to_lock};
 	if(!access.owns_lock()) return;
-
-	// A worker may still be starting, waiting on yt-dlp, or finishing. Never
-	// join a running thread on the UI thread: it may need to send a UI message.
-	auto running = [](std::thread &thread)
-	{
-		return thread.joinable() && WaitForSingleObject(thread.native_handle(), 0) != WAIT_OBJECT_0;
-	};
+	// These two internal actions only discard queue records. They never touch files.
 	std::unordered_set<std::wstring> requests;
-	for(auto it = completed_to_clear.begin(); it != completed_to_clear.end();)
-	{
-		const auto item = lbq.item_from_value(*it);
-		if(item != lbq.empty_item && item.text(3) == "done")
+	for(size_t cat = 0; cat < lbq.size_categ(); ++cat)
+		for(auto item : lbq.at(cat))
 		{
-			auto &bottom = bottoms.at(*it);
-			if(running(bottom.info_thread) || running(bottom.dl_thread))
-			{
-				++it;
-				continue;
-			}
-			requests.insert(*it);
+			const auto &url = item.value<lbqval_t>().url;
+			if((url == split_source || (conf.cb_clear_done && item.text(3) == "done" &&
+				!bottoms.at(url).keep_completed)) && workers_stopped(url))
+				requests.insert(url);
 		}
-		it = completed_to_clear.erase(it);
+	if(!requests.empty()) erase_rows(requests);
+}
+
+
+// Requires exclusive queue access and stopped workers for every target.
+void GUI::erase_rows(const std::unordered_set<std::wstring> &requests)
+{
+	if(requests.empty())
+	{
+		queue_save();
+		return;
 	}
-	if(requests.empty()) return;
-	clearing_completed = true;
+	erasing_rows = true;
 	std::wstring survivor;
 	for(size_t cat = 0; cat < lbq.size_categ(); ++cat)
 		for(auto item : lbq.at(cat))
 		{
 			const auto url = item.value<lbqval_t>().url;
-			if(item.text(3) != "done" || !requests.contains(url))
+			if(!requests.contains(url))
 				if(survivor.empty() || url == qurl) survivor = url;
 		}
 	lbq.auto_draw(false);
@@ -980,7 +883,8 @@ void GUI::clear_completed_items()
 	for(const auto &url : requests)
 	{
 		auto item = lbq.item_from_value(url);
-		if(item == lbq.empty_item || item.text(3) != "done") continue;
+		if(item == lbq.empty_item) continue;
+		if(url == split_source) split_source.clear();
 		auto &bottom = bottoms.at(url);
 		if(bottom.timer_proc.started()) bottom.timer_proc.stop();
 		if(bottom.info_thread.joinable()) bottom.info_thread.join();
@@ -998,7 +902,7 @@ void GUI::clear_completed_items()
 			for(auto item : lbq.at(cat)) item.text(0, std::to_string(++index));
 		}
 	}
-	clearing_completed = false;
+	erasing_rows = false;
 	if(!survivor.empty())
 	{
 		last_selected = survivor;
@@ -1008,105 +912,6 @@ void GUI::clear_completed_items()
 	adjust_lbq_headers();
 	lbq.auto_draw(true);
 	queue_save();
-}
-
-
-void GUI::queue_remove_items(const nana::listbox::index_pairs &items)
-{
-	using namespace nana;
-
-	if(!items.empty() && !thr_queue_remove.joinable())
-	{
-		std::vector<std::wstring> sel_urls;
-		std::unordered_set<std::wstring> targets;
-		for(const auto &pos : items)
-		{
-			const auto url = lbq.at(pos).value<lbqval_t>().url;
-			sel_urls.push_back(url);
-			targets.insert(url);
-		}
-		std::wstring val;
-		for(size_t cat = 0; cat < lbq.size_categ(); ++cat)
-			for(auto item : lbq.at(cat))
-			{
-				const auto url = item.value<lbqval_t>().url;
-				if(!targets.contains(url) && (val.empty() || url == qurl)) val = url;
-			}
-		bottoms.show(to_wstring(val));
-		qurl = to_wstring(val);
-		l_url.update_caption();
-
-
-		lbq.auto_draw(false);
-		lbq.force_no_thread_safe_ops(true);
-
-		auto *pfm {fm_alert("Shutting down active yt-dlp instances", "Please wait...", false).release()};
-		activate();
-
-		thr_queue_remove = std::thread([this, pfm, sel_urls, val]
-		{
-			if(active_info_threads || bottoms.joinable_dl_threads())
-			{
-				pfm->show();
-				PostMessage(hwnd, WM_REFRESH, reinterpret_cast<WPARAM>(pfm->handle()), 0);
-				subclass::eat_mouse = true;
-			}
-
-			for(const auto &url : sel_urls)
-			{
-				auto &bottom {bottoms.at(url)};
-				bottom.working_info = false;
-				bottom.working = false;
-			}
-
-			for(const auto &url : sel_urls)
-			{
-				auto &bottom {bottoms.at(url)};
-				if(bottom.timer_proc.started())
-					bottom.timer_proc.stop();
-				if(bottom.info_thread.joinable())
-				{
-					bottom.info_thread.join();
-				}
-				if(bottom.dl_thread.joinable())
-					bottom.dl_thread.join();
-				auto item {lbq.item_from_value(url)};
-				if(item != lbq.empty_item)
-					lbq.erase(item);
-				bottoms.erase(url);
-				outbox.erase(url);
-			}
-			lbq.force_no_thread_safe_ops(false);
-
-			if(lbq.size_categ() > 1)
-				for(size_t cat_idx {1}; cat_idx < lbq.size_categ(); cat_idx++)
-					if(lbq.at(cat_idx).size() == 0)
-						lbq.erase(cat_idx);
-
-			if(!val.empty())
-			{
-				auto item {lbq.item_from_value(val)};
-				if(!item.empty())
-				{
-					//item.select(true);
-					lbq_url_to_select = val;
-					auto cat {lbq.at(item.pos().cat)};
-					int idx {1};
-					for(auto ip : cat)
-						ip.text(0, std::to_string(idx++));
-				}
-			}
-
-			adjust_lbq_headers();
-			lbq.auto_draw(true);
-			queue_save();
-			pfm->close();
-			std::default_delete<themed_form>(pfm);
-			subclass::eat_mouse = false;
-			if(thr_queue_remove.joinable())
-				thr_queue_remove.detach();
-		});
-	}
 }
 
 
@@ -1242,7 +1047,7 @@ bool GUI::queue_save()
 		for(auto item : icat)
 		{
 			const auto status {item.text(3)};
-			if(status != "done")
+			if(status != "done" || bottoms.at(item.value<lbqval_t>()).keep_completed)
 				urls.push_back(nana::to_utf8(item.value<lbqval_t>().url));
 		}
 		if(!urls.empty())
@@ -1266,7 +1071,8 @@ void GUI::queue_save_item(gui_bottom &bottom, const qline_t &columns, bool inclu
 		bottom.to_json(data, include_output);
 		if(pending) data["pending_inspection"] = true;
 		const auto &status {columns[2]};
-		const bool idle {status == "skip" || status == "error" || status.starts_with("stopped")};
+		const bool idle {(status == "done" && bottom.keep_completed) || status == "skip" ||
+			status == "error" || status.starts_with("stopped")};
 		data["columns"] = {
 			{"website", columns[0]}, {"title", columns[1]}, {"status", idle ? status : "queued"},
 			{"eta", idle ? columns[3] : "---"}, {"format", columns[4]},
@@ -1297,85 +1103,4 @@ bool GUI::queue_save_data()
 					item.text(5), item.text(6), item.text(7), item.text(8)}, true);
 		}
 	return queue_save();
-}
-
-
-void GUI::queue_remove_item(std::wstring url, bool save)
-{
-	if(!thr_queue_remove.joinable())
-	{
-		auto item {lbq.item_from_value(url)};
-		if(item != lbq.empty_item)
-		{
-			const auto cat {item.pos().cat};
-			auto &bottom {bottoms.at(url)};
-			if(lbq.at(cat).size() > 1)
-				for(auto it {item}; it != lbq.at(cat).end(); it++)
-				{
-					const auto stridx {std::to_string(std::stoi(it.text(0)) - 1)};
-					it.text(0, stridx);
-				}
-
-			if(bottom.timer_proc.started())
-				bottom.timer_proc.stop();
-
-			thr_queue_remove = std::thread([this, cat, url, save, &bottom, item]
-			{
-				if(bottom.info_thread.joinable())
-				{
-					bottom.working_info = false;
-					bottom.info_thread.join();
-				}
-				if(bottom.dl_thread.joinable())
-				{
-					bottom.working = false;
-					bottom.dl_thread.join();
-				}
-
-				auto prev_idx {std::stoi(item.text(0)) - 1};
-				auto next_item {lbq.erase(item)};
-				PostMessage(hwnd, WM_REFRESH, reinterpret_cast<WPARAM>(lbq.handle()), 0);
-				taskbar_overall_progress();
-				adjust_lbq_headers();
-				if(next_item != lbq.at(cat).end())
-					SendMessage(hwnd, WM_LBQ_SELECT_EX, reinterpret_cast<WPARAM>(&next_item), false);
-				else if(lbq.at(cat).size() != 0)
-				{
-					auto item {lbq.at(cat).at(prev_idx > -1 ? prev_idx : 0)};
-					SendMessage(hwnd, WM_LBQ_SELECT_EX, reinterpret_cast<WPARAM>(&item), false);
-				}
-				else if(cat && lbq.at(cat - 1).size() != 0)
-				{
-					auto item {lbq.at(cat - 1).back()};
-					SendMessage(hwnd, WM_LBQ_SELECT_EX, reinterpret_cast<WPARAM>(&item), true);
-				}
-				else
-				{
-					if(lbq_erase_url_to_select.empty())
-					{
-						bottoms.show(L"");
-						qurl.clear();
-						l_url.update_caption();
-					}
-					else
-					{
-						qurl = lbq_erase_url_to_select;
-						l_url.update_caption();
-						lbq_erase_url_to_select.clear();
-					}
-				}
-				bottoms.erase(url);
-				outbox.erase(url);
-				if(cat && !lbq.at(cat).size())
-					lbq.erase(cat);
-				update_queue_options_caption();
-				if(lbq.selected().empty())
-					show_btnfmt(false);
-				if(save) queue_save();
-
-				if(thr_queue_remove.joinable())
-					thr_queue_remove.detach();
-			});
-		}
-	}
 }

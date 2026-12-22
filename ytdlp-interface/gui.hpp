@@ -48,7 +48,7 @@ private:
 	fs::path self_path, appdir;
 	std::thread::id main_thread_id;
 	std::string inet_error, url_latest_ffmpeg, url_latest_ytdlp, url_latest_deno, url_latest_ytdlp_relnotes, url_latest_deno_relnotes;
-	std::wstring drop_cliptext_temp, lbq_url_to_select, lbq_erase_url_to_select;
+	std::wstring drop_cliptext_temp, split_source;
 	std::atomic_int active_info_threads {0}, total_info_threads {0}, loading_cached_items {0};
 	std::atomic_bool save_queue {false}, queue_write_failed {false};
 	bool queue_loaded {false}, queue_write_warning_shown {false}, run_active {false};
@@ -60,15 +60,16 @@ private:
 		pwr_can_shutdown {false}, pwr_shutdown {false}, pwr_hibernate {false}, pwr_sleep {false}, start_suspend_fm {false}, 
 		close_when_finished {false}, bot_showing {false};
 	std::thread thr_updater, thr_versions, thr_ver_ffmpeg, thr_thumb, thr_releases_ffmpeg, thr_releases_ytdlp,
-		thr_queue_remove, thr_ver_deno, thr_releases_deno, thr_updater_deno;
+		thr_ver_deno, thr_releases_deno, thr_updater_deno;
 	CComPtr<ITaskbarList3> i_taskbar;
 	UINT WM_TASKBAR_BUTTON_CREATED {0};
 	const std::string ver_tag {"v" YTDLP_INTERFACE_VERSION}, title {"ytdlp-interface " + ver_tag};
 	const unsigned MINW {900}, MINH {700}; // min client area size
 	std::wstring last_selected;
-	std::unordered_set<std::wstring> completed_to_clear;
-	bool clearing_completed {false}, queue_menu_open {false};
-	void clear_completed_items();
+	bool removing_items {false}, erasing_rows {false}, queue_menu_open {false};
+	void clear_automatic_items();
+	bool workers_stopped(const std::wstring &url);
+	void erase_rows(const std::unordered_set<std::wstring> &requests);
 	nana::timer tmsg, tqueue, t_load_qitem_data, t_url_flash;
 	std::string tmsg_title, tmsg_text;
 	nana::window tmsg_parent;
@@ -132,7 +133,7 @@ private:
 
 		std::atomic_bool working {false}, graceful_exit {false}, working_info {true}, started {false}, queue_info_ready {false};
 		std::atomic_bool finished {false};
-		bool pending_start {false}, succeeded {false}, released_slot {false};
+		bool keep_completed {false}, pending_start {false}, succeeded {false}, released_slot {false};
 		fs::path outpath, outfile;
 		output_files::list outputs, received_outputs;
 		playlists::origin playlist_source;
@@ -334,12 +335,12 @@ private:
 	std::unique_ptr<themed_form> fm_alert(std::string main, std::string sub, bool show = true);
 	std::pair<bool, std::string> input_box(nana::window owner, std::string caption, std::string prompt, std::string init_text = "");
 
-	void queue_remove_all(size_t cat = 0);
-	void queue_remove_items(const nana::listbox::index_pairs &items);
+	enum class removal { selected, completed, all };
+	void confirm_removal(removal scope);
 	void queue_make_listbox();
 	void update_queue_size();
 	bool check_disk_space(const std::unordered_set<std::wstring> &targets = {});
-	std::wstring queue_pop_menu(int x, int y);
+	void queue_pop_menu(int x, int y);
 	bool queue_options_editable(nana::listbox::item_proxy item);
 	void update_queue_options_caption();
 	template<typename T>
@@ -403,7 +404,6 @@ private:
 	void stop_downloads(bool selected_only);
 	void update_download_controls();
 	void pump_downloads();
-	void queue_remove_item(std::wstring url, bool save = true);
 	bool lbq_has_scrollbar();
 	void adjust_lbq_headers();
 	void write_settings() { events().unload.emit({}, *this); }

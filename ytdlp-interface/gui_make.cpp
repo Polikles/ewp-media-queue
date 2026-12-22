@@ -122,28 +122,22 @@ void GUI::make_form()
 
 	btn_qact.events().click([this]
 	{
-		auto url {queue_pop_menu(btn_qact.pos().x, btn_qact.pos().y + btn_qact.size().height)};
-		if(!url.empty())
-		{
-			lbq.auto_draw(false);
-			queue_remove_item(url);
-			lbq.auto_draw(true);
-		}
+		queue_pop_menu(btn_qact.pos().x, btn_qact.pos().y + btn_qact.size().height);
 	});
 
 	events().unload([&](const arg_unload &arg)
 	{
 		if(g_exiting) return;
+		if(removing_items)
+		{
+			arg.cancel = true;
+			return;
+		}
 		g_exiting = true;
 		for(auto &bottom : bottoms)
 		{
 			bottom.second->working_info = false;
 			bottom.second->working = false;
-		}
-		if(thr_queue_remove.joinable())
-		{
-			arg.cancel = true;
-			return;
 		}
 		RevokeDragDrop(hwnd);
 		conf.zoomed = is_zoomed(true);
@@ -945,30 +939,9 @@ void GUI::make_message_handlers()
 		}
 		else if(wparam == VK_DELETE)
 		{
-			if(queue_panel.visible())
-			{
-				const auto sel {lbq.selected()};
-				if(!sel.empty())
-				{
-					if(sel.size() == 1)
-					{
-						auto fwnd {api::focus_window()};
-						auto &bottom {bottoms.current()};
-						if(fwnd != com_args && fwnd != tbrate)
-						{
-							outbox.clear(bottom.url);
-							queue_remove_item(bottom.url);
-						}
-					}
-					else
-					{
-						if(sel.size() == lbq.at(sel.front().cat).size() &&
-							std::all_of(sel.begin(), sel.end(), [&](const auto &p) { return p.cat == sel.front().cat; }))
-							queue_remove_all(sel.front().cat);
-						else queue_remove_items(sel);
-					}
-				}
-			}
+			const auto focus = api::focus_window();
+			if(queue_panel.visible() && focus != com_args && focus != tbrate)
+				confirm_removal(removal::selected);
 		}
 		else if(wparam == 'F')
 		{
@@ -1015,13 +988,7 @@ void GUI::make_message_handlers()
 			auto curpos {api::cursor_position()};
 			api::calc_window_point(*this, curpos);
 			auto pos {btn_qact.pos()};
-			auto url {queue_pop_menu(pos.x, pos.y)};
-			if(!url.empty())
-			{
-				lbq.auto_draw(false);
-				queue_remove_item(url);
-				lbq.auto_draw(true);
-			}
+			queue_pop_menu(pos.x, pos.y);
 		}
 		return true;
 	});

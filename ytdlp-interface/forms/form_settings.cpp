@@ -169,7 +169,7 @@ void GUI::fm_settings()
 		cb_premium {ytdlp, "[YouTube] For 1080p, prefer the \"premium\" format with enhanced bitrate"},
 		cb_android {ytdlp, "[YouTube] Use the Android player client for video extraction"},
 		cb_save_errors {queuing, "Save queue items with \"error\" status to the settings file"},
-		cb_clear_done {queuing, "Automatically remove completed items (with \"done\" status)"},
+		cb_clear_done {queuing, "Automatically remove completed queue entries (always keep files)"},
 		cb_formats_fsize_bytes {gui, "Formats window: display file sizes with exact byte value"},
 		cb_add_on_focus {queuing, "When the main window is activated, automatically add the URL from clipboard"},
 		cb_display_custom_filenames {queuing, "Display any custom file names in the \"Media title\" column"},

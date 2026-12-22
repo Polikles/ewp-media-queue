@@ -65,7 +65,7 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 	tqueue.interval(std::chrono::milliseconds {350});
 	tqueue.elapse([this]
 	{
-		if(g_exiting || thr_queue_remove.joinable())
+		if(g_exiting || removing_items)
 			return;
 		if(!pending_playlist_links.empty() && queue_loaded && !loading_cached_items && !adding_links && IsWindowEnabled(hwnd))
 		{
@@ -76,19 +76,8 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 		}
 		pump_downloads();
 		if(g_exiting) return;
-		if(conf.cb_clear_done && !thr_queue_remove.joinable())
-			for(size_t cat = 0; cat < lbq.size_categ(); ++cat)
-				for(auto item : lbq.at(cat))
-					if(item.text(3) == "done")
-						completed_to_clear.insert(item.value<lbqval_t>().url);
-		clear_completed_items();
+		clear_automatic_items();
 		update_queue_size();
-		if(!lbq_url_to_select.empty())
-		{
-			auto item = lbq.item_from_value(lbq_url_to_select);
-			if(item != lbq.empty_item) item.select(true);
-			lbq_url_to_select.clear();
-		}
 		if(start_suspend_fm)
 		{
 			start_suspend_fm = false;
@@ -976,6 +965,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 			if(!bottoms.contains(url) || bottoms.at(url).started || bottoms.at(url).info_thread.joinable())
 				return;
 			bottoms.at(url).pending_start = false;
+			bottoms.at(url).keep_completed = false;
 			lbq.set_line_text(url, {"...", "...", "queued", "...", "...", "...", "...", "---"});
 		}
 		else SendMessage(hwnd, WM_LBQ_NEWITEM, cat, reinterpret_cast<LPARAM>(&url));
@@ -1090,7 +1080,8 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 						if(media_title.empty())
 							media_title = columns.value("title", std::string {"!!! failed to restore the media title !!!"});
 						auto status {columns.value("status", std::string {"queued"})};
-						if(status != "skip" && status != "error" && !status.starts_with("stopped"))
+						if(!(status == "done" && bottom.keep_completed) && status != "skip" &&
+							status != "error" && !status.starts_with("stopped"))
 							status = "queued";
 						auto eta {columns.value("eta", std::string {"---"})};
 						auto format {columns.value("format", std::string {"---"})};
@@ -2252,7 +2243,7 @@ void GUI::taskbar_overall_progress()
 
 void GUI::request_downloads(bool selected_only, bool retry)
 {
-	if(g_exiting || loading_cached_items || thr_queue_remove.joinable() || updater_working || updater_working_deno)
+	if(g_exiting || loading_cached_items || removing_items || updater_working || updater_working_deno)
 		return;
 
 	std::unordered_set<std::wstring> targets;
@@ -2284,7 +2275,7 @@ void GUI::request_downloads(bool selected_only, bool retry)
 	// Do not arm any transfer until the whole request has passed the disk
 	// check. A modal warning can run the queue timer while awaiting a choice.
 	if(!targets.empty() && !check_disk_space(targets)) return;
-	if(g_exiting || thr_queue_remove.joinable() || updater_working || updater_working_deno) return;
+	if(g_exiting || removing_items || updater_working || updater_working_deno) return;
 	for(const auto &url : reinspect)
 		add_url(url, true);
 	for(const auto &url : targets)
@@ -2296,7 +2287,7 @@ void GUI::request_downloads(bool selected_only, bool retry)
 
 void GUI::stop_downloads(bool selected_only)
 {
-	if(thr_queue_remove.joinable())
+	if(removing_items)
 		return;
 	for(size_t cat {0}; cat < lbq.size_categ(); ++cat)
 		for(auto item : lbq.at(cat))
@@ -2322,7 +2313,7 @@ void GUI::stop_downloads(bool selected_only)
 
 void GUI::update_download_controls()
 {
-	if(g_exiting || thr_queue_remove.joinable())
+	if(g_exiting || removing_items)
 		return;
 	bool selected_active {false}, selected_ready {false}, selected_failed {false};
 	bool active {false}, ready {false};
@@ -2385,7 +2376,7 @@ void GUI::on_btn_dl()
 // eligible rows, so changing the selection or adding URLs cannot extend a run.
 void GUI::pump_downloads()
 {
-	if(g_exiting || thr_queue_remove.joinable())
+	if(g_exiting || removing_items)
 		return;
 
 	unsigned occupied {0};

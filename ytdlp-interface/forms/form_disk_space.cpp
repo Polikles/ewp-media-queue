@@ -85,7 +85,7 @@ bool GUI::check_disk_space(const std::unordered_set<std::wstring> &targets)
 	using namespace nana;
 	using ::widgets::theme;
 	const bool before_start = !targets.empty();
-	if(g_exiting || thr_queue_remove.joinable() || loading_cached_items) return false;
+	if(g_exiting || removing_items || loading_cached_items) return false;
 
 	auto inspect = [&]
 	{
@@ -247,7 +247,7 @@ bool GUI::check_disk_space(const std::unordered_set<std::wstring> &targets)
 	});
 	refresh.events().click([&]
 	{
-		if(thr_queue_remove.joinable() || g_exiting) return;
+		if(removing_items || g_exiting) return;
 		refresh.enabled(false);
 		proceed.enabled(false);
 		drives.clear();
@@ -275,5 +275,5 @@ bool GUI::check_disk_space(const std::unordered_set<std::wstring> &targets)
 	cancel.focus();
 	poll.start();
 	fm.modality();
-	return approved && !g_exiting && !thr_queue_remove.joinable();
+	return approved && !g_exiting && !removing_items;
 }

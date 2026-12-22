@@ -21,7 +21,7 @@ void GUI::fm_add_links(std::wstring text)
 {
 	using namespace nana;
 	using ::widgets::theme;
-	if(g_exiting || loading_cached_items || thr_queue_remove.joinable() || adding_links)
+	if(g_exiting || loading_cached_items || removing_items || adding_links)
 		return;
 	adding_links = true;
 	struct reset_flag
@@ -170,7 +170,7 @@ void GUI::fm_add_links(std::wstring text)
 	add.events().click([&]
 	{
 		const auto result = parse();
-		if(result.urls.empty() || loading_cached_items || thr_queue_remove.joinable())
+		if(result.urls.empty() || loading_cached_items || removing_items)
 			return review();
 		std::error_code ec;
 		if(!fs::is_directory(folder, ec))
@@ -198,7 +198,7 @@ void GUI::fm_add_links(std::wstring text)
 		}
 		if(jobs.empty())
 			return error("No new videos to add. Check the selection and links already in the queue.");
-		if(loading_cached_items || thr_queue_remove.joinable())
+		if(loading_cached_items || removing_items)
 			return error("The queue is changing. Please try again.");
 		if(overlaps)
 		{

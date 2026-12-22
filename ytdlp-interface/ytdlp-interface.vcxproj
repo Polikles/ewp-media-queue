@@ -224,6 +224,7 @@
     <ClCompile Include="outbox.cpp" />
     <ClCompile Include="progress_ex.cpp" />
     <ClCompile Include="queue.cpp" />
+    <ClCompile Include="forms\form_remove.cpp" />
     <ClCompile Include="subclass.cpp" />
     <ClCompile Include="themed_form.cpp" />
     <ClCompile Include="types.cpp" />
@@ -236,6 +237,7 @@
     <ClInclude Include="intake.hpp" />
     <ClInclude Include="disk_space.hpp" />
     <ClInclude Include="output_files.hpp" />
+    <ClInclude Include="recycle_bin.hpp" />
     <ClInclude Include="media_estimate.hpp" />
     <ClInclude Include="playlists.hpp" />
     <ClInclude Include="hsl_picker.hpp" />
