@@ -53,8 +53,8 @@ def check(runtime, plugins, root, server):
                                         '-of', 'json', path])
         return [s['codec_name'] for s in json.loads(data)['streams']]
 
-    audio = ['-f', 'ba/b', '--use-postprocessor', 'QueueOriginalAudio',
-             '--print-to-file', 'after_move:[%(filepath)j,%(requested_subtitles.:.filepath|null)j]', 'received.txt']
+    receipt = ['--print-to-file', 'after_move:[%(filepath)j,%(requested_subtitles.:.filepath|null)j]', 'received.txt']
+    audio = ['-f', 'ba/b', '--use-postprocessor', 'QueueOriginalAudio', *receipt]
     for case, name, ext, codec, extra in [
         ('aac-copy', 'source.mp4', 'm4a', 'aac', []),
         ('opus-copy', 'source.webm', 'opus', 'opus', []),
@@ -120,7 +120,7 @@ def check(runtime, plugins, root, server):
     assert (out / 'both.pl.vtt').is_file() and streams(out / 'both.m4a') == ['aac']
     media, tracks = json.loads((out / 'received.txt').read_text(encoding='utf-8'))
     assert out / media == out / 'both.m4a' and [out / path for path in tracks] == [out / 'both.pl.vtt']
-    multi = ['--write-subs', '--sub-langs', 'en,pl', '--convert-subs', 'srt', *audio[-3:]]
+    multi = ['--write-subs', '--sub-langs', 'en,pl', '--convert-subs', 'srt', *receipt]
     out = download('video and two captions', multi, item('many', 'pl', ['en', 'pl']))
     media, tracks = json.loads((out / 'received.txt').read_text(encoding='utf-8'))
     assert out / media == out / 'many.mp4'

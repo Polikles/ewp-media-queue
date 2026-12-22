@@ -36,5 +36,6 @@ class QueueTestIE(InfoExtractor):
             'url': f'http://127.0.0.1:{port}/lesson-{(lesson-1)%3+1}.mp4',
             'ext': 'mp4', 'duration': (lesson-1)%3+2,
             'width': 320, 'height': 240, 'format_id': '18',
+            'language': 'pl', 'subtitles': {'pl': [{'ext': 'vtt', 'url': f'http://127.0.0.1:{port}/pl.vtt'}]},
             'filesize': 54321, 'vcodec': 'h264', 'acodec': 'aac',
         }

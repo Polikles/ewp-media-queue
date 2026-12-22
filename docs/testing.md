@@ -39,6 +39,24 @@ Expect `QueueTest` and `Sample course`. For transfer tests, serve a directory co
 5. Change the mode and folder of two non-adjacent rows together. Change the middle row separately. Restart and start only these three jobs. Verify the three destinations and file types with FFprobe.
 6. In a clean installation without the fixture, repeat listing and subset inspection on a permitted public YouTube playlist. Verify real format lists and detection of already queued IDs when switching between long and short links.
 
+## Explorer and removal on Windows
+
+Use only disposable media and an isolated copy of the package. Prepare the [playlist fixture](#playlist-intake-on-windows) and its loopback server. Place `pl.vtt` next to the three MP4s on the server with this content.
+
+```text
+WEBVTT
+
+00:00:00.000 --> 00:00:00.800
+Sample
+```
+
+1. Turn off automatic removal of completed entries. Queue lessons 1 through 5 separately using test IDs `Qlesson0001` through `Qlesson0005`. Use a unique local destination, a filename template that includes the lesson title and an unrelated text file in the same folder.
+2. Set **Save subtitle files** on lesson 1 only. Download lessons 1 through 4. Right-click lesson 1 and use **Show in File Explorer**. Confirm that Windows selects both the media and the VTT. Move both files away and repeat to check the warning, then restore the originals.
+3. Ctrl-select lessons 1 and 3. Press Delete, check the paths, check **Delete files from disk** and cancel. Reopen the dialog. The box must be clear. Opt in and confirm. Check the original folder and the Windows Recycle Bin for both videos and the VTT. The other files must stay in place.
+4. Remove lesson 4 without checking the box. Confirm the file stays in place. Lock lesson 2 without delete sharing. Choose **Remove completed items** with recycling. The dialog should identify the locked file. Restart and confirm lesson 2 is still done and lesson 5 is queued. Release the lock. Replace the file at the same path and verify the replacement survives another removal attempt. Put the original back and retry.
+5. Set a 1 KB/s rate limit and start lesson 5. Cancel **Clear queue** once. Confirm it during transfer and check that yt-dlp stops, the queue empties and any partial file remains. Reopen and verify nothing restarts.
+6. For a shared output, download two different rows sequentially using one constant output filename. Confirm they reference the same unchanged file. Attempt recycling one row. Both rows and the file should remain. Recycle both together and verify only one copy enters the bin.
+
 ## Destination space on Windows
 
 Run the media and volume calculations in WSL.
@@ -68,6 +86,6 @@ From the repository root, point the test runner at the extracted portable direct
 python -B scripts/test-media.py C:\path\to\extracted-package
 ```
 
-The runner uses Python for testing only. It generates short samples in a temporary directory and serves them on loopback. It checks AAC and Opus packet hashes, unsupported audio, a deliberately failed copy, the number of source requests, mixed playlist languages, manual overrides, translations, missing metadata and subtitle receipts. Repeat after changing the engine or the media extension.
+The runner uses Python for testing only. It generates short samples in a temporary directory and serves them on loopback. It checks AAC and Opus packet hashes, unsupported audio, a deliberately failed copy, the number of source requests, mixed playlist languages, manual overrides, translations, missing metadata, subtitle-only receipts and recorded final media with one or more subtitle files. Repeat after changing the engine or the media extension.
 
 When documenting a new GUI, use approved screens with synthetic names and local media. Exclude real URLs, user paths, logs and account details.
