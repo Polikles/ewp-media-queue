@@ -1,0 +1,56 @@
+# EwP Media Queue · Instrukcja użytkownika Windows
+
+[English guide](../guide.md) · [Dokumentacja techniczna CLI po angielsku](../cli.md)
+
+## Pierwsze uruchomienie i przeniesienie kolejki
+
+Rozpakuj cały ZIP dla Windows x64 do folderu, w którym możesz zapisywać pliki. Zostaw razem oba programy EwP, yt-dlp, FFmpeg, FFprobe, Deno, 7z.dll i folder `queue-tools`. Uruchom `ewp-media-queue.exe`. Do pracy nie potrzebujesz WSL, Pythona ani konta w aplikacji. Niektóre serwisy wymagają logowania. Pobieraj materiały, do których masz uprawnienia.
+
+Przy zmianie wersji zamknij aplikację i zrób kopię całego folderu. Rozpakuj nowy ZIP do osobnego katalogu. Skopiuj do niego plik ustawień i folder `unfinished_qitems`. Zachowaj układ folderów, jeśli używasz ścieżek względnych. Gdy brakuje pliku `ewp-media-queue.json`, program przy pierwszym uruchomieniu skopiuje ustawienia z pliku `ytdlp-interface.json` w tym samym katalogu. Oryginał pozostanie na miejscu. Przed rozpoczęciem sprawdź ścieżkę yt-dlp, foldery docelowe i kolejkę. Nie uruchamiaj dwóch wersji na tej samej kolejce.
+
+## Przygotowanie kolejki
+
+1. Wybierz **Add links...** lub naciśnij Ctrl+V. Wklej adresy HTTP(S) albo kliknij **Import TXT...**, aby dopisać do edytora listę w UTF-8. Sprawdź zgłoszone błędy i duplikaty. Poniższe adresy są przykładowe.
+2. Wybierz format w polu **Output** i katalog docelowy. Program pamięta ostatni folder. **Browse...** pozwala go zmienić, a **Default** wskazuje systemowy folder Pobrane. Kliknij **Add to queue**.
+3. Dla playlisty YouTube wybierz **Review playlists...**. Opcja **This video only** dotyczy filmu z linku. **Entire playlist** dodaje dostępne pozycje. Możesz też zaznaczyć kilka filmów i wybrać **Use selected**. Każdy dostaje osobny wiersz.
+4. Poczekaj na sprawdzenie materiałów. Pozostaw włączone **Each queue item has its own download options**. Zaznacz kilka wierszy z Ctrl lub zakres z Shift i zmień im folder, format albo maksymalną wysokość obrazu. Dla jednej pozycji możesz wskazać konkretne strumienie w **Select formats**.
+5. Sprawdź sumę w **Queue size** i miejsce na dyskach w **Disk space...**. Program osobno oznacza brakujące oszacowania. Łączenie strumieni i konwersja mogą wymagać dodatkowego miejsca na pliki tymczasowe.
+
+```text
+# Moduł 1
+https://example.org/lekcja-1.mp4
+
+  # Cały ten wiersz zostanie pominięty, https://example.org/pomin.mp4
+https://example.org/lekcja-2.mp4#rozdzial
+```
+
+Program pomija puste wiersze i komentarze rozpoczynające się od `#`, również po wcięciu. Adresy w tym samym wierszu rozdzielaj przecinkiem ze spacją. Przecinek bez spacji i fragment po `#` w adresie pozostają jego częścią.
+
+W **Queue actions → Export links to TXT** wybierz niezakończone zadania bez pominiętych, zaznaczone wiersze albo całą kolejkę. Plik zawiera po jednym adresie na wiersz, w kolejności z programu. Wybrane filmy z playlisty zachowują osobne adresy. Ustawienia formatów i folderów pozostają w GUI.
+
+## Pobieranie i pliki
+
+- **Video** pobiera obraz i dźwięk. **Audio (original first)** próbuje zachować oryginalny strumień audio. Gdy nie da się go skopiować, program konwertuje dźwięk do MP3. Do wyboru są również **Audio (WAV)** i **Audio (MP3)**.
+- **Subtitles only** pobiera same napisy. **Save subtitle files** dodaje je do pobieranego materiału. Domyślnie program szuka napisów w języku nagrania, najpierw przygotowanych przez autora. Zmień wybór w **Subtitle tracks**, jeśli danej ścieżki brakuje. Dostępne są wyłącznie napisy ze źródła.
+- Kliknij **Start queue** lub **Start selected**. **Stop queue** zatrzymuje pracę. Po ponownym otwarciu niezakończone zadania czekają na start. Nieudane pobrania ponawiasz ręcznie. Szczegóły znajdziesz w **Show output**.
+- Kliknij ukończony wiersz prawym przyciskiem i wybierz **Show in File Explorer**. Do usuwania z kolejki służą Delete, **Remove completed items** i **Clear queue**. Domyślnie pliki pozostają na dysku. Zaznaczenie **Delete files from disk** zleca przeniesienie zweryfikowanych plików z lokalnego dysku stałego do Kosza. Po błędzie sprawdź zachowane wiersze.
+
+## Pojedynczy adres i cykliczna partia w PowerShellu
+
+Otwórz PowerShell w folderze programu. Zapisz listę jako `queue.txt`. Pierwsze polecenie sprawdza listę bez łączenia się z siecią. Drugie pobiera partię WAV. Trzecie pokazuje pobranie dźwięku z jednego adresu.
+
+```powershell
+.\ewp-fetch.exe --batch-file .\queue.txt --plan
+.\ewp-fetch.exe --batch-file .\queue.txt --mode wav --output-dir .\audio --completed-file .\wav-done.txt
+.\ewp-fetch.exe "https://example.org/lekcja-1.mp4" --mode original --output-dir .\audio
+```
+
+Wybierz jeden tryb na uruchomienie, domyślnie `video`. Pozostałe to `wav`, `mp3` i `original`. Przygotuj osobny plik ukończonych adresów dla każdego formatu i folderu. Kolejne wywołanie z tym samym plikiem pominie zapisane adresy nawet po przeniesieniu plików. Aby pobrać brakujący materiał ponownie, usuń odpowiedni wiersz z listy ukończonych. Nie uruchamiaj dwóch procesów zapisujących tę samą listę.
+
+Program wypisuje jeden obiekt JSON na pozycję. `planned` oznacza plan, `skipped` pominięcie, `completed` gotowy plik ze ścieżką `path`, a `failed` błąd. Kod zakończenia 0 oznacza powodzenie, 1 błąd co najmniej jednej pozycji, a 2 problem z wejściem, konfiguracją lub zapisem. Niepoprawny adres lub duplikat zatrzymuje partię przed pobieraniem. Po błędzie pobierania program przechodzi do kolejnego zadania. Playlisty najpierw rozwiń w GUI i wyeksportuj wybrane filmy.
+
+## Aktualizacje i prywatność
+
+Przejdź do **Settings → Updater**. Możesz wyłączyć sprawdzanie przy starcie. **Update yt-dlp** instaluje nowszą wersję po kliknięciu, gdy aplikacja nie sprawdza ani nie pobiera materiałów. Wcześniej zakończ zadania CLI. Program konsolowy korzysta z sąsiedniego `yt-dlp.exe`. Upewnij się, że GUI wskazuje ten sam plik. Samą aplikację aktualizujesz ręcznie.
+
+Chroń listy TXT, ustawienia, kolejkę, logi i wyniki JSON. Adresy mogą zapewniać dostęp do materiałów niepublicznych. Za transkrypcję i dalsze przetwarzanie odpowiada osobny program.

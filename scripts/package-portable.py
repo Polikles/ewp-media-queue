@@ -27,6 +27,8 @@ def main():
     files = {'ewp-media-queue.exe': dist / 'ewp-media-queue.exe', 'LICENSE': REPO / 'LICENSE',
              'ewp-fetch.exe': dist / 'ewp-fetch.exe',
              plugin: dist / plugin, **{name: args.runtime / name for name in TOOLS}}
+    for guide in ('docs/guide.md', 'docs/pl/guide.md', 'docs/cli.md'):
+        files[guide] = REPO / guide
     for path in files.values():
         if not path.is_file() or not path.stat().st_size:
             parser.error(f'Missing or empty input {path}')
