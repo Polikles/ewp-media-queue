@@ -214,6 +214,7 @@
     <ClCompile Include="forms\form_add_links.cpp" />
     <ClCompile Include="forms\form_disk_space.cpp" />
     <ClCompile Include="forms\form_suspend.cpp" />
+    <ClCompile Include="engine_update.cpp" />
     <ClCompile Include="gui.cpp" />
     <ClCompile Include="gui_bottom.cpp" />
     <ClCompile Include="gui_bottoms.cpp" />
@@ -234,6 +235,7 @@
   <ItemGroup>
     <ClInclude Include="forms\form_colors.hpp" />
     <ClInclude Include="gui.hpp" />
+    <ClInclude Include="engine_update.hpp" />
     <ClInclude Include="intake.hpp" />
     <ClInclude Include="queue_export.hpp" />
     <ClInclude Include="disk_space.hpp" />
