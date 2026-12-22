@@ -1,5 +1,6 @@
 ﻿#include "gui.hpp"
 #include "queue_access.hpp"
+#include "diagnostics.hpp"
 #include "icons.hpp"
 
 #include <regex>
@@ -885,11 +886,16 @@ void GUI::start_download(std::wstring url)
 				i_taskbar->SetProgressState(hwnd, TBPF_NORMAL);
 			lbq.set_line_text(url, {"", "", "started", "", "", "", "", ""});
 
-			auto cb_append = [url, this](std::string text, bool keyword)
+			diagnostics::failure problem = diagnostics::unknown;
+			auto cb_append = [url, this, &problem](std::string text, bool keyword)
 			{
 				if(keyword)
 					outbox.set_keyword(text);
-				else outbox.append(url, text);
+				else
+				{
+					if(text.find("ERROR:") != text.npos) problem = diagnostics::classify(text);
+					outbox.append(url, text);
+				}
 			};
 			const auto res {util::run_piped_process(cmd, &working, cb_append, cb_progress, &graceful_exit, tempfile.filename().string())};
 			bottom.received_procmsg = false;
@@ -914,6 +920,8 @@ void GUI::start_download(std::wstring url)
 			bottom.received_outputs = std::move(outputs.files);
 			if(verified && !queue_store().mark_done(nana::to_utf8(url)))
 				queue_write_failed = true;
+			if(working && res == "failed" && problem.code != diagnostics::unknown.code)
+				tbpipe.append(url, std::string {"\n[GUI] "} + problem.hint + "\n");
 			if(working && res != "failed" && !verified)
 				tbpipe.append(url, "\n[GUI] Output files could not be confirmed. Keeping this item in the queue.\n");
 
@@ -1644,10 +1652,12 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 						}
 						else
 						{
-							lbq.set_line_text(url, {" ", "yt-dlp failed to get info (see output)", "error", " ", " ", " ", " ", " "});
+							const auto problem = diagnostics::classify(media_info);
+							bottom.media_title.clear();
+							lbq.set_line_text(url, {" ", problem.hint, "error", " ", " ", " ", " ", " "});
 
 							auto cmdline {bottom.playlist_vid_cmdinfo.empty() ? to_utf8(bottom.cmdinfo) : to_utf8(bottom.playlist_vid_cmdinfo)};
-							outbox.caption("[GUI] got error executing command line: " + cmdline + "\n\n" + media_info + "\n", url);
+							outbox.caption(std::string {"[GUI] "} + problem.hint + "\n" + cmdline + "\n\n" + media_info + "\n", url);
 							if(outbox.current() == url)
 							{
 								auto ca {outbox.colored_area_access()};

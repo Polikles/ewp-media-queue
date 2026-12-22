@@ -1,4 +1,5 @@
 #include "../gui.hpp"
+#include "../diagnostics.hpp"
 #include <future>
 
 
@@ -77,11 +78,14 @@ bool GUI::fm_playlist_intake(nana::window parent, const std::wstring &url, const
 	command += L"-- \"" + url + L"\"";
 
 	playlists::listing list;
+	auto problem = diagnostics::unknown;
 	std::atomic_bool reading {true};
 	auto task = std::async(std::launch::async, [&]
 	{
 		auto output = util::run_piped_process(command, &reading);
-		return reading ? playlists::read(output, taken) : playlists::listing{};
+		auto result = reading ? playlists::read(output, taken) : playlists::listing{};
+		if(result.entries.empty()) problem = diagnostics::classify(output);
+		return result;
 	});
 	timer poll;
 	poll.interval(std::chrono::milliseconds {100});
@@ -93,7 +97,8 @@ bool GUI::fm_playlist_intake(nana::window parent, const std::wstring &url, const
 		catch(const std::exception &) { list = {}; }
 		if(list.entries.empty())
 		{
-			status.caption("No playlist entries found. Check the link, access and yt-dlp, or go back to try again.");
+			status.caption(problem.code == diagnostics::unknown.code ?
+				"No playlist entries found. Check the link, access and yt-dlp, or go back to try again." : problem.hint);
 			return;
 		}
 		if(!list.title.empty()) heading.caption(list.title);
