@@ -1,6 +1,6 @@
 # ytdlp-interface for Windows
 
-This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.4.0-dev**.
+This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.5.0-dev**.
 
 ## What changed in this fork
 
@@ -12,6 +12,7 @@ This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFl
 | Choose outputs | Manual streams, an MP3 checkbox and custom arguments | Video with a height limit, original audio, WAV, MP3 and subtitles only |
 | Review storage | Individual file estimates | Output estimates and a per-volume space check including temporary files |
 | Run a batch | Optional automatic starts | Explicit start and stop for the queue or selection, manual retry after failures |
+| Find and remove files | Open a single inferred output or folder and remove queue entries | Select recorded media and subtitles in Explorer, confirm queue changes and optionally move files to the Recycle Bin |
 | Install updates | GUI releases from the original project | Independent versioning and manual GUI replacement. Separate controls for yt-dlp, FFmpeg and Deno |
 | Build | Visual Studio projects | A repeatable Windows x64 build and local packaging from WSL |
 
@@ -61,6 +62,17 @@ When the audio language is unknown or a matching track is missing, the media can
 Starting or retrying downloads checks the requested jobs and includes active or waiting jobs on the same volumes. If the known amount exceeds free space or a destination is unavailable, choose **Cancel** to change the queue, **Refresh** to check again or **Start anyway** to proceed. Unknown sizes alone do not interrupt a start.
 
 These are planning estimates. A check does not reserve space. Active and resumed jobs count at full size. The calculation assumes the GUI destination for media and work files. External yt-dlp settings or custom path overrides can send files elsewhere.
+
+## Find and remove files
+
+Right-click a job and choose **Show in File Explorer** to select its recorded media and separate subtitle files. The app opens each containing folder and selects the unchanged files there. **Open destination folder** opens the configured location even before downloading.
+
+- Select one or more rows and press Delete or use the queue menu. **Remove completed items** targets successful jobs across the queue. **Clear queue** targets every job, including active jobs. Confirming stops the targeted transfers.
+- Review the listed paths. **Delete files from disk** starts unchecked every time. **Remove** only removes entries. The optional automatic removal setting also keeps all files.
+- To recycle the listed files, check the box and choose **Move to Recycle Bin**. This option is limited to verified files on local fixed drives. The app skips partial downloads, folders and files created after the preview. It never searches the folder for similar names.
+- A locked, missing, changed or shared file can prevent recycling. Check the paths shown in the error report. Affected entries and their remaining outputs are retained across restart for manual follow-up. Files already moved are in the Windows Recycle Bin. To keep the remaining files, remove the entries with the box clear.
+
+As in earlier builds, reopening restores unfinished work. Completed entries normally leave the queue at shutdown. Entries kept after a recycling error are an exception.
 
 ## Maintenance and privacy
 

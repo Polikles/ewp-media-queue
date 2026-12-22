@@ -2,6 +2,13 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.5.0-dev (unreleased)
+
+- Select the recorded media and separate subtitle files for a job with **Show in File Explorer**.
+- Review affected entries and output paths before removing a selection, a playlist group, completed jobs or the whole queue. Stop targeted work before clearing its records.
+- Offer an unchecked **Delete files from disk** option for the Windows Recycle Bin. Check file identity and protect outputs used by other rows. Preserve failed operations for follow-up after restart.
+- Extend the local test fixture and media checks to include final paths for separate captions alongside audio and video.
+
 ## 0.4.0-dev (unreleased)
 
 - Review media estimates, temporary files, available space and shortfalls per destination volume in **Disk space...**. Inspect the full path of a selected job.
