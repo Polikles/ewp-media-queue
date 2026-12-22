@@ -1,0 +1,21 @@
+# Architecture and scope
+
+EwP Media Queue has two Windows entry points. Both can run on a standard Windows x64 installation using the portable tools. The GUI is a fork of ErrorFlynn's Nana application. The console entry point is implemented in this fork.
+
+| Boundary | Code | Responsibility |
+| --- | --- | --- |
+| GUI | [main.cpp](../ytdlp-interface/main.cpp), [queue.cpp](../ytdlp-interface/queue.cpp) | Stage and inspect jobs, edit selected rows, control transfers, restore unfinished work, manage recorded outputs. |
+| Interchange | [intake.hpp](../ytdlp-interface/intake.hpp), [queue_export.hpp](../ytdlp-interface/queue_export.hpp) | Validate links and preserve ordering. TXT carries URLs only. |
+| Playlists | [playlists.hpp](../ytdlp-interface/playlists.hpp) | Identify YouTube contexts, enumerate selectable entries and target the selected video IDs. |
+| Console | [fetch.cpp](../ytdlp-interface/fetch.cpp) | Validate a batch, consult an optional success list, run adjacent yt-dlp and emit per-item outcomes. |
+| Processing | [Media plugin](../queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py) | Copy the original audio with an MP3 fallback and match available source subtitles to audio language. FFmpeg and FFprobe handle media. |
+| Maintenance | [engine_update.cpp](../ytdlp-interface/engine_update.cpp) | Check public releases, verify staged files and replace the configured engine after a click. |
+| Storage | [queue_storage.hpp](../ytdlp-interface/queue_storage.hpp), [output_files.hpp](../ytdlp-interface/output_files.hpp) | Save queue state and identify recorded files before Explorer selection or recycling. |
+
+## State and privacy
+
+Portable settings live in `ewp-media-queue.json`. A read-only installation can use the Windows roaming application data folder. The unfinished queue uses the `unfinished_qitems` directory and the order recorded in settings. Keep these files together. Inspecting a link can contact the source and retrieve metadata before a download starts. Release checks contact upstream services. The CLI plan only reads local input.
+
+Treat settings, inspection data, logs, success lists, URLs and JSON Lines as private. They can identify people, folders or unlisted materials. Release packaging uses an explicit allowlist. No pipeline credentials belong in the repository or portable ZIP.
+
+A separate caller owns the schedule, source authorization, downstream handoff and any speech-to-text processing. The downloader supports source captions. It does not generate transcripts or invoke EwP Transcripts.
