@@ -17,6 +17,9 @@ int main()
 		assert(parsed.list_id == L"PLabc" && parsed.video_id == L"Lesson_A-01");
 		assert(watch(parsed.video_id) == L"https://www.youtube.com/watch?v=Lesson_A-01");
 	}
+	assert(youtube(L"https://youtu.be/Lesson_A-01?list=PLabc&index=17").index == 17);
+	assert(youtube(L"https://youtu.be/Lesson_A-01?list=PLabc&index=1x").index == 0);
+	assert(youtube(L"https://youtu.be/Lesson_A-01?list=PLabc&index=99999999999").index == 0);
 	const auto plain = youtube(L"https://www.youtube.com/playlist?list=PLabc");
 	assert(plain.list_id == L"PLabc" && plain.video_id.empty());
 	assert(youtube(L"https://www.youtube.com/watch?v=bad&list=PLabc").video_id.empty());

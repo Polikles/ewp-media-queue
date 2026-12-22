@@ -67,6 +67,13 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 	{
 		if(g_exiting || thr_queue_remove.joinable())
 			return;
+		if(!pending_playlist_links.empty() && queue_loaded && !loading_cached_items && !adding_links && IsWindowEnabled(hwnd))
+		{
+			std::wstring links;
+			links.swap(pending_playlist_links);
+			fm_add_links(std::move(links));
+			return;
+		}
 		pump_downloads();
 		if(g_exiting) return;
 		if(conf.cb_clear_done && !thr_queue_remove.joinable())
@@ -136,7 +143,7 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 		init_qitems();
 
 		if(!conf.url_passed_as_arg.empty())
-			add_url(conf.url_passed_as_arg);
+			add_external_link(conf.url_passed_as_arg);
 	});
 	t_load_qitem_data.start();
 

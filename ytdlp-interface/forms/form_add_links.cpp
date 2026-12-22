@@ -4,6 +4,19 @@
 #include <nana/gui/filebox.hpp>
 
 
+void GUI::add_external_link(const std::wstring &url)
+{
+	// Return from WM_COPYDATA / WM_SETFOCUS before opening a modal dialog.
+	if(playlists::youtube(url).list_id.empty())
+		add_url(url);
+	else
+	{
+		if(!pending_playlist_links.empty()) pending_playlist_links += L'\n';
+		pending_playlist_links += url;
+	}
+}
+
+
 void GUI::fm_add_links(std::wstring text)
 {
 	using namespace nana;
@@ -100,6 +113,9 @@ void GUI::fm_add_links(std::wstring text)
 		std::wstring lines;
 		for(const auto &issue : result.issues) lines += issue + L"\n";
 		issues.caption(lines);
+		const bool has_playlist = std::any_of(result.urls.begin(), result.urls.end(),
+			[](const auto &url) { return !playlists::youtube(url).list_id.empty(); });
+		add.caption(has_playlist ? "Review playlists..." : "Add to queue");
 		add.enabled(!result.urls.empty());
 	};
 	links.events().text_changed(review);
@@ -159,6 +175,36 @@ void GUI::fm_add_links(std::wstring text)
 		std::error_code ec;
 		if(!fs::is_directory(folder, ec))
 			return error("Choose an existing download folder.");
+		playlists::keys taken;
+		for(const auto &[url, item] : bottoms)
+			taken.insert(playlists::key(url));
+		std::vector<playlists::job> jobs;
+		size_t overlaps = 0;
+		for(const auto &url : result.urls)
+		{
+			const auto link = playlists::youtube(url);
+			if(link.list_id.empty())
+			{
+				if(taken.insert(playlists::key(url)).second)
+					jobs.push_back({url, {}});
+				else ++overlaps;
+				continue;
+			}
+			const auto first = jobs.size();
+			if(!fm_playlist_intake(fm, url, link, taken, jobs, result.urls.size() > 1) || g_exiting)
+				return;
+			for(size_t i = first; i < jobs.size(); ++i)
+				taken.insert(jobs[i].url);
+		}
+		if(jobs.empty())
+			return error("No new videos to add. Check the selection and links already in the queue.");
+		if(loading_cached_items || thr_queue_remove.joinable())
+			return error("The queue is changing. Please try again.");
+		if(overlaps)
+		{
+			::widgets::msgbox box {fm, "Duplicate videos"};
+			(box << std::to_string(overlaps) << " repeated video link(s) skipped in this batch.")();
+		}
 		const auto output = static_cast<output_mode>(mode.option());
 		const batch_options options {folder, output, heights.at(height.option()),
 			subs.checked() && output != output_mode::subtitles, embed.checked() && output == output_mode::video};
@@ -168,8 +214,8 @@ void GUI::fm_add_links(std::wstring text)
 			conf.outpath = folder;
 			conf.mode = output;
 		}
-		for(const auto &url : result.urls)
-			add_url(url, false, false, 0, false, shared ? nullptr : &options);
+		for(const auto &job : jobs)
+			add_url(job.url, false, false, 0, false, shared ? nullptr : &options, job.source);
 		queue_save();
 		lbq.auto_draw(true);
 		adjust_lbq_headers();

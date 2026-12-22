@@ -20,6 +20,7 @@ namespace playlists
 	struct link
 	{
 		std::wstring video_id, list_id;
+		size_t index {};
 	};
 
 	inline bool identifier(std::wstring_view value)
@@ -56,6 +57,14 @@ namespace playlists
 				result.list_id = field.substr(5);
 			if(field.starts_with(L"v=") && result.video_id.empty())
 				result.video_id = field.substr(2);
+			// A link may be accepted before enumeration finishes. The index is
+			// only a display hint and never identifies the video to download.
+			if(!result.index && field.starts_with(L"index=") && field.size() <= 15)
+			{
+				auto digits = field.substr(6);
+				if(digits.find_first_not_of(L"0123456789") == digits.npos)
+					for(auto c : digits) result.index = result.index * 10 + (c - L'0');
+			}
 			query.remove_prefix(field.size());
 		}
 		if(shortened || path.starts_with(L"/shorts/") || path.starts_with(L"/embed/") ||

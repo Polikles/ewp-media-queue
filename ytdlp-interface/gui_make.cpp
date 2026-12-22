@@ -873,7 +873,7 @@ void GUI::make_message_handlers()
 			}
 		}
 		else if(pcds->dwData == ADD_URL)
-			add_url(url);
+			add_external_link(url);
 		return true;
 	});
 
@@ -1176,14 +1176,11 @@ void GUI::make_message_handlers()
 			auto text {util::get_clipboard_text()};
 			if((text.starts_with(L"http://") || text.starts_with(L"https://")) && text.find('\n') == -1)
 			{
-				if(text.starts_with(LR"(https://www.youtube.com/watch?v=)"))
-					if(text.find(L"&list=") == 43)
-						text.erase(43);
 				auto item {lbq.item_from_value(text)};
 				if(item == lbq.empty_item)
 				{
 					l_url.update_caption();
-					add_url(text);
+					add_external_link(text);
 				}
 
 				if(::widgets::theme::is_dark())

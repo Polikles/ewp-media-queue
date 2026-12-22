@@ -100,6 +100,7 @@ private:
 		bool save_subs, embed;
 	};
 	bool adding_links {false};
+	std::wstring pending_playlist_links;
 	class gui_bottom
 	{
 		GUI *pgui {nullptr};
@@ -324,6 +325,9 @@ private:
 	void fm_formats();
 	void fm_subs();
 	void fm_add_links(std::wstring text = {});
+	void add_external_link(const std::wstring &url);
+	bool fm_playlist_intake(nana::window parent, const std::wstring &url, const playlists::link &link,
+		const playlists::keys &taken, std::vector<playlists::job> &jobs, bool mixed);
 	void fm_suspend();
 	void fm_colors(themed_form &parent);
 	std::unique_ptr<themed_form> fm_alert(std::string main, std::string sub, bool show = true);
