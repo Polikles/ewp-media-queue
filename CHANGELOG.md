@@ -2,6 +2,12 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.2.0-dev (unreleased)
+
+- Review pasted URLs and UTF-8 TXT files before adding them to the queue. Preserve query strings and report invalid or repeated entries by line and position.
+- Choose the destination, output mode, video height and separate or embedded captions for new rows. Use **Default** to return to Downloads.
+- Display the actual file extension after a single original-first audio job completes.
+
 ## 0.1.1-dev (unreleased)
 
 - **Audio (original first)** preserves supported streams, with an MP3 fallback on the downloaded source if extraction cannot copy the audio.

@@ -9,6 +9,17 @@ Use a disposable portable directory, a writable destination, three small videos 
 5. Inspect a captioned source. Save a single language as SRT using **Subtitles only**. Check the file contents and verify there is no media file for that job. Try original audio with a separate VTT file. Verify that a missing subtitle track leaves a subtitle-only job in error. Retry after choosing an available output.
 6. Inspect a permitted unlisted source without signing in. Check that the format and subtitle menus show the discovered options. Compare known sizes plus unknown counts before and after restart. Record site rate limits separately from local conversion results.
 
+## Batch intake
+
+Run the parser checks in WSL using a C++20 compiler.
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic tests/intake.cpp -o /tmp/ytdlp-intake-test
+/tmp/ytdlp-intake-test
+```
+
+On Windows, import a UTF-8 TXT file with a byte order mark, a pair of links separated by a comma and space, a query containing a bare comma, a duplicate, a malformed line and a final unique link. Expect three accepted links and two distinct diagnostics. Verify that Cancel leaves the queue untouched. Choose a destination and output mode, add the links and reopen the queue. Verify input order, destination, output and idle state. Repeat the import to check duplicate detection.
+
 ## Offline media tests
 
 From the repository root, point the test runner at the extracted portable directory on Windows.
