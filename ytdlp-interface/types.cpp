@@ -715,6 +715,7 @@ void settings_t::to_json(nlohmann::json &j) const
 	j["output_template_bandcamp"] = to_utf8(output_template_bandcamp);
 	j["json_hide_null"] = json_hide_null;
 	j["ytdlp_nightly"] = ytdlp_nightly;
+	j["check_yt_dlp_on_startup"] = check_yt_dlp_on_startup;
 	j["audio_multistreams"] = audio_multistreams;
 	j["cbsnap"] = cbsnap;
 	j["limit_output_buffer"] = limit_output_buffer;
@@ -873,6 +874,7 @@ void settings_t::from_json(const nlohmann::json &j)
 	{
 		json_hide_null = j["json_hide_null"];
 	}
+	check_yt_dlp_on_startup = j.value("check_yt_dlp_on_startup", true);
 	if(j.contains("ytdlp_nightly")) // v2.3
 	{
 		col_site_icon = j["queue_columns"]["website_icon"];

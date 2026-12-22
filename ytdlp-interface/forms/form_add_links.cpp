@@ -7,7 +7,7 @@
 void GUI::add_external_link(const std::wstring &url)
 {
 	// Return from WM_COPYDATA / WM_SETFOCUS before opening a modal dialog.
-	if(playlists::youtube(url).list_id.empty())
+	if(!engine_install.valid() && playlists::youtube(url).list_id.empty())
 		add_url(url);
 	else
 	{
@@ -21,7 +21,7 @@ void GUI::fm_add_links(std::wstring text)
 {
 	using namespace nana;
 	using ::widgets::theme;
-	if(g_exiting || loading_cached_items || removing_items || adding_links)
+	if(g_exiting || loading_cached_items || removing_items || adding_links || engine_install.valid())
 		return;
 	adding_links = true;
 	struct reset_flag

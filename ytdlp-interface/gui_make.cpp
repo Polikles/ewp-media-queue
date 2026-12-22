@@ -31,7 +31,7 @@ void GUI::make_form()
 	plc_queue.div(R"(
 		vert <lbq> <weight=7>
 		<weight=26 <btn_add_links weight=125> <weight=10> <btn_start_queue weight=125> <weight=10> <btn_stop_queue weight=125> <weight=10> <btn_disk_space weight=124> <weight=12> <l_queue_size>> <weight=10>
-		<weight=25 <btn_settings weight=106> <weight=15> <l_url> <weight=15> <btn_qact weight=126>>
+		<weight=25 <btn_settings weight=106> <weight=10> <btn_engine weight=194> <weight=12> <l_url> <weight=15> <btn_qact weight=126>>
 	)");
 	plc_queue["lbq"] << lbq;
 	plc_queue["btn_add_links"] << btn_add_links;
@@ -52,6 +52,8 @@ void GUI::make_form()
 	plc_queue["l_url"] << l_url;
 	plc_queue["btn_qact"] << btn_qact;
 	plc_queue["btn_settings"] << btn_settings;
+	plc_queue["btn_engine"] << btn_engine;
+	btn_engine.events().click([this] { fm_settings(true); });
 
 	apply_theme(::widgets::theme::is_dark());
 
@@ -128,7 +130,7 @@ void GUI::make_form()
 	events().unload([&](const arg_unload &arg)
 	{
 		if(g_exiting) return;
-		if(removing_items)
+		if(removing_items || engine_install.valid())
 		{
 			arg.cancel = true;
 			return;
@@ -147,8 +149,7 @@ void GUI::make_form()
 			thr_updater.join();
 		if(thr_releases_ffmpeg.joinable())
 			thr_releases_ffmpeg.detach();
-		if(thr_releases_ytdlp.joinable())
-			thr_releases_ytdlp.detach();
+		updater_t2.stop();
 		if(thr_versions.joinable())
 			thr_versions.detach();
 		if(thr_ver_ffmpeg.joinable())
@@ -208,29 +209,10 @@ void GUI::make_form()
 				{
 					auto exe {nana::to_utf8(pe32.szExeFile)};
 					std::transform(exe.begin(), exe.end(), exe.begin(), ::tolower);
-					if(exe == ytdlp)
-					{
-						bool is_running {false};
-						HANDLE hProcess {OpenProcess(PROCESS_QUERY_INFORMATION, FALSE, pe32.th32ParentProcessID)};
-						if(hProcess)
-						{
-							DWORD exitCode {0};
-							is_running = (GetExitCodeProcess(hProcess, &exitCode) && exitCode == STILL_ACTIVE);
-							CloseHandle(hProcess);
-							if(!is_running || pe32.th32ParentProcessID == program_PID)
-							{
-								auto hwnd {util::hwnd_from_pid(pe32.th32ProcessID)};
-								if(hwnd)
-									SendMessageA(hwnd, WM_CLOSE, 0, 0);
-							}
-						}
-						else
-						{
-							auto hwnd {util::hwnd_from_pid(pe32.th32ProcessID)};
-							if(hwnd)
-								SendMessageA(hwnd, WM_CLOSE, 0, 0);
-						}
-					}
+					// Never close a separate CLI instance owned by another process.
+					if(exe == ytdlp && pe32.th32ParentProcessID == program_PID)
+						if(auto window = util::hwnd_from_pid(pe32.th32ProcessID))
+							SendMessageA(window, WM_CLOSE, 0, 0);
 				} while(Process32Next(hSnapshot, &pe32));
 			}
 			CloseHandle(hSnapshot);

@@ -19,6 +19,8 @@
 #include "output_files.hpp"
 #include "playlists.hpp"
 #include "version.h"
+#include "engine_update.hpp"
+#include <future>
 
 #undef min
 #undef max
@@ -47,19 +49,19 @@ private:
 
 	fs::path self_path, appdir;
 	std::thread::id main_thread_id;
-	std::string inet_error, url_latest_ffmpeg, url_latest_ytdlp, url_latest_deno, url_latest_ytdlp_relnotes, url_latest_deno_relnotes;
+	std::string inet_error, url_latest_ffmpeg, url_latest_deno, url_latest_deno_relnotes;
 	std::wstring drop_cliptext_temp, split_source;
 	std::atomic_int active_info_threads {0}, total_info_threads {0}, loading_cached_items {0};
 	std::atomic_bool save_queue {false}, queue_write_failed {false};
 	bool queue_loaded {false}, queue_write_warning_shown {false}, run_active {false};
 	std::wstringstream multiple_url_text;
 	long minw {0}, minh {0}; // min frame size
-	unsigned size_latest_ffmpeg {0}, size_latest_ytdlp {0}, size_latest_deno {0}, number_of_processors {4};
+	unsigned size_latest_ffmpeg {0}, size_latest_deno {0}, number_of_processors {4};
 	bool thumbthr_working {false}, use_ffmpeg_location {false},
 		lbq_can_drag {false}, no_draw_freeze {true},
 		pwr_can_shutdown {false}, pwr_shutdown {false}, pwr_hibernate {false}, pwr_sleep {false}, start_suspend_fm {false}, 
 		close_when_finished {false}, bot_showing {false};
-	std::thread thr_updater, thr_versions, thr_ver_ffmpeg, thr_thumb, thr_releases_ffmpeg, thr_releases_ytdlp,
+	std::thread thr_updater, thr_versions, thr_ver_ffmpeg, thr_thumb, thr_releases_ffmpeg,
 		thr_ver_deno, thr_releases_deno, thr_updater_deno;
 	CComPtr<ITaskbarList3> i_taskbar;
 	UINT WM_TASKBAR_BUTTON_CREATED {0};
@@ -89,7 +91,7 @@ private:
 		com_cookies_options {L"none", L"brave", L"chrome", L"chromium", L"edge", L"firefox", L"opera", L"safari", L"vivaldi", L"whale"};
 
 	
-	version_t ver_ffmpeg, ver_ffmpeg_latest, ver_ytdlp, ver_ytdlp_latest;
+	version_t ver_ffmpeg, ver_ffmpeg_latest;
 	semver_t ver_deno, ver_deno_latest;
 
 	inline static const std::vector<unsigned> heights {0, 2160, 1440, 1080, 720, 480, 360, 240, 144};
@@ -264,6 +266,7 @@ private:
 	nana::place plc_queue {queue_panel};
 	widgets::Listbox lbq {queue_panel, &g_exiting};
 	widgets::Label l_queue_size {queue_panel, "Queue size: 0 B"};
+	widgets::Button btn_engine {queue_panel, "yt-dlp updater", true};
 	widgets::Button btn_qact {queue_panel, "Queue actions", true}, btn_settings {queue_panel, "Settings", true};
 	widgets::Button btn_add_links {queue_panel, "Add links..."}, btn_disk_space {queue_panel, "Disk space..."};
 	widgets::Button btn_start_queue {queue_panel, "Start queue"}, btn_stop_queue {queue_panel, "Stop queue"};
@@ -301,8 +304,8 @@ private:
 	widgets::Label l_ver, l_ver_ytdlp, l_ver_ffmpeg, l_ver_deno, l_channel, l_ytdlp, l_ffmpeg, l_deno;
 	widgets::path_label l_ytdlp_path, l_ffmpeg_path;
 	widgets::Text l_vertext, l_ytdlp_text, l_ffmpeg_text, l_deno_text;
-	widgets::Button btn_update_ytdlp, btn_update_ffmpeg, btn_update_deno;
-	widgets::cbox cb_chan_stable, cb_chan_nightly, cb_ffplay;
+	widgets::Button btn_copy_engine, btn_check_engine, btn_update_ytdlp, btn_update_ffmpeg, btn_update_deno;
+	widgets::cbox cb_check_engine, cb_chan_stable, cb_chan_nightly, cb_ffplay;
 	nana::radio_group rgp_chan;
 	widgets::Progress prog_updater_misc, prog_updater_deno;
 	widgets::Separator sep1, sep2, sep3;
@@ -315,11 +318,23 @@ private:
 	void updater_init_page(nana::window parent_for_msgbox);
 	void updater_display_version_ffmpeg();
 	void updater_display_version_ytdlp();
+	engine::status engine_status;
+	engine::progress engine_work;
+	std::future<engine::status> engine_check;
+	std::future<std::string> engine_install;
+	std::string engine_message;
+	std::atomic_bool manifest_sizes {true};
+	bool engine_page {false}, engine_was_busy {false};
+	fs::path engine_path() const;
+	bool engine_in_use();
+	void check_engine(bool online);
+	void install_engine();
+	void poll_engine();
 	void updater_display_version_deno();
 	void updater_update_deno(themed_form &parent);
-	void updater_update_misc(bool ytdlp, fs::path target = "");
+	void updater_update_ffmpeg(fs::path target);
 	bool updater_check_paths(bool ffmpeg_only);
-	void fm_settings();
+	void fm_settings(bool open_updater = false);
 	void fm_settings_info(nana::window owner);
 	void fm_json(nana::window parent = nullptr, const nlohmann::json *j = nullptr, const std::string key_path_to_expand = "");
 	void fm_sections();
@@ -382,10 +397,8 @@ private:
 	void make_message_handlers();
 	bool apply_theme(bool dark);
 	void get_latest_ffmpeg(nana::window parent_for_msgbox);
-	void get_latest_ytdlp(nana::window parent_for_msgbox);
 	void get_latest_deno(nana::window parent_for_msgbox);
 	void get_versions();
-	void get_version_ytdlp();
 	void get_version_deno();
 	void get_version_ffmpeg(bool auto_detach = true);
 	bool is_ytlink(std::wstring url);

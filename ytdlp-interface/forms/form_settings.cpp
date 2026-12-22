@@ -15,7 +15,7 @@ public:
 	}
 };
 
-void GUI::fm_settings()
+void GUI::fm_settings(bool open_updater)
 {
 	using widgets::theme;
 	static std::string start_page {"ytdlp"};
@@ -1238,8 +1238,15 @@ void GUI::fm_settings()
 	l_acodec.tooltip(codec_tip);
 	com_acodec.tooltip(codec_tip);
 
-	fm.events().unload([&]
+	fm.events().unload([&](const nana::arg_unload &arg)
 	{
+		if(engine_install.valid())
+		{
+			arg.cancel = true;
+			prog_updater_misc.caption("Cancel the update or wait for it to finish.");
+			return;
+		}
+		engine_page = false;
 		start_page = tree.selected_page();
 		update_conf();
 
@@ -1250,8 +1257,6 @@ void GUI::fm_settings()
 			thr_updater_deno.join();
 		if(thr_releases_ffmpeg.joinable())
 			thr_releases_ffmpeg.detach();
-		if(thr_releases_ytdlp.joinable())
-			thr_releases_ytdlp.detach();
 		if(thr_versions.joinable())
 			thr_versions.detach();
 		if(thr_ver_ffmpeg.joinable())
@@ -1293,7 +1298,7 @@ void GUI::fm_settings()
 					}
 
 					const auto text {item.text(3)};
-					if(text != "done")
+					if(text != "done" || bottom.keep_completed)
 						qitems.push_back(nana::to_utf8(item.value<lbqval_t>().url));
 				}
 			}
@@ -1314,20 +1319,12 @@ void GUI::fm_settings()
 		if(name == "updater")
 		{
 			conf.github_token = tb_token.caption();
-			updater_check_paths(false);
-			if(!cb_chan_stable.checked() && !cb_chan_nightly.checked())
+			if(!engine_page)
+			{
+				updater_check_paths(false);
 				updater_init_page(fm);
-			else updater_display_version_ffmpeg();
-			if(conf.ytdlp_path.filename().string() == "ytdl-patched-red.exe")
-			{
-				cb_chan_stable.enabled(false);
-				cb_chan_nightly.enabled(false);
 			}
-			else
-			{
-				cb_chan_stable.enabled(true);
-				cb_chan_nightly.enabled(true);
-			}
+			else updater_display_version_ytdlp();
 			nana::api::refresh_window(updater);
 		}
 		else if(name == "presets")
@@ -1367,7 +1364,7 @@ void GUI::fm_settings()
 	else fm.dark_theme(conf.cbtheme == 0);
 
 	update_preset_widgets();
-	tree.select(start_page);
+	tree.select(open_updater ? "updater" : start_page);
 	fm.collocate();
 	fm.modality();
 }
@@ -1444,16 +1441,16 @@ void GUI::make_updater_page(themed_form &parent)
 {
 	updater.div(R"(vert
 		<weight=5> <sep1 weight=3> <weight=20>
-		<weight=30 <l_ver weight=115> <weight=10> <l_vertext>> <weight=25>
+		<weight=30 <l_ver weight=115> <weight=10> <l_vertext> <cb_check_engine weight=240>> <weight=25>
 		<sep2 weight=3> <weight=20>
-		<weight=25 <l_ytdlp weight=132> <weight=10> <l_ytdlp_path> > <weight=20>
+		<weight=25 <l_ytdlp weight=132> <weight=10> <l_ytdlp_path> <weight=10> <btn_copy_engine weight=105>> <weight=20>
 		<weight=25 <l_ffmpeg weight=132> <weight=10> <l_ffmpeg_path> > <weight=20>
 		<weight=30 <l_ver_ytdlp weight=170> <weight=10> <l_ytdlp_text> > <weight=11>
 		<weight=30 <l_ver_ffmpeg weight=170> <weight=10> <l_ffmpeg_text> > <weight=13>
 		<channel weight=25 <l_channel weight=170> <weight=20> <cb_chan_stable weight=75> <weight=10> <cb_chan_nightly weight=85> <> >
 		<channel_spacer weight=17> <weight=25 <weight=14> <cb_ffplay>> <weight=20>
 		<weight=30 <prog_misc>> <weight=25>
-		<weight=30 <> <btn_update_ytdlp weight=150> <weight=20> <btn_update_ffmpeg weight=160> <> >
+		<weight=30 <> <btn_check_engine weight=145> <weight=12> <btn_update_ytdlp weight=160> <weight=12> <btn_update_ffmpeg weight=160> <> >
 		<deno_section vert weight=121
 			<weight=25> <sep3 weight=3> <weight=20>
 			<weight=30 <l_ver_deno weight=150> <weight=10> <l_deno_text> > <weight=13>
@@ -1472,17 +1469,24 @@ void GUI::make_updater_page(themed_form &parent)
 
 	l_ytdlp.create(updater, "Path to yt-dlp:");
 	l_ffmpeg.create(updater, "FFmpeg folder:");
-	l_ytdlp_path.create(updater, &conf.ytdlp_path);
+	l_ytdlp_path.create(updater, &engine_status.target);
+	btn_copy_engine.create(updater, "Copy path");
+	btn_copy_engine.events().click([this] { util::set_clipboard_text(hwnd, engine_path().wstring()); });
 	l_ffmpeg_path.create(updater, &conf.ffmpeg_path);
 	l_ver.create(updater, "GUI version:");
-	l_ver_ytdlp.create(updater, "Latest yt-dlp version:");
+	l_ver_ytdlp.create(updater, "yt-dlp versions:");
 	l_ver_ffmpeg.create(updater, "Latest FFmpeg version:");
 	l_ver_deno.create(updater, "Latest Deno version:");
 	l_channel.create(updater, "yt-dlp release channel:");
-	l_vertext.create(updater, ver_tag + " (manual updates)");
+	l_vertext.create(updater, ver_tag + " (manual)");
 	l_ytdlp_text.create(updater, "checking...");
 	l_ffmpeg_text.create(updater, "checking...");
 	l_deno_text.create(updater, "checking...");
+	btn_check_engine.create(updater, "Check yt-dlp");
+	cb_check_engine.create(updater, "Check yt-dlp at startup");
+	cb_check_engine.check(conf.check_yt_dlp_on_startup);
+	cb_check_engine.events().checked([this] { conf.check_yt_dlp_on_startup = cb_check_engine.checked(); });
+	cb_check_engine.tooltip("Check GitHub for a new version on launch. Installation always requires a click.");
 	btn_update_ytdlp.create(updater, "Update yt-dlp");
 	btn_update_ffmpeg.create(updater, "Update FFmpeg");
 	btn_update_deno.create(updater, "Update Deno");
@@ -1507,11 +1511,14 @@ void GUI::make_updater_page(themed_form &parent)
 	updater["l_ver_ffmpeg"] << l_ver_ffmpeg;
 	updater["l_ytdlp_text"] << l_ytdlp_text;
 	updater["l_ffmpeg_text"] << l_ffmpeg_text;
+	updater["btn_check_engine"] << btn_check_engine;
+	updater["cb_check_engine"] << cb_check_engine;
 	updater["btn_update_ytdlp"] << btn_update_ytdlp;
 	updater["btn_update_ffmpeg"] << btn_update_ffmpeg;
 	updater["prog_misc"] << prog_updater_misc;
 	updater["l_ytdlp"] << l_ytdlp;
 	updater["l_ytdlp_path"] << l_ytdlp_path;
+	updater["btn_copy_engine"] << btn_copy_engine;
 	updater["l_ffmpeg"] << l_ffmpeg;
 	updater["l_ffmpeg_path"] << l_ffmpeg_path;
 	updater["sep3"] << sep3;
@@ -1524,10 +1531,8 @@ void GUI::make_updater_page(themed_form &parent)
 	cb_chan_stable.radio(true);
 	cb_chan_nightly.radio(true);
 
-	cb_chan_stable.tooltip("\"Stable\" releases are well tested and have no major bugs,\n"
-		"but there's a relatively long time until one comes out.");
-	cb_chan_nightly.tooltip("\"Nightly\" releases come out every day around midnight\nUTC and contain the latest patches and changes. "
-		"This is\nthe recommended channel for regular users of yt-dlp.");
+	cb_chan_stable.tooltip("Official stable releases. Switching channels never installs an older version.");
+	cb_chan_nightly.tooltip("More frequent builds, including recent site fixes.");
 	if(!rgp_chan.size())
 	{
 		rgp_chan.add(cb_chan_stable);
@@ -1541,12 +1546,19 @@ void GUI::make_updater_page(themed_form &parent)
 	btn_update_deno.typeface(nana::paint::font_info {"Segoe UI", 12, {800}});
 	btn_update_deno.enabled(false);
 	l_ver_ytdlp.text_align(nana::align::right, nana::align_v::center);
-	l_ytdlp_text.format(true);
+	l_ytdlp_text.format(false);
+	l_ytdlp_text.events().click([this]
+	{
+		if(engine_status.latest)
+			nana::system::open_url("https://github.com/" + engine::repo(engine_status.nightly) +
+				"/releases/tag/" + engine_status.latest->tag);
+	});
 	l_ffmpeg_text.format(true);
 	l_deno_text.format(true);
 
 	l_ytdlp_path.events().click([&]
 	{
+		if(engine_in_use() || engine_check.valid() || engine_install.valid()) return;
 		nana::filebox fb {updater, true};
 		if(!conf.ytdlp_path.empty())
 		{
@@ -1566,10 +1578,7 @@ void GUI::make_updater_page(themed_form &parent)
 			if(fname == ytdlp_fname || fname == "ytdl-patched-red.exe")
 			{
 				conf.ytdlp_path = util::to_relative_path(path);
-				get_version_ytdlp();
-				l_ytdlp_path.update_caption();
-				if(!updater_t2.started())
-					updater_t2.start();
+				check_engine(true);
 			}
 		}
 	});
@@ -1721,12 +1730,13 @@ void GUI::make_updater_page(themed_form &parent)
 
 	btn_update_ffmpeg.events().click([&parent, this]
 	{
+		if(engine_install.valid()) return;
 		bool use_ytdlp_folder {!conf.ffmpeg_path.empty() && conf.ffmpeg_path == conf.ytdlp_path.parent_path()};
 		if(conf.ffmpeg_path.empty())
 		{
 			if(util::is_dir_writable(appdir))
 			{
-				updater_update_misc(false, appdir);
+				updater_update_ffmpeg(appdir);
 				return;
 			}
 			else use_ytdlp_folder = true;
@@ -1740,7 +1750,7 @@ void GUI::make_updater_page(themed_form &parent)
 			if(!util::is_dir_writable(conf.ffmpeg_path))
 			{
 				if(util::is_dir_writable(appdir))
-					updater_update_misc(false, appdir);
+					updater_update_ffmpeg(appdir);
 				else
 				{
 					::widgets::msgbox mbox {parent, "No place to put the ffmpeg files"};
@@ -1751,48 +1761,15 @@ void GUI::make_updater_page(themed_form &parent)
 				return;
 			}
 		}
-		updater_update_misc(false, use_ytdlp_folder ? conf.ytdlp_path.parent_path() : conf.ffmpeg_path);
+		updater_update_ffmpeg(use_ytdlp_folder ? conf.ytdlp_path.parent_path() : conf.ffmpeg_path);
 	});
 
-	btn_update_ytdlp.events().click([&parent, this]
-	{
-		if(conf.ytdlp_path.empty())
-		{
-			if(util::is_dir_writable(appdir))
-			{
-				updater_update_misc(true, appdir);
-			}
-			else
-			{
-				::widgets::msgbox mbox {parent, "No place to put yt-dlp.exe"};
-				mbox.icon(nana::msgbox::icon_error);
-				(mbox << "The path for yt-dlp is not defined, and the program can't write in the folder "
-					"it's currently in (running it as administrator should fix that).")();
-			}
-		}
-		else
-		{
-			if(util::is_dir_writable(conf.ytdlp_path.parent_path()))
-			{
-				updater_update_misc(true, conf.ytdlp_path.parent_path());
-			}
-			else
-			{
-				if(util::is_dir_writable(appdir))
-					updater_update_misc(true, appdir);
-				else
-				{
-					::widgets::msgbox mbox {parent, "No place to put yt-dlp.exe"};
-					mbox.icon(nana::msgbox::icon_error);
-					(mbox << "Neither the program folder, nor the specified yt-dlp folder can be written in. Running the program "
-						"as administrator should fix that.")();
-				}
-			}
-		}
-	});
+	btn_check_engine.events().click([this] { check_engine(true); });
+	btn_update_ytdlp.events().click([this] { install_engine(); });
 
 	btn_update_deno.events().click([&parent, this]
 	{
+		if(engine_install.valid()) return;
 		updater_update_deno(parent);
 	});
 
@@ -1803,34 +1780,6 @@ void GUI::make_updater_page(themed_form &parent)
 		{
 			updater_display_version_ffmpeg();
 			updater_t1.stop();
-		}
-	});
-
-	updater_t2.interval(std::chrono::milliseconds {300});
-	updater_t2.elapse([this]
-	{
-		if(!thr_releases_ytdlp.joinable())
-		{
-			if(!url_latest_ytdlp_relnotes.empty())
-			{
-				nana::api::effects_edge_nimbus(l_ytdlp_text, nana::effects::edge_nimbus::over);
-				l_ytdlp_text.tooltip(url_latest_ytdlp_relnotes);
-				l_ytdlp_text.events().click.clear();
-				l_ytdlp_text.events().click([this]
-				{
-					nana::system::open_url(url_latest_ytdlp_relnotes);
-				});
-			}
-			updater_display_version_ytdlp();
-			if(conf.ytdlp_path.filename().string() != "ytdl-patched-red.exe")
-			{
-				cb_chan_stable.enabled(true);
-				cb_chan_nightly.enabled(true);
-			}
-			btn_update_ytdlp.enable(ver_ytdlp_latest != ver_ytdlp);
-			if(!btn_update_ytdlp.enabled())
-				btn_update_ytdlp.tooltip("");
-			updater_t2.stop();
 		}
 	});
 
@@ -1857,24 +1806,14 @@ void GUI::make_updater_page(themed_form &parent)
 		}
 	});
 
-	rgp_chan.on_checked([&](const nana::arg_checkbox &arg)
+	rgp_chan.on_checked([this](const nana::arg_checkbox &arg)
 	{
-		if(arg.widget->checked())
+		if(!arg.widget->checked() || !engine_page || engine_install.valid()) return;
+		const bool nightly = arg.widget->handle() == cb_chan_nightly;
+		if(nightly != conf.ytdlp_nightly)
 		{
-			bool was_nightly {conf.ytdlp_nightly};
-			conf.ytdlp_nightly = arg.widget->handle() == cb_chan_nightly;
-			const auto fname {url_latest_ytdlp.substr(url_latest_ytdlp.rfind('/') + 1)};
-			if(was_nightly && !conf.ytdlp_nightly || !was_nightly && conf.ytdlp_nightly || url_latest_ytdlp.empty() || fname != conf.ytdlp_path.filename().string())
-			{
-				if(thr_releases_ytdlp.joinable())
-					thr_releases_ytdlp.detach();
-				cb_chan_stable.enabled(false);
-				cb_chan_nightly.enabled(false);
-				l_ytdlp_text.error_mode(false);
-				l_ytdlp_text.caption("checking...");
-				get_latest_ytdlp(parent);
-				updater_t2.start();
-			}
+			conf.ytdlp_nightly = nightly;
+			check_engine(true);
 		}
 	});
 }
@@ -1905,28 +1844,157 @@ void GUI::updater_display_version_ffmpeg()
 };
 
 
+fs::path GUI::engine_path() const
+{
+	return (appdir / (conf.ytdlp_path.empty() ? fs::path(ytdlp_fname) : conf.ytdlp_path)).lexically_normal();
+}
+
+
+bool GUI::engine_in_use()
+{
+	if(!queue_loaded || loading_cached_items || adding_links || removing_items ||
+		total_info_threads || active_info_threads || updater_working || updater_working_deno)
+		return true;
+	for(const auto &[url, job] : bottoms)
+		if(job->started || job->pending_start || job->info_thread.joinable() || job->dl_thread.joinable())
+			return true;
+	return false;
+}
+
+
+void GUI::check_engine(bool online)
+{
+	if(engine_install.valid() || engine_check.valid()) return;
+	engine_message.clear();
+	engine_status = {};
+	engine_status.target = engine_path();
+	engine_status.nightly = conf.ytdlp_nightly;
+	// Checking is read-only. This task owns all its inputs and never touches a
+	// window, so exiting during an offline check need not wait for the network.
+	std::packaged_task<engine::status()> task {
+		[path = engine_status.target, nightly = engine_status.nightly, online]
+		{
+			return engine::check(path, nightly, online);
+		}};
+	engine_check = task.get_future();
+	std::thread(std::move(task)).detach();
+	updater_display_version_ytdlp();
+}
+
+
+void GUI::install_engine()
+{
+	if(engine_install.valid())
+	{
+		engine_work.cancel = true;
+		updater_display_version_ytdlp();
+		return;
+	}
+	if(engine_check.valid() || engine_in_use() || !engine_status.available()) return;
+	if(engine_path() != engine_status.target || engine_status.nightly != conf.ytdlp_nightly)
+	{
+		check_engine(true);
+		return;
+	}
+	engine_message.clear();
+	engine_work.cancel = false;
+	engine_work.bytes = 0;
+	engine_install = std::async(std::launch::async, engine::install, engine_status, std::ref(engine_work));
+	prog_updater_misc.amount(engine_status.latest->bytes);
+	prog_updater_misc.value(0);
+	updater_display_version_ytdlp();
+}
+
+
+void GUI::poll_engine()
+{
+	using namespace std::chrono;
+	if(g_exiting) return;
+	bool changed = false;
+	if(engine_check.valid() && engine_check.wait_for(seconds {0}) == std::future_status::ready)
+	{
+		try { engine_status = engine_check.get(); }
+		catch(...) { engine_status.error = "Unable to check yt-dlp."; }
+		if(engine_status.target != engine_path() || engine_status.nightly != conf.ytdlp_nightly)
+		{
+			check_engine(true);
+			return;
+		}
+		if(auto v = engine::parse(engine_status.installed))
+			manifest_sizes = *v > engine::version {2023, 11, 13, 0};
+		changed = true;
+	}
+	if(engine_install.valid())
+	{
+		if(engine_install.wait_for(seconds {0}) != std::future_status::ready)
+		{
+			const auto bytes = engine_work.bytes.load();
+			prog_updater_misc.value(bytes);
+			if(!engine_work.cancel)
+				prog_updater_misc.caption(bytes == engine_status.latest->bytes ? "Verifying SHA-256 and executable version..." :
+					"Downloading yt-dlp  " + std::to_string(100ull * bytes / engine_status.latest->bytes) + "%");
+			return;
+		}
+		try { engine_message = engine_install.get(); }
+		catch(...) { engine_message = "Update failed. Check the engine folder."; }
+		prog_updater_misc.value(0);
+		if(engine_message.empty())
+		{
+			conf.ytdlp_path = util::to_relative_path(engine_status.target);
+			engine_status.installed = engine_status.latest->tag;
+			engine_status.missing = false;
+			engine_message = "yt-dlp updated to " + engine_status.installed + ".";
+			manifest_sizes = true;
+			queue_save();
+		}
+		changed = true;
+	}
+	if(changed || (engine_page && engine_was_busy != engine_in_use()))
+		updater_display_version_ytdlp();
+}
+
+
 void GUI::updater_display_version_ytdlp()
 {
-	if(url_latest_ytdlp.empty())
+	bool checking = engine_check.valid(), installing = engine_install.valid();
+	const auto &state = engine_status;
+	const bool available = state.available();
+	btn_engine.caption(available && !installing ? "yt-dlp update available" : "yt-dlp updater");
+	btn_engine.tooltip(available ? "Review yt-dlp " + state.latest->tag + " in Settings before installing." :
+		"Review the executable path, release channel and update settings.");
+	if(!engine_page) return;
+
+	engine_was_busy = engine_in_use();
+	const auto current = state.installed.empty() ? (state.missing ? "missing" : "unknown") : state.installed;
+	std::string versions = "Installed " + current;
+	if(checking) versions = "Checking yt-dlp...";
+	else if(state.latest)
 	{
-		l_ytdlp_text.error_mode(true);
-		l_ytdlp_text.caption("unable to get from GitHub");
-		if(!inet_error.empty())
-			l_ytdlp_text.tooltip(inet_error);
+		versions = (state.missing ? std::string {"Not installed"} : current + " installed") + "   /   " + state.latest->tag + " latest";
+		if(current == state.latest->tag) versions = current + "   (up to date)";
+		else if(!available) versions = current + " installed   /   " + state.latest->tag + " older";
 	}
-	else
+	else if(state.error.empty()) versions += "   /   Not checked";
+	l_ytdlp_text.caption(versions);
+	l_ytdlp_text.tooltip(state.latest ? "Open release notes on GitHub." : "");
+	l_ytdlp_path.update_caption();
+	l_ytdlp_path.tooltip(nana::to_utf8(engine_path().wstring()));
+
+	const bool unlocked = !checking && !installing;
+	l_ytdlp_path.enabled(unlocked && !engine_was_busy);
+	btn_check_engine.enabled(unlocked);
+	cb_chan_stable.enabled(unlocked);
+	cb_chan_nightly.enabled(unlocked);
+	btn_update_ytdlp.enabled(installing ? !engine_work.cancel : unlocked && available && !engine_was_busy);
+	btn_update_ytdlp.caption(installing ? "Cancel update" : "Update yt-dlp");
+	if(!updater_working && !updater_working_deno)
 	{
-		bool not_present {conf.ytdlp_path.empty() && !fs::exists(appdir / ytdlp_fname)};
-		l_ytdlp_text.error_mode(false);
-		if(ver_ytdlp_latest != ver_ytdlp)
-		{
-			std::string errclr {widgets::theme::is_dark() ? "<color=0xe09999>" : "<color=0xbb5555>"};
-			l_ytdlp_text.caption(ver_ytdlp_latest.string() + "  (current = " +
-				(not_present ? errclr + "not present</>)  [click for changelog]" : ver_ytdlp.string() + ")  [click for changelog]"));
-			btn_update_ytdlp.enabled(true);
-			btn_update_ytdlp.tooltip(url_latest_ytdlp);
-		}
-		else l_ytdlp_text.caption(ver_ytdlp_latest.string() + "  (current)  [click to see changelog]");
+		std::string message = engine_message;
+		if(installing) message = engine_work.cancel ? "Cancelling update..." : "Downloading yt-dlp...";
+		else if(!state.error.empty()) message = state.error;
+		else if(available && engine_was_busy) message = "Wait for inspections, downloads and other updates to finish.";
+		else if(message.empty() && available) message = "New version available. Click Update yt-dlp to install.";
+		prog_updater_misc.caption(message);
 	}
 }
 
@@ -1970,9 +2038,9 @@ void GUI::updater_update_deno(themed_form &parent)
 	if(btn_update_deno.caption() != "Cancel")
 	{
 		btn_update_deno.caption("Cancel");
+		updater_working_deno = true;
 		thr_updater_deno = std::thread {[this]
 		{
-			updater_working_deno = true;
 			auto arc_path {fs::temp_directory_path() / url_latest_deno.substr(url_latest_deno.rfind('/') + 1)};
 			unsigned progval {0};
 			prog_updater_deno.amount(size_latest_deno);
@@ -2034,30 +2102,21 @@ void GUI::updater_update_deno(themed_form &parent)
 }
 
 
-void GUI::updater_update_misc(bool ytdlp, fs::path target)
+void GUI::updater_update_ffmpeg(fs::path target)
 {
 	static fs::path arc_path;
 	arc_path = fs::temp_directory_path() / url_latest_ffmpeg.substr(url_latest_ffmpeg.rfind('/') + 1);
 
-	static bool btnffmpeg_state, btnytdlp_state;
-
-	static widgets::Button *btn;
-	btn = ytdlp ? &btn_update_ytdlp : &btn_update_ffmpeg;
-
-	static auto btntext_ffmpeg {btn_update_ffmpeg.caption()}, btntext_ytdlp {btn_update_ytdlp.caption()};
-
-	if(btn->caption() != "Cancel")
+	auto &btn = btn_update_ffmpeg;
+	if(btn.caption() != "Cancel")
 	{
-		btnffmpeg_state = btn_update_ffmpeg.enabled();
-		btnytdlp_state = btn_update_ytdlp.enabled();
-		btn->caption("Cancel");
-		thr_updater = std::thread {[ytdlp, target, this]
+		btn.caption("Cancel");
+		updater_working = true;
+		thr_updater = std::thread {[target, this]
 		{
-			updater_working = true;
 			unsigned progval {0};
-			const auto arc_size {ytdlp ? size_latest_ytdlp : size_latest_ffmpeg};
-			const auto arc_url {ytdlp ? url_latest_ytdlp : url_latest_ffmpeg};
-			const auto fname {url_latest_ytdlp.substr(url_latest_ytdlp.rfind('/') + 1)};
+			const auto arc_size {size_latest_ffmpeg};
+			const auto arc_url {url_latest_ffmpeg};
 			prog_updater_misc.amount(arc_size);
 			prog_updater_misc.value(0);
 			auto cb_progress = [&](unsigned prog_chunk)
@@ -2065,100 +2124,61 @@ void GUI::updater_update_misc(bool ytdlp, fs::path target)
 				progval += prog_chunk;
 				auto total {util::int_to_filesize(arc_size, false)},
 					pct {std::to_string(progval / (arc_size / 100)) + '%'};
-				prog_updater_misc.caption((ytdlp ? fname : arc_path.filename().string()) + "  :  " + pct + " of " + total);
+				prog_updater_misc.caption(arc_path.filename().string() + "  :  " + pct + " of " + total);
 				prog_updater_misc.value(progval);
 			};
-			std::string download_result;
-			if(ytdlp)
-			{
-				btn_update_ffmpeg.enabled(false);
-				if(fs::exists(fs::temp_directory_path() / fname))
-				{
-					std::error_code ec;
-					fs::remove(fs::temp_directory_path() / fname, ec);
-				}
-				download_result = util::dl_inet_res(arc_url, fs::temp_directory_path() / fname, &updater_working, cb_progress);
-			}
-			else
-			{
-				btn_update_ytdlp.enabled(false);
-				download_result = util::dl_inet_res(arc_url, arc_path, &updater_working, cb_progress);
-			}
-
+			const auto download_result = util::dl_inet_res(arc_url, arc_path, &updater_working, cb_progress);
 			if(updater_working)
 			{
 				if(download_result.empty())
 				{
-					if(!ytdlp) // FFmpeg downloaded
+					fs::path tempdir {fs::temp_directory_path() / std::tmpnam(nullptr)};
+					std::error_code ec;
+					fs::create_directory(tempdir, ec);
+					if(fs::exists(tempdir))
 					{
-						fs::path tempdir {fs::temp_directory_path() / std::tmpnam(nullptr)};
-						std::error_code ec;
-						fs::create_directory(tempdir, ec);
-						if(fs::exists(tempdir))
+						prog_updater_misc.caption("Extracting files to temporary folder...");
+						auto error {util::extract_7z(arc_path, tempdir, cb_ffplay.checked() + 1)};
+						if(error.empty())
 						{
-							prog_updater_misc.caption("Extracting files to temporary folder...");
-							auto error {util::extract_7z(arc_path, tempdir, cb_ffplay.checked() + 1)};
-							if(error.empty())
+							prog_updater_misc.caption(std::string {"Copying files to "} + (target == appdir ?
+																				   "program folder..." : "FFmpeg folder..."));
+							for(auto const &dir_entry : fs::recursive_directory_iterator {tempdir})
 							{
-								prog_updater_misc.caption(std::string {"Copying files to "} + (target == appdir ?
-																					   "program folder..." : "FFmpeg folder..."));
-								for(auto const &dir_entry : fs::recursive_directory_iterator {tempdir})
+								if(dir_entry.is_regular_file())
 								{
-									if(dir_entry.is_regular_file())
+									auto target_path {target / dir_entry.path().filename()};
+									if(fs::exists(target_path))
+										fs::remove(target_path, ec); // remove existing, otherwise copy operation fails
+									fs::copy_file(dir_entry, target_path, ec);
+									if(ec)
 									{
-										auto target_path {target / dir_entry.path().filename()};
-										if(fs::exists(target_path))
-											fs::remove(target_path, ec); // remove existing, otherwise copy operation fails
-										fs::copy_file(dir_entry, target_path, ec);
-										if(ec)
-										{
-											prog_updater_misc.caption("Copy error: " + ec.message());
-											break;
-										}
+										prog_updater_misc.caption("Copy error: " + ec.message());
+										break;
 									}
 								}
-								if(!ec)
-								{
-									conf.ffmpeg_path = target;
-									ver_ffmpeg = ver_ffmpeg_latest;
-									btnffmpeg_state = false;
-									prog_updater_misc.caption("FFmpeg update complete");
-									l_ffmpeg_text.caption(ver_ffmpeg_latest.string() + "  (current)");
-									btn_update_ffmpeg.tooltip("");
-									updater_check_paths(true);
-								}
 							}
-							else prog_updater_misc.caption("Error: " + error);
+							if(!ec)
+							{
+								conf.ffmpeg_path = target;
+								ver_ffmpeg = ver_ffmpeg_latest;
+								btn_update_ffmpeg.enabled(false);
+								prog_updater_misc.caption("FFmpeg update complete");
+								l_ffmpeg_text.caption(ver_ffmpeg_latest.string() + "  (current)");
+								btn_update_ffmpeg.tooltip("");
+								updater_check_paths(true);
+							}
 						}
-						else prog_updater_misc.caption("!!! FAILED TO CREATE TEMPORARY DIRECTORY !!!");
+						else prog_updater_misc.caption("Error: " + error);
+					}
+					else prog_updater_misc.caption("!!! FAILED TO CREATE TEMPORARY DIRECTORY !!!");
 
-						fs::remove(arc_path, ec);
-						fs::remove_all(tempdir, ec);
-					}
-					else // yt-dlp downloaded
-					{
-						std::error_code ec;
-						fs::rename(fs::temp_directory_path() / fname, target / fname, ec);
-						if(!ec)
-						{
-							conf.ytdlp_path = target / fname;
-							ver_ytdlp = ver_ytdlp_latest;
-							btnytdlp_state = false;
-							prog_updater_misc.caption("yt-dlp update complete");
-							l_ytdlp_text.caption(ver_ytdlp_latest.string() + "  (current)  [click to see changelog]");
-							l_ytdlp_text.error_mode(false);
-							btn_update_ytdlp.tooltip("");
-							updater_check_paths(false);
-						}
-						else prog_updater_misc.caption("Failed to move " + fname + " to set folder: " + ec.message());
-					}
+					fs::remove(arc_path, ec);
+					fs::remove_all(tempdir, ec);
 				}
 				else prog_updater_misc.caption(download_result);
 
-				btn_update_ytdlp.caption(btntext_ytdlp);
-				btn_update_ffmpeg.caption(btntext_ffmpeg);
-				btn_update_ffmpeg.enabled(btnffmpeg_state);
-				btn_update_ytdlp.enabled(btnytdlp_state);
+				btn_update_ffmpeg.caption("Update FFmpeg");
 				updater_working = false;
 				thr_updater.detach();
 			}
@@ -2167,10 +2187,7 @@ void GUI::updater_update_misc(bool ytdlp, fs::path target)
 	else
 	{
 		updater_working = false;
-		btn_update_ytdlp.caption(btntext_ytdlp);
-		btn_update_ffmpeg.caption(btntext_ffmpeg);
-		btn_update_ffmpeg.enabled(btnffmpeg_state);
-		btn_update_ytdlp.enabled(btnytdlp_state);
+		btn_update_ffmpeg.caption("Update FFmpeg");
 		thr_updater.detach();
 	}
 };
@@ -2223,20 +2240,11 @@ void GUI::updater_init_page(nana::window parent_for_msgbox)
 		}
 	}
 
-	if(!url_latest_ytdlp_relnotes.empty() && fs::path {url_latest_ytdlp}.filename() == conf.ytdlp_path.filename())
-	{
-		nana::api::effects_edge_nimbus(l_ytdlp_text, nana::effects::edge_nimbus::over);
-		l_ytdlp_text.tooltip(url_latest_ytdlp_relnotes);
-		l_ytdlp_text.events().click([this]
-		{
-			nana::system::open_url(url_latest_ytdlp_relnotes);
-		});
-		updater_display_version_ytdlp();
-	}
-
 	if(conf.ytdlp_nightly)
 		cb_chan_nightly.check(true);
 	else cb_chan_stable.check(true);
+	engine_page = true;
+	updater_display_version_ytdlp();
 }
 
 
@@ -2262,40 +2270,7 @@ bool GUI::updater_check_paths(bool ffmpeg_only)
 
 	if(!ffmpeg_only)
 	{
-		bool path_empty {conf.ytdlp_path.empty()}, path_gone {!fs::exists(conf.ytdlp_path)};
-		if(path_empty || path_gone)
-		{
-			if(!win7 && fs::exists(".\\ytdl-patched-red.exe"))
-			{
-				GUI::conf.ytdlp_path = ".\\ytdl-patched-red.exe";
-				l_ytdlp_path.update_caption();
-				get_version_ytdlp();
-			}
-			else if(fs::exists(appdir / ytdlp_fname))
-			{
-				conf.ytdlp_path = ".\\" + ytdlp_fname;
-				l_ytdlp_path.update_caption();
-				get_version_ytdlp();
-			}
-			else
-			{
-				if(path_empty)
-					l_ytdlp_path.caption("!!!  YT-DLP EXECUTABLE NOT FOUND IN PROGRAM FOLDER  !!!");
-				else
-				{
-					l_ytdlp_path.caption("!!!  YT-DLP EXECUTABLE NOT FOUND AT ITS SELECTED LOCATION  !!!");
-					conf.ytdlp_path.clear();
-				}
-				ver_ytdlp = {0, 0, 0};
-			}
-			updater_t2.start();
-		}
-		else 
-		{
-			if(conf.ytdlp_path.parent_path() == appdir)
-				conf.ytdlp_path = ".\\" + ytdlp_fname;
-			l_ytdlp_path.update_caption();
-		}
+		l_ytdlp_path.update_caption();
 		l_ytdlp_path.refresh_theme();
 	}
 	return true;

@@ -67,7 +67,7 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 	{
 		if(g_exiting || removing_items)
 			return;
-		if(!pending_playlist_links.empty() && queue_loaded && !loading_cached_items && !adding_links && IsWindowEnabled(hwnd))
+		if(!engine_install.valid() && !pending_playlist_links.empty() && queue_loaded && !loading_cached_items && !adding_links && IsWindowEnabled(hwnd))
 		{
 			std::wstring links;
 			links.swap(pending_playlist_links);
@@ -156,6 +156,10 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 	else apply_theme(dark_theme());
 
 	get_versions();
+	updater_t2.interval(std::chrono::milliseconds {200});
+	updater_t2.elapse([this] { poll_engine(); });
+	updater_t2.start();
+	check_engine(conf.check_yt_dlp_on_startup);
 
 	use_ffmpeg_location = !ffmpeg_location_in_conf_file();
 
@@ -1451,7 +1455,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 				else // not YouTube
 				{
 					std::wstring fsize_approx;
-					if(ver_ytdlp > version_t {2023, 11, 13})
+					if(manifest_sizes)
 						fsize_approx = L" --compat-options manifest-filesize-approx";
 					std::wstring cmd {L" --no-warnings" + cookies + fsize_approx + L" -J --flat-playlist " + 
 						(conf.output_template.empty() ? L"" : L"-o \"" + conf.output_template + L'\"') + fmt_sort + L'\"' + url + L'\"'};
@@ -1930,74 +1934,6 @@ void GUI::get_latest_ffmpeg(nana::window parent_for_msgbox)
 }
 
 
-void GUI::get_latest_ytdlp(nana::window parent_for_msgbox)
-{
-	using json = nlohmann::json;
-
-	thr_releases_ytdlp = std::thread {[=]
-	{
-		std::string jtext, strtoken {conf.github_token.empty() ? "" : "Authorization: token " + conf.github_token};
-		auto fname {conf.ytdlp_path.filename().string()};
-		if(fname.empty())
-			fname = ytdlp_fname;
-		if(fname == "ytdl-patched-red.exe")
-			jtext = util::get_inet_res("https://api.github.com/repos/ytdl-patched/ytdl-patched/releases/latest", &inet_error, false, strtoken);
-		else 
-		{
-			if(win7)
-				jtext = util::get_inet_res("https://api.github.com/repos/nicolaasjan/yt-dlp/releases/latest", &inet_error, false, strtoken);
-			else
-			{
-				if(conf.ytdlp_nightly)
-					jtext = util::get_inet_res("https://api.github.com/repos/yt-dlp/yt-dlp-nightly-builds/releases/latest", &inet_error, false, strtoken);
-				else jtext = util::get_inet_res("https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest", &inet_error, false, strtoken);
-			}
-		}
-		if(!jtext.empty() && thr_releases_ytdlp.joinable())
-		{
-			json json_ytdlp;
-			try { json_ytdlp = json::parse(jtext); }
-			catch(nlohmann::detail::exception e)
-			{
-				tmsg_parent = parent_for_msgbox;
-				tmsg_title = "ytdlp-interface error";
-				std::string str;
-				if(jtext.size() > 600)
-				{
-					jtext.erase(600);
-					str = " (showing the first 600 characters)";
-				}
-				tmsg_text = "Got an unexpected response when checking GitHub for a new yt-dlp version" + str + ":\n\n" + jtext +
-					"\n\nError from the JSON parser:\n\n" + e.what();
-				if(thr_releases_ytdlp.joinable())
-					thr_releases_ytdlp.detach();
-				return;
-			}
-			if(!json_ytdlp.empty() && thr_releases_ytdlp.joinable())
-			{
-				for(auto &el : json_ytdlp["assets"])
-				{
-					std::string url {el["browser_download_url"]};
-					if(url.find(fname) != -1)
-					{
-						url_latest_ytdlp = url;
-						size_latest_ytdlp = el["size"];
-						url_latest_ytdlp_relnotes = json_ytdlp["html_url"];
-						std::string date {json_ytdlp["published_at"]};
-						ver_ytdlp_latest.year = stoi(date.substr(0, 4));
-						ver_ytdlp_latest.month = stoi(date.substr(5, 2));
-						ver_ytdlp_latest.day = stoi(date.substr(8, 2));
-						break;
-					}
-				}
-			}
-		}
-		if(thr_releases_ytdlp.joinable())
-			thr_releases_ytdlp.detach();
-	}};
-}
-
-
 void GUI::get_latest_deno(nana::window parent_for_msgbox)
 {
 	thr_releases_deno = std::thread {[parent_for_msgbox, this]
@@ -2051,7 +1987,6 @@ void GUI::get_versions()
 	thr_versions = std::thread {[this]
 	{
 		get_version_ffmpeg(false);
-		get_version_ytdlp();
 		if(X64 && !win7)
 			get_version_deno();
 		if(thr_ver_ffmpeg.joinable())
@@ -2061,28 +1996,6 @@ void GUI::get_versions()
 		if(thr_versions.joinable())
 			thr_versions.detach();
 	}};
-}
-
-
-void GUI::get_version_ytdlp()
-{
-	if(!conf.ytdlp_path.empty())
-	{
-		if(fs::exists(conf.ytdlp_path))
-		{
-			auto ver {util::run_piped_process(L'\"' + conf.ytdlp_path.wstring() + L"\" --version")};
-			if(ver.size() >= 10)
-			{
-				ver_ytdlp = {-1, -1, -1};
-				auto rawver {ver.substr(0, 10)};
-				try { ver_ytdlp.year = stoi(rawver.substr(0, 4)); }
-				catch(...) { return; }
-				ver_ytdlp.month = stoi(rawver.substr(5, 2));
-				ver_ytdlp.day = stoi(rawver.substr(8, 2));
-			}
-		}
-		else conf.ytdlp_path.clear();
-	}
 }
 
 
@@ -2243,7 +2156,7 @@ void GUI::taskbar_overall_progress()
 
 void GUI::request_downloads(bool selected_only, bool retry)
 {
-	if(g_exiting || loading_cached_items || removing_items || updater_working || updater_working_deno)
+	if(g_exiting || loading_cached_items || removing_items || engine_install.valid() || updater_working || updater_working_deno)
 		return;
 
 	std::unordered_set<std::wstring> targets;
@@ -2275,7 +2188,7 @@ void GUI::request_downloads(bool selected_only, bool retry)
 	// Do not arm any transfer until the whole request has passed the disk
 	// check. A modal warning can run the queue timer while awaiting a choice.
 	if(!targets.empty() && !check_disk_space(targets)) return;
-	if(g_exiting || removing_items || updater_working || updater_working_deno) return;
+	if(g_exiting || removing_items || engine_install.valid() || updater_working || updater_working_deno) return;
 	for(const auto &url : reinspect)
 		add_url(url, true);
 	for(const auto &url : targets)
@@ -2342,7 +2255,7 @@ void GUI::update_download_controls()
 		bottoms.at(qurl).queue_info_ready && !bottoms.at(qurl).started;
 	if(btn_tracks.enabled() != tracks_ready)
 		btn_tracks.enabled(tracks_ready);
-	const bool can_start {!loading_cached_items && !updater_working && !updater_working_deno};
+	const bool can_start {!loading_cached_items && !engine_install.valid() && !updater_working && !updater_working_deno};
 	btn_disk_space.enable(!loading_cached_items && lbq.item_count());
 	btn_start_queue.enable(ready && can_start);
 	btn_stop_queue.enable(active);
@@ -2440,7 +2353,7 @@ void GUI::pump_downloads()
 				job.pending_start = false;
 				continue;
 			}
-			if(occupied >= std::max(1u, conf.max_concurrent_downloads) || updater_working || updater_working_deno)
+			if(occupied >= std::max(1u, conf.max_concurrent_downloads) || engine_install.valid() || updater_working || updater_working_deno)
 			{
 				active = true;
 				continue;
