@@ -90,6 +90,15 @@ private:
 	semver_t ver_deno, ver_deno_latest;
 
 	inline static const std::vector<unsigned> heights {0, 2160, 1440, 1080, 720, 480, 360, 240, 144};
+	inline static constexpr const char *mode_names[] {"Video", "Audio (original first)", "Audio (WAV)", "Audio (MP3)", "Subtitles only"};
+	struct batch_options
+	{
+		fs::path folder;
+		output_mode mode;
+		unsigned height;
+		bool save_subs, embed;
+	};
+	bool adding_links {false};
 	class gui_bottom
 	{
 		GUI *pgui {nullptr};
@@ -251,6 +260,7 @@ private:
 	widgets::Listbox lbq {queue_panel, &g_exiting};
 	widgets::Label l_queue_size {queue_panel, "Queue size: 0 B"};
 	widgets::Button btn_qact {queue_panel, "Queue actions", true}, btn_settings {queue_panel, "Settings", true};
+	widgets::Button btn_add_links {queue_panel, "Add links..."};
 	widgets::Button btn_start_queue {queue_panel, "Start queue"}, btn_stop_queue {queue_panel, "Stop queue"};
 	std::wstring qurl;
 	widgets::path_label l_url {queue_panel, &qurl};
@@ -311,6 +321,7 @@ private:
 	void fm_playlist();
 	void fm_formats();
 	void fm_subs();
+	void fm_add_links(std::wstring text = {});
 	void fm_suspend();
 	void fm_colors(themed_form &parent);
 	std::unique_ptr<themed_form> fm_alert(std::string main, std::string sub, bool show = true);
@@ -374,7 +385,7 @@ private:
 	void make_updater_page(themed_form &parent);
 	void show_queue(bool freeze_redraw = true);
 	void show_output();
-	void add_url(std::wstring url, bool refresh = false, bool saveq = true, const size_t cat = 0, bool restoring = false);
+	void add_url(std::wstring url, bool refresh = false, bool saveq = true, const size_t cat = 0, bool restoring = false, const batch_options *options = nullptr);
 	void taskbar_overall_progress();
 	enum class download_action { start, stop, retry };
 	download_action selection_action {download_action::start};

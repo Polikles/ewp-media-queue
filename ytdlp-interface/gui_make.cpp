@@ -30,10 +30,13 @@ void GUI::make_form()
 
 	plc_queue.div(R"(
 		vert <lbq> <weight=7>
-		<weight=26 <btn_start_queue weight=125> <weight=10> <btn_stop_queue weight=125> <weight=15> <l_queue_size>> <weight=10>
+		<weight=26 <btn_add_links weight=125> <weight=10> <btn_start_queue weight=125> <weight=10> <btn_stop_queue weight=125> <weight=15> <l_queue_size>> <weight=10>
 		<weight=25 <btn_settings weight=106> <weight=15> <l_url> <weight=15> <btn_qact weight=126>>
 	)");
 	plc_queue["lbq"] << lbq;
+	plc_queue["btn_add_links"] << btn_add_links;
+	btn_add_links.events().click([this] { fm_add_links(); });
+	btn_add_links.tooltip("Enter links, paste a list or import a TXT file.");
 	plc_queue["btn_start_queue"] << btn_start_queue;
 	plc_queue["btn_stop_queue"] << btn_stop_queue;
 	btn_start_queue.enable(false);
@@ -74,17 +77,10 @@ void GUI::make_form()
 	l_url.events().mouse_enter([this]
 	{
 		auto text {util::get_clipboard_text()};
-		if(text.find(LR"(youtube.com/watch?v=)") != -1)
-		{
-			auto pos {text.find(L"&list=")};
-			if(pos != -1)
-				text.erase(pos);
-		}
-
 		if(text.empty())
 			l_url.caption("the clipboard does not contain any text");
-		else if(text.find('\n') != -1)
-			l_url.caption("* multiple lines of text, make sure they're URLs *");
+		else if(text.find('\n') != -1 || text.find(L", ") != -1)
+			l_url.caption("Click to review links from the clipboard");
 		else
 		{
 			auto item {lbq.item_from_value(text)};
@@ -118,54 +114,7 @@ void GUI::make_form()
 
 	l_url.events().mouse_up([this]
 	{
-
-		const auto url_chars {L"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._~:/?#[]@!$&'()*+,;%="};
-		auto text {util::get_clipboard_text()};
-		if(text.find('\n') != -1)
-		{
-			std::wstring line;
-			std::wstringstream ss;
-			ss.str(text);
-			lbq.auto_draw(false);
-			while(std::getline(ss, line))
-			{
-				const auto pos {line.find(L"https://")};
-				if(pos != -1 && pos > 0)
-					line = line.substr(pos);
-				const auto pos2 {line.find_first_not_of(url_chars, 0)};
-				if(pos2 != -1)
-					line = line.erase(pos2, -1);
-				if(!line.empty()) add_url(line, false, false);
-			}
-			queue_save();
-			if(items_initialized)
-				lbq.auto_draw(true);
-		}
-		else if(!text.empty())
-		{
-			const auto pos {text.find(L"https://")};
-			if(pos != -1 && pos > 0)
-				text = text.substr(pos);
-			const auto pos2 {text.find_first_not_of(url_chars, 0)};
-			if(pos2 != -1)
-				text = text.erase(pos2, -1);
-			if(text.starts_with(LR"(https://www.youtube.com/watch?v=)"))
-				if(text.find(L"&list=") == 43)
-					text.erase(43);
-			auto item {lbq.item_from_value(text)};
-			if(item == lbq.empty_item)
-			{
-				add_url(text);
-				if(items_initialized)
-					lbq.auto_draw(true);
-			}
-			else l_url.caption("The URL in the clipboard is already added (queue item #" + item.text(0) + ").");
-
-			if(theme::is_dark())
-				l_url.fgcolor(theme::path_link_fg);
-			else l_url.fgcolor(theme::path_link_fg);
-		}
-		adjust_lbq_headers();
+		fm_add_links(util::get_clipboard_text());
 	});
 
 	btn_qact.events().click([this]
@@ -742,7 +691,7 @@ void GUI::make_form_bottom()
 	cbtime.check(conf.cbtime);
 	cbkeyframes.check(conf.cbkeyframes);
 	com_mode.editable(false);
-	for(const auto *name : {"Video", "Audio (original first)", "Audio (WAV)", "Audio (MP3)", "Subtitles only"})
+	for(const auto *name : mode_names)
 		com_mode.push_back(name);
 	com_mode.option(static_cast<size_t>(conf.mode));
 	com_height.editable(false);
@@ -954,7 +903,7 @@ void GUI::make_message_handlers()
 		{
 			if(GetAsyncKeyState(VK_CONTROL) & 0xff00)
 			{
-				if(api::focus_window() != com_args)
+				if(api::focus_window() != com_args && api::focus_window() != tbrate)
 				{
 					l_url.events().mouse_up.emit({}, l_url);
 					if(!queue_panel.visible())
@@ -1222,7 +1171,7 @@ void GUI::make_message_handlers()
 
 	msg.make_before(WM_SETFOCUS, [&](UINT, WPARAM, LPARAM lparam, LRESULT *)
 	{
-		if(queue_loaded && conf.cb_add_on_focus)
+		if(queue_loaded && conf.cb_add_on_focus && !adding_links)
 		{
 			auto text {util::get_clipboard_text()};
 			if((text.starts_with(L"http://") || text.starts_with(L"https://")) && text.find('\n') == -1)

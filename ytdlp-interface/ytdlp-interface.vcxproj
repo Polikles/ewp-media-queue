@@ -210,6 +210,7 @@
     <ClCompile Include="forms\form_sections.cpp" />
     <ClCompile Include="forms\form_settings.cpp" />
     <ClCompile Include="forms\form_subs.cpp" />
+    <ClCompile Include="forms\form_add_links.cpp" />
     <ClCompile Include="forms\form_suspend.cpp" />
     <ClCompile Include="gui.cpp" />
     <ClCompile Include="gui_bottom.cpp" />
@@ -230,6 +231,7 @@
   <ItemGroup>
     <ClInclude Include="forms\form_colors.hpp" />
     <ClInclude Include="gui.hpp" />
+    <ClInclude Include="intake.hpp" />
     <ClInclude Include="hsl_picker.hpp" />
     <ClInclude Include="icons.hpp" />
     <ClInclude Include="json.hpp" />

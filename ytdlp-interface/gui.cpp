@@ -1018,7 +1018,7 @@ void GUI::start_download(std::wstring url)
 }
 
 
-void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, bool restoring)
+void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, bool restoring, const batch_options *options)
 {
 	using namespace nana;
 
@@ -1036,6 +1036,16 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 		else SendMessage(hwnd, WM_LBQ_NEWITEM, cat, reinterpret_cast<LPARAM>(&url));
 
 		auto &bottom {bottoms.add(url)};
+		if(options)
+		{
+			bottom.outpath = options->folder;
+			bottom.mode = options->mode;
+			bottom.max_height = options->height;
+			bottom.save_subs = options->save_subs;
+			bottom.cbsubs = options->embed;
+			// A previous row's custom arguments must not override a new batch's visible options.
+			bottom.cbargs = false;
+		}
 		if(!refresh)
 		{
 			if(!restoring && !queue_store().reset(to_utf8(url)))
@@ -2417,7 +2427,12 @@ void GUI::pump_downloads()
 			if(item != lbq.empty_item)
 			{
 				if(job.succeeded)
+				{
 					item.text(3, "done");
+					if(job.mode == output_mode::original_audio && !job.is_playlist() &&
+						!job.is_ytchan && !job.is_bcchan && !job.is_yttab && job.printed_path.has_extension())
+						item.text(7, nana::to_utf8(job.printed_path.extension().wstring().substr(1)));
+				}
 				else if(job.working)
 					item.text(3, "error");
 				else
