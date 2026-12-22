@@ -1305,17 +1305,16 @@ void conf_tree::create(nana::window parent, nana::place *place)
 	placer(ctree_placer {placer()});
 	renderer(ctree_renderer {renderer()});
 	events().expose([this] { refresh_theme(); });
-	events().selected([this](const nana::arg_treebox &arg)
+	// Treebox emits both deselection and selection. Keep the page name
+	// local to this tree and also display the first programmatic selection.
+	events().selected([this, shown = std::string {}](const nana::arg_treebox &arg) mutable
 	{
-		static auto last_selected_item {arg.item}; // the stupid treebox emits an event both at selection and at deselection with no way to distinguish between the two
-		if(arg.item != last_selected_item)         // because arg.item.selected() returns true in both cases
-		{
-			last_selected_item = arg.item;         // so there must be a user-defined mechanism to exclude the deselection event
-			auto field_name {arg.item.value<std::string>().data()};
-			plc->field_display(field_name, true);
-			plc->collocate();
-			if(page_cb) page_cb(field_name);
-		}
+		auto field = arg.item.value<std::string>();
+		if(field == shown) return;
+		shown = field;
+		plc->field_display(field.c_str(), true);
+		plc->collocate();
+		if(page_cb) page_cb(field);
 	});
 }
 

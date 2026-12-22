@@ -648,8 +648,11 @@ void GUI::queue_pop_menu(int x, int y)
 			}
 
 			if(!bottom.started && item.text(3) != "done" && item.text(3) != "error")
-				m.append("Do not download", [&](menu::item_proxy)
+				m.append("Do not download", [this, url](menu::item_proxy)
 				{
+					auto item = lbq.item_from_value(url);
+					if(item == lbq.empty_item || bottoms.at(url).started ||
+						item.text(3) == "done" || item.text(3) == "error") return;
 					item.check(!item.checked());
 					if(item.checked())
 						item.text(3, "skip");
