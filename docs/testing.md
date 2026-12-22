@@ -16,9 +16,28 @@ Run the parser checks in WSL using a C++20 compiler.
 ```bash
 g++ -std=c++20 -Wall -Wextra -pedantic tests/intake.cpp -o /tmp/ytdlp-intake-test
 /tmp/ytdlp-intake-test
+g++ -std=c++20 -Wall -Wextra -pedantic tests/playlists.cpp -o /tmp/ytdlp-playlists-test
+/tmp/ytdlp-playlists-test
 ```
 
 On Windows, import a UTF-8 TXT file with a byte order mark, a pair of links separated by a comma and space, a query containing a bare comma, a duplicate, a malformed line and a final unique link. Expect three accepted links and two distinct diagnostics. Verify that Cancel leaves the queue untouched. Choose a destination and output mode, add the links and reopen the queue. Verify input order, destination, output and idle state. Repeat the import to check duplicate detection.
+
+## Playlist intake on Windows
+
+Use a fresh disposable copy of the portable package. Copy [playlist_fixture.py](../tests/playlist_fixture.py) into `yt-dlp-plugins/local/yt_dlp_plugins/extractor/` beside the executable. Keep this extractor out of normal installations and release packages. Run the following in that disposable folder to check discovery.
+
+```powershell
+.\yt-dlp.exe --ignore-config --flat-playlist -J 'https://www.youtube.com/watch?v=Qlesson0002&list=PLQueueTest' | ConvertFrom-Json | Select-Object extractor,title
+```
+
+Expect `QueueTest` and `Sample course`. For transfer tests, serve a directory containing three short MP4 videos with audio named `lesson-1.mp4`, `lesson-2.mp4` and `lesson-3.mp4` using `python -B -m http.server 8765 --bind 127.0.0.1`. The GUI tests use only the generated videos. Playlist and format inspection work without the server.
+
+1. Paste the test link above. Verify six positions, the linked video at 2, a private video at 3 and a repeat at 5. Try checking position 3. Check 4 and 1, then choose **Use selected**. Expect two independent rows in order 1, 4.
+2. Pass the same link to the executable and choose **This video only**. Expect just lesson 2. Try a new link with `Qlesson0012` and `PLQueueTestError`. The linked video remains available when listing fails.
+3. Enter `https://www.youtube.com/playlist?list=PLQueueTest` and another link ending in `list=PLQueueTestTwo`. Choose **Entire playlist** and then **Back** on the second list. Verify no partial additions. Repeat and accept both lists. Expect lessons 5, 6, 7, 9 and 10. Previously queued rows stay unchanged.
+4. Set one inspection process in Settings. Close during inspection and restart. Verify initial output settings, job order, no transfer and at most one network inspection. Check that the job URLs contain only video IDs. Confirm the saved playlist positions in the local queue records.
+5. Change the mode and folder of two non-adjacent rows together. Change the middle row separately. Restart and start only these three jobs. Verify the three destinations and file types with FFprobe.
+6. In a clean installation without the fixture, repeat listing and subset inspection on a permitted public YouTube playlist. Verify real format lists and detection of already queued IDs when switching between long and short links.
 
 ## Offline media tests
 
