@@ -27,16 +27,31 @@ namespace
 
 	void usage()
 	{
-		std::cout << "EwP Media Queue " YTDLP_INTERFACE_VERSION "\n"
-			"Usage: ewp-fetch (URL | --batch-file FILE) (--output-dir DIR | --plan)\n"
-			"                 [--mode video|wav|mp3|original] [--completed-file FILE]\n"
-			"  --plan         Validate without network requests or file changes.\n"
-			"  --batch-file   UTF-8 links. Blank lines and # comment lines are ignored.\n"
-			"  --mode         One output mode for this run. Default: video.\n"
-			"  --completed-file  Optional UTF-8 success list. Use a separate file per mode.\n"
+		std::cout << "EwP Media Queue " YTDLP_INTERFACE_VERSION " - download one item or a batch\n\n"
+			"Usage:\n"
+			"  ewp-fetch URL [options] (--output-dir DIR | --plan)\n"
+			"  ewp-fetch --batch-file FILE [options] (--output-dir DIR | --plan)\n"
+			"  ewp-fetch --help | -h | --version\n\n"
+			"Options:\n"
+			"  --batch-file FILE      UTF-8 URL list. Blank and # comment lines are ignored.\n"
+			"                         Use one URL per line or separate with comma and space.\n"
+			"  --output-dir DIR       Required for downloads. Creates missing folders.\n"
+			"  --mode MODE            video (default), wav, mp3 or original (MP3 fallback).\n"
+			"  --plan                 Validate locally without network access or file writes.\n"
+			"  --completed-file FILE  Skip exact URLs listed here. Append successful URLs.\n"
+			"                         Use a separate TXT file per mode and output folder.\n"
+			"  -h, --help             Show this help and exit.\n"
+			"  --version              Show the application version and exit.\n\n"
+			"Examples:\n"
+			"  ewp-fetch \"https://example.org/lesson.mp4\" --output-dir .\\video\n"
+			"  ewp-fetch --batch-file queue.txt --plan --completed-file done.txt\n"
+			"  ewp-fetch --batch-file queue.txt --mode wav --output-dir .\\audio --completed-file done.txt\n\n"
 			"Use individual links. Choose playlist entries in the GUI and export TXT.\n"
-			"Results: one JSON object per link on stdout. Diagnostics go to stderr.\n"
-			"Exit: 0 success, 1 item failure, 2 invalid input or setup.\n";
+			"Invalid or duplicate links stop the batch before downloading.\n"
+			"Results: JSON Lines on stdout (planned, skipped, completed or failed).\n"
+			"Only completed results are ready for handoff. Keep URLs and paths private.\n"
+			"Diagnostics go to stderr. See docs/cli.md for the full contract.\n"
+			"Exit: 0 success, 1 item failure, 2 invalid input, setup or reporting error.\n";
 	}
 
 	std::wstring wide(const std::string &text)
@@ -77,7 +92,7 @@ namespace
 			}
 			if(!seen.insert(flag).second) throw std::runtime_error("Repeated option.");
 			if(flag == L"--plan") { opt.plan = true; continue; }
-			if(++i == argc || !*argv[i] || std::wstring_view(argv[i]).starts_with(L"--"))
+			if(++i == argc || !*argv[i] || std::wstring_view(argv[i]) == L"-h" || std::wstring_view(argv[i]).starts_with(L"--"))
 				throw std::runtime_error("Unknown option or missing value. See --help.");
 			if(flag == L"--mode") opt.mode = argv[i];
 			else if(flag == L"--batch-file") opt.batch = fs::absolute(argv[i]);
@@ -207,7 +222,7 @@ int wmain(int argc, wchar_t **argv)
 {
 	try
 	{
-		if(argc == 2 && std::wstring_view(argv[1]) == L"--help") { usage(); return 0; }
+		if(argc == 2 && (std::wstring_view(argv[1]) == L"--help" || std::wstring_view(argv[1]) == L"-h")) { usage(); return 0; }
 		if(argc == 2 && std::wstring_view(argv[1]) == L"--version")
 		{
 			std::cout << YTDLP_INTERFACE_VERSION << '\n';

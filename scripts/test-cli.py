@@ -29,7 +29,30 @@ def check(app, root, server):
         assert proc.returncode == expected, (proc.returncode, proc.stdout, proc.stderr)
         return [json.loads(line) for line in proc.stdout.splitlines()]
 
-    assert subprocess.check_output([cli, '--version'], text=True).strip()
+    # Help must work from an unrelated directory without the engine or a GUI.
+    alone = root / 'cli only'
+    alone.mkdir()
+    standalone = alone / cli.name
+    shutil.copyfile(cli, standalone)
+    initial_files = set(root.rglob('*'))
+    version = subprocess.check_output([standalone, '--version'], cwd=root, text=True, timeout=5).strip()
+    assert version
+    help_text = None
+    for option in ('--help', '-h'):
+        help_run = subprocess.run([standalone, option], cwd=root, capture_output=True, timeout=5,
+                                  encoding='utf-8', check=True)
+        assert not help_run.stderr and help_run.stdout
+        assert help_text is None or help_text == help_run.stdout
+        help_text = help_run.stdout
+        for term in (version, 'Usage:', '--output-dir DIR', '--batch-file FILE', '--completed-file FILE',
+                     '--mode MODE', '--plan', '--version', '--help', '-h', 'video', 'wav', 'mp3', 'original',
+                     'Examples:', 'JSON Lines', 'stderr', '0 success', '1 item', '2 invalid'):
+            assert term in help_text, term
+    for args in ([], ['--unknown'], ['--help', '--plan'], ['--mode', '-h']):
+        bad = subprocess.run([standalone, *args], cwd=root, capture_output=True, timeout=5)
+        assert bad.returncode == 2 and not bad.stdout and bad.stderr
+    assert set(root.rglob('*')) == initial_files
+    print('Standalone help, version and usage errors passed', flush=True)
     origin = f'http://127.0.0.1:{server.server_port}'
     first = origin + '/lesson-1.mp4?a=b,c&second=1#chapter'
     last = origin + '/lesson-2.mp4'
