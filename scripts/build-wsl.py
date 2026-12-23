@@ -193,8 +193,9 @@ def build(args):
         deps = work / 'deps'
         shutil.copytree(REPO / 'ytdlp-interface', project)
         subprocess.run([extract, 'x', '-y', f'-o{deps}', REPO / 'ytdlp-interface dependencies.7z'], check=True)
-        for name, file in [('clang', 'timer.cpp'), ('buttons', 'widgets/button.cpp')]:
-            source = deps / 'nana/source/gui' / file
+        for name, file in [('clang', 'gui/timer.cpp'), ('buttons', 'gui/widgets/button.cpp'),
+                           ('font', 'detail/platform_abstraction.cpp')]:
+            source = deps / 'nana/source' / file
             source.write_bytes(source.read_bytes().replace(b'\r\n', b'\n'))
             subprocess.run(['patch', '--batch', '-p1', '-i', REPO / f'scripts/nana-{name}.patch'],
                            cwd=deps, check=True)

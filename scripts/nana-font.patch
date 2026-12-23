@@ -1,0 +1,11 @@
+--- a/nana/source/detail/platform_abstraction.cpp
++++ b/nana/source/detail/platform_abstraction.cpp
+@@ -942,5 +942,7 @@
+ 			lf.lfCharSet = DEFAULT_CHARSET;
+ 			lf.lfWeight = fi.style.weight;
+-			lf.lfQuality = fi.style.antialiasing ? PROOF_QUALITY : NONANTIALIASED_QUALITY;
++			// Avoid subpixel fringing on Montserrat labels in offscreen surfaces.
++			lf.lfQuality = !fi.style.antialiasing ? NONANTIALIASED_QUALITY :
++				(fi.family == "Montserrat" ? ANTIALIASED_QUALITY : PROOF_QUALITY);
+ 			lf.lfPitchAndFamily = FIXED_PITCH;
+ 			lf.lfItalic = fi.style.italic;

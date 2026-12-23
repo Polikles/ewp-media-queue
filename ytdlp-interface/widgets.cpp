@@ -310,7 +310,7 @@ void Button::create(nana::window parent, std::string_view text, bool /*small*/)
 	button::create(parent);
 	caption(text);
 	refresh_theme();
-	typeface(nana::paint::font_info {queue_font, 10, {600}});
+	typeface(nana::paint::font_info {queue_font, 10.5, {500}});
 	enable_focus_color(false);
 	events().expose([this] { refresh_theme(); });
 }
