@@ -9,6 +9,22 @@ Use a disposable portable directory, a writable destination, three small videos 
 5. Inspect a captioned source. Save a single language as SRT using **Subtitles only**. Check the file contents and verify there is no media file for that job. Try original audio with a separate VTT file. Verify that a missing subtitle track leaves a subtitle-only job in error. Retry after choosing an available output.
 6. Inspect a permitted unlisted source without signing in. Check that the format and subtitle menus show the discovered options. Compare known sizes plus unknown counts before and after restart. Record site rate limits separately from local conversion results.
 
+## Queue layout
+
+In WSL, build and run the projection and partial-edit regression test.
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic tests/queue_view.cpp -o /tmp/ewp-queue-view
+/tmp/ewp-queue-view
+```
+
+On Windows use a disposable portable folder, at least two destinations and a mix of audio and video.
+
+1. Click Output and Destination separately. Check that a folder-only edit preserves exact stream choices. Open the context menu and check the file commands.
+2. Select rows 1 and 3. Check that the editor opens, a mode change previews their new estimate, and the total stays unchanged until Apply. Check Cancel and an attempted start with a pending edit. Apply a folder-only edit, then an output-only edit. Row 2 should keep its settings.
+3. Enable **View → Group by folder**. Check a folder selection and a folded group. Restart. Compare the stored job order and selected formats with a TXT export. Check scrolling and unknown subtotals.
+4. Switch to **Show advanced settings** and **Detailed columns and reordering**. Verify that controls remain reachable and the main window stays within the screen. Return to the regular table. Verify Settings offers Updates and no install starts from opening the menu.
+
 ## Batch intake
 
 Run the parser checks in WSL using a C++20 compiler.
