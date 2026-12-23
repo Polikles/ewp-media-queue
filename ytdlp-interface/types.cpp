@@ -647,6 +647,7 @@ void settings_t::to_json(nlohmann::json &j) const
 	j["max_proc_dur"] = max_proc_dur.count();
 	j["common_dl_options"] = common_dl_options;
 	j["gpopt_hidden"] = gpopt_hidden;
+	j["group_by_folder"] = group_by_folder;
 	j["open_dialog_origin"] = open_dialog_origin;
 	j["playlist_indexing"] = to_utf8(playlist_indexing);
 	j["cb_zeropadding"] = cb_zeropadding;
@@ -793,6 +794,7 @@ void settings_t::from_json(const nlohmann::json &j)
 		output_template = output_template_default;
 		outpaths.insert(outpath);
 	}
+	group_by_folder = j.value("group_by_folder", false);
 	if(j.contains("open_dialog_origin")) // v1.7
 	{
 		gpopt_hidden = j["gpopt_hidden"];

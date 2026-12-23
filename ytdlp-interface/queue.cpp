@@ -149,6 +149,7 @@ void GUI::update_queue_size()
 	}
 	if(l_queue_size.caption() != caption)
 		l_queue_size.caption(caption);
+	rebuild_view();
 }
 
 
@@ -470,7 +471,7 @@ void GUI::queue_make_listbox()
 			dragstop_fn();
 		else if(arg.button == mouse::right_button)
 		{
-			queue_pop_menu(arg.pos.x, arg.pos.y);
+			queue_pop_menu(lbq.pos().x + arg.pos.x, lbq.pos().y + arg.pos.y);
 		}
 	});
 
@@ -875,7 +876,7 @@ void GUI::queue_pop_menu(int x, int y)
 
 
 	queue_menu_open = true;
-	m.popup_await(lbq, x, y);
+	m.popup_await(queue_panel, x, y);
 	queue_menu_open = false;
 	vidsel_item.m = nullptr;
 	if(action) confirm_removal(*action);

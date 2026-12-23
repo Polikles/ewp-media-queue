@@ -29,16 +29,25 @@ void GUI::make_form()
 	btn_settings.tooltip("Ctrl+S");
 
 	plc_queue.div(R"(
-		vert <lbq> <weight=7>
-		<weight=26 <btn_add_links weight=125> <weight=10> <btn_start_queue weight=125> <weight=10> <btn_stop_queue weight=125> <weight=10> <btn_disk_space weight=124> <weight=12> <l_queue_size>> <weight=10>
-		<weight=25 <btn_settings weight=106> <weight=10> <btn_engine weight=194> <weight=12> <l_url> <weight=15> <btn_qact weight=126>>
+		vert
+		<weight=34 <queue_title> <btn_view weight=82> <weight=8> <btn_settings weight=128> <weight=8> <btn_qact weight=142>>
+		<weight=18>
+		<weight=38 <queue_status> <btn_add_links weight=138> <weight=10> <btn_start_queue weight=150> <btn_stop_queue weight=150>>
+		<weight=14>
+		<workspace <table> <lbq> <editor weight=282>>
+		<weight=12>
+		<weight=32 <l_queue_size> <weight=12> <btn_disk_space weight=139>>
+		<url_line vert weight=34 <weight=8> <l_url>>
 	)");
+	make_queue_view();
 	plc_queue["lbq"] << lbq;
+	plc_queue.field_display("lbq", false);
 	plc_queue["btn_add_links"] << btn_add_links;
 	btn_add_links.events().click([this] { fm_add_links(); });
 	btn_add_links.tooltip("Enter links, paste a list or import a TXT file.");
 	plc_queue["btn_start_queue"] << btn_start_queue;
 	plc_queue["btn_stop_queue"] << btn_stop_queue;
+	plc_queue.field_display("btn_stop_queue", false);
 	btn_start_queue.enable(false);
 	btn_stop_queue.enable(false);
 	btn_start_queue.events().click([this] { request_downloads(false); });
@@ -52,9 +61,6 @@ void GUI::make_form()
 	plc_queue["l_url"] << l_url;
 	plc_queue["btn_qact"] << btn_qact;
 	plc_queue["btn_settings"] << btn_settings;
-	plc_queue["btn_engine"] << btn_engine;
-	btn_engine.events().click([this] { fm_settings(true); });
-
 	apply_theme(::widgets::theme::is_dark());
 
 	const auto dpi {API::screen_dpi(true)};
@@ -74,7 +80,17 @@ void GUI::make_form()
 		btnlabel.image(arr_text_field_22_png, sizeof arr_text_field_22_png);
 	else btnlabel.image(arr_text_field_16_png, sizeof arr_text_field_16_png);
 
-	btn_settings.events().click([this] { fm_settings(); });
+	btn_settings.events().click([this]
+	{
+		::widgets::Menu menu;
+		menu.item_pixels(28);
+		int choice {};
+		menu.append("Preferences...", [&](menu::item_proxy) { choice = 1; });
+		menu.append(engine_status.available() ? "Updates...  (available)" : "Updates...",
+			[&](menu::item_proxy) { choice = 2; });
+		menu.popup_await(btn_settings, 0, btn_settings.size().height);
+		if(choice) fm_settings(choice == 2);
+	});
 	btn_qact.tooltip("Pops up a menu with actions that can be performed on\nthe queue items (same as right-clicking on the queue).");
 	l_queue_size.tooltip("Estimated size of queued media. Completed and skipped items are excluded.\n"
 		"Use Disk space to include temporary files and compare with available space.");
@@ -937,7 +953,9 @@ void GUI::make_message_handlers()
 		{
 			if(api::focus_window() != com_args && api::focus_window() != tbrate)
 			{
-				if(queue_panel.visible() && !lbq.first_visible().empty())
+				if(queue_panel.visible() && lbq.item_count() && !detailed)
+					table_key(VK_SELECT);
+				else if(queue_panel.visible() && !lbq.first_visible().empty())
 				{
 					if(api::focus_window() == lbq)
 						outbox.focus();
@@ -978,7 +996,9 @@ void GUI::make_message_handlers()
 
 	msg.make_before(WM_KEYDOWN, [&](UINT, WPARAM wparam, LPARAM, LRESULT *)
 	{
-		if(queue_panel.visible() && api::focus_window() != tbrate && api::focus_window() != com_args &&
+		if(queue_panel.visible() && !detailed && api::focus_window() == table && table_key(wparam))
+			return false;
+		if(queue_panel.visible() && detailed && api::focus_window() != tbrate && api::focus_window() != com_args &&
 			api::focus_window() != com_mode && api::focus_window() != com_height && api::focus_window() != com_rate &&
 			api::focus_window() != com_chap)
 		{
@@ -1094,6 +1114,7 @@ void GUI::make_message_handlers()
 		}
 		if(wparam == VK_ESCAPE)
 		{
+			if(inspector_open && queue_panel.visible()) { select_view({}); return false; }
 			close();
 			return false;
 		}

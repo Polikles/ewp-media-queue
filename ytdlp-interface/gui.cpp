@@ -1831,6 +1831,7 @@ bool GUI::apply_theme(bool dark)
 	bgcolor(theme::fmbg);
 	refresh_widgets();
 	lbq.refresh_theme();
+	style_queue();
 
 	return false; // don't refresh widgets a second time, already done once in this function
 }
@@ -1844,6 +1845,7 @@ void GUI::show_queue(bool freeze_redraw)
 	change_field_attr("Bottom", "weight", 298 - 240 * expcol.collapsed() - px);
 	auto &plc {get_place()};
 	btnq.caption("Show output");
+	plc.field_display("Bottom", advanced);
 	plc.field_display("prog", false);
 	plc.field_display("separator", true);
 	plc.collocate();
@@ -1864,6 +1866,7 @@ void GUI::show_output()
 	btnq.caption("Show queue");
 	auto &curbot {bottoms.current()};
 	auto &plc {get_place()};
+	plc.field_display("Bottom", true);
 	plc.field_display("prog", true);
 	plc.field_display("separator", false);
 	plc.collocate();
@@ -2264,6 +2267,7 @@ void GUI::update_download_controls()
 	btn_disk_space.enable(!loading_cached_items && lbq.item_count());
 	btn_start_queue.enable(ready && can_start);
 	btn_stop_queue.enable(active);
+	show_stop_button(active);
 	btndl.enable(selected_active || (can_start && (selected_ready || selected_failed)));
 	selection_action = selected_active ? download_action::stop :
 		(selected_failed && !selected_ready ? download_action::retry : download_action::start);
@@ -2439,7 +2443,7 @@ void GUI::adjust_lbq_headers()
 		}
 		else lbq.column_at(1).visible(false);
 
-		const auto two_computed {lbq.size().width - (zero + one + three + four + five + six + seven + eight) - scale(9)};
+		const auto two_computed = std::max(scale(120), static_cast<int>(lbq.size().width) - (zero + one + three + four + five + six + seven + eight) - scale(9));
 		lbq.column_at(2).width(two_computed);
 	}
 	else PostMessage(hwnd, WM_LBQ_HEADERS, 0, 0);

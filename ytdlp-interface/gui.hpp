@@ -16,6 +16,7 @@
 #include "msgbox.hpp"
 #include "util.hpp"
 #include "queue_storage.hpp"
+#include "queue_view.hpp"
 #include "output_files.hpp"
 #include "playlists.hpp"
 #include "version.h"
@@ -268,11 +269,43 @@ private:
 	nana::place plc_queue {queue_panel};
 	widgets::Listbox lbq {queue_panel, &g_exiting};
 	widgets::Label l_queue_size {queue_panel, "Queue size: 0 B"};
-	widgets::Button btn_engine {queue_panel, "yt-dlp updater", true};
 	widgets::Button btn_qact {queue_panel, "Queue actions", true}, btn_settings {queue_panel, "Settings", true};
 	widgets::Button btn_add_links {queue_panel, "Add links..."}, btn_disk_space {queue_panel, "Disk space..."};
 	widgets::Button btn_start_queue {queue_panel, "Start queue"}, btn_stop_queue {queue_panel, "Stop queue"};
 	std::wstring qurl;
+	// Keep lbq as the canonical job list for worker messages, export and scheduling.
+	nana::panel<true> table {queue_panel.handle()}, inspector {queue_panel.handle()};
+	nana::scroll<true> table_scroll;
+	nana::place inspector_layout {inspector};
+	widgets::Label queue_title {queue_panel, "Queue"}, queue_status {queue_panel, "Ready"};
+	widgets::Button btn_view {queue_panel, "View", true};
+	widgets::Label edit_title {inspector, "Download options"}, edit_count {inspector, ""},
+		edit_output {inspector, "Output"}, edit_height {inspector, "Max height"},
+		edit_folder {inspector, "Destination"}, edit_path {inspector, ""}, edit_size {inspector, ""};
+	widgets::Combox batch_mode {inspector}, batch_height {inspector};
+	widgets::Button batch_browse {inspector, "Browse...", true}, batch_default {inspector, "Default", true},
+		batch_apply {inspector, "Apply changes", true}, batch_cancel {inspector, "Cancel", true};
+	std::vector<queue_view::row> view_rows;
+	std::vector<queue_view::line> view_lines;
+	queue_view::folders folded;
+	std::set<std::wstring> editing;
+	queue_view::changes draft;
+	std::wstring range_anchor;
+	bool detailed {false}, advanced {false}, inspector_open {false}, loading_editor {false}, stopping_button {false};
+	int hover_line {-1};
+	void make_queue_view();
+	void style_queue();
+	void rebuild_view(bool force = false);
+	void arrange_table();
+	void draw_table(nana::paint::graphics &graph);
+	void table_click(const nana::arg_mouse &arg);
+	void select_view(const std::set<std::wstring> &keys);
+	void quick_edit(const std::wstring &key, bool folder, nana::point pos);
+	void commit_edits(const std::set<std::wstring> &keys, const queue_view::changes &patch);
+	void refresh_inspector();
+	void show_view_menu();
+	bool table_key(WPARAM key);
+	void show_stop_button(bool active);
 	widgets::path_label l_url {queue_panel, &qurl};
 
 

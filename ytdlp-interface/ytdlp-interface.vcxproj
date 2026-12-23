@@ -225,6 +225,7 @@
     <ClCompile Include="outbox.cpp" />
     <ClCompile Include="progress_ex.cpp" />
     <ClCompile Include="queue.cpp" />
+    <ClCompile Include="queue_view.cpp" />
     <ClCompile Include="forms\form_remove.cpp" />
     <ClCompile Include="subclass.cpp" />
     <ClCompile Include="themed_form.cpp" />

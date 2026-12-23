@@ -1959,9 +1959,9 @@ void GUI::updater_display_version_ytdlp()
 	bool checking = engine_check.valid(), installing = engine_install.valid();
 	const auto &state = engine_status;
 	const bool available = state.available();
-	btn_engine.caption(available && !installing ? "yt-dlp update available" : "yt-dlp updater");
-	btn_engine.tooltip(available ? "Review yt-dlp " + state.latest->tag + " in Settings before installing." :
-		"Review the executable path, release channel and update settings.");
+	btn_settings.caption(available && !installing ? "Settings  *" : "Settings");
+	btn_settings.tooltip(available ? "Review yt-dlp " + state.latest->tag + " in Settings before installing." :
+		"Preferences and updates (Ctrl+S).");
 	if(!engine_page) return;
 
 	engine_was_busy = engine_in_use();
