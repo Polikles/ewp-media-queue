@@ -17,7 +17,7 @@ namespace queue_view
 		std::wstring key, folder;
 		std::string title, status, output, size;
 		std::optional<std::uint64_t> bytes;
-		bool selected, included, editable;
+		bool selected {}, included {}, editable {};
 		bool operator==(const row &) const = default;
 	};
 
@@ -39,7 +39,7 @@ namespace queue_view
 		size_t index;
 		bool heading {false};
 		size_t count {}, selected {};
-		estimate subtotal;
+		estimate subtotal {};
 	};
 
 	using folders = std::set<std::wstring>;

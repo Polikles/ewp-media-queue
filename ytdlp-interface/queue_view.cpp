@@ -125,7 +125,7 @@ void GUI::make_queue_view()
 	batch_mode.push_back("Keep current outputs");
 	for(auto text : mode_names) batch_mode.push_back(text);
 	batch_height.push_back("Keep current limits");
-	for(auto h : heights) batch_height.push_back(h ? std::to_string(h) + "p" : "No limit");
+	for(auto h : heights) batch_height.push_back(h ? std::to_string(h) + "p" : "Default");
 	batch_mode.events().selected([this]
 	{
 		if(loading_editor) return;
@@ -726,7 +726,7 @@ void GUI::quick_edit(const std::wstring &key, bool folder, nana::point pos)
 	else
 	{
 		for(auto height : heights)
-			menu.append(height ? "Video  ·  max " + std::to_string(height) + "p" : "Video  ·  no height limit",
+			menu.append(height ? "Video  ·  max " + std::to_string(height) + "p" : "Video  ·  default resolution",
 				[&,height](auto) { patch.mode = 0; patch.height = height; })
 				.checked(!job.use_strfmt && job.mode == output_mode::video && job.max_height == height);
 		menu.append_splitter();
