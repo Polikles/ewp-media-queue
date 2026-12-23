@@ -1,1 +1,4 @@
 scripts/*.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab
+scripts/*.sh text eol=lf
+ytdlp-interface/brand/*.svg text eol=lf
+ytdlp-interface/brand/*.txt text eol=lf

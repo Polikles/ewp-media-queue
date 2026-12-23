@@ -64,13 +64,13 @@ void GUI::make_form()
 	apply_theme(::widgets::theme::is_dark());
 
 	const auto dpi {API::screen_dpi(true)};
-	if(dpi == 288)
-		btn_settings.image(arr_config48_png, sizeof arr_config48_png);
-	else if(dpi >= 192)
-		btn_settings.image(arr_config32_png, sizeof arr_config32_png);
-	else if(dpi > 96)
-		btn_settings.image(arr_config22_png, sizeof arr_config22_png);
-	else btn_settings.image(arr_config16_png, sizeof arr_config16_png);
+	// Static EwP gear at 100, 125, 150, 175, 200, 250 and 300 percent.
+	const int gear_id = dpi < 108 ? 220 : dpi < 132 ? 221 : dpi < 156 ? 222 :
+		dpi < 180 ? 223 : dpi < 216 ? 224 : dpi < 264 ? 225 : 226;
+	const auto module = GetModuleHandleW(nullptr);
+	if(auto gear = FindResourceW(module, MAKEINTRESOURCEW(gear_id), RT_RCDATA))
+		if(auto data = LoadResource(module, gear))
+			btn_settings.image(LockResource(data), SizeofResource(module, gear));
 
 	if(dpi == 288)
 		btnlabel.image(arr_text_field_48_png, sizeof arr_text_field_48_png);

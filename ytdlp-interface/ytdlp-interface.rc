@@ -55,6 +55,13 @@ END
 // remains consistent on all systems.
 #ifndef EWP_CLI
 210 RCDATA "fonts/Montserrat-Variable.ttf"
+220 RCDATA "brand/settings-20.png"
+221 RCDATA "brand/settings-25.png"
+222 RCDATA "brand/settings-30.png"
+223 RCDATA "brand/settings-35.png"
+224 RCDATA "brand/settings-40.png"
+225 RCDATA "brand/settings-50.png"
+226 RCDATA "brand/settings-60.png"
 #endif
 IDI_APPICON             ICON                    "Youtube-Round.ico"
 
