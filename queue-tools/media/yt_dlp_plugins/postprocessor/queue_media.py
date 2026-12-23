@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from yt_dlp.postprocessor.common import PostProcessor
-from yt_dlp.postprocessor.ffmpeg import FFmpegExtractAudioPP
+from yt_dlp.postprocessor.ffmpeg import FFmpegExtractAudioPP, FFmpegPostProcessor
 from yt_dlp.utils import PostProcessingError
 
 
@@ -45,6 +45,66 @@ class QueueOriginalAudioPP(FFmpegExtractAudioPP):
                 self._downloader, preferredcodec='mp3', preferredquality='0',
                 nopostoverwrites=self._downloader.params.get('overwrites') is False)
             return fallback.run(info)
+
+
+class QueueCompanionAudioPP(FFmpegPostProcessor):
+    """Produce a sidecar from the final local movie, keeping its own soundtrack."""
+
+    def __init__(self, downloader=None, kind='original', quality='0'):
+        super().__init__(downloader)
+        if kind not in ('original', 'wav', 'mp3') or quality not in ('0', '4', '7'):
+            raise PostProcessingError('Invalid companion audio preset')
+        self.kind, self.quality = kind, quality
+
+    def run(self, info):
+        movie = Path(info['filepath'])
+        codec = self.get_audio_codec(str(movie))
+        if not codec:
+            raise PostProcessingError('Cannot extract a separate file without an audio stream')
+        direct = {'aac': 'm4a', 'opus': 'opus', 'vorbis': 'ogg', 'mp3': 'mp3',
+                  'flac': 'flac', 'alac': 'm4a', 'ac3': 'ac3', 'eac3': 'eac3'}
+        with tempfile.TemporaryDirectory(dir=movie.parent) as folder:
+            def extract(ext, options):
+                temp = Path(folder) / ('track.' + ext)
+                self.run_ffmpeg(str(movie), str(temp),
+                                ['-map', '0:a:0', '-vn', '-sn', '-dn', *options])
+                if not temp.is_file() or not temp.stat().st_size:
+                    raise PostProcessingError('Empty companion audio')
+                return temp
+
+            audio = None
+            if self.kind == 'original' and codec in direct:
+                try:
+                    audio = extract(direct[codec], ['-c:a', 'copy'])
+                except PostProcessingError as error:
+                    self.report_warning(f'Cannot copy audio ({error}). Encoding MP3 instead.')
+            if audio is None:
+                if self.kind == 'wav':
+                    audio = extract('wav', ['-c:a', 'pcm_s16le'])
+                else:
+                    # Use a fresh name after a failed attempt to copy an MP3.
+                    (Path(folder) / 'track.mp3').unlink(missing_ok=True)
+                    audio = extract('mp3', ['-c:a', 'libmp3lame', '-q:a', self.quality])
+
+            # Publish atomically without replacing a pre-existing user file.
+            for index in range(1, 1001):
+                suffix = '' if index == 1 else f' ({index})'
+                dest = movie.with_name(f'{movie.stem}.audio{suffix}{audio.suffix}')
+                try:
+                    if os.name == 'nt':
+                        os.rename(audio, dest)
+                    else:
+                        os.link(audio, dest)
+                    break
+                except FileExistsError:
+                    continue
+                except OSError as error:
+                    raise PostProcessingError(f'Could not save companion audio: {error}') from error
+            else:
+                raise PostProcessingError('No free companion filename')
+        info['queue_audio_path'] = str(dest)
+        self.to_screen(f'Saved separate audio: {dest}')
+        return [], info
 
 
 def _language(tag):

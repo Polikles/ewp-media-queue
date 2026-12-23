@@ -73,6 +73,24 @@ def check(runtime, plugins, root, server):
         if codec != 'mp3':
             assert packets(media) == packets(root / name), case
 
+    # Use the same receipt template and plugin stage as the GUI.
+    both = ['--print-to-file', 'after_video:[%(requested_downloads.0.filepath)j,'
+            '%(requested_downloads.0.requested_subtitles.:.filepath|null)j,'
+            '%(requested_downloads.0.queue_audio_path)j]', 'received.txt']
+    for kind, name, ext, codec in [('original', 'source.mp4', 'm4a', 'aac'),
+                                   ('original', 'source.mkv', 'mp3', 'mp3'),
+                                   ('wav', 'source.mp4', 'wav', 'pcm_s16le'),
+                                   ('mp3', 'source.mp4', 'mp3', 'mp3')]:
+        args = ['--use-postprocessor', f'QueueCompanionAudio:when=after_move;kind={kind};quality=4', *both]
+        out = download('companion-' + kind + '-' + ext, args, dict(id='lesson', title='lesson',
+                       extractor='generic', extractor_key='Generic', url=origin + '/' + name, ext=name.split('.')[-1]))
+        video, _, audio_path = json.loads((out / 'received.txt').read_text(encoding='utf-8'))
+        assert len(streams(out / video)) == 2 and streams(out / audio_path) == [codec]
+        assert (out / audio_path).name == 'lesson.audio.' + ext
+        if codec == 'aac':
+            assert packets(out / audio_path) == packets(out / video)
+        assert server.requests.count('/' + name) == 1, server.requests
+
     def item(key, lang, authored, automatic=()):
         def tracks(codes):
             return {code: [{'ext': 'vtt', 'url': f'{origin}/{code}.vtt'}] for code in codes}
