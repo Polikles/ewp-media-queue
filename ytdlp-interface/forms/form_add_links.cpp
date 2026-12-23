@@ -38,8 +38,8 @@ void GUI::fm_add_links(std::wstring text)
 	fm.div(R"(vert margin=18
 		<weight=30 <hint> <weight=12> <import weight=128>> <weight=10>
 		<links> <weight=10> <count weight=22> <weight=5> <issues weight=56> <weight=14>
-		<weight=28 <location weight=80> <folder> <weight=10> <browse weight=94> <weight=10> <reset weight=86>> <weight=14>
-		<weight=28 <format weight=80> <mode weight=206> <> <height_label weight=102> <video_height weight=120>> <weight=10>
+		<weight=28 <location weight=80> <weight=10> <folder> <weight=10> <browse weight=94> <weight=10> <reset weight=86>> <weight=14>
+		<weight=28 <format weight=80> <weight=10> <mode weight=216> <> <height_label weight=100> <weight=10> <video_height weight=120>> <weight=10>
 		<weight=26 <subs weight=185> <embed weight=175> <>> <weight=15>
 		<weight=34 <status> <weight=10> <add weight=148> <weight=10> <cancel weight=98>>
 	)");
@@ -48,7 +48,7 @@ void GUI::fm_add_links(std::wstring text)
 	const bool shared = conf.common_dl_options && lbq.item_count();
 	auto folder = conf.outpath;
 	::widgets::Textbox links {fm}, issues {fm};
-	::widgets::Label hint {fm, "Separate links by line or comma + space. # starts a comment line."},
+	::widgets::Label hint {fm, "One link per line or comma + space. # starts a comment line."},
 		count {fm, ""}, location {fm, "Folder"}, format {fm, "Output"}, height_label {fm, "Max height"},
 		status {fm, shared ? "Using shared queue options" : "Downloads wait for Start"};
 	::widgets::Button import_file {fm, "Import TXT..."}, browse {fm, "Browse..."}, reset {fm, "Default"},
@@ -75,6 +75,16 @@ void GUI::fm_add_links(std::wstring text)
 	fm["add"] << add;
 	fm["cancel"] << cancel;
 
+	const paint::font body {::widgets::queue_font, 10, {500}};
+	for(auto label : {&hint, &count, &location, &format, &height_label, &status})
+	{
+		label->typeface(body);
+		label->text_align(align::left, align_v::center);
+	}
+	for(auto box : {&mode, &height}) box->typeface(body);
+	for(auto option : {&subs, &embed}) option->typeface(body);
+	destination.typeface(body);
+	add.primary(true);
 	links.multi_lines(true);
 	links.line_wrapped(false);
 	issues.editable(false);
@@ -116,7 +126,7 @@ void GUI::fm_add_links(std::wstring text)
 		const bool has_playlist = std::any_of(result.urls.begin(), result.urls.end(),
 			[](const auto &url) { return !playlists::youtube(url).list_id.empty(); });
 		add.caption(has_playlist ? "Review playlists..." : "Add to queue");
-		add.enabled(!result.urls.empty());
+		add.enable(!result.urls.empty());
 	};
 	links.events().text_changed(review);
 	if(!text.empty()) links.caption(text);
