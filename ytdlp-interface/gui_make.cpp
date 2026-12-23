@@ -510,53 +510,15 @@ void GUI::make_form_bottom()
 		}
 	});
 
-	expcol.events().click([&]
+	expcol.events().click([this]
 	{
-		auto wdsz {api::window_size(*this)};
-		const auto px {(nana::API::screen_dpi(true) >= 144) * queue_panel.visible()};
-		auto &plc {get_place()};
-		change_field_attr(plc, "Bottom", "weight", 325 - 240 * expcol.collapsed() - 27 * queue_panel.visible() - px);
-		auto &bot {bottoms.current()};
-		if(expcol.collapsed())
-		{
-			if(!no_draw_freeze)
-			{
-				conf.gpopt_hidden = true;
-				SendMessageA(hwnd, WM_SETREDRAW, FALSE, 0);
-			}
-			auto dh {dpi_scale(240)};
-			wdsz.height -= dh;
-			minh -= dh;
-			api::window_size(*this, wdsz);
-			plc.field_display("gpopt", false);
-			plc.field_display("gpopt_spacer", false);
-			plc.collocate();
-			if(!no_draw_freeze)
-			{
-				SendMessageA(hwnd, WM_SETREDRAW, TRUE, 0);
-				nana::api::refresh_window(*this);
-			}
-		}
-		else
-		{
-			if(!no_draw_freeze)
-			{
-				conf.gpopt_hidden = false;
-				SendMessageA(hwnd, WM_SETREDRAW, FALSE, 0);
-			}
-			auto dh {dpi_scale(240)};
-			wdsz.height += dh;
-			minh += dh;
-			api::window_size(*this, wdsz);
-			plc.field_display("gpopt", true);
-			plc.field_display("gpopt_spacer", true);
-			plc.collocate();
-			if(!no_draw_freeze)
-			{
-				SendMessageA(hwnd, WM_SETREDRAW, TRUE, 0);
-				nana::api::refresh_window(*this);
-			}
-		}
+		// Expanding settings reallocates space inside the window, even when maximized.
+		auto &plc = get_place();
+		conf.gpopt_hidden = expcol.collapsed();
+		change_field_attr(plc, "Bottom", "weight", 325 - 240 * expcol.collapsed() - 27 * queue_panel.visible());
+		plc.field_display("gpopt", !conf.gpopt_hidden);
+		plc.field_display("gpopt_spacer", !conf.gpopt_hidden);
+		plc.collocate();
 	});
 
 	com_chap.tooltip("<bold>--embed-chapters</>\tAdd chapter markers to the video file.\n"
@@ -879,7 +841,7 @@ void GUI::make_message_handlers()
 		{
 			restore();
 			bring_top(true);
-			center(1000, 703 - expcol.collapsed() * 240);
+			center(1000, 703);
 		}
 		return true;
 	});
@@ -932,7 +894,7 @@ void GUI::make_message_handlers()
 			if(GetAsyncKeyState(VK_CONTROL) & 0xff00)
 			{
 				if(is_zoomed(true)) restore();
-				center(1000, 703 - expcol.collapsed() * 240);
+				center(1000, 703);
 			}
 		}
 		else if(wparam == VK_DELETE)
@@ -1250,6 +1212,8 @@ void GUI::make_message_handlers()
 	{
 		auto item {lbq.item_from_value(*reinterpret_cast<std::wstring*>(url))};
 		item.select(sel);
+		// The first job supplies the output context, not a pre-checked batch.
+		if(sel && !advanced && !detailed) item.select(false);
 		return false;
 	});
 

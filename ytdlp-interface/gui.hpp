@@ -61,7 +61,7 @@ private:
 	long minw {0}, minh {0}; // min frame size
 	unsigned size_latest_ffmpeg {0}, size_latest_deno {0}, number_of_processors {4};
 	bool thumbthr_working {false}, use_ffmpeg_location {false},
-		lbq_can_drag {false}, no_draw_freeze {true},
+		lbq_can_drag {false},
 		pwr_can_shutdown {false}, pwr_shutdown {false}, pwr_hibernate {false}, pwr_sleep {false}, start_suspend_fm {false}, 
 		close_when_finished {false}, bot_showing {false};
 	std::thread thr_updater, thr_versions, thr_ver_ffmpeg, thr_thumb, thr_releases_ffmpeg,
@@ -153,7 +153,7 @@ private:
 		nana::timer timer_proc;
 
 		bool btnfmt_visible() { return pgui->get_place().field_visible("btn_ytfmtlist"); }
-		disk_space::estimate storage_estimate() const;
+		disk_space::estimate storage_estimate(const queue_view::changes &preview = {}) const;
 		bool using_custom_fmt() const { return cbargs && (argset.find("-f ") != -1 || argset.find("--format ") != -1); }
 		int playlist_selected();
 		bool vidinfo_contains(std::string key);
@@ -276,6 +276,8 @@ private:
 	// Keep lbq as the canonical job list for worker messages, export and scheduling.
 	nana::panel<true> table {queue_panel.handle()}, inspector {queue_panel.handle()};
 	nana::scroll<true> table_scroll;
+	nana::timer slide_editor;
+	int slide_step {};
 	nana::place inspector_layout {inspector};
 	widgets::Label queue_title {queue_panel, "Queue"}, queue_status {queue_panel, "Ready"};
 	widgets::Button btn_view {queue_panel, "View", true};

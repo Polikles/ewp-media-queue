@@ -2,18 +2,20 @@
 #include <nana/gui/filebox.hpp>
 
 
-disk_space::estimate GUI::gui_bottom::storage_estimate() const
+disk_space::estimate GUI::gui_bottom::storage_estimate(const queue_view::changes &preview) const
 {
 	if(!queue_info_ready || is_playlist() || is_ytchan || is_bcchan || is_yttab || !playlist_info.empty() ||
 		(cbargs && !argset.empty()) || !sections.empty() || com_chap == 2 ||
 		(conf.cb_sblock_remove && !conf.sblock_remove.empty()))
 		return {};
 
-	const bool embed = cbsubs && mode == output_mode::video;
-	const bool thumbnail = cbthumb && mode != output_mode::wav;
+	const auto output = preview.mode ? static_cast<output_mode>(*preview.mode) : mode;
+	const bool exact = use_strfmt && !preview.mode && !(preview.height && output == output_mode::video);
+	const bool embed = cbsubs && output == output_mode::video;
+	const bool thumbnail = cbthumb && output != output_mode::wav;
 	const bool rewrite = embed || thumbnail || com_chap == 1 || conf.cb_sblock_mark ||
-		(mode == output_mode::video && (conf.pref_video == 3 || (use_strfmt && fmt1.empty() && conf.pref_audio == 6)));
-	return disk_space::media(vidinfo, {mode, max_height, use_strfmt ? nana::to_utf8(strfmt) : "",
+		(output == output_mode::video && (conf.pref_video == 3 || (exact && fmt1.empty() && conf.pref_audio == 6)));
+	return disk_space::media(vidinfo, {output, preview.height.value_or(max_height), exact ? nana::to_utf8(strfmt) : "",
 		rewrite, save_subs || embed || thumbnail});
 }
 

@@ -196,7 +196,6 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 	else center(1000, 703);
 	bring_top(true);
 	if(conf.zoomed) zoom(true);
-	no_draw_freeze = false;
 
 	auto m {GetSystemMenu(hwnd, FALSE)};
 	if(m)
@@ -1005,7 +1004,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 			}
 			if(saveq)
 				queue_save();
-			if(lbq.selected().empty())
+			if(lbq.selected().empty() && (qurl.empty() || detailed || advanced))
 			{
 				SendMessage(hwnd, WM_LBQ_SELECT, reinterpret_cast<LPARAM>(&url), true);
 			}
@@ -2164,6 +2163,13 @@ void GUI::taskbar_overall_progress()
 
 void GUI::request_downloads(bool selected_only, bool retry)
 {
+	if(inspector_open && !draft.empty())
+	{
+		::widgets::msgbox message {*this, "Pending changes"};
+		message.icon(MB_ICONINFORMATION) << "Apply or cancel the pending changes before starting a download.";
+		message();
+		return;
+	}
 	if(g_exiting || loading_cached_items || removing_items || engine_install.valid() || updater_working || updater_working_deno)
 		return;
 

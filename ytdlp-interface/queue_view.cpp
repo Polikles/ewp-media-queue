@@ -16,7 +16,7 @@ namespace
 			end = width - scale(12);
 			size = end - scale(102);
 			folder = size - (compact ? scale(132) : std::clamp(width / 4, scale(180), scale(330)));
-			output = folder - (compact ? scale(110) : scale(144));
+			output = folder - (compact ? scale(120) : scale(144));
 		}
 	};
 
@@ -60,6 +60,19 @@ void GUI::make_queue_view()
 	plc_queue["btn_view"] << btn_view;
 	plc_queue.field_display("editor", false);
 	plc_queue.field_display("url_line", false);
+	slide_editor.interval(std::chrono::milliseconds {16});
+	slide_editor.elapse([this]
+	{
+		if(g_exiting || !inspector_open || ++slide_step >= 8)
+		{
+			slide_editor.stop();
+			if(!g_exiting) plc_queue.collocate();
+			return;
+		}
+		const auto w = static_cast<int>(inspector.size().width);
+		auto remaining = 8 - slide_step;
+		inspector.move(static_cast<int>(queue_panel.size().width) - w + w * remaining * remaining / 64, inspector.pos().y);
+	});
 	table_scroll.create(table);
 	table_scroll.hide();
 	API::tabstop(table, true);
@@ -218,6 +231,8 @@ void GUI::show_view_menu()
 	menu.popup_await(btn_view, 0, btn_view.size().height);
 	if(!choice) return;
 	if(choice == 4) return show_output();
+	if((choice == 2 || choice == 3) && editing.empty() && !qurl.empty() && !detailed)
+		select_view({qurl});
 	if(choice == 1)
 	{
 		conf.group_by_folder = !conf.group_by_folder;
@@ -251,7 +266,7 @@ void GUI::rebuild_view(bool force)
 	if(g_exiting || erasing_rows || removing_items || loading_cached_items || !table.handle()) return;
 	std::vector<queue_view::row> rows;
 	std::set<std::wstring> keys;
-	size_t ready = 0;
+	size_t ready = 0, finished = 0;
 	for(size_t cat = 0; cat < lbq.size_categ(); ++cat)
 		for(auto item : lbq.at(cat))
 		{
@@ -272,6 +287,7 @@ void GUI::rebuild_view(bool force)
 			if(job.using_custom_fmt() || job.use_strfmt) format = "Custom";
 			auto title = item.text(2), state = item.text(3);
 			const bool included = !item.checked() && state != "skip" && state != "done";
+			if(state == "done") ++finished;
 			if(state == "queued" && !job.queue_info_ready) state = "Inspecting...";
 			else if(state == "queued" && included && !job.started && !job.pending_start)
 			{
@@ -306,6 +322,7 @@ void GUI::rebuild_view(bool force)
 	view_lines = queue_view::project(view_rows, conf.group_by_folder, folded);
 	queue_title.caption("Queue   " + std::to_string(view_rows.size()));
 	std::string status = std::to_string(ready) + " ready";
+	if(finished) status += "     /     " + std::to_string(finished) + " completed";
 	if(view_rows.empty()) status = "Add links or paste with Ctrl+V";
 	if(!keys.empty()) status += "     /     " + std::to_string(keys.size()) + " selected";
 	if(conf.common_dl_options) status += "     /     Shared options";
@@ -323,8 +340,16 @@ void GUI::rebuild_view(bool force)
 	if(show != inspector_open)
 	{
 		inspector_open = show;
+		slide_editor.stop();
 		plc_queue.field_display("editor", show);
 		plc_queue.collocate();
+		BOOL animate {};
+		if(show && SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &animate, 0) && animate)
+		{
+			slide_step = 0;
+			inspector.move(static_cast<int>(queue_panel.size().width), inspector.pos().y);
+			slide_editor.start();
+		}
 	}
 	if(show) refresh_inspector();
 	arrange_table();
@@ -338,14 +363,20 @@ void GUI::refresh_inspector()
 	for(const auto &row : view_rows)
 		if(row.selected)
 		{
-			subtotal.add(row);
-			if(row.editable) ++editable;
+			auto preview = row;
+			if(row.editable)
+			{
+				++editable;
+				if(row.included && !draft.empty() && bottoms.contains(row.key))
+					preview.bytes = bottoms.at(row.key).storage_estimate(draft).output;
+			}
+			subtotal.add(preview);
 			if(path.empty()) path = row.folder;
 			else if(path != row.folder) path = L"Keep current folders";
 		}
 	const bool writable = !conf.common_dl_options && editable > 0;
 	edit_count.caption(conf.common_dl_options ? "Shared options enabled" :
-		std::to_string(editable) + " of " + std::to_string(editing.size()) + " selected editable");
+		std::to_string(editing.size()) + " selected   /   " + std::to_string(editable) + " editable");
 	edit_size.caption("Selected: " + estimate_label(subtotal));
 	if(draft.folder) path = *draft.folder;
 	edit_path.tooltip(nana::to_utf8(path));
@@ -487,7 +518,31 @@ void GUI::draw_table(nana::paint::graphics &g)
 		text(title_x,cy+scale(11),title_w,L"#"+std::to_wstring(line.index+1)+L"   ·   "+to_wstring(r.status),state);
 		g.typeface(normal);
 		const auto field = r.editable && !conf.common_dl_options ? accent : muted;
-		text(geo.output,cy,geo.folder-geo.output-scale(27),to_wstring(r.output),field);
+		const auto icon = geo.output;
+		const bool audio = r.output == "Original" || r.output == "WAV" || r.output == "MP3";
+		const auto tone = audio || !theme::is_dark() ? field : color {"#adbeff"};
+		if(audio)
+		{
+			int k = 0;
+			for(int h : {5, 11, 16, 8, 12})
+			{
+				rect(icon+scale(k*3),cy-scale(h)/2,scale(2),scale(h),tone);
+				++k;
+			}
+		}
+		else
+		{
+			rect(icon,cy-scale(6),scale(15),scale(12),tone,false);
+			if(r.output == "Subtitles")
+			{
+				rect(icon+scale(3),cy,scale(9),1,tone);
+				rect(icon+scale(3),cy+scale(3),scale(7),1,tone);
+			}
+			else
+				for(int j = 0; j < scale(5); ++j)
+					rect(icon+scale(6)+j,cy-(scale(5)-j)/2,1,scale(5)-j,tone);
+		}
+		text(geo.output+scale(21),cy,geo.folder-geo.output-scale(39),to_wstring(r.output),fg);
 		if(r.editable && !conf.common_dl_options) chevron(geo.folder-scale(20),cy,false);
 		const int x = geo.folder, h = scale(10);
 		g.typeface(small);
@@ -535,7 +590,11 @@ void GUI::table_click(const nana::arg_mouse &arg)
 	const geometry geo(table.size().width - (table_scroll.visible() ? scale(15) : 0));
 	if(pos.y < geo.header)
 	{
-		if(pos.x < scale(40) && arg.button == nana::mouse::left_button) table_key(VK_SELECT);
+		if(pos.x < scale(40) && arg.button == nana::mouse::left_button)
+		{
+			if(!editing.empty() && editing.size() == view_rows.size()) select_view({});
+			else table_key(VK_SELECT);
+		}
 		return;
 	}
 	const size_t n = table_scroll.value() + (pos.y - geo.header) / geo.row;
@@ -601,8 +660,7 @@ bool GUI::table_key(WPARAM key)
 	if(key == VK_SELECT)
 	{
 		std::set<std::wstring> keys;
-		if(editing.size() != view_rows.size())
-			for(const auto &r : view_rows) keys.insert(r.key);
+		for(const auto &r : view_rows) keys.insert(r.key);
 		select_view(keys);
 		return true;
 	}
@@ -655,14 +713,14 @@ void GUI::quick_edit(const std::wstring &key, bool folder, nana::point pos)
 	{
 		menu.append("Browse...", [&](auto) { browse = true; });
 		menu.append("Default (Downloads)", [&](auto) { patch.folder = util::get_sys_folder(FOLDERID_Downloads); });
-		std::set<fs::path> paths = {conf.outpath};
+		std::set<fs::path> paths = {conf.outpath.lexically_normal()};
 		for(const auto &row : view_rows) paths.insert(row.folder);
-		for(const auto &p : conf.outpaths) paths.insert(p);
+		for(const auto &p : conf.outpaths) paths.insert(fs::path(p).lexically_normal());
 		menu.append_splitter();
 		for(const auto &dir : paths)
 			if(!dir.empty())
 				menu.append(nana::to_utf8(dir.wstring()), [&,dir](auto) { patch.folder = dir.wstring(); })
-					.checked(dir == job.outpath);
+					.checked(dir == job.outpath.lexically_normal());
 		menu.max_pixels(scale(450));
 	}
 	else
@@ -739,5 +797,5 @@ void GUI::commit_edits(const std::set<std::wstring> &keys, const queue_view::cha
 	if(bottoms.contains(qurl)) bottoms.show(qurl);
 	update_queue_size();
 	queue_save_data();
-	select_view({});
+	select_view(keys.size() == 1 ? keys : std::set<std::wstring>{});
 }
