@@ -10,8 +10,9 @@ void GUI::fm_formats()
 	if(job.started || job.pending_start) return;
 	const auto item = lbq.item_from_value(qurl);
 	if(item == lbq.empty_item || !queue_options_editable(item)) return;
-	const bool manual = job.queue_info_ready && job.vidinfo.contains("formats") &&
-		job.vidinfo["formats"].is_array() && !job.vidinfo["formats"].empty() && job.btnfmt_visible();
+	const bool manual = job.queue_info_ready && ((job.vidinfo.contains("formats") &&
+		job.vidinfo["formats"].is_array() && !job.vidinfo["formats"].empty()) ||
+		(job.is_scplaylist && job.btnfmt_visible()));
 	bool streams = false;
 	themed_form fm {nullptr, *this, {}, appear::decorate{}};
 	fm.center(526, 361);
@@ -20,7 +21,7 @@ void GUI::fm_formats()
 	fm.div(R"(vert margin=20
 		<heading weight=29> <weight=12>
 		<weight=31 <output_label weight=145> <weight=14> <mode>> <weight=10>
-		<weight=31 <height_label weight=145> <weight=14> <height>> <weight=10>
+		<weight=31 <height_label weight=145> <weight=14> <video_height>> <weight=10>
 		<weight=31 <file_label weight=145> <weight=14> <file>> <weight=10>
 		<weight=31 <quality_label weight=145> <weight=14> <quality>> <weight=13>
 		<hint weight=50> <>
@@ -32,7 +33,7 @@ void GUI::fm_formats()
 	::widgets::Button detail {fm, "Advanced streams..."}, cancel {fm, "Cancel"}, apply {fm, "Apply"};
 	fm["heading"] << heading;
 	fm["output_label"] << label; fm["mode"] << mode;
-	fm["height_label"] << limit; fm["height"] << height;
+	fm["height_label"] << limit; fm["video_height"] << height;
 	fm["file_label"] << video; fm["file"] << file;
 	fm["quality_label"] << audio; fm["quality"] << quality;
 	fm["hint"] << hint;
