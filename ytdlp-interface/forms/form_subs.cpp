@@ -1,5 +1,5 @@
 #include "../gui.hpp"
-#include <set>
+#include "../subtitle_list.hpp"
 
 
 void GUI::fm_subs()
@@ -8,10 +8,11 @@ void GUI::fm_subs()
 	using ::widgets::theme;
 	auto url {qurl};
 	auto &bottom {bottoms.at(url)};
+	if(!bottom.queue_info_ready || bottom.started || bottom.pending_start) return;
 	auto &vidinfo {bottom.is_scplaylist ? bottom.playlist_info["entries"][0] : bottom.vidinfo};
 
 	themed_form fm {nullptr, *this, {}, appear::decorate<appear::minimize, appear::sizable>{}};
-	fm.center(425, 505);
+	fm.center(550, 525);
 	fm.caption(title + " - subtitle selection");
 	fm.bgcolor(theme::fmbg);
 	fm.snap(conf.cbsnap);
@@ -28,7 +29,7 @@ void GUI::fm_subs()
 	)");
 
 	::widgets::Combox com_subs {fm};
-	::widgets::Title l_message {fm, "No subtitles available!"};
+	::widgets::Title l_message {fm, "No matching tracks. Check the language filter."};
 	::widgets::Label l_sub_format {fm, "Subtitle format:"};
 	::widgets::Text l_info {fm}, l_help {fm, "No tracks checked = match each item's audio language."};
 	::widgets::cbox cb_sub_selection {fm, "Make this selection the default for all downloads"};
@@ -48,14 +49,15 @@ void GUI::fm_subs()
 	pic_help.transparent(true);
 	pic_help.align(align::center, align_v::center);
 
-	l_help.format(true);
+	if(!conf.subtitle_filter.empty()) l_help.caption("Other languages: " + conf.subtitle_filter + ". Uncheck all to match audio.");
+	l_help.format(false);
 	l_help.typeface(nana::paint::font_info {"Segoe UI", 10});
 
 	::widgets::Listbox lb_lang {fm};
 	lb_lang.sortable(false);
 	lb_lang.checkable(true);
 	lb_lang.enable_single(true, false);
-	lb_lang.typeface(paint::font_info {"Calibri", 12});
+	lb_lang.typeface(paint::font_info {::widgets::queue_font, 10});
 	lb_lang.scheme().item_height_ex = 8;
 	lb_lang.append_header("", 100);
 	lb_lang.column_movable(false);
@@ -134,31 +136,17 @@ void GUI::fm_subs()
 	com_subs.push_back("Auto");
 	com_subs.push_back("vtt");
 	com_subs.push_back("srt");
-	com_subs.option(bottom.sub_format == "srt" ? 2 : bottom.sub_format == "vtt" ? 1 : 0);
+	const auto &current = bottom.sub_format.empty() ? conf.sub_format : bottom.sub_format;
+	com_subs.option(current == "srt" ? 2 : current == "vtt" ? 1 : 0);
 
-	// yt-dlp gives authored tracks priority when an automatic track has the same language.
-	std::set<std::string> seen;
 	lb_lang.auto_draw(false);
-	for(const auto &key : {"subtitles", "automatic_captions"})
+	lb_lang.append({"Author and audio language", "Other subtitles"});
+	for(const auto &track : subtitle_list::list(vidinfo, conf.subtitle_filter, {lang_codes.begin(), lang_codes.end()}))
 	{
-		auto found = vidinfo.find(key);
-		if(found == vidinfo.end() || !found->is_object())
-			continue;
-		for(auto it = found->begin(); it != found->end(); ++it)
-		{
-			if(it.key() == "live_chat" || !it->is_array() || it->empty() || !seen.insert(it.key()).second)
-				continue;
-			const auto &track = it->front();
-			std::string name = it.key();
-			if(track.contains("name") && track["name"].is_string())
-				name = track["name"].get<std::string>() + " (" + it.key() + ')';
-			if(std::string_view(key) == "automatic_captions")
-				name += " [auto]";
-			lb_lang.at(0).push_back(" " + name);
-			lb_lang.at(0).back().value(it.key());
-			if(std::find(lang_codes.begin(), lang_codes.end(), it.key()) != lang_codes.end())
-				lb_lang.at(0).back().check(true);
-		}
+		auto group = lb_lang.at(track.primary ? 1 : 2);
+		group.push_back(" " + track.label);
+		group.back().value(track.code);
+		if(track.checked) group.back().check(true);
 	}
 	lb_lang.auto_draw(true);
 
@@ -177,7 +165,7 @@ void GUI::fm_subs()
 		fm.get_place().field_display("spacer3", false);
 		fm.get_place().field_display("fmt_row", false);
 		fm.get_place().field_display("cb_row", false);
-		fm.get_place().field_display("btn_row", false);
+		btn_ok.enable(false);
 		fm.get_place().field_display("help_row", false);
 	}
 
@@ -193,7 +181,7 @@ void GUI::fm_subs()
 		g.typeface(lb_lang.typeface());
 		const auto text_height {g.text_extent_size("mm").height};
 		const auto item_height {text_height + lb_lang.scheme().item_height_ex};
-		const bool scroll_bar {lb_lang.at(0).size() * item_height > lb_lang.size().height};
+		const bool scroll_bar {(lb_lang.item_count() + 2) * item_height > lb_lang.size().height};
 		lb_lang.column_at(0).width(arg.width - util::scale(5) - (scroll_bar ? util::scale(16) : 0));
 	});
 
@@ -202,21 +190,30 @@ void GUI::fm_subs()
 		conf.cb_sub_selection = cb_sub_selection.checked();
 		const std::string format = com_subs.option() ? com_subs.caption() : "";
 		std::string langs;
-		for(auto &ip : lb_lang.at(0))
-		{
-			if(ip.checked())
+		for(auto category : {1, 2})
+			for(auto &ip : lb_lang.at(category))
 			{
+				if(!ip.checked()) continue;
 				if(!langs.empty()) langs += ',';
 				langs += ip.value<std::string>();
 			}
+		const auto choice = langs.empty() ? std::string {gui_bottom::match_audio} : langs;
+		if(!conf.common_dl_options && lbq.selected().empty())
+		{
+			bottom.sub_format = format;
+			bottom.sub_langs = choice;
 		}
-		set_media_option(&gui_bottom::sub_format, format);
-		set_media_option(&gui_bottom::sub_langs, langs.empty() ? std::string {gui_bottom::match_audio} : langs);
+		else
+		{
+			set_media_option(&gui_bottom::sub_format, format);
+			set_media_option(&gui_bottom::sub_langs, choice);
+		}
 		if(conf.cb_sub_selection)
 		{
 			conf.sub_format = format;
 			conf.sub_langs = langs;
 		}
+		queue_save_data();
 		fm.close();
 	});
 
