@@ -4,7 +4,9 @@
 
 ## Start and upgrade
 
-Extract the complete Windows x64 ZIP to a writable folder. Keep the two EwP executables, yt-dlp, FFmpeg, FFprobe, Deno, 7z.dll and `queue-tools` together. Double-click `ewp-media-queue.exe`. The app runs without WSL, Python or an account. Some sources require sign-in. Use media you have permission to download.
+Extract the complete Windows x64 ZIP to a writable folder. Keep the two EwP executables, yt-dlp, FFmpeg, FFprobe, Deno, 7z.dll and `queue-tools` together. Double-click `01 - Start EwP Media Queue.exe`. The app runs without WSL, Python or an account. Some sources require sign-in. Use media you have permission to download.
+
+To add a shortcut, place the portable folder where you intend to keep it. Choose **Settings → Add desktop shortcut**. If the folder moves, rename or remove the old shortcut and create a new one. The app preserves any existing shortcut of the same name.
 
 To upgrade, close the old app and back up the entire folder first. Extract the new ZIP separately. Copy your settings file and the `unfinished_qitems` folder together. Keep the same relative layout for destinations. On first launch the app copies a local `ytdlp-interface.json` to `ewp-media-queue.json` if the new file is absent. It leaves the old file in place. Check the engine path, output folders and pending jobs before starting. Avoid running two versions against the same queue.
 

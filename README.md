@@ -2,9 +2,9 @@
 
 [English user guide](docs/guide.md) · [Polska instrukcja użytkownika](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Engineering documentation](docs/README.md)
 
-This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.9.0-dev**.
+This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.10.0-dev**.
 
-Use `ewp-media-queue.exe` to prepare an editable queue. Use `ewp-fetch.exe` for one URL or a recurring TXT batch with per-item JSON results. Both work with the bundled Windows tools. The application stops at media and source subtitles. A separate pipeline wrapper can consume the files and call [EwP Transcripts](https://github.com/Polikles/ewp-transcripts).
+Use `01 - Start EwP Media Queue.exe` to prepare an editable queue. Use `ewp-fetch.exe` for one URL or a recurring TXT batch with per-item JSON results. Both work with the bundled Windows tools. The application stops at media and source subtitles. A separate pipeline wrapper can consume the files and call [EwP Transcripts](https://github.com/Polikles/ewp-transcripts).
 
 ## What changed in this fork
 
@@ -26,7 +26,7 @@ The comparison uses the [upstream revision this fork started from](https://githu
 
 ## Get started
 
-1. Extract the portable test ZIP to a new writable folder. Keep the executable, companion tools and `queue-tools` folder together. Launch `ewp-media-queue.exe` directly on Windows. WSL is only needed for [building and packaging](docs/build.md).
+1. Extract the portable test ZIP to a new writable folder. Keep the executable, companion tools and `queue-tools` folder together. Launch `01 - Start EwP Media Queue.exe` directly on Windows. Optionally select **Settings → Add desktop shortcut** once the folder is in its final location. WSL is only needed for [building and packaging](docs/build.md).
 2. Choose **Add links** or press Ctrl+V in the main window. Type or paste HTTP(S) links on separate lines or separate them with a comma and space. **Import TXT...** appends a UTF-8 list to the editor. Blank lines and lines starting with `#` after optional spaces or tabs are ignored. Review duplicates and malformed entries, choose the output and folder, then select **Add to queue** or [**Review playlists...**](#youtube-playlists).
 3. Select rows with Ctrl-click or Shift-click. Keep **Each queue item has its own download options** enabled for independent editing. Click **Output** or **Destination** in a row to edit it. For several items use the checkboxes, edit just the fields you need in the side panel and choose **Apply changes**.
 4. Use **Queue actions → Start selected** for a subset or **Start queue** for all ready items. Items added later wait for a new start request.
@@ -131,4 +131,4 @@ The website column uses a local icon. Restoring inspected jobs does not fetch re
 
 Treat settings, output logs and the `unfinished_qitems` folder as private. They can contain source URLs and inspection metadata. Keep them out of commits, test packages and screenshots.
 
-See [build instructions](docs/build.md), [Windows checks](docs/testing.md) and the [MIT license](LICENSE).
+See [build instructions](docs/build.md), [Windows checks](docs/testing.md) and the [MIT license](LICENSE). The Settings gear by Cyryl has separate [credits](ytdlp-interface/brand/CREDITS.txt) and [artwork terms](ytdlp-interface/brand/LICENSE-ASSETS.txt).

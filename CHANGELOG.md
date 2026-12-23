@@ -2,6 +2,12 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.10.0-dev (unreleased)
+
+- Launch the portable GUI from `01 - Start EwP Media Queue.exe`. The CLI name stays `ewp-fetch.exe`. **Settings → Add desktop shortcut** creates a link for the current user without replacing an existing file.
+- Use the queue button typeface throughout the GUI and draw inactive labels once in a muted color. Add spacing to the input form and highlight its action when links are ready.
+- Use the gear from EwP Transcripts in Settings. Preview the Orbit launcher icon pending design review.
+
 ## 0.9.0-dev (unreleased)
 
 - Edit output and destination in the queue. Stage changes for multiple selected rows in a side panel. Preserve fields left unchanged.

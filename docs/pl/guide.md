@@ -4,7 +4,9 @@
 
 ## Pierwsze uruchomienie i przeniesienie kolejki
 
-Rozpakuj cały ZIP dla Windows x64 do folderu, w którym możesz zapisywać pliki. Zostaw razem oba programy EwP, yt-dlp, FFmpeg, FFprobe, Deno, 7z.dll i folder `queue-tools`. Uruchom `ewp-media-queue.exe`. Do pracy nie potrzebujesz WSL, Pythona ani konta w aplikacji. Niektóre serwisy wymagają logowania. Pobieraj materiały, do których masz uprawnienia.
+Rozpakuj cały ZIP dla Windows x64 do folderu, w którym możesz zapisywać pliki. Zostaw razem oba programy EwP, yt-dlp, FFmpeg, FFprobe, Deno, 7z.dll i folder `queue-tools`. Uruchom `01 - Start EwP Media Queue.exe`. Do pracy nie potrzebujesz WSL, Pythona ani konta w aplikacji. Niektóre serwisy wymagają logowania. Pobieraj materiały, do których masz uprawnienia.
+
+Aby dodać skrót na pulpicie, umieść folder programu w docelowym miejscu i wybierz **Settings → Add desktop shortcut**. Jeśli później przeniesiesz folder, zmień nazwę starego skrótu lub go usuń, a następnie utwórz nowy. Aplikacja zachowuje istniejący skrót o tej samej nazwie.
 
 Przy zmianie wersji zamknij aplikację i zrób kopię całego folderu. Rozpakuj nowy ZIP do osobnego katalogu. Skopiuj do niego plik ustawień i folder `unfinished_qitems`. Zachowaj układ folderów, jeśli używasz ścieżek względnych. Gdy brakuje pliku `ewp-media-queue.json`, program przy pierwszym uruchomieniu skopiuje ustawienia z pliku `ytdlp-interface.json` w tym samym katalogu. Oryginał pozostanie na miejscu. Przed rozpoczęciem sprawdź ścieżkę yt-dlp, foldery docelowe i kolejkę. Nie uruchamiaj dwóch wersji na tej samej kolejce.
 
