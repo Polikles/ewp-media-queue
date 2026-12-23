@@ -1,5 +1,6 @@
 #include "gui.hpp"
 #include <nana/gui/filebox.hpp>
+#include <cmath>
 
 namespace
 {
@@ -187,6 +188,15 @@ void GUI::style_queue()
 {
 	using widgets::theme;
 	if(!table_scroll.handle()) return;
+	const auto dpi = nana::API::screen_dpi(true);
+	// Static EwP gear at 100, 125, 150, 175, 200, 250 and 300 percent.
+	const int gear_id = (theme::is_dark() ? 0 : 10) + (dpi < 108 ? 220 : dpi < 132 ? 221 : dpi < 156 ? 222 :
+		dpi < 180 ? 223 : dpi < 216 ? 224 : dpi < 264 ? 225 : 226);
+	const auto module = GetModuleHandleW(nullptr);
+	if(auto gear = FindResourceW(module, MAKEINTRESOURCEW(gear_id), RT_RCDATA))
+		if(auto data = LoadResource(module, gear))
+			btn_settings.image(LockResource(data), SizeofResource(module, gear));
+
 	queue_panel.bgcolor(theme::fmbg);
 	table.bgcolor(theme::lbbg);
 	inspector.bgcolor(theme::lb_headerbg);
@@ -467,11 +477,21 @@ void GUI::draw_table(nana::paint::graphics &g)
 		rect(pad,y,side,side,checked || partial ? accent : muted, checked || partial);
 		if(checked)
 		{
-			for(int i = 0; i < scale(2); ++i)
-			{
-				g.line({pad+scale(3),cy+i},{pad+scale(6),cy+scale(3)+i},bg);
-				g.line({pad+scale(6),cy+scale(3)+i},{pad+scale(12),cy-scale(4)+i},bg);
-			}
+			// Cover each pixel once, including the join, at the actual display scale.
+			const double unit = side / 15.0;
+			for(int iy = 1; iy < side-1; ++iy)
+				for(int ix = 1; ix < side-1; ++ix)
+				{
+					auto distance = [&](double x, double y, double dx, double dy)
+					{
+						const auto u = (ix + .5)/unit - x, v = (iy + .5)/unit - y;
+						const double t = std::clamp((u*dx + v*dy)/(dx*dx + dy*dy), 0., 1.);
+						return std::hypot(u-dx*t, v-dy*t);
+					};
+					const auto d = std::min(distance(3, 7.6, 3.1, 3.1), distance(6.1, 10.7, 6, -6.6));
+					const double coverage = std::clamp(.5 + (1.-d)*unit, 0., 1.);
+					if(coverage > 0) g.set_pixel(pad+ix, y+iy, accent.blend(bg, coverage));
+				}
 		}
 		else if(partial) rect(pad+scale(3),cy-1,side-scale(6),scale(2),bg);
 	};

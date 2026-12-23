@@ -1,28 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256">
-  <title>Orbit. A listener between video, audio and text files.</title>
-  <rect x="5" y="5" width="246" height="246" rx="43" fill="#f5f2e9" stroke="#273342" stroke-width="8"/>
-  <g fill="#a2bfdf">
-    <path d="M92 48Q40 70 36 122l-9-1 14 21 17-19-10-1Q53 79 92 62Z"/>
-    <path d="M103 219Q131 228 162 215l4 9 10-24-26-3 6 8Q134 215 103 206Z" transform="translate(-8 0)"/>
-    <path d="M221 135Q218 84 179 60l6-8-26-1 10 24 4-7Q206 94 208 135Z"/>
+  <title>Media Queue. A person holding a stack of downloads.</title>
+  <rect x="4" y="4" width="248" height="248" rx="46" fill="#192b3e" stroke="#36566b" stroke-width="8"/>
+  <g fill="none" stroke="#70e6b2" stroke-width="10" stroke-linecap="round">
+    <path d="M37 99Q46 56 85 40"/>
+    <path d="M171 40Q210 56 219 99"/>
   </g>
-  <g fill="#36565b">
-    <circle cx="128" cy="112" r="22"/>
-    <rect x="115" y="137" width="35" height="40" rx="9"/>
-    <g stroke="#f5f2e9" stroke-width="3">
-      <rect x="112" y="117" width="22" height="53" rx="6" transform="rotate(29 123 143)"/>
-      <rect x="101" y="156" width="58" height="20" rx="6"/>
-    </g>
+  <circle cx="128" cy="69" r="36" fill="#f5f2e9"/>
+  <g stroke="#192b3e" stroke-width="5" stroke-linejoin="round">
+    <path fill="#6294b3" d="M44 109q-3-10 8-13l25-7 23 14 29 89-58 14Z"/>
+    <path fill="#6294b3" d="M212 109q3-10-8-13l-25-7-23 14-29 89 58 14Z"/>
+    <rect x="66" y="112" width="124" height="72" rx="13" fill="#acc6e6"/>
+    <rect x="52" y="129" width="152" height="95" rx="17" fill="#70e6b2"/>
+    <rect x="26" y="159" width="45" height="36" rx="16" fill="#f5f2e9"/>
+    <rect x="185" y="159" width="45" height="36" rx="16" fill="#f5f2e9"/>
   </g>
-  <g fill="#355880">
-    <path d="M110 27h25l17 17v29q0 7-7 7h-35q-7 0-7-7V34q0-7 7-7Z"/>
-    <path d="M182 149h24l17 17v37q0 7-7 7h-34q-7 0-7-7v-47q0-7 7-7Z"/>
-  </g>
-  <path d="M40 149h24l17 17v37q0 7-7 7H40q-7 0-7-7v-47q0-7 7-7Z" fill="#356a80"/>
-  <path fill="#9fc3df" d="M135 27v12q0 5 5 5h12ZM64 149v12q0 5 5 5h12ZM206 149v12q0 5 5 5h12Z"/>
-  <path fill="#f5f2e9" d="M119 43q0-3 3-1l16 10q4 2 0 5l-16 10q-3 2-3-1Z"/>
-  <g fill="none" stroke="#f5f2e9" stroke-linecap="round" stroke-width="5">
-    <path d="M43 181v7m7-13v19m7-26v33m7-27v21m7-15v9"/>
-    <path d="M186 176h25m-25 10h25m-25 10h15"/>
+  <g fill="none" stroke="#192b3e" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M128 149v37m-22-20 22 22 22-22"/>
+    <path d="M96 205h64" stroke-width="8"/>
   </g>
 </svg>

@@ -62,6 +62,13 @@ END
 224 RCDATA "brand/settings-40.png"
 225 RCDATA "brand/settings-50.png"
 226 RCDATA "brand/settings-60.png"
+230 RCDATA "brand/settings-light-20.png"
+231 RCDATA "brand/settings-light-25.png"
+232 RCDATA "brand/settings-light-30.png"
+233 RCDATA "brand/settings-light-35.png"
+234 RCDATA "brand/settings-light-40.png"
+235 RCDATA "brand/settings-light-50.png"
+236 RCDATA "brand/settings-light-60.png"
 IDI_APPICON             ICON                    "brand/media-queue.ico"
 #endif
 
