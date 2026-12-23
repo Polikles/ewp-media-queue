@@ -179,9 +179,12 @@ namespace widgets
 	};
 
 
+	inline const char *queue_font = "Segoe UI";
+
 	class Button : public nana::button
 	{
 		nana::paint::image img, img_disabled;
+		bool accent {false};
 
 		struct btn_bg : nana::element::element_interface
 		{
@@ -202,6 +205,7 @@ namespace widgets
 		void refresh_theme();
 		void image(const void *data, unsigned size);
 		void image_disabled(const void *data, unsigned size);
+		void primary(bool value) { accent = value; refresh_theme(); }
 		void enable(bool state);
 	};
 

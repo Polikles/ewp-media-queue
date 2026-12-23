@@ -294,11 +294,13 @@ void cbox::refresh_theme()
 bool Button::btn_bg::draw(nana::paint::graphics &g, const nana::color &bg,
 	const nana::color &fg, const nana::rectangle &r, nana::element_state state)
 {
-	auto from {bg}, to {bg.blend(nana::color {"#e6e6e8"}, .15)};
-	if(state != nana::element_state::pressed)
-		g.gradual_rectangle(r, from, to, true);
-	else g.gradual_rectangle(r, to, from, true);
-	g.rectangle(r, false, static_cast<nana::color_rgb>(0x7f7f7f));
+	auto fill = bg;
+	if(state == nana::element_state::pressed)
+		fill = bg.blend(nana::colors::black, .2);
+	else if(state == nana::element_state::hovered)
+		fill = bg.blend(nana::colors::white, .10);
+	g.rectangle(r, true, fill);
+	g.rectangle(r, false, fill.blend(fg, .18));
 	return true;
 }
 
@@ -316,8 +318,9 @@ void Button::create(nana::window parent, std::string_view text, bool small)
 
 void Button::refresh_theme()
 {
-	fgcolor(theme::btn_fg);
-	bgcolor(theme::btn_bg);
+	const bool highlight = accent && enabled() && theme::is_dark();
+	fgcolor(highlight ? nana::color {"#082114"} : theme::btn_fg);
+	bgcolor(highlight ? nana::color {"#65efa6"} : theme::btn_bg);
 	scheme().activated = theme::nimbus;
 	if(theme::is_dark())
 		set_bground(btn_bg {});
@@ -341,7 +344,9 @@ void Button::image_disabled(const void *data, unsigned size)
 
 void Button::enable(bool state)
 {
+	if(enabled() == state) return;
 	enabled(state);
+	if(accent) refresh_theme();
 	if(state)
 	{
 		if(img) icon(img);

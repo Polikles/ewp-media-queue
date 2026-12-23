@@ -100,7 +100,7 @@ struct settings_t
 	std::unordered_set<std::wstring> outpaths;
 	std::map<std::wstring, std::string> playsel_strings;
 	double ratelim {0}, contrast {.1};
-	unsigned ratelim_unit {1}, pref_res {0}, pref_video {0}, pref_audio {0}, cbtheme {2}, max_argsets {10}, max_outpaths {10},
+	unsigned ratelim_unit {1}, pref_res {0}, pref_video {0}, pref_audio {0}, cbtheme {0}, max_argsets {10}, max_outpaths {10},
 		max_concurrent_downloads {1}, output_buffer_size {30000}, pref_vcodec {0}, pref_acodec {0}, com_chap {0}, com_cookies {0},
 		max_data_threads {4};
 	std::chrono::milliseconds max_proc_dur {3000};

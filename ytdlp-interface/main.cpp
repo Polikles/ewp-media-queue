@@ -2,6 +2,19 @@
 #pragma warning (disable: 4244)
 
 
+// Only this process can see the embedded face. Windows releases it on exit.
+static void load_queue_font()
+{
+	auto module = GetModuleHandleW(nullptr);
+	auto resource = FindResourceW(module, MAKEINTRESOURCEW(210), RT_RCDATA);
+	if(!resource) return;
+	auto data = LoadResource(module, resource);
+	DWORD faces {};
+	if(data && AddFontMemResourceEx(LockResource(data), SizeofResource(module, resource), nullptr, &faces))
+		widgets::queue_font = "Montserrat";
+}
+
+
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 {
 #ifdef _DEBUG
@@ -70,6 +83,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 	}
 
 	void(OleInitialize(0));
+	load_queue_font();
 	g_exiting = false;
 	if(g_enable_log)
 	{

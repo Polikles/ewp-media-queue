@@ -27,6 +27,7 @@ def main():
     files = {'ewp-media-queue.exe': dist / 'ewp-media-queue.exe', 'LICENSE': REPO / 'LICENSE',
              'ewp-fetch.exe': dist / 'ewp-fetch.exe',
              plugin: dist / plugin, **{name: args.runtime / name for name in TOOLS}}
+    files['licenses/Montserrat-OFL.txt'] = REPO / 'ytdlp-interface/fonts/OFL.txt'
     for guide in ('docs/guide.md', 'docs/pl/guide.md', 'docs/cli.md'):
         files[guide] = REPO / guide
     for path in files.values():

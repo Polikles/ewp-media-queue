@@ -105,28 +105,28 @@ void theme_t::make_default(bool dark)
 
 	if(dark)
 	{
-		nimbus = color {"#cde"};
-		fmbg_raw = color {"#2c2b2b"};
-		tbfg = lbfg  = color {"#f7f7f4"};
-		btn_bg_raw = color {"#2e2d2d"};
-		Label_fg = btn_fg = cbox_fg = color {"#e6e6e3"};
+		nimbus = color {"#82efbf"};
+		fmbg_raw = color {"#0d121c"};
+		tbfg = lbfg  = color {"#f1f5fc"};
+		btn_bg_raw = color {"#1b2737"};
+		Label_fg = btn_fg = cbox_fg = color {"#e2eaf5"};
 		Text_fg = color {"#def"};
 		Text_fg_error = color {"#f99"};
 		path_fg = colors::white;
 		sep_bg = color {"#777"};
 		expcol_fg = color {"#999"};
-		gpfg = "0xE4D6BA";
-		gpfg_clr = color {"#E4D6BA"};
-		lb_headerbg_raw = color {"#525658"};
-		title_fg = nana::color {"#cde"};
-		path_link_fg = color {"#E4D6BA"};
+		gpfg = "0x65EFA6";
+		gpfg_clr = color {"#65efa6"};
+		lb_headerbg_raw = color {"#182434"};
+		title_fg = nana::color {"#82efbf"};
+		path_link_fg = color {"#65efa6"};
 		tbkw = color {"#b5c5d5"};
 		tbkw_id = color {"#ccc"};
 		tbkw_special = color {"#F0B0A0"};
 		tbkw_warning = color {"#EEBF00"};
 		tbkw_error = color {"#CA86E3"};
 		overlay_fg = border = color {"#666"};
-		tb_selbg = color {"#95443B"};
+		tb_selbg = color {"#255744"};
 		tree_selbg = color {"#354F5C"};
 		tree_selfg = color {"#569EBD"};
 		tree_hilitebg = color {"#28353D"};
@@ -139,9 +139,9 @@ void theme_t::make_default(bool dark)
 		list_check_highlight_fg = color {"#bbb"};
 		list_check_highlight_bg = color {"#6D4941"};
 		msg_label_fg = Label_fg;
-		lbselfg = color {"#AC4F44"};
-		lbselbg = color {"#B05348"};
-		lbhilite = color {"#544"};
+		lbselfg = color {"#e5fff1"};
+		lbselbg = color {"#1c5343"};
+		lbhilite = color {"#24354a"};
 		contrast(shade, true);
 	}
 	else
