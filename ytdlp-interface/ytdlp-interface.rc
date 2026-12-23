@@ -94,9 +94,9 @@ BEGIN
             VALUE "OriginalFilename", "ewp-fetch.exe"
 #else
             VALUE "FileDescription", "EwP Media Queue for Windows"
-            VALUE "InternalName", "ewp-media-queue.exe"
+            VALUE "InternalName", "01 - Start EwP Media Queue.exe"
             VALUE "LegalCopyright", "Copyright (C) 2023"
-            VALUE "OriginalFilename", "ewp-media-queue.exe"
+            VALUE "OriginalFilename", "01 - Start EwP Media Queue.exe"
 #endif
             VALUE "FileVersion", YTDLP_INTERFACE_VERSION
             VALUE "ProductName", "EwP Media Queue"

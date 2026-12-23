@@ -1,4 +1,5 @@
 #include "gui.hpp"
+#include "desktop_shortcut.hpp"
 #include <nana/gui/filebox.hpp>
 #include <TlHelp32.h>
 
@@ -88,8 +89,23 @@ void GUI::make_form()
 		menu.append("Preferences...", [&](menu::item_proxy) { choice = 1; });
 		menu.append(engine_status.available() ? "Updates...  (available)" : "Updates...",
 			[&](menu::item_proxy) { choice = 2; });
+		menu.append_splitter();
+		menu.append("Add desktop shortcut", [&](menu::item_proxy) { choice = 3; });
 		menu.popup_await(btn_settings, 0, btn_settings.size().height);
-		if(choice) fm_settings(choice == 2);
+		if(choice == 3)
+		{
+			const auto result = desktop_shortcut::create(util::get_sys_folder(FOLDERID_Desktop), self_path);
+			::widgets::msgbox box {*this, "Desktop shortcut"};
+			box.icon(result == desktop_shortcut::result::failed ? msgbox::icon_error : msgbox::icon_information);
+			if(result == desktop_shortcut::result::created)
+				box << "Added EwP Media Queue to your desktop. Keep the portable folder in its current location.";
+			else if(result == desktop_shortcut::result::exists)
+				box << "EwP Media Queue.lnk already exists on your desktop. To link this copy, rename or remove the old shortcut first.";
+			else
+				box << "Could not create the shortcut. Check that the desktop folder is available and writable.";
+			box();
+		}
+		else if(choice) fm_settings(choice == 2);
 	});
 	btn_qact.tooltip("Pops up a menu with actions that can be performed on\nthe queue items (same as right-clicking on the queue).");
 	l_queue_size.tooltip("Estimated size of queued media. Completed and skipped items are excluded.\n"

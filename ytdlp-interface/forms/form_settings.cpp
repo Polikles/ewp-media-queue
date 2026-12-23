@@ -1147,9 +1147,9 @@ void GUI::fm_settings(bool open_updater)
 
 		ffmpeg_tip {"Here you can tell the program where to put the FFmpeg files when\nit updates FFmpeg (via Settings->Updater). "
 			"If the folder you choose\nis not the yt-dlp folder, the program will offer to set up yt-dlp\n(via config file) "
-			"to look for the FFmpeg files in that folder.\n<bold>.\\ </>means the program folder (where ewp-media-queue.exe is located)."},
+			"to look for the FFmpeg files in that folder.\n<bold>.\\ </>means the program folder (where the EwP Media Queue launcher is located)."},
 
-		ytdlp_tip {"<bold>.\\ </>means the program folder (where ewp-media-queue.exe is located)."},
+		ytdlp_tip {"<bold>.\\ </>means the program folder (where the EwP Media Queue launcher is located)."},
 		
 		maxinfo_tip {"When a URL is added to the queue, the program uses yt-dlp to get info about it,\nand about the media that can be "
 			"downloaded from it. When adding multiple\nURLs to the queue (either by pasting a list of URLs or by splitting a playlist), "
@@ -1958,7 +1958,7 @@ void GUI::updater_display_version_ytdlp()
 	const bool available = state.available();
 	btn_settings.caption(available && !installing ? "Settings  *" : "Settings");
 	btn_settings.tooltip(available ? "Review yt-dlp " + state.latest->tag + " in Settings before installing." :
-		"Preferences and updates (Ctrl+S).");
+		"Preferences (Ctrl+S), updates and desktop shortcut.");
 	if(!engine_page) return;
 
 	engine_was_busy = engine_in_use();

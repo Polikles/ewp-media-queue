@@ -124,7 +124,7 @@ def close(app):
 
 def check(root, server, observe):
     origin = f'http://127.0.0.1:{server.server_port}'
-    gui = root / 'ewp-media-queue.exe'
+    gui = root / '01 - Start EwP Media Queue.exe'
     conf = root / 'ewp-media-queue.json'
     env = dict(os.environ, HOME=str(root), APPDATA=str(root), XDG_CONFIG_HOME=str(root))
 
@@ -202,7 +202,7 @@ def main():
         parser.error('Use a clean Windows profile without EwP Media Queue roaming settings')
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)
-        for name in ['ewp-media-queue.exe', 'yt-dlp.exe', 'deno.exe', 'ffmpeg.exe', 'ffprobe.exe', '7z.dll']:
+        for name in ['01 - Start EwP Media Queue.exe', 'yt-dlp.exe', 'deno.exe', 'ffmpeg.exe', 'ffprobe.exe', '7z.dll']:
             shutil.copyfile(args.runtime / name, root / name)
         files = root / 'source'
         files.mkdir()

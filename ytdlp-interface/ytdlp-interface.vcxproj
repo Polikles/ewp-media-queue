@@ -239,6 +239,7 @@
     <ClInclude Include="engine_update.hpp" />
     <ClInclude Include="intake.hpp" />
     <ClInclude Include="queue_export.hpp" />
+    <ClInclude Include="desktop_shortcut.hpp" />
     <ClInclude Include="disk_space.hpp" />
     <ClInclude Include="output_files.hpp" />
     <ClInclude Include="recycle_bin.hpp" />
