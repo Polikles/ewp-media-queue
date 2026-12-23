@@ -97,8 +97,11 @@ private:
 	version_t ver_ffmpeg, ver_ffmpeg_latest;
 	semver_t ver_deno, ver_deno_latest;
 
-	inline static const std::vector<unsigned> heights {0, 2160, 1440, 1080, 720, 480, 360, 240, 144};
-	inline static constexpr const char *mode_names[] {"Video", "Audio (original first)", "Audio (WAV)", "Audio (MP3)", "Subtitles only"};
+	inline static const std::vector<unsigned> heights {0, best_available, 2160, 1440, 1080, 720, 480, 360, 240, 144};
+	inline static constexpr const char *mode_names[] {"Video", "Audio (original first)", "Audio (WAV)", "Audio (MP3)", "Subtitles only",
+		"Video + original audio", "Video + WAV", "Video + MP3"};
+	inline static constexpr const char *containers[] {"Automatic", "MP4", "MKV"};
+	inline static constexpr const char *qualities[] {"High", "Medium", "Low"};
 	struct batch_options
 	{
 		fs::path folder;
@@ -120,6 +123,7 @@ private:
 			is_scplaylist {false}, cbtime {false}, cbthumb {false}, cbsubs {false}, cbkeyframes {false}, save_subs {false}, cbargs {false};
 		output_mode mode {output_mode::video};
 		unsigned max_height {0};
+		unsigned container {1}, quality {0};
 		// An empty preference inherits the configured default. A row can opt back into matching.
 		static constexpr const char *match_audio = "@audio";
 		const std::string &subtitle_languages() const

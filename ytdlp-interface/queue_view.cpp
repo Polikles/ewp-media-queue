@@ -125,7 +125,7 @@ void GUI::make_queue_view()
 	batch_mode.push_back("Keep current outputs");
 	for(auto text : mode_names) batch_mode.push_back(text);
 	batch_height.push_back("Keep current limits");
-	for(auto h : heights) batch_height.push_back(h ? std::to_string(h) + "p" : "Default");
+	for(auto h : heights) batch_height.push_back(height_name(h));
 	batch_mode.events().selected([this]
 	{
 		if(loading_editor) return;
@@ -133,7 +133,7 @@ void GUI::make_queue_view()
 		if(id > std::size(mode_names)) return;
 		draft.mode.reset();
 		if(id) draft.mode = static_cast<unsigned>(id - 1);
-		if(id > 1)
+		if(id && !includes_video(static_cast<output_mode>(id - 1)))
 		{
 			draft.height.reset();
 			loading_editor = true;
@@ -274,12 +274,15 @@ void GUI::rebuild_view(bool force)
 			switch(job.mode)
 			{
 			case output_mode::video:
-				format = job.max_height ? std::to_string(job.max_height) + "p" : "Video";
+				format = job.max_height == best_available ? "Best" : job.max_height ? height_name(job.max_height) : "Video";
 				break;
 			case output_mode::original_audio: format = "Original"; break;
 			case output_mode::wav: format = "WAV"; break;
 			case output_mode::mp3: format = "MP3"; break;
 			case output_mode::subtitles: format = "Subtitles"; break;
+			case output_mode::video_original: format = "Video + audio"; break;
+			case output_mode::video_wav: format = "Video + WAV"; break;
+			case output_mode::video_mp3: format = "Video + MP3"; break;
 			}
 			if(job.using_custom_fmt() || job.use_strfmt) format = "Custom";
 			auto title = item.text(2), state = item.text(3);
@@ -385,7 +388,7 @@ void GUI::refresh_inspector()
 	}
 	batch_apply.enable(writable && !draft.empty());
 	batch_mode.enabled(writable);
-	batch_height.enabled(writable && (!draft.mode || *draft.mode == 0));
+	batch_height.enabled(writable && (!draft.mode || includes_video(static_cast<output_mode>(*draft.mode))));
 	batch_browse.enable(writable);
 	batch_default.enable(writable);
 }
@@ -723,7 +726,7 @@ void GUI::quick_edit(const std::wstring &key, bool folder, nana::point pos)
 	else
 	{
 		for(auto height : heights)
-			menu.append(height ? "Video  ·  max " + std::to_string(height) + "p" : "Video  ·  default resolution",
+			menu.append("Video  ·  " + (height && height != best_available ? std::string("max ") : std::string{}) + height_name(height),
 				[&,height](auto) { patch.mode = 0; patch.height = height; })
 				.checked(!job.use_strfmt && job.mode == output_mode::video && job.max_height == height);
 		menu.append_splitter();
@@ -778,7 +781,7 @@ void GUI::commit_edits(const std::set<std::wstring> &keys, const queue_view::cha
 		auto &job = bottoms.at(key);
 		if(job.pending_start) continue;
 		auto edit = patch;
-		if(!edit.mode && job.mode != output_mode::video) edit.height.reset();
+		if(!edit.mode && !includes_video(job.mode)) edit.height.reset();
 		if(edit.empty()) continue;
 		edit.apply(job);
 		changed = true;

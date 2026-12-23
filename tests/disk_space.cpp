@@ -21,6 +21,17 @@ void test_media()
 	opt.rewrite = false;
 	value = media(full, opt);
 	assert(value.output == 160 && value.temporary == 160);
+	opt.height = 2160;
+	assert(media(full, opt).output == 160); // No upscaling beyond the source's 1080p.
+	opt.height = best_available;
+	assert(media(full, opt).output == 160);
+	opt.mode = output_mode::video_wav;
+	assert(media(full, opt).output == 176604);
+	opt.mode = output_mode::video_original;
+	assert(media(full, opt).output == 190);
+	opt.mode = output_mode::video_mp3;
+	assert(!media(full, opt).output);
+	opt.mode = output_mode::video;
 	opt.height = 720;
 	value = media(full, opt);
 	assert(value.output == 100 && value.temporary == 100);

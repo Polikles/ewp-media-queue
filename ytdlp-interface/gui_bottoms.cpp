@@ -173,6 +173,8 @@ void GUI::gui_bottoms::propagate_cb_options(const gui_bottom &srcbot)
 				bot.use_strfmt = false;
 			bot.mode = srcbot.mode;
 			bot.max_height = srcbot.max_height;
+			bot.container = srcbot.container;
+			bot.quality = srcbot.quality;
 			bot.save_subs = srcbot.save_subs;
 			bot.sub_langs = srcbot.sub_langs;
 			bot.sub_format = srcbot.sub_format;

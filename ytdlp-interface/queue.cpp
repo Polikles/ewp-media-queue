@@ -116,11 +116,16 @@ void GUI::update_queue_size()
 					note = job.mode == output_mode::original_audio ? "Original or MP3" : "Best audio";
 					ext = job.mode == output_mode::wav ? "wav" : job.mode == output_mode::mp3 ? "mp3" : "Auto";
 				}
-				else if(job.max_height)
+				else
 				{
-					format = "Video";
-					note = "Max " + std::to_string(job.max_height) + "p";
-					ext = "Auto";
+					if(job.max_height || has_companion(job.mode))
+					{
+						format = mode_names[static_cast<unsigned>(job.mode)];
+						note = height_name(job.max_height);
+					}
+					if(job.container) ext = job.container == 1 ? "mp4" : "mkv";
+					if(has_companion(job.mode)) ext += job.mode == output_mode::video_wav ? " + wav" :
+						job.mode == output_mode::video_mp3 ? " + mp3" : " + audio";
 				}
 				if(item.text(5) != format) item.text(5, format);
 				if(item.text(6) != note) item.text(6, note);

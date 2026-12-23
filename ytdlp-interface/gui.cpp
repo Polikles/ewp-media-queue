@@ -340,7 +340,9 @@ void GUI::start_download(std::wstring url)
 		{
 			if(bottom.audio_only())
 				cmd += L" -f \"ba/b\"";
-			else if(bottom.mode == output_mode::video && bottom.max_height)
+			else if(includes_video(bottom.mode) && bottom.max_height == best_available)
+				cmd += L" -f \"bv*+ba/b\" -S \"res,fps\"";
+			else if(includes_video(bottom.mode) && bottom.max_height)
 			{
 				const auto height = std::to_wstring(bottom.max_height);
 				cmd += L" -f \"bv*[height<=" + height + L"]+ba/b[height<=" + height + L"]\"";
@@ -418,7 +420,7 @@ void GUI::start_download(std::wstring url)
 					}
 				}
 
-				if(conf.pref_video == 3 && bottom.vidinfo_contains("vcodec") && bottom.vidinfo["vcodec"] != "none")
+				if(!bottom.container && conf.pref_video == 3 && bottom.vidinfo_contains("vcodec") && bottom.vidinfo["vcodec"] != "none")
 					cmd += L" --remux-video mkv";
 
 				std::wstring strpref {L" -S \""};
@@ -465,15 +467,26 @@ void GUI::start_download(std::wstring url)
 		const std::string argset = bottom.cbargs ? argset_without_label(bottom.argset) : "";
 		const bool subtitles_only = bottom.mode == output_mode::subtitles ||
 			(argset.find("--skip-download") != -1 && (argset.find("--write-subs") != -1 || argset.find("--write-auto-subs") != -1));
-		const bool embed = bottom.cbsubs && bottom.mode == output_mode::video && !subtitles_only;
+		const bool embed = bottom.cbsubs && includes_video(bottom.mode) && !subtitles_only;
 		const bool custom_langs = argset.find("--sub-lang") != std::string::npos ||
 			argset.find("--all-subs") != std::string::npos;
 		const bool match_audio = (subtitles_only || bottom.save_subs || embed) &&
 			bottom.match_audio_language() && !custom_langs;
 		const bool copy_audio = bottom.mode == output_mode::original_audio && !subtitles_only &&
 			argset.find("--audio-format") == std::string::npos;
-		if(copy_audio || match_audio)
+		const bool companion = has_companion(bottom.mode) && !subtitles_only;
+		if(includes_video(bottom.mode) && !subtitles_only && !bottom.use_strfmt && !bottom.using_custom_fmt() &&
+			bottom.container && argset.find("--remux-video") == std::string::npos && argset.find("--recode-video") == std::string::npos)
+		{
+			const std::wstring ext = bottom.container == 1 ? L"mp4" : L"mkv";
+			if(argset.find("--merge-output-format") == std::string::npos) cmd += L"--merge-output-format " + ext + L" ";
+			cmd += L"--remux-video " + ext + L" ";
+		}
+		if(companion || copy_audio || match_audio)
 			cmd += L"--plugin-dirs \"" + (appdir / "queue-tools").wstring() + L"\" ";
+		if(companion)
+			cmd += std::wstring(L"--use-postprocessor \"QueueCompanionAudio:when=after_move;kind=") +
+				companion_kind(bottom.mode) + L";quality=" + mp3_quality(bottom.quality) + L"\" ";
 		if(!subtitles_only && bottom.com_chap == 1 && argset.find("--embed-chapters") == -1)
 			cmd += L"--embed-chapters ";
 		if(embed && argset.find("--embed-subs") == -1)
@@ -527,7 +540,7 @@ void GUI::start_download(std::wstring url)
 				cmd += bottom.mode == output_mode::wav ? L"wav " : L"mp3 ";
 			}
 			if(bottom.mode == output_mode::mp3 && argset.find("--audio-quality") == -1)
-				cmd += L"--audio-quality 0 ";
+				cmd += std::wstring(L"--audio-quality ") + mp3_quality(bottom.quality) + L" ";
 		}
 		if(!subtitles_only && bottom.com_chap == 2 && argset.find("--split-chapters") == -1)
 			cmd += L"--split-chapters -o chapter:\"" + bottom.outpath.wstring() + L"\\%(title)s - %(section_number)s -%(section_title)s.%(ext)s\" ";
@@ -625,7 +638,9 @@ void GUI::start_download(std::wstring url)
 		if(!temp_error && GetTempFileNameW(tempdir.c_str(), L"ytd", 0, receipt))
 		{
 			tempfile = receipt;
-			if(!subtitles_only)
+			if(companion)
+				cmd += L"--print-to-file \"after_video:[%(requested_downloads.0.filepath)j,%(requested_downloads.0.requested_subtitles.:.filepath|null)j,%(requested_downloads.0.queue_audio_path)j]\" ";
+			else if(!subtitles_only)
 				cmd += L"--print-to-file \"after_move:[%(filepath)j,%(requested_subtitles.:.filepath|null)j]\" ";
 			else if(match_audio)
 				cmd += L"--print-to-file \"after_video:%(requested_downloads.0.requested_subtitles.:.filepath)j\" ";
@@ -715,7 +730,7 @@ void GUI::start_download(std::wstring url)
 			queue_save_item(bottom, {item.text(1), item.text(2), "queued", "---",
 				item.text(5), item.text(6), item.text(7), item.text(8)});
 
-		bottom.dl_thread = std::thread([&, tempfile, display_cmd, cmd, url, expected_files, subtitles_only]
+		bottom.dl_thread = std::thread([&, tempfile, display_cmd, cmd, url, expected_files, subtitles_only, companion]
 		{
 			queue_access::worker access;
 			auto ca {tbpipe.colored_area_access()};
@@ -906,7 +921,7 @@ void GUI::start_download(std::wstring url)
 				while(std::getline(input, line))
 				{
 					if(!line.empty() && line.back() == '\r') line.pop_back();
-					try { outputs.parse(line, subtitles_only); }
+					try { outputs.parse(line, subtitles_only, companion); }
 					catch(const fs::filesystem_error &) { outputs.valid = false; }
 				}
 				outputs.valid = outputs.valid && input.eof() && !input.bad();

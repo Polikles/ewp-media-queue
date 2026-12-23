@@ -10,11 +10,11 @@ disk_space::estimate GUI::gui_bottom::storage_estimate(const queue_view::changes
 		return {};
 
 	const auto output = preview.mode ? static_cast<output_mode>(*preview.mode) : mode;
-	const bool exact = use_strfmt && !preview.mode && !(preview.height && output == output_mode::video);
-	const bool embed = cbsubs && output == output_mode::video;
+	const bool exact = use_strfmt && !preview.mode && !(preview.height && includes_video(output));
+	const bool embed = cbsubs && includes_video(output);
 	const bool thumbnail = cbthumb && output != output_mode::wav;
 	const bool rewrite = embed || thumbnail || com_chap == 1 || conf.cb_sblock_mark ||
-		(output == output_mode::video && (conf.pref_video == 3 || (exact && fmt1.empty() && conf.pref_audio == 6)));
+		(includes_video(output) && ((!exact && container != 0) || conf.pref_video == 3 || (exact && fmt1.empty() && conf.pref_audio == 6)));
 	return disk_space::media(vidinfo, {output, preview.height.value_or(max_height), exact ? nana::to_utf8(strfmt) : "",
 		rewrite, save_subs || embed || thumbnail});
 }
@@ -65,6 +65,8 @@ GUI::gui_bottom::gui_bottom(GUI &gui)
 		cbkeyframes = prevbot->cbkeyframes;
 		mode = prevbot->mode;
 		max_height = prevbot->max_height;
+		container = prevbot->container;
+		quality = prevbot->quality;
 		save_subs = prevbot->save_subs;
 		cbargs = prevbot->cbargs;
 		argset = prevbot->argset;
@@ -77,6 +79,7 @@ GUI::gui_bottom::gui_bottom(GUI &gui)
 		cbtime = conf.cbtime;
 		cbkeyframes = conf.cbkeyframes;
 		mode = conf.mode;
+		container = conf.pref_video == 3 ? 2 : conf.pref_video == 2 ? 0 : 1;
 		cbargs = conf.cbargs;
 		argset = conf.argset;
 	}
@@ -261,6 +264,10 @@ void GUI::gui_bottom::from_json(const nlohmann::json &j)
 		cbthumb = j.at("cbthumb");
 		mode = j.value("output_mode", j.value("cbmp3", false) ? output_mode::mp3 : output_mode::video);
 		max_height = j.value("max_height", 0u);
+		container = j.value("container", 0u);
+		quality = j.value("quality", 0u);
+		if(container >= std::size(containers)) container = 0;
+		if(quality >= std::size(qualities)) quality = 0;
 		save_subs = j.value("save_subs", false);
 		cbargs = j.at("cbargs");
 		argset = j.at("com_args").get<std::string>();
@@ -332,6 +339,8 @@ void GUI::gui_bottom::to_json(nlohmann::json &j, bool include_output)
 	j["cbthumb"] = cbthumb;
 	j["output_mode"] = mode;
 	j["max_height"] = max_height;
+	j["container"] = container;
+	j["quality"] = quality;
 	j["save_subs"] = save_subs;
 	j["cbargs"] = cbargs;
 	j["com_args"] = argset;

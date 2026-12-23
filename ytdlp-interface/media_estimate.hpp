@@ -4,7 +4,29 @@
 #include "json.hpp"
 #include <sstream>
 
-enum class output_mode { video, original_audio, wav, mp3, subtitles };
+enum class output_mode { video, original_audio, wav, mp3, subtitles, video_original, video_wav, video_mp3 };
+
+inline bool has_companion(output_mode mode)
+{
+	return mode == output_mode::video_original || mode == output_mode::video_wav || mode == output_mode::video_mp3;
+}
+
+inline bool includes_video(output_mode mode) { return mode == output_mode::video || has_companion(mode); }
+
+// Zero keeps the existing preference-based choice in saved jobs.
+inline constexpr unsigned best_available = (std::numeric_limits<unsigned>::max)();
+inline std::string height_name(unsigned value)
+{
+	if(!value) return "Preferences";
+	return value == best_available ? "Best available" : std::to_string(value) + "p";
+}
+
+inline const wchar_t *mp3_quality(unsigned preset) { return preset == 1 ? L"4" : preset == 2 ? L"7" : L"0"; }
+inline const wchar_t *companion_kind(output_mode mode)
+{
+	return mode == output_mode::video_wav ? L"wav" : mode == output_mode::video_mp3 ? L"mp3" : L"original";
+}
+
 
 namespace disk_space
 {
@@ -48,6 +70,18 @@ namespace disk_space
 		if(opt.mode == output_mode::subtitles)
 			return {std::nullopt, 0};
 
+		if(has_companion(opt.mode))
+		{
+			auto movie = opt;
+			movie.mode = output_mode::video;
+			auto size = media(info, movie);
+			const auto audio = opt.mode == output_mode::video_wav ? output_mode::wav :
+				opt.mode == output_mode::video_mp3 ? output_mode::mp3 : output_mode::original_audio;
+			auto track = media(info, {audio, 0, {}, false, false});
+			if(!size.output || !track.output || !add(*size.output, *track.output)) size.output.reset();
+			return size;
+		}
+
 		const auto formats = info.find("formats");
 		const bool have_formats = formats != info.end() && formats->is_array() && !formats->empty();
 		const bool audio_only = opt.mode != output_mode::video;
@@ -67,7 +101,7 @@ namespace disk_space
 				const bool a = stream(format, "acodec"), v = stream(format, "vcodec");
 				if(a && !v && !audio) audio = &format;
 				const auto height = format.find("height");
-				if(v && (audio_only || (height != format.end() && height->is_number() && *height <= opt.height)))
+				if(v && (audio_only || opt.height == best_available || (height != format.end() && height->is_number() && *height <= opt.height)))
 				{
 					if(!picture) picture = &format;
 					if(a && !combined) combined = &format;

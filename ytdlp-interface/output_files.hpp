@@ -96,15 +96,16 @@ namespace output_files
 			files.push_back({path, identify(path)});
 		}
 
-		void parse(const std::string &line, bool subtitles_only)
+		void parse(const std::string &line, bool subtitles_only, bool companion = false)
 		{
 			auto data = json::parse(line, nullptr, false);
-			if(!data.is_array() || data.empty() || (!subtitles_only && data.size() != 2))
+			if(!data.is_array() || data.empty() || (!subtitles_only && data.size() != (companion ? 3 : 2)))
 			{
 				valid = false;
 				return;
 			}
 			if(!subtitles_only) add(data[0], true);
+			if(companion && !subtitles_only) add(data[2], true);
 			const auto &tracks = subtitles_only ? data : data[1];
 			if(tracks.is_array())
 				for(const auto &track : tracks) add(track, subtitles_only);

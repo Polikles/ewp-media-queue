@@ -39,7 +39,7 @@ void GUI::fm_add_links(std::wstring text)
 		<weight=30 <hint> <weight=12> <import weight=128>> <weight=10>
 		<links> <weight=10> <count weight=22> <weight=5> <issues weight=56> <weight=14>
 		<weight=28 <location weight=80> <weight=10> <folder> <weight=10> <browse weight=94> <weight=10> <reset weight=86>> <weight=14>
-		<weight=28 <format weight=80> <weight=10> <mode weight=216> <> <height_label weight=100> <weight=10> <video_height weight=120>> <weight=10>
+		<weight=28 <format weight=80> <weight=10> <mode weight=216> <> <height_label weight=100> <weight=10> <video_height weight=150>> <weight=10>
 		<weight=26 <subs weight=185> <embed weight=175> <>> <weight=15>
 		<weight=34 <status> <weight=10> <add weight=148> <weight=10> <cancel weight=98>>
 	)");
@@ -92,7 +92,7 @@ void GUI::fm_add_links(std::wstring text)
 	mode.editable(false);
 	height.editable(false);
 	for(auto name : mode_names) mode.push_back(name);
-	for(auto h : heights) height.push_back(h ? std::to_string(h) + "p" : "Default");
+	for(auto h : heights) height.push_back(height_name(h));
 	mode.option(static_cast<size_t>(shared ? source.mode : conf.mode));
 	auto current_height = std::find(heights.begin(), heights.end(), source.max_height);
 	height.option(current_height == heights.end() ? 0 : current_height - heights.begin());
@@ -104,9 +104,9 @@ void GUI::fm_add_links(std::wstring text)
 	auto sync = [&]
 	{
 		auto selected = static_cast<output_mode>(mode.option());
-		height.enabled(!shared && selected == output_mode::video);
+		height.enabled(!shared && includes_video(selected));
 		subs.enabled(!shared && selected != output_mode::subtitles);
-		embed.enabled(!shared && selected == output_mode::video);
+		embed.enabled(!shared && includes_video(selected));
 	};
 	mode.events().selected(sync);
 	sync();
@@ -217,7 +217,7 @@ void GUI::fm_add_links(std::wstring text)
 		}
 		const auto output = static_cast<output_mode>(mode.option());
 		const batch_options options {folder, output, heights.at(height.option()),
-			subs.checked() && output != output_mode::subtitles, embed.checked() && output == output_mode::video};
+			subs.checked() && output != output_mode::subtitles, embed.checked() && includes_video(output)};
 		if(!shared)
 		{
 			if(!conf.outpath.empty()) conf.outpaths.insert(conf.outpath);

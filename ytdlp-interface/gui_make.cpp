@@ -259,8 +259,8 @@ void GUI::make_form()
 void GUI::update_media_controls()
 {
 	const auto mode = static_cast<output_mode>(com_mode.option());
-	com_height.enabled(mode == output_mode::video);
-	cbsubs.enabled(mode == output_mode::video);
+	com_height.enabled(includes_video(mode));
+	cbsubs.enabled(includes_video(mode));
 	cb_save_subs.enabled(mode != output_mode::subtitles);
 	cbthumb.enabled(mode != output_mode::subtitles && mode != output_mode::wav);
 
@@ -299,7 +299,7 @@ void GUI::make_form_bottom()
 
 	gpopt.div(R"(vert margin=20
 			<weight=25 <l_out weight=122> <weight=15> <l_outpath> > <weight=10>
-			<weight=25 <l_mode weight=77> <com_mode weight=204> <> <l_height weight=108> <com_height weight=110> <> <btn_tracks weight=155>> <weight=10>
+			<weight=25 <l_mode weight=77> <weight=12> <com_mode weight=198> <> <l_height weight=106> <weight=12> <com_height weight=140> <> <btn_tracks weight=155>> <weight=10>
 			<weight=25 
 				<l_rate weight=144> <weight=15> <tbrate weight=45> <weight=15> <com_rate weight=55> 
 				<> <cbtime weight=304> <> <cbsubs weight=140>
@@ -669,7 +669,8 @@ void GUI::make_form_bottom()
 	com_mode.option(static_cast<size_t>(conf.mode));
 	com_height.editable(false);
 	for(auto height : heights)
-		com_height.push_back(height ? std::to_string(height) + "p" : "Default");
+		com_height.push_back(height_name(height));
+	com_height.tooltip("Choose the best video at or below a limit. Best available ignores the preferred resolution.");
 	com_height.option(0);
 	update_media_controls();
 	cbargs.check(conf.cbargs);

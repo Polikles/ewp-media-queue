@@ -82,7 +82,9 @@ struct theme_t
 
 NLOHMANN_JSON_SERIALIZE_ENUM(output_mode, {
 	{output_mode::video, "video"}, {output_mode::original_audio, "original_audio"},
-	{output_mode::wav, "wav"}, {output_mode::mp3, "mp3"}, {output_mode::subtitles, "subtitles"}
+	{output_mode::wav, "wav"}, {output_mode::mp3, "mp3"}, {output_mode::subtitles, "subtitles"},
+	{output_mode::video_original, "video_original"}, {output_mode::video_wav, "video_wav"},
+	{output_mode::video_mp3, "video_mp3"}
 })
 
 
