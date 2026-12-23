@@ -13,6 +13,7 @@
 - [ADR 0002](adr/0002-batch-handoff.md) records TXT interchange, CLI outcomes and the external pipeline boundary.
 - [ADR 0003](adr/0003-network-and-diagnostics.md) describes network access, session credentials and failure categories.
 - [ADR 0004](adr/0004-queue-display.md) covers the queue display, folder grouping and staged edits.
+- [ADR 0005](adr/0005-video-and-audio.md) explains how one GUI job saves video and separate audio.
 - [Build and packaging](build.md) and [acceptance procedures](testing.md) cover WSL and Windows respectively.
 - [0.10.0-dev verification report](reports/0.10.0-dev.md) covers button readability, launcher artwork, Shell links and portable checks.
 - [0.9.0-dev verification report](reports/0.9.0-dev.md) covers queue editing, grouped destinations, Windows media transfers and package checks.

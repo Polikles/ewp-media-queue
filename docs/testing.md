@@ -9,6 +9,20 @@ Use a disposable portable directory, a writable destination, three small videos 
 5. Inspect a captioned source. Save a single language as SRT using **Subtitles only**. Check the file contents and verify there is no media file for that job. Try original audio with a separate VTT file. Verify that a missing subtitle track leaves a subtitle-only job in error. Retry after choosing an available output.
 6. Inspect a permitted unlisted source without signing in. Check that the format and subtitle menus show the discovered options. Compare known sizes plus unknown counts before and after restart. Record site rate limits separately from local conversion results.
 
+## Queue and format checks
+
+1. Delay one extractor response by two seconds. Paste three URLs in Add links. Confirm the table immediately shows three inspecting rows with unknown sizes. Wait for the titles and ready count. Toggle **Extra columns → Format**, open a multi-selection and restart. Confirm the column persists and no media starts.
+2. Offer two combined H.264/AAC streams, 360p and 1080p. Set a 2160p maximum. Open and dismiss **Advanced streams...**. Verify the 1080p stream with FFprobe. Check **Best available** independently of a lower saved preference.
+3. Save MP4 with original audio, MKV with WAV and MP4 with Medium MP3 in different rows. Restart before starting. Check each output pair, the server request count and the two paths in a removal preview. Cancel without deleting files. Repeat with an existing companion filename and verify the old file remains unchanged.
+4. Use authored German and French tracks, English audio with an original automatic track, and four other languages. In **Settings → Subtitle languages...** enter `pl, es`. Expect three priority tracks and two other languages. Clear the filter. Select tracks in both sections, save and reopen the picker.
+
+Run the portable subtitle grouping test in WSL.
+
+```bash
+g++ -std=c++20 -Wall -Wextra -Werror -pedantic tests/subtitle_list.cpp -o /tmp/ewp-subtitle-list
+/tmp/ewp-subtitle-list
+```
+
 ## Portable launcher and shortcut
 
 Run `python3 scripts/build-shortcut-test.py` in WSL after the regular GUI build. On Windows run the following from the fork root. Use a fresh directory name. The program leaves a test link there for inspection. The test binary is excluded from the ZIP.
@@ -168,6 +182,6 @@ From the repository root, point the test runner at the extracted portable direct
 python -B scripts/test-media.py C:\path\to\extracted-package
 ```
 
-The runner uses Python for testing only. It generates short samples in a temporary directory and serves them on loopback. It checks AAC and Opus packet hashes, unsupported audio, a deliberately failed copy, the number of source requests, mixed playlist languages, manual overrides, translations, missing metadata, subtitle-only receipts and recorded final media with one or more subtitle files. Repeat after changing the engine or the media extension.
+The runner uses Python for testing only. It generates short samples in a temporary directory and serves them on loopback. It checks AAC and Opus packet hashes, unsupported audio, a deliberately failed copy, the number of source requests, movie and companion file receipts for original audio, fallback MP3, WAV and explicit MP3, mixed playlist languages, manual overrides, translations, missing metadata, subtitle-only receipts and recorded final media with one or more subtitle files. Repeat after changing the engine or the media extension.
 
 When documenting a new GUI, use approved screens with synthetic names and local media. Exclude real URLs, user paths, logs and account details.
