@@ -819,19 +819,22 @@ void GUI::queue_pop_menu(int x, int y)
 	};
 
 	make_columns_menu(m.create_sub_menu(m.append("Extra columns").index()));
-	auto m2 {m.create_sub_menu(m.append("Website column").index())};
-
-	m2->append("Link icon", [&](menu::item_proxy)
+	if(detailed)
 	{
-		conf.col_site_icon = !conf.col_site_icon;
-		update_inline_widgets();
-	}).checked(conf.col_site_icon);
+		auto m2 {m.create_sub_menu(m.append("Website column").index())};
 
-	m2->append("Text", [&](menu::item_proxy)
-	{
-		conf.col_site_text = !conf.col_site_text;
-		update_inline_widgets();
-	}).checked(conf.col_site_text);
+		m2->append("Link icon", [&](menu::item_proxy)
+		{
+			conf.col_site_icon = !conf.col_site_icon;
+			update_inline_widgets();
+		}).checked(conf.col_site_icon);
+
+		m2->append("Text", [&](menu::item_proxy)
+		{
+			conf.col_site_text = !conf.col_site_text;
+			update_inline_widgets();
+		}).checked(conf.col_site_text);
+	}
 
 	m.append_splitter();
 	auto m3 {m.create_sub_menu(m.append("When finished...").index())};
@@ -990,6 +993,19 @@ void GUI::make_columns_menu(nana::menu *m)
 
 	if(m)
 	{
+		m->append("Format", [this](menu::item_proxy ip)
+		{
+			conf.col_format = !conf.col_format;
+			ip.checked(conf.col_format);
+			lbq.auto_draw(false);
+			lbq.column_at(5).visible(conf.col_format);
+			adjust_lbq_headers();
+			lbq.auto_draw(true);
+			rebuild_view(true);
+			save_queue = true;
+		}).checked(conf.col_format);
+
+		if(!detailed) return;
 		m->append("ETA", [this](menu::item_proxy ip)
 		{
 			conf.col_eta = !conf.col_eta;
@@ -999,16 +1015,6 @@ void GUI::make_columns_menu(nana::menu *m)
 			adjust_lbq_headers();
 			lbq.auto_draw(true);
 		}).checked(conf.col_eta);
-		
-		m->append("Format", [this](menu::item_proxy ip)
-		{
-			conf.col_format = !conf.col_format;
-			ip.checked(conf.col_format);
-			lbq.auto_draw(false);
-			lbq.column_at(5).visible(conf.col_format);
-			adjust_lbq_headers();
-			lbq.auto_draw(true);
-		}).checked(conf.col_format);
 
 		m->append("Format note", [this](menu::item_proxy ip)
 		{

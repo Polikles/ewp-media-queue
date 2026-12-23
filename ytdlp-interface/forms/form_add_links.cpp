@@ -8,7 +8,10 @@ void GUI::add_external_link(const std::wstring &url)
 {
 	// Return from WM_COPYDATA / WM_SETFOCUS before opening a modal dialog.
 	if(!engine_install.valid() && playlists::youtube(url).list_id.empty())
+	{
 		add_url(url);
+		rebuild_view(true);
+	}
 	else
 	{
 		if(!pending_playlist_links.empty()) pending_playlist_links += L'\n';
@@ -243,12 +246,19 @@ void GUI::fm_add_links(std::wstring text)
 			conf.outpath = folder;
 			conf.mode = output;
 		}
+		// Publish the new rows before waiting for any inspection result or timer tick.
+		status.caption("Adding " + std::to_string(jobs.size()) + " to the queue...");
+		add.enable(false);
+		api::refresh_window(status);
+		api::update_window(fm, true);
+		lbq.auto_draw(false);
 		for(const auto &job : jobs)
 			add_url(job.url, false, false, 0, false, shared ? nullptr : &options, job.source);
-		queue_save();
 		lbq.auto_draw(true);
 		adjust_lbq_headers();
+		rebuild_view(true);
 		fm.close();
+		queue_save();
 	});
 
 	fm.theme_callback([&](bool)

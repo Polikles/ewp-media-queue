@@ -8,14 +8,16 @@ namespace
 	struct geometry
 	{
 		int header = scale(38), row = scale(60);
-		int end, size, folder, output;
+		int end, size, format, folder, output;
 		bool compact;
-		explicit geometry(int width)
+		explicit geometry(int width, bool show_format = false)
 		{
 			compact = width < scale(720);
 			end = width - scale(12);
 			size = end - scale(102);
-			folder = size - (compact ? scale(132) : std::clamp(width / 4, scale(180), scale(330)));
+			format = size - (show_format ? scale(compact ? 82 : 114) : 0);
+			folder = format - (compact ? scale(show_format ? 107 : 132) :
+				std::clamp(width / (show_format ? 5 : 4), scale(155), scale(330)));
 			output = folder - (compact ? scale(120) : scale(144));
 		}
 	};
@@ -263,7 +265,7 @@ void GUI::rebuild_view(bool force)
 	if(g_exiting || erasing_rows || removing_items || loading_cached_items || !table.handle()) return;
 	std::vector<queue_view::row> rows;
 	std::set<std::wstring> keys;
-	size_t ready = 0, finished = 0;
+	size_t ready = 0, finished = 0, inspecting = 0;
 	for(size_t cat = 0; cat < lbq.size_categ(); ++cat)
 		for(auto item : lbq.at(cat))
 		{
@@ -288,7 +290,21 @@ void GUI::rebuild_view(bool force)
 			auto title = item.text(2), state = item.text(3);
 			const bool included = !item.checked() && state != "skip" && state != "done";
 			if(state == "done") ++finished;
-			if(state == "queued" && !job.queue_info_ready) state = "Inspecting...";
+			if(!job.queue_info_ready && state != "error" && state != "done" && state != "skip" && state != "stopped")
+			{
+				state = "Inspecting...";
+				++inspecting;
+				if(title.empty() || title == "...")
+				{
+					auto host = url.find(L"://");
+					if(host != std::wstring::npos)
+					{
+						host += 3;
+						auto domain = url.substr(host, url.find_first_of(L"/?#", host) - host);
+						if(domain.find(L'@') == std::wstring::npos) title = nana::to_utf8(domain);
+					}
+				}
+			}
 			else if(state == "queued" && included && !job.started && !job.pending_start)
 			{
 				state = "Ready";
@@ -314,14 +330,22 @@ void GUI::rebuild_view(bool force)
 			auto bytes = included ? job.storage_estimate().output : std::optional<std::uint64_t>{};
 			auto size = item.text(8);
 			if(size == "---" || size == "...") size = "Unknown";
+			auto details = item.text(7);
+			if(job.use_strfmt) details = item.text(5);
+			else if(!job.queue_info_ready) details = "...";
+			else if(includes_video(job.mode) && job.container) details = containers[job.container];
+			if(has_companion(job.mode) && job.queue_info_ready)
+				details = std::string(containers[job.container]) + (job.mode == output_mode::video_wav ?
+					" + WAV" : job.mode == output_mode::video_mp3 ? " + MP3" : " + audio");
 			rows.push_back({url, folder, title, state, format, size, bytes, item.selected(), included,
-				queue_options_editable(item) && !job.pending_start});
+				queue_options_editable(item) && !job.pending_start, details});
 		}
 	if(!force && rows == view_rows) return;
 	view_rows = std::move(rows);
 	view_lines = queue_view::project(view_rows, conf.group_by_folder, folded);
 	queue_title.caption("Queue   " + std::to_string(view_rows.size()));
 	std::string status = std::to_string(ready) + " ready";
+	if(inspecting) status = "Inspecting " + std::to_string(inspecting) + "     /     " + status;
 	if(finished) status += "     /     " + std::to_string(finished) + " completed";
 	if(view_rows.empty()) status = "Add links or paste with Ctrl+V";
 	if(!keys.empty()) status += "     /     " + std::to_string(keys.size()) + " selected";
@@ -418,7 +442,7 @@ void GUI::draw_table(nana::paint::graphics &g)
 	using namespace nana;
 	using ::widgets::theme;
 	const int width = g.size().width, height = g.size().height;
-	const geometry geo(width - (table_scroll.visible() ? scale(15) : 0));
+	const geometry geo(width - (table_scroll.visible() ? scale(15) : 0), conf.col_format);
 	if(!width || !height) return;
 	const auto bg = theme::lbbg, fg = theme::lbfg;
 	const auto muted = fg.blend(bg, .25);
@@ -474,7 +498,8 @@ void GUI::draw_table(nana::paint::graphics &g)
 	tick(geo.header/2, !view_rows.empty() && editing.size() == view_rows.size(), !editing.empty() && editing.size() != view_rows.size());
 	text(title_x,geo.header/2,geo.output-title_x,L"Title",muted);
 	text(geo.output,geo.header/2,geo.folder-geo.output,L"Output",muted);
-	text(geo.folder,geo.header/2,geo.size-geo.folder,L"Destination",muted);
+	text(geo.folder,geo.header/2,geo.format-geo.folder,L"Destination",muted);
+	if(conf.col_format) text(geo.format,geo.header/2,geo.size-geo.format,L"Format",muted);
 	text(geo.size,geo.header/2,geo.end-geo.size,L"Est. size",muted,false,true);
 	if(view_rows.empty())
 	{
@@ -548,7 +573,8 @@ void GUI::draw_table(nana::paint::graphics &g)
 		g.typeface(small);
 		rect(x,cy-h/2,scale(15),h,muted,false);
 		rect(x,cy-h/2-scale(2),scale(7),scale(2),muted);
-		text(x+scale(22),cy,geo.size-geo.folder-scale(25),r.folder,hover ? field : fg,true);
+		text(x+scale(22),cy,geo.format-geo.folder-scale(25),r.folder,hover ? field : fg,true);
+		if(conf.col_format) text(geo.format,cy,geo.size-geo.format-scale(5),to_wstring(r.format),fg);
 		text(geo.size,cy,geo.end-geo.size,to_wstring(r.size),fg,false,true);
 	}
 	if(API::focus_window() == table) g.rectangle(false,theme::nimbus);
@@ -587,7 +613,7 @@ void GUI::table_click(const nana::arg_mouse &arg)
 	if(loading_cached_items || erasing_rows || removing_items || queue_menu_open) return;
 	table.focus();
 	const auto pos = arg.pos;
-	const geometry geo(table.size().width - (table_scroll.visible() ? scale(15) : 0));
+	const geometry geo(table.size().width - (table_scroll.visible() ? scale(15) : 0), conf.col_format);
 	if(pos.y < geo.header)
 	{
 		if(pos.x < scale(40) && arg.button == nana::mouse::left_button)
@@ -628,7 +654,7 @@ void GUI::table_click(const nana::arg_mouse &arg)
 		return;
 	}
 	if(arg.button != nana::mouse::left_button) return;
-	if(!arg.ctrl && !arg.shift && pos.x >= geo.output && pos.x < geo.size)
+	if(!arg.ctrl && !arg.shift && pos.x >= geo.output && pos.x < geo.format)
 	{
 		if(row.editable) quick_edit(row.key, pos.x >= geo.folder, pos);
 		return;

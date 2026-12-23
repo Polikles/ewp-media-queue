@@ -18,6 +18,7 @@ namespace queue_view
 		std::string title, status, output, size;
 		std::optional<std::uint64_t> bytes;
 		bool selected {}, included {}, editable {};
+		std::string format {};
 		bool operator==(const row &) const = default;
 	};
 
