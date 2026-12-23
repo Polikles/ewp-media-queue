@@ -14,6 +14,7 @@
 - [ADR 0003](adr/0003-network-and-diagnostics.md) describes network access, session credentials and failure categories.
 - [ADR 0004](adr/0004-queue-display.md) covers the queue display, folder grouping and staged edits.
 - [Build and packaging](build.md) and [acceptance procedures](testing.md) cover WSL and Windows respectively.
+- [0.9.0-dev verification report](reports/0.9.0-dev.md) covers queue editing, grouped destinations, Windows media transfers and package checks.
 - [0.8.0-dev verification report](reports/0.8.0-dev.md) covers standalone CLI help, network observations, credential migration and diagnostics.
 - [0.7.0-dev verification report](reports/0.7.0-dev.md) records the package, tests, limitations and digests.
 
