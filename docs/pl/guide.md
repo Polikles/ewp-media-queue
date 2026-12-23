@@ -10,11 +10,13 @@ Przy zmianie wersji zamknij aplikację i zrób kopię całego folderu. Rozpakuj 
 
 ## Przygotowanie kolejki
 
-1. Wybierz **Add links...** lub naciśnij Ctrl+V. Wklej adresy HTTP(S) albo kliknij **Import TXT...**, aby dopisać do edytora listę w UTF-8. Sprawdź zgłoszone błędy i duplikaty. Poniższe adresy są przykładowe.
+1. Wybierz **Add links** lub naciśnij Ctrl+V. Wklej adresy HTTP(S) albo kliknij **Import TXT...**, aby dopisać do edytora listę w UTF-8. Sprawdź zgłoszone błędy i duplikaty. Poniższe adresy są przykładowe.
 2. Wybierz format w polu **Output** i katalog docelowy. Program pamięta ostatni folder. **Browse...** pozwala go zmienić, a **Default** wskazuje systemowy folder Pobrane. Kliknij **Add to queue**.
 3. Dla playlisty YouTube wybierz **Review playlists...**. Opcja **This video only** dotyczy filmu z linku. **Entire playlist** dodaje dostępne pozycje. Możesz też zaznaczyć kilka filmów i wybrać **Use selected**. Każdy dostaje osobny wiersz.
-4. Poczekaj na sprawdzenie materiałów. Pozostaw włączone **Each queue item has its own download options**. Zaznacz kilka wierszy z Ctrl lub zakres z Shift i zmień im folder, format albo maksymalną wysokość obrazu. Dla jednej pozycji możesz wskazać konkretne strumienie w **Select formats**.
+4. Kliknij pole **Output** w wierszu, aby wybrać audio, wideo, limit rozdzielczości, napisy lub konkretne strumienie. Kliknij **Destination**, aby zmienić folder. Zaznacz kilka wierszy polami wyboru lub kliknięciami z Ctrl albo Shift. W panelu bocznym ustaw tylko pola do zmiany i wybierz **Apply changes**. Sam limit wysokości dotyczy tylko wideo. **Cancel** czyści zaznaczenie. W preferencjach pozostaw włączone **Each queue item has its own download options**.
 5. Sprawdź sumę w **Queue size** i miejsce na dyskach w **Disk space...**. Program osobno oznacza brakujące oszacowania. Łączenie strumieni i konwersja mogą wymagać dodatkowego miejsca na pliki tymczasowe.
+
+**View → Group by folder** grupuje zadania bez zmiany kolejności pobierania i eksportu TXT. Kliknij nagłówek folderu, żeby go zwinąć, lub pole wyboru, żeby zaznaczyć grupę. **View → Show advanced settings** odsłania dodatkowe opcje pod kolejką. **View → Detailed columns and reordering** otwiera tabelę techniczną z możliwością przeciągania pozycji. Ustawienia aplikacji są w **Settings → Preferences...**. Gwiazdka przy Settings oznacza dostępną aktualizację yt-dlp.
 
 ```text
 # Moduł 1
@@ -32,7 +34,7 @@ W **Queue actions → Export links to TXT** wybierz niezakończone zadania bez p
 
 - **Video** pobiera obraz i dźwięk. **Audio (original first)** próbuje zachować oryginalny strumień audio. Gdy nie da się go skopiować, program konwertuje dźwięk do MP3. Do wyboru są również **Audio (WAV)** i **Audio (MP3)**.
 - **Subtitles only** pobiera same napisy. **Save subtitle files** dodaje je do pobieranego materiału. Domyślnie program szuka napisów w języku nagrania, najpierw przygotowanych przez autora. Zmień wybór w **Subtitle tracks**, jeśli danej ścieżki brakuje. Dostępne są wyłącznie napisy ze źródła.
-- Kliknij **Start queue** lub **Start selected**. **Stop queue** zatrzymuje pracę. Po ponownym otwarciu niezakończone zadania czekają na start. Nieudane pobrania ponawiasz ręcznie. Szczegóły znajdziesz w **Show output**.
+- Kliknij **Start queue** lub **Queue actions → Start selected**. **Stop queue** zatrzymuje pracę. Po ponownym otwarciu niezakończone zadania czekają na start. Nieudane pobrania ponawiasz ręcznie. Szczegóły znajdziesz w **Show output**.
 - Kliknij ukończony wiersz prawym przyciskiem i wybierz **Show in File Explorer**. Do usuwania z kolejki służą Delete, **Remove completed items** i **Clear queue**. Domyślnie pliki pozostają na dysku. Zaznaczenie **Delete files from disk** zleca przeniesienie zweryfikowanych plików z lokalnego dysku stałego do Kosza. Po błędzie sprawdź zachowane wiersze.
 
 ## Pojedynczy adres i cykliczna partia w PowerShellu
@@ -55,7 +57,7 @@ Program wypisuje jeden obiekt JSON na pozycję. `planned` oznacza plan, `skipped
 
 ## Aktualizacje i prywatność
 
-Przejdź do **Settings → Updater**. Możesz wyłączyć sprawdzanie przy starcie. **Update yt-dlp** instaluje nowszą wersję po kliknięciu, gdy aplikacja nie sprawdza ani nie pobiera materiałów. Wcześniej zakończ zadania CLI. Program konsolowy korzysta z sąsiedniego `yt-dlp.exe`. Upewnij się, że GUI wskazuje ten sam plik. Samą aplikację aktualizujesz ręcznie.
+Przejdź do **Settings → Updates...**. Możesz wyłączyć sprawdzanie przy starcie. **Update yt-dlp** instaluje nowszą wersję po kliknięciu, gdy aplikacja nie sprawdza ani nie pobiera materiałów. Wcześniej zakończ zadania CLI. Program konsolowy korzysta z sąsiedniego `yt-dlp.exe`. Upewnij się, że GUI wskazuje ten sam plik. Samą aplikację aktualizujesz ręcznie.
 
 Ikony kolejki są lokalne. Przywracanie sprawdzonych zadań nie pobiera ikon. Niedokończona inspekcja może ponownie połączyć się ze źródłem. Po otwarciu **Updater** aplikacja może sprawdzić wersje FFmpeg i Deno w GitHubie, nawet gdy wyłączysz sprawdzanie yt-dlp przy starcie. Pole tokenu możesz pozostawić puste. Jeżeli go wpiszesz, aplikacja użyje go wyłącznie w bieżącej sesji do sprawdzania FFmpeg i Deno. Wcześniejsze pliki ustawień i kopie zapasowe mogą nadal zawierać stary token. Program ignoruje dawne pole tokenu i zachowuje oryginalny plik z poprzedniej wersji.
 

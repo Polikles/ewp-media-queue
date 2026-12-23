@@ -2,6 +2,13 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.9.0-dev (unreleased)
+
+- Edit output and destination in the queue. Stage changes for multiple selected rows in a side panel. Preserve fields left unchanged.
+- Group rows by folder and display known subtotals and unknown sizes without reordering downloads or TXT exports.
+- Move the updater into Settings and advanced controls into View. Keep the technical table available for reordering.
+- Use a navy and green default theme and a process-private Montserrat font. Keep the existing application icon.
+
 ## 0.8.0-dev (unreleased)
 
 - Expand `ewp-fetch --help` with every option, examples, results and exit codes. Support `-h`. Test help and version without the engine.

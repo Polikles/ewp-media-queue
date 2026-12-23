@@ -10,11 +10,13 @@ To upgrade, close the old app and back up the entire folder first. Extract the n
 
 ## Prepare a queue
 
-1. Open **Add links...** or press Ctrl+V. Paste one or more HTTP(S) links or use **Import TXT...** to append a UTF-8 file. Review any invalid or duplicate entries before adding. The example uses placeholder URLs.
+1. Open **Add links** or press Ctrl+V. Paste one or more HTTP(S) links or use **Import TXT...** to append a UTF-8 file. Review any invalid or duplicate entries before adding. The example uses placeholder URLs.
 2. Select **Output** and a folder. **Browse...** changes the last location. **Default** selects your Windows Downloads folder. Select **Add to queue**.
 3. For YouTube lists, select **Review playlists...**. Choose **This video only** for a linked video, **Entire playlist** for the available entries or check several rows and choose **Use selected**. Each video has its own queue entry.
-4. Let inspection finish. With **Each queue item has its own download options** enabled, Ctrl-click separate rows or Shift-click a range to change their folder, output or maximum height together. Use **Select formats** on a single row to pick exact streams.
+4. Click a row's **Output** to choose audio, video, a resolution limit, subtitles or exact formats. Click **Destination** to change its folder. Check several rows or use Ctrl-click or Shift-click. In the side panel, change only the fields you want and choose **Apply changes**. A height limit alone affects only videos. **Cancel** clears the selection. Keep **Each queue item has its own download options** enabled in Preferences.
 5. Check **Queue size** and **Disk space...**. Unknown estimates are marked separately. Merging and conversion may need additional temporary space.
+
+**View → Group by folder** groups jobs without changing the order used for downloads and TXT exports. Click a folder header to collapse it or its checkbox to select the group. **View → Show advanced settings** reveals more options below the queue. Use **View → Detailed columns and reordering** for the technical table and drag-and-drop. Open **Settings → Preferences...** for the application settings. An asterisk on Settings signals an available yt-dlp update.
 
 ```text
 # Module 1
@@ -30,7 +32,7 @@ Blank and comment lines are ignored. A comma followed by a space separates links
 
 - **Video** retains the picture. **Audio (original first)** copies the audio stream where possible and falls back to MP3 if copying fails. Choose **Audio (WAV)** or **Audio (MP3)** for a specific format.
 - Choose **Subtitles only** or enable **Save subtitle files** alongside media. The default follows the audio language and prefers authored tracks. Use **Subtitle tracks** to override it. A missing track may require a different selection. Only existing source captions are available.
-- Use **Start queue** or **Start selected**. **Stop queue** holds work. Unfinished jobs return idle after restart. Retry failed jobs explicitly. Use **Show output** for details.
+- Use **Start queue** or **Queue actions → Start selected**. **Stop queue** holds work. Unfinished jobs return idle after restart. Retry failed jobs explicitly. Use **Show output** for details.
 - Right-click a finished row and choose **Show in File Explorer**. To remove rows use Delete, **Remove completed items** or **Clear queue**. Leave **Delete files from disk** unchecked to keep files. Opting in requests the Windows Recycle Bin for verified outputs on local fixed drives. Review any retained rows after an error.
 
 ## Repeat a batch in PowerShell
@@ -51,7 +53,7 @@ Each result line is JSON. Only pass a `completed` result with a valid `path` to 
 
 ## Updates and privacy
 
-Open **Settings → Updater** to check versions. The startup check is optional. **Update yt-dlp** installs a newer version after you click while jobs are idle. Close independent CLI jobs first. The CLI uses the adjacent `yt-dlp.exe`. Check the GUI points to the same file. Install EwP Media Queue updates manually.
+Open **Settings → Updates...** to check versions. The startup check is optional. **Update yt-dlp** installs a newer version after you click while jobs are idle. Close independent CLI jobs first. The CLI uses the adjacent `yt-dlp.exe`. Check the GUI points to the same file. Install EwP Media Queue updates manually.
 
 Queue icons are local. Restoring inspected jobs does not fetch icons. An unfinished inspection may still need the source. Opening **Updater** can check FFmpeg and Deno on GitHub even with the yt-dlp startup check off. Leave the optional token blank for public checks. If entered, it applies only to FFmpeg and Deno for this session. Earlier settings and backups may contain an old token. The app ignores that field and leaves original migration files untouched.
 

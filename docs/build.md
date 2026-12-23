@@ -22,7 +22,11 @@ Build first, then point the packaging script at a directory containing the Windo
 python3 scripts/package-portable.py /path/to/portable-runtime
 ```
 
-The `dist/ewp-media-queue-<version>-win64.zip` archive contains both executables, the English and Polish user guides, the CLI reference, the project license, the five named runtime files and the [media extension](../queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py). The GUI passes its own plugin directory to yt-dlp for original-first audio and language matching. The Windows yt-dlp executable loads the extension without a separate Python installation. The wrapper locates the adjacent engine. Raw yt-dlp remains available for advanced options. The script checks the ZIP entries and CRCs and prints a SHA-256 digest. Extract it to a new writable folder for the [Windows smoke test](testing.md). The archive is intended for local tests. Review third-party redistribution requirements before publishing any bundled runtime.
+The `dist/ewp-media-queue-<version>-win64.zip` archive contains both executables, the English and Polish user guides, the CLI reference, the project license, the Montserrat license, the five named runtime files and the [media extension](../queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py). The GUI passes its own plugin directory to yt-dlp for original-first audio and language matching. The Windows yt-dlp executable loads the extension without a separate Python installation. The wrapper locates the adjacent engine. Raw yt-dlp remains available for advanced options. The script checks the ZIP entries and CRCs and prints a SHA-256 digest. Extract it to a new writable folder for the [Windows smoke test](testing.md). The archive is intended for local tests. Review third-party redistribution requirements before publishing any bundled runtime.
+
+## Bundled typeface
+
+The GUI embeds [Montserrat](../ytdlp-interface/fonts/Montserrat-Variable.ttf) from the EwP brand assets. The [SIL Open Font License](../ytdlp-interface/fonts/OFL.txt) ships in the ZIP under `licenses`. Windows loads the font privately for the GUI process. Segoe UI is the fallback.
 
 ## Dependencies
 
