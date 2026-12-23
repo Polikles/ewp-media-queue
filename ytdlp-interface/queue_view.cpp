@@ -199,10 +199,7 @@ void GUI::style_queue()
 	edit_title.typeface(nana::paint::font_info {widgets::queue_font, 12, {700}});
 	for(auto btn : {&btn_view, &btn_settings, &btn_qact, &btn_add_links, &btn_start_queue,
 		&btn_stop_queue, &btn_disk_space, &batch_browse, &batch_default, &batch_apply, &batch_cancel})
-	{
-		btn->typeface(nana::paint::font_info {widgets::queue_font, 10, {600}});
 		btn->refresh_theme();
-	}
 	for(auto box : {&batch_mode, &batch_height})
 		box->typeface(nana::paint::font_info {widgets::queue_font, 10});
 	nana::API::refresh_window(table);

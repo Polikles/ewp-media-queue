@@ -175,7 +175,7 @@ void GUI::fm_settings(bool open_updater)
 		cb_display_custom_filenames {queuing, "Display any custom file names in the \"Media title\" column"},
 		cb_aria {ytdlp, "Tell yt-dlp to download with aria2c  (--downloader aria2c)"}, cb_cookies {ytdlp, "Load cookies from file:"};
 	widgets::Separator sep1 {ytdlp}, sep2 {ytdlp}, sep3 {gui}, sep_aria {ytdlp, "aria2c integration"};
-	widgets::Button btn_close {fm, " Close"}, btn_default {ytdlp, "Reset to default", true},
+	widgets::Button btn_close {fm, "Close"}, btn_default {ytdlp, "Reset to default", true},
 		btn_playlist_default {ytdlp, "Reset to default", true}, btn_info {ytdlp};
 	widgets::Spinbox sb_maxdl {queuing}, sb_maxinfo {queuing};
 	widgets::Slider slider {gui};
@@ -1539,11 +1539,8 @@ void GUI::make_updater_page(themed_form &parent)
 		rgp_chan.add(cb_chan_nightly);
 	}
 
-	btn_update_ytdlp.typeface(nana::paint::font_info {"Segoe UI", 12, {800}});
 	btn_update_ytdlp.enabled(false);
-	btn_update_ffmpeg.typeface(nana::paint::font_info {"Segoe UI", 12, {800}});
 	btn_update_ffmpeg.enabled(false);
-	btn_update_deno.typeface(nana::paint::font_info {"Segoe UI", 12, {800}});
 	btn_update_deno.enabled(false);
 	l_ver_ytdlp.text_align(nana::align::right, nana::align_v::center);
 	l_ytdlp_text.format(false);

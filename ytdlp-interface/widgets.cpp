@@ -300,17 +300,17 @@ bool Button::btn_bg::draw(nana::paint::graphics &g, const nana::color &bg,
 	else if(state == nana::element_state::hovered)
 		fill = bg.blend(nana::colors::white, .10);
 	g.rectangle(r, true, fill);
-	g.rectangle(r, false, fill.blend(fg, .18));
+	g.rectangle(r, false, fill.blend(fg, state == nana::element_state::disabled ? .09 : .18));
 	return true;
 }
 
 
-void Button::create(nana::window parent, std::string_view text, bool small)
+void Button::create(nana::window parent, std::string_view text, bool /*small*/)
 {
 	button::create(parent);
 	caption(text);
 	refresh_theme();
-	typeface(nana::paint::font_info {"Segoe UI", small ? 11e0 : 14, {800}});
+	typeface(nana::paint::font_info {queue_font, 10, {600}});
 	enable_focus_color(false);
 	events().expose([this] { refresh_theme(); });
 }
@@ -322,9 +322,7 @@ void Button::refresh_theme()
 	fgcolor(highlight ? nana::color {"#082114"} : theme::btn_fg);
 	bgcolor(highlight ? nana::color {"#65efa6"} : theme::btn_bg);
 	scheme().activated = theme::nimbus;
-	if(theme::is_dark())
-		set_bground(btn_bg {});
-	else set_bground("");
+	set_bground(btn_bg {});
 }
 
 
