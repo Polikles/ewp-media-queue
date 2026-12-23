@@ -1203,7 +1203,8 @@ void GUI::make_message_handlers()
 	msg.make_before(WM_LBQ_NEWITEM, [&](UINT, WPARAM cat, LPARAM url, LRESULT *)
 	{
 		auto stridx {std::to_string(lbq.at(cat).size() + 1)};
-		lbq.at(cat).append({stridx, "...", "...", "queued", "...", "...", "...", "..."});
+		// The compact table can read the size cell before the first metadata callback.
+		lbq.at(cat).append({stridx, "...", "...", "queued", "...", "...", "...", "...", "---"});
 		lbq.at(cat).back().value(lbqval_t {*reinterpret_cast<std::wstring*>(url)});
 		//adjust_lbq_headers();
 		return false;

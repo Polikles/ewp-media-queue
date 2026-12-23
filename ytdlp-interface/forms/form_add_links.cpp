@@ -256,9 +256,9 @@ void GUI::fm_add_links(std::wstring text)
 			add_url(job.url, false, false, 0, false, shared ? nullptr : &options, job.source);
 		lbq.auto_draw(true);
 		adjust_lbq_headers();
+		queue_save();
 		rebuild_view(true);
 		fm.close();
-		queue_save();
 	});
 
 	fm.theme_callback([&](bool)
