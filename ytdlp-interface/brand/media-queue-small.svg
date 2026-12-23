@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 32 32">
+  <title>Orbit. Compact mark.</title>
+  <rect x=".6" y=".6" width="30.8" height="30.8" rx="6" fill="#f5f2e9" stroke="#273342" stroke-width="1.2"/>
+  <path d="M5 17Q5 10 11 7m10 0q6 3 6 10M12 26q4 2 8 0" fill="none" stroke="#94b5d8" stroke-width="2.2"/>
+  <circle cx="16" cy="14" r="3.3" fill="#36565b"/>
+  <path d="M11 22v-1q0-3 3-3h4q3 0 3 3v1Z" fill="#36565b"/>
+  <path d="M12 3h6l2 2v4h-8ZM3 19h5l2 2v6H3ZM22 19h5l2 2v6h-7Z" fill="#355880"/>
+  <path d="M15 4.1v4.1l3.2-2Z" fill="#f5f2e9"/>
+</svg>

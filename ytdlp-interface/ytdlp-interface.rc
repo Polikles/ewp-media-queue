@@ -62,8 +62,8 @@ END
 224 RCDATA "brand/settings-40.png"
 225 RCDATA "brand/settings-50.png"
 226 RCDATA "brand/settings-60.png"
+IDI_APPICON             ICON                    "brand/media-queue.ico"
 #endif
-IDI_APPICON             ICON                    "Youtube-Round.ico"
 
 
 /////////////////////////////////////////////////////////////////////////////

@@ -4,3 +4,8 @@ Rights holder: Damian Szczech / Etyka w Petli (https://etykawpetli.pl/).
 Source: https://github.com/Polikles/ewp-transcripts/tree/f96a99f/src/ewp_transcripts/web_assets/brand
 The original gear.svg is unchanged. The application displays its static frame
 on a cream button surface. See LICENSE-ASSETS.txt for distribution terms.
+
+Launcher icon
+Orbit is a proposed design for EwP Media Queue. Its original vector sources
+are media-queue.svg and media-queue-small.svg. It uses the project palette
+and a listening pose. It does not import the Transcripts logo or its gear.

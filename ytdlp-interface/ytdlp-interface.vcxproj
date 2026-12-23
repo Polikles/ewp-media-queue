@@ -264,7 +264,7 @@
     <ResourceCompile Include="ytdlp-interface.rc" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="Youtube-Round.ico" />
+    <Image Include="brand\media-queue.ico" />
   </ItemGroup>
   <ItemGroup>
     <None Include="rt_manif.bin" />
