@@ -2,6 +2,14 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.11.0-dev (unreleased)
+
+- Show pending rows and an inspection count after adding links. Make **Extra columns → Format** work in the compact queue.
+- Keep the movie with sound and optionally extract a second file locally. Choose original audio with MP3 fallback, WAV or MP3.
+- Start with container, height and MP3 quality choices. Move exact source formats to **Advanced streams...**. Add **Best available** alongside saved preferences and resolution limits.
+- List authored tracks and the audio language before other subtitles. Filter the second group by language in Settings.
+- Combine the dark launcher and download motif, remove the Settings gear backdrop and improve button text, spacing and check marks.
+
 ## 0.10.0-dev (unreleased)
 
 - Launch the portable GUI from `01 - Start EwP Media Queue.exe`. The CLI name stays `ewp-fetch.exe`. **Settings → Add desktop shortcut** creates a link for the current user without replacing an existing file.

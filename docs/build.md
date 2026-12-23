@@ -8,7 +8,7 @@ Run the following from the repository root in x86-64 Ubuntu WSL with Python 3.12
 python3 scripts/build-wsl.py
 ```
 
-The build reads MSVC x64 headers and libraries, including ATL, and the Windows SDK from an existing Windows installation. The tested versions are MSVC 14.44 and SDK 10.0.26100.0. It uses Linux-native Clang, LLD, CMake, and 7-Zip, which it downloads from pinned, checksum-verified releases into the WSL cache on first use. Compilation and linking run inside WSL. The build applies the Nana compiler and disabled-button patches to an extracted copy of the bundled library.
+The build reads MSVC x64 headers and libraries, including ATL, and the Windows SDK from an existing Windows installation. The tested versions are MSVC 14.44 and SDK 10.0.26100.0. It uses Linux-native Clang, LLD, CMake, and 7-Zip, which it downloads from pinned, checksum-verified releases into the WSL cache on first use. Compilation and linking run inside WSL. The build applies the Nana compiler, disabled-button and font rendering patches to an extracted copy of the bundled library.
 
 The build produces `dist/01 - Start EwP Media Queue.exe` and `dist/ewp-fetch.exe` and copies the local media extension to `dist/queue-tools/`. To test on Windows, copy both executables and the extension into a test folder with the portable release's `yt-dlp.exe`, `ffmpeg.exe`, `ffprobe.exe`, `deno.exe`, and `7z.dll`. The finished GUI runs on Windows without WSL. Use `--output` to set the GUI path and `--jobs` to set the compilation concurrency. The CLI is written beside the GUI. `--cli-only` rebuilds just the console executable. Use the full build before packaging.
 
@@ -33,7 +33,7 @@ bash scripts/render-gear.sh
 python3 scripts/compile-icon.py ytdlp-interface/brand/media-queue.svg ytdlp-interface/brand/media-queue.ico
 ```
 
-The [Settings gear](../ytdlp-interface/brand/gear.svg) comes from EwP Transcripts. The renderer uses the original file on a separate cream background. Retain the [credits](../ytdlp-interface/brand/CREDITS.txt) and [distribution terms](../ytdlp-interface/brand/LICENSE-ASSETS.txt) with the app. The provisional launcher artwork has a compact drawing for 16, 20 and 24 px and a larger drawing for the remaining seven sizes. Only the GUI embeds this icon. The desktop shortcut uses icon index 0 from that executable.
+The [Settings gear](../ytdlp-interface/brand/gear.svg) comes from EwP Transcripts. The renderer uses the transparent silhouette with a theme-specific color. Retain the [credits](../ytdlp-interface/brand/CREDITS.txt) and [distribution terms](../ytdlp-interface/brand/LICENSE-ASSETS.txt) with the app. The dark download icon has a compact drawing for 16, 20 and 24 px and a larger drawing for the remaining seven sizes. Only the GUI embeds this icon. The desktop shortcut uses icon index 0 from that executable.
 
 ## Bundled typeface
 

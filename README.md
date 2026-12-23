@@ -2,7 +2,7 @@
 
 [English user guide](docs/guide.md) · [Polska instrukcja użytkownika](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Engineering documentation](docs/README.md)
 
-This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.10.0-dev**.
+This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.11.0-dev**.
 
 Use `01 - Start EwP Media Queue.exe` to prepare an editable queue. Use `ewp-fetch.exe` for one URL or a recurring TXT batch with per-item JSON results. Both work with the bundled Windows tools. The application stops at media and source subtitles. A separate pipeline wrapper can consume the files and call [EwP Transcripts](https://github.com/Polikles/ewp-transcripts).
 
@@ -52,9 +52,10 @@ The chooser applies to YouTube playlist links, including links passed to the exe
 
 ## Choose a format
 
-- **Video** uses the configured preferences. Use **Max height** to cap the video resolution for a selection. Use **Select formats** on a single item for exact streams. Changing the output mode or height clears the manual stream selection.
+- **Video** normally includes sound. In **Select formats**, choose MP4 (the fresh default), MKV or Automatic. Choose **Preferences**, **Best available** or a maximum height. A 2160p cap accepts a 1080p source without upscaling. **Advanced streams...** opens exact source formats on supported entries. Changing the output mode or height clears manual stream selection.
+- **Video + original audio**, **Video + WAV** and **Video + MP3** keep the movie and save a separate audio file from the same download in the GUI. Original tries to copy the first audio stream, with MP3 fallback. Use High, Medium or Low for MP3 encoding. Right-click a row and enable **Extra columns → Format** to see its output in the queue.
 - `Audio (original first)` prefers an audio-only stream and can also extract audio from video. It keeps the encoded audio when possible. If the codec lacks an output mapping or the copy fails, it encodes MP3 from the same download. **Audio (WAV)** and **Audio (MP3)** use FFmpeg. Feed the resulting file to your downstream tools independently.
-- **Subtitles only** downloads tracks supplied by the site. **Subtitle tracks** lists languages from the current item and labels automatic tracks. Choose Auto, VTT or SRT. With no tracks checked, each item follows its audio language. Authored subtitles take priority over automatic captions. Select tracks explicitly to override that choice for all selected rows. Use **Save subtitle files** for separate files alongside media, or **Embed subtitles** for compatible video formats.
+- **Subtitles only** downloads tracks supplied by the site. **Select subtitles** groups authored tracks and the audio language first. Limit other languages under **Settings → Subtitle languages...** with codes such as `pl, en`. Clear the field to see all available tracks. Choose Auto, VTT or SRT. With no tracks checked, each item follows its audio language. Authored subtitles take priority over automatic captions. Select tracks explicitly to override that choice for all selected rows. Use **Save subtitle files** for separate files alongside media, or **Embed subtitles** for compatible video formats.
 
 When the audio language is unknown or a matching track is missing, the media can still download. A subtitle-only job stays in the queue with an error so you can select a track manually. Look in **Show output** for the selected language or reason.
 
