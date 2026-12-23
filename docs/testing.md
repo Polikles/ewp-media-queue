@@ -9,6 +9,19 @@ Use a disposable portable directory, a writable destination, three small videos 
 5. Inspect a captioned source. Save a single language as SRT using **Subtitles only**. Check the file contents and verify there is no media file for that job. Try original audio with a separate VTT file. Verify that a missing subtitle track leaves a subtitle-only job in error. Retry after choosing an available output.
 6. Inspect a permitted unlisted source without signing in. Check that the format and subtitle menus show the discovered options. Compare known sizes plus unknown counts before and after restart. Record site rate limits separately from local conversion results.
 
+## Portable launcher and shortcut
+
+Run `python3 scripts/build-shortcut-test.py` in WSL after the regular GUI build. On Windows run the following from the fork root. Use a fresh directory name. The program leaves a test link there for inspection. The test binary is excluded from the ZIP.
+
+```powershell
+$sample = Join-Path ([IO.Path]::GetTempPath()) ("Queue próba " + [guid]::NewGuid())
+& .\dist\shortcut-test.exe $sample '.\dist\01 - Start EwP Media Queue.exe'
+```
+
+The check reads the saved Shell link back through COM. It validates the GUI path, working directory, icon and empty arguments, rejects missing targets and tries to redirect an existing link to a different executable. It never uses the real desktop. Check **Settings → Add desktop shortcut** on a test account separately, including any redirected Desktop known folder.
+
+Inspect the blank queue, **Add links**, **Settings → Preferences...** and **Settings → Updates...**. Look for uniform button typography, a single muted label on each disabled action and the EwP gear. Enable an action and disable it again. Verify tab order, focus, contrast and long labels at several display scales.
+
 ## Queue layout
 
 In WSL, build and run the projection and partial-edit regression test.
