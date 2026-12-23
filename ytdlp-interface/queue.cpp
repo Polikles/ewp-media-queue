@@ -624,7 +624,7 @@ void GUI::queue_pop_menu(int x, int y)
 					m.append("Select formats", [this](menu::item_proxy) { fm_formats(); }).enabled(false);
 					m.append("Select subtitles", [this](menu::item_proxy) { fm_subs(); }).enabled(false);
 				}
-				else if(bottom.btnfmt_visible())
+				else if(bottom.queue_info_ready && !bottom.started && !bottom.pending_start)
 				{
 					m.append("Select formats", [this](menu::item_proxy)
 					{

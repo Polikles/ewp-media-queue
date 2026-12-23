@@ -1004,6 +1004,8 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 			bottom.max_height = options->height;
 			bottom.save_subs = options->save_subs;
 			bottom.cbsubs = options->embed;
+			bottom.container = options->container;
+			bottom.quality = options->quality;
 			// A previous row's custom arguments must not override a new batch's visible options.
 			bottom.cbargs = false;
 		}

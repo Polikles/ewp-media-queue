@@ -40,6 +40,7 @@ void GUI::fm_add_links(std::wstring text)
 		<links> <weight=10> <count weight=22> <weight=5> <issues weight=56> <weight=14>
 		<weight=28 <location weight=80> <weight=10> <folder> <weight=10> <browse weight=94> <weight=10> <reset weight=86>> <weight=14>
 		<weight=28 <format weight=80> <weight=10> <mode weight=216> <> <height_label weight=100> <weight=10> <video_height weight=150>> <weight=10>
+		<weight=28 <file_label weight=80> <weight=10> <file weight=216> <> <quality_label weight=110> <weight=10> <quality weight=150>> <weight=12>
 		<weight=26 <subs weight=185> <embed weight=175> <>> <weight=15>
 		<weight=34 <status> <weight=10> <add weight=148> <weight=10> <cancel weight=98>>
 	)");
@@ -54,7 +55,12 @@ void GUI::fm_add_links(std::wstring text)
 	::widgets::Button import_file {fm, "Import TXT..."}, browse {fm, "Browse..."}, reset {fm, "Default"},
 		add {fm, "Add to queue"}, cancel {fm, "Cancel"};
 	::widgets::path_label destination {fm, &folder};
-	::widgets::Combox mode {fm}, height {fm};
+	::widgets::Combox mode {fm}, height {fm}, file {fm}, quality {fm};
+	::widgets::Label file_label {fm, "Container"}, quality_label {fm, "MP3 quality"};
+	fm["file_label"] << file_label;
+	fm["quality_label"] << quality_label;
+	fm["file"] << file;
+	fm["quality"] << quality;
 	::widgets::cbox subs {fm, "Save subtitle files"}, embed {fm, "Embed subtitles"};
 	fm["hint"] << hint;
 	fm["import"] << import_file;
@@ -76,12 +82,12 @@ void GUI::fm_add_links(std::wstring text)
 	fm["cancel"] << cancel;
 
 	const paint::font body {::widgets::queue_font, 10, {500}};
-	for(auto label : {&hint, &count, &location, &format, &height_label, &status})
+	for(auto label : {&hint, &count, &location, &format, &height_label, &status, &file_label, &quality_label})
 	{
 		label->typeface(body);
 		label->text_align(align::left, align_v::center);
 	}
-	for(auto box : {&mode, &height}) box->typeface(body);
+	for(auto box : {&mode, &height, &file, &quality}) box->typeface(body);
 	for(auto option : {&subs, &embed}) option->typeface(body);
 	destination.typeface(body);
 	add.primary(true);
@@ -91,6 +97,15 @@ void GUI::fm_add_links(std::wstring text)
 	issues.multi_lines(true);
 	mode.editable(false);
 	height.editable(false);
+	file.editable(false);
+	quality.editable(false);
+	for(auto name : containers) file.push_back(name);
+	for(auto name : qualities) quality.push_back(name);
+	file.option(source.container);
+	quality.option(source.quality);
+	height.tooltip("A limit never upscales video. Best available ignores the preferred height.");
+	file.tooltip("MP4 and MKV remux the movie without resizing it. Automatic lets yt-dlp choose.");
+	mode.tooltip("Video + audio saves a movie with sound and a separate audio file.");
 	for(auto name : mode_names) mode.push_back(name);
 	for(auto h : heights) height.push_back(height_name(h));
 	mode.option(static_cast<size_t>(shared ? source.mode : conf.mode));
@@ -105,6 +120,9 @@ void GUI::fm_add_links(std::wstring text)
 	{
 		auto selected = static_cast<output_mode>(mode.option());
 		height.enabled(!shared && includes_video(selected));
+		file.enabled(!shared && includes_video(selected));
+		quality.enabled(!shared && (selected == output_mode::mp3 || selected == output_mode::video_mp3 ||
+			selected == output_mode::video_original));
 		subs.enabled(!shared && selected != output_mode::subtitles);
 		embed.enabled(!shared && includes_video(selected));
 	};
@@ -217,7 +235,8 @@ void GUI::fm_add_links(std::wstring text)
 		}
 		const auto output = static_cast<output_mode>(mode.option());
 		const batch_options options {folder, output, heights.at(height.option()),
-			subs.checked() && output != output_mode::subtitles, embed.checked() && includes_video(output)};
+			subs.checked() && output != output_mode::subtitles, embed.checked() && includes_video(output),
+			static_cast<unsigned>(file.option()), static_cast<unsigned>(quality.option())};
 		if(!shared)
 		{
 			if(!conf.outpath.empty()) conf.outpaths.insert(conf.outpath);

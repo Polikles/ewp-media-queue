@@ -108,6 +108,7 @@ private:
 		output_mode mode;
 		unsigned height;
 		bool save_subs, embed;
+		unsigned container, quality;
 	};
 	bool adding_links {false};
 	std::wstring pending_playlist_links;
@@ -380,6 +381,7 @@ private:
 	void fm_sections();
 	void fm_playlist();
 	void fm_formats();
+	void fm_streams();
 	void fm_subs();
 	void fm_add_links(std::wstring text = {});
 	void add_external_link(const std::wstring &url);

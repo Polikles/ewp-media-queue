@@ -5,6 +5,117 @@ void GUI::fm_formats()
 {
 	using namespace nana;
 	using ::widgets::theme;
+	if(!bottoms.contains(qurl) || loading_cached_items) return;
+	auto &job = bottoms.at(qurl);
+	if(job.started || job.pending_start) return;
+	const auto item = lbq.item_from_value(qurl);
+	if(item == lbq.empty_item || !queue_options_editable(item)) return;
+	const bool manual = job.queue_info_ready && job.vidinfo.contains("formats") &&
+		job.vidinfo["formats"].is_array() && !job.vidinfo["formats"].empty() && job.btnfmt_visible();
+	bool streams = false;
+	themed_form fm {nullptr, *this, {}, appear::decorate{}};
+	fm.center(526, 361);
+	fm.caption(title + " - Select formats");
+	fm.bgcolor(theme::fmbg);
+	fm.div(R"(vert margin=20
+		<heading weight=29> <weight=12>
+		<weight=31 <output_label weight=145> <weight=14> <mode>> <weight=10>
+		<weight=31 <height_label weight=145> <weight=14> <height>> <weight=10>
+		<weight=31 <file_label weight=145> <weight=14> <file>> <weight=10>
+		<weight=31 <quality_label weight=145> <weight=14> <quality>> <weight=13>
+		<hint weight=50> <>
+		<weight=35 <streams weight=190> <> <cancel weight=104> <weight=10> <apply weight=112>>
+	)");
+	::widgets::Label heading {fm, "Download format"}, label {fm, "Output"}, limit {fm, "Max height"},
+		video {fm, "Video container"}, audio {fm, "MP3 quality"}, hint {fm, ""};
+	::widgets::Combox mode {fm}, height {fm}, file {fm}, quality {fm};
+	::widgets::Button detail {fm, "Advanced streams..."}, cancel {fm, "Cancel"}, apply {fm, "Apply"};
+	fm["heading"] << heading;
+	fm["output_label"] << label; fm["mode"] << mode;
+	fm["height_label"] << limit; fm["height"] << height;
+	fm["file_label"] << video; fm["file"] << file;
+	fm["quality_label"] << audio; fm["quality"] << quality;
+	fm["hint"] << hint;
+	fm["streams"] << detail; fm["cancel"] << cancel; fm["apply"] << apply;
+	const paint::font body {::widgets::queue_font, 10, {500}};
+	for(auto l : {&heading, &label, &limit, &video, &audio, &hint})
+	{
+		l->typeface(body);
+		l->text_align(align::left, align_v::center);
+	}
+	heading.typeface(paint::font_info {::widgets::queue_font, 13, {600}});
+	if(conf.common_dl_options) heading.caption("Shared download format");
+	for(auto box : {&mode, &height, &file, &quality})
+	{
+		box->editable(false);
+		box->typeface(body);
+	}
+	for(auto text : mode_names) mode.push_back(text);
+	for(auto value : heights) height.push_back(height_name(value));
+	for(auto text : containers) file.push_back(text);
+	for(auto text : qualities) quality.push_back(text);
+	mode.option(static_cast<unsigned>(job.mode));
+	auto it = std::find(heights.begin(), heights.end(), job.max_height);
+	height.option(it == heights.end() ? 0 : it - heights.begin());
+	file.option(job.container);
+	quality.option(job.quality);
+	auto update = [&]
+	{
+		const auto chosen = static_cast<output_mode>(mode.option());
+		height.enabled(includes_video(chosen));
+		file.enabled(includes_video(chosen));
+		quality.enabled(chosen == output_mode::mp3 || chosen == output_mode::video_mp3 ||
+			chosen == output_mode::video_original);
+		if(job.using_custom_fmt()) hint.caption("Custom format arguments override this selection. Edit them in advanced settings.");
+		else if(chosen == output_mode::video_original) hint.caption("Keep the movie with sound. Save its audio separately, using MP3 only if copying fails.");
+		else if(has_companion(chosen)) hint.caption("Save a movie with sound and a separate audio file from the same download.");
+		else if(includes_video(chosen)) hint.caption("Video includes sound. A height limit picks the best available version at or below it.");
+		else if(chosen == output_mode::original_audio) hint.caption("Copy the original audio stream when possible. Otherwise convert it to MP3.");
+		else if(chosen == output_mode::subtitles) hint.caption("Choose subtitle tracks from Select subtitles. The default follows the audio language.");
+		else hint.caption("Save only the audio track.");
+	};
+	mode.events().selected(update);
+	update();
+	detail.enable(manual);
+	detail.events().click([&] { streams = true; fm.close(); });
+	cancel.events().click([&] { fm.close(); });
+	apply.primary(true);
+	apply.events().click([&]
+	{
+		if(job.started || job.pending_start) return;
+		const auto selected = static_cast<output_mode>(mode.option());
+		auto set = [&](auto field, auto value)
+		{
+			if(conf.common_dl_options) set_media_option(field, value);
+			else job.*field = value;
+		};
+		set(&gui_bottom::mode, selected);
+		set(&gui_bottom::use_strfmt, false);
+		if(includes_video(selected))
+		{
+			set(&gui_bottom::max_height, heights.at(height.option()));
+			set(&gui_bottom::container, static_cast<unsigned>(file.option()));
+		}
+		if(quality.enabled()) set(&gui_bottom::quality, static_cast<unsigned>(quality.option()));
+		conf.mode = selected;
+		bottoms.show(qurl);
+		update_queue_size();
+		queue_save_data();
+		fm.close();
+	});
+	fm.theme_callback([&](bool) { fm.bgcolor(theme::fmbg); fm.refresh_widgets(); return false; });
+	if(conf.cbtheme == 2) fm.system_theme(true);
+	else fm.dark_theme(conf.cbtheme == 0);
+	fm.collocate();
+	fm.modality();
+	if(streams && !g_exiting && bottoms.contains(qurl)) fm_streams();
+}
+
+
+void GUI::fm_streams()
+{
+	using namespace nana;
+	using ::widgets::theme;
 	auto url {qurl};
 	auto &bottom {bottoms.at(url)};
 	auto &vidinfo {bottom.is_scplaylist ? bottom.playlist_info["entries"][0] : bottom.vidinfo};

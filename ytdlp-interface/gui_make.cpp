@@ -552,9 +552,7 @@ void GUI::make_form_bottom()
 	btnlabel.tooltip("Label this argument set");
 	btnerase.tooltip("Remove this argument set from the list");
 	btncopy.tooltip("Copy the options for this queue item to all the other queue items.");
-	btn_ytfmtlist.tooltip("Choose formats manually, instead of letting yt-dlp\nchoose automatically. "
-		"By default, yt-dlp chooses the\nbest formats, according to the preferences you set\n"
-		"(if you press the \"Settings\" button, you can set\nthe preferred resolution, container, and framerate).");
+	btn_ytfmtlist.tooltip("Choose an output, video container and audio quality. Advanced streams shows the source formats.");
 	std::string args_tip
 	{
 		"Custom options for yt-dlp, separated by space. Some useful examples:\n\n"
@@ -924,7 +922,7 @@ void GUI::make_message_handlers()
 		{
 			if(GetAsyncKeyState(VK_CONTROL) & 0xff00)
 			{
-				if(bottoms.current().btnfmt_visible())
+				if(bottoms.contains(qurl) && bottoms.current().queue_info_ready)
 					fm_formats();
 			}
 		}
