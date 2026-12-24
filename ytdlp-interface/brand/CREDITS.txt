@@ -3,8 +3,10 @@ Artwork by Cyryl. Creator URL pending from the rights holder.
 Rights holder: Damian Szczech / Etyka w Petli (https://etykawpetli.pl/).
 Source: https://github.com/Polikles/ewp-transcripts/tree/f96a99f/src/ewp_transcripts/web_assets/brand
 The source gear.svg is unchanged. The application uses its transparent
-silhouette in a theme-specific foreground. See LICENSE-ASSETS.txt.
+silhouette for Settings and the playlist loading animation.
+See LICENSE-ASSETS.txt.
 
-Launcher icon
-The dark download icon combines the Inbox and Playback proposals. The
-original vector drawings are media-queue.svg and media-queue-small.svg.
+Launcher icon, application name and brand
+Rights holder: Damian Szczęch / Etyka w Pętli (https://etykawpetli.pl/).
+The EwP Media Queue launcher artwork is supplied as media-queue.svg,
+media-queue-small.svg and media-queue.ico.

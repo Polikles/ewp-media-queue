@@ -4,6 +4,12 @@ Rights holder/source: Damian Szczęch / Etyka w Pętli — https://etykawpetli.p
 English credit: Damian Szczech / Ethics in the Loop — https://ethicsintheloop.eu/
 All rights reserved, subject to the limited permission below and applicable law.
 
+The EwP Media Queue name, EwP branding, launcher artwork and gear artwork
+(including the supplied rendered icons and loading frames) belong to the
+rights holder above. The software license grants no permission to modify
+these graphics or the EwP branding. Keep the original credits when
+redistributing the supplied assets with the program.
+
 Supplied EwP-owned branding/artwork may be copied and redistributed with the relevant program, including forks, if the supplied asset files remain unmodified and owner/source and applicable creator credits are retained. The assets may not be redistributed as a standalone asset collection. A fork may replace them with independently supplied assets. Permission to modify the program does not authorize modifying the supplied owner assets.
 
 Credit the actual graphic creator by name or pseudonym and their own URL, separately from the rights holder. Current supplied artwork: Cyryl; creator URL pending in the private source register. Per-asset records may identify other creators. Do not invent missing credits.

@@ -2,7 +2,13 @@
 
 [English user guide](docs/guide.md) · [Polska instrukcja użytkownika](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Engineering documentation](docs/README.md)
 
-This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.11.0-dev**.
+This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.12.0-dev**.
+
+## Why this fork exists
+
+I needed to collect material from YouTube and other yt-dlp sources for KnowledgeDB and my other projects. Existing downloaders lacked parts of that workflow. I wanted to inspect an entire batch, change individual destinations and formats after adding links, then run a repeatable download step from a script. Training videos shared through unlisted links are a common input.
+
+EwP Media Queue started from [ErrorFlynn's project at 35cf9a4](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). It has its own version numbers and [changelog](CHANGELOG.md).
 
 Use `01 - Start EwP Media Queue.exe` to prepare an editable queue. Use `ewp-fetch.exe` for one URL or a recurring TXT batch with per-item JSON results. Both work with the bundled Windows tools. The application stops at media and source subtitles. A separate pipeline wrapper can consume the files and call [EwP Transcripts](https://github.com/Polikles/ewp-transcripts).
 
@@ -10,10 +16,11 @@ Use `01 - Start EwP Media Queue.exe` to prepare an editable queue. Use `ewp-fetc
 
 | Workflow | Upstream baseline | This fork |
 | --- | --- | --- |
-| Add links | Paste a link or multiple lines | Review pasted links or UTF-8 TXT files, see skipped entries, and set options before inspection |
-| Add a YouTube playlist | Add a group and split it from the queue menu | Pick the linked video, all eligible entries or checked rows before creating individual jobs |
+| Add links | Paste a link or multiple lines | Review dropped links, pasted text or UTF-8 TXT files. See skipped entries and choose settings before inspection |
+| Add a YouTube playlist | Add a group and split it from the queue menu | Review loading progress, then pick the linked video, all eligible entries or checked rows as independent jobs |
 | Edit queued jobs | Edit one job or share settings across the queue | Change one option or folder on a selection, including non-adjacent rows |
-| Choose outputs | Manual streams, an MP3 checkbox and custom arguments | Video with a height limit, original audio, WAV, MP3 and subtitles only |
+| Choose outputs | Manual streams, an MP3 checkbox and custom arguments | Choose quality and container presets, best available resolution, original audio, WAV, MP3, paired movie and audio files, or subtitles only |
+| Choose subtitle languages | Manual track selection | Prioritize authored and audio-language tracks. Filter other languages and preserve manual selections |
 | Review storage | Individual file estimates | Output estimates and a per-volume space check including temporary files |
 | Run a batch | Optional automatic starts | Explicit start and stop for the queue or selection, manual retry after failures |
 | Find and remove files | Open a single inferred output or folder and remove queue entries | Select recorded media and subtitles in Explorer, confirm queue changes and optionally move files to the Recycle Bin |
@@ -132,4 +139,12 @@ The website column uses a local icon. Restoring inspected jobs does not fetch re
 
 Treat settings, output logs and the `unfinished_qitems` folder as private. They can contain source URLs and inspection metadata. Keep them out of commits, test packages and screenshots.
 
-See [build instructions](docs/build.md), [Windows checks](docs/testing.md) and the [MIT license](LICENSE). The Settings gear by Cyryl has separate [credits](ytdlp-interface/brand/CREDITS.txt) and [artwork terms](ytdlp-interface/brand/LICENSE-ASSETS.txt).
+See [build instructions](docs/build.md) and [Windows checks](docs/testing.md).
+
+## Code, artwork and brand
+
+The software is available under the [MIT license](LICENSE). Preserve the upstream copyright and license notice.
+
+**Damian Szczęch / Etyka w Pętli owns the EwP Media Queue name, EwP brand and the supplied EwP visual assets**, including the launcher icon and gear artwork. The gear was created by Cyryl. See the [credits](ytdlp-interface/brand/CREDITS.txt) and [asset terms](ytdlp-interface/brand/LICENSE-ASSETS.txt).
+
+Permission to modify the software does not grant permission to modify the EwP artwork or branding. Redistribute the supplied assets unchanged with the program and retain their credits, or replace them with your own name and artwork. Third-party components and fonts retain their own licenses.
