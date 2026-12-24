@@ -14,8 +14,8 @@ void GUI::add_external_link(const std::wstring &url)
 	}
 	else
 	{
-		if(!pending_playlist_links.empty()) pending_playlist_links += L'\n';
-		pending_playlist_links += url;
+		if(!pending_review_links.empty()) pending_review_links += L'\n';
+		pending_review_links += url;
 	}
 }
 

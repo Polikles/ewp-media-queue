@@ -53,7 +53,7 @@ private:
 	// Optional for public FFmpeg and Deno metadata. Never part of saved settings.
 	std::string session_github_token;
 	std::string inet_error, url_latest_ffmpeg, url_latest_deno, url_latest_deno_relnotes;
-	std::wstring drop_cliptext_temp, split_source;
+	std::wstring drag_links, split_source;
 	std::atomic_int active_info_threads {0}, total_info_threads {0}, loading_cached_items {0};
 	std::atomic_bool save_queue {false}, queue_write_failed {false};
 	bool queue_loaded {false}, queue_write_warning_shown {false}, run_active {false};
@@ -111,7 +111,7 @@ private:
 		unsigned container, quality;
 	};
 	bool adding_links {false};
-	std::wstring pending_playlist_links;
+	std::wstring pending_review_links;
 	class gui_bottom
 	{
 		GUI *pgui {nullptr};
@@ -534,9 +534,11 @@ private:
 
 	HRESULT STDMETHODCALLTYPE DragEnter(IDataObject*, DWORD, POINTL, DWORD*) override;
 	HRESULT STDMETHODCALLTYPE DragLeave() override;
-	HRESULT STDMETHODCALLTYPE DragOver(DWORD, POINTL, DWORD*) override { return S_OK; }
+	HRESULT STDMETHODCALLTYPE DragOver(DWORD, POINTL, DWORD*) override;
 	HRESULT STDMETHODCALLTYPE Drop(IDataObject*, DWORD, POINTL, DWORD*) override;
-	ULONG STDMETHODCALLTYPE AddRef() override { return S_OK; }
-	HRESULT STDMETHODCALLTYPE QueryInterface(REFIID, void**) override { return S_OK; }
-	ULONG STDMETHODCALLTYPE Release() override { return S_OK; }
+	// This drop target is owned by the main window and revoked before its destruction.
+	std::atomic_ulong drag_refs {1};
+	ULONG STDMETHODCALLTYPE AddRef() override { return ++drag_refs; }
+	HRESULT STDMETHODCALLTYPE QueryInterface(REFIID, void**) override;
+	ULONG STDMETHODCALLTYPE Release() override { return --drag_refs; }
 };

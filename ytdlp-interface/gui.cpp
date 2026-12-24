@@ -2,6 +2,7 @@
 #include "queue_access.hpp"
 #include "diagnostics.hpp"
 #include "icons.hpp"
+#include "intake.hpp"
 
 #include <regex>
 #include <set>
@@ -68,10 +69,10 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 	{
 		if(g_exiting || removing_items)
 			return;
-		if(!engine_install.valid() && !pending_playlist_links.empty() && queue_loaded && !loading_cached_items && !adding_links && IsWindowEnabled(hwnd))
+		if(!engine_install.valid() && !pending_review_links.empty() && queue_loaded && !loading_cached_items && !adding_links && IsWindowEnabled(hwnd))
 		{
 			std::wstring links;
-			links.swap(pending_playlist_links);
+			links.swap(pending_review_links);
 			fm_add_links(std::move(links));
 			return;
 		}
@@ -2487,43 +2488,102 @@ bool GUI::ffmpeg_location_in_conf_file()
 }
 
 
-HRESULT STDMETHODCALLTYPE GUI::DragEnter(IDataObject *pDataObj, DWORD, POINTL, DWORD*)
+namespace
 {
-	FORMATETC fmtetc {CF_TEXT, NULL, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
-	STGMEDIUM stgmedium;
-	HRESULT hr {pDataObj->GetData(&fmtetc, &stgmedium)};
-	if(FAILED(hr)) return hr;
-
-	auto ptext {reinterpret_cast<const char *>(GlobalLock(stgmedium.hGlobal))};
-	if(ptext)
+	// Read a bounded copy while OLE owns the data. A browser can offer both
+	// the link target and a plain-text caption, so prefer the URL format.
+	std::wstring drag_text(IDataObject &data)
 	{
-		std::string text {ptext};
-		if(text.starts_with("http://") || text.starts_with("https://"))
+		const auto link = static_cast<CLIPFORMAT>(RegisterClipboardFormatW(L"UniformResourceLocatorW"));
+		for(CLIPFORMAT format : {link, CLIPFORMAT(CF_UNICODETEXT), CLIPFORMAT(CF_TEXT)})
 		{
-			drop_cliptext_temp = util::get_clipboard_text();
-			util::set_clipboard_text(hwnd, nana::to_wstring(text));
-			l_url.events().mouse_enter.emit({}, l_url);
-			ReleaseStgMedium(&stgmedium);
-			return S_OK;
+			if(!format) continue;
+			FORMATETC request {format, nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
+			STGMEDIUM medium {};
+			if(FAILED(data.GetData(&request, &medium))) continue;
+			struct release
+			{
+				STGMEDIUM &value;
+				~release() { ReleaseStgMedium(&value); }
+			} owner {medium};
+			if(medium.tymed != TYMED_HGLOBAL || !medium.hGlobal) continue;
+			const auto bytes = GlobalSize(medium.hGlobal);
+			if(!bytes || bytes > 1024 * 1024) continue;
+			auto raw = GlobalLock(medium.hGlobal);
+			if(!raw) continue;
+			struct unlock
+			{
+				HGLOBAL handle;
+				~unlock() { GlobalUnlock(handle); }
+			} lock {medium.hGlobal};
+			std::wstring text;
+			if(format == CF_TEXT)
+			{
+				auto chars = static_cast<const char *>(raw);
+				auto count = static_cast<int>(std::find(chars, chars + bytes, '\0') - chars);
+				text.resize(count);
+				text.resize(MultiByteToWideChar(CP_ACP, 0, chars, count, text.data(), count));
+			}
+			else
+			{
+				auto chars = static_cast<const wchar_t *>(raw);
+				text.assign(chars, std::find(chars, chars + bytes / sizeof(wchar_t), L'\0'));
+			}
+			if(!intake::parse(text, [](const auto &) { return false; }).urls.empty()) return text;
 		}
+		return {};
 	}
-	ReleaseStgMedium(&stgmedium);
-	return S_FALSE;
 }
 
-
-HRESULT STDMETHODCALLTYPE GUI::DragLeave()
+HRESULT STDMETHODCALLTYPE GUI::QueryInterface(REFIID iid, void **result)
 {
-	l_url.events().mouse_leave.emit({}, l_url);
-	util::set_clipboard_text(hwnd, drop_cliptext_temp);
+	if(!result) return E_POINTER;
+	*result = nullptr;
+	if(iid != IID_IUnknown && iid != IID_IDropTarget) return E_NOINTERFACE;
+	*result = static_cast<IDropTarget *>(this);
+	AddRef();
 	return S_OK;
 }
 
-
-HRESULT STDMETHODCALLTYPE GUI::Drop(IDataObject *pDataObj, DWORD, POINTL, DWORD*)
+HRESULT STDMETHODCALLTYPE GUI::DragEnter(IDataObject *data, DWORD keys, POINTL position, DWORD *effect)
 {
-	l_url.update_caption();
-	l_url.events().mouse_up.emit({}, l_url);
-	util::set_clipboard_text(hwnd, drop_cliptext_temp);
+	drag_links.clear();
+	if(!data || !effect) return E_INVALIDARG;
+	try { drag_links = drag_text(*data); }
+	catch(...) { *effect = DROPEFFECT_NONE; return E_FAIL; }
+	return DragOver(keys, position, effect);
+}
+
+HRESULT STDMETHODCALLTYPE GUI::DragOver(DWORD, POINTL, DWORD *effect)
+{
+	if(!effect) return E_POINTER;
+	const auto allowed = *effect;
+	*effect = DROPEFFECT_NONE;
+	if(!drag_links.empty() && !g_exiting && IsWindowEnabled(hwnd))
+		*effect = allowed & DROPEFFECT_COPY ? DROPEFFECT_COPY : allowed & DROPEFFECT_LINK;
+	return S_OK;
+}
+
+HRESULT STDMETHODCALLTYPE GUI::DragLeave()
+{
+	drag_links.clear();
+	return S_OK;
+}
+
+HRESULT STDMETHODCALLTYPE GUI::Drop(IDataObject *, DWORD keys, POINTL position, DWORD *effect)
+{
+	if(!effect) return E_POINTER;
+	DragOver(keys, position, effect);
+	std::wstring links;
+	links.swap(drag_links);
+	if(*effect == DROPEFFECT_NONE) return S_OK;
+	// Never enter a modal message loop inside Drop. The browser's DoDragDrop
+	// cannot finish until this method returns. The queue timer opens Add links.
+	try
+	{
+		if(!pending_review_links.empty()) pending_review_links += L'\n';
+		pending_review_links += links;
+	}
+	catch(...) { *effect = DROPEFFECT_NONE; return E_OUTOFMEMORY; }
 	return S_OK;
 }
