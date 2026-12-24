@@ -2,6 +2,14 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.12.0-dev (unreleased)
+
+- Finish the browser drop before opening **Add links**. Preserve the clipboard and support Unicode URLs.
+- Show **Queue: 0** immediately and count staged jobs. Add a translucent **Please wait** view with a spinning gear while reading a playlist. Keep Back available and respect the Windows animation setting.
+- Offer **Best available** in the global yt-dlp resolution preferences and preserve the indices of existing saved options.
+- Improve list highlights, left padding, arrows, disabled labels, checkboxes and radio buttons. Remove the outer arcs from the launcher icon.
+- Clarify the fork's KnowledgeDB workflow and the separate ownership of the EwP brand and graphics.
+
 ## 0.11.0-dev (unreleased)
 
 - Show pending rows and an inspection count after adding links. Make **Extra columns → Format** work in the compact queue.

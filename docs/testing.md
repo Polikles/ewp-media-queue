@@ -36,6 +36,21 @@ The check reads the saved Shell link back through COM. It validates the GUI path
 
 Inspect the blank queue, **Add links**, **Settings → Preferences...** and **Settings → Updates...**. Look for uniform button typography, a single muted label on each disabled action and the EwP gear. Enable an action and disable it again. Verify tab order, focus, contrast and long labels at several display scales.
 
+## Browser drops and playlist loading
+
+The WSL command above also builds `dist/drop-test.exe`. Use a visible disposable copy of the GUI on an interactive Windows desktop. Close other copies. The helper moves the pointer over the app and restores it without sending clicks. Keep the queue unobstructed. In PowerShell, run one probe at a time.
+
+```powershell
+$app = Get-Process -Name '01 - Start EwP Media Queue'
+& .\dist\drop-test.exe $app.MainWindowHandle.ToInt64() $app.Id url
+# Check the dialog, cancel it and run the second probe.
+& .\dist\drop-test.exe $app.MainWindowHandle.ToInt64() $app.Id text
+```
+
+The test process calls Windows OLE with a synthetic URL and expects copy completion in under two seconds and an unchanged clipboard sequence. Check that the helper exits while **Add links** stays open with the query and fragment intact. If a probe blocks, cancel the dialog and record the failure. Repeat from Firefox and Chrome with a permitted URL, interact with each browser while the dialog is open, then cancel. No media download is required.
+
+Use the playlist fixture below. Check **Please wait** on `PLQueueTestSlow`, then use Back while the gear turns. Repeat and wait for four available entries. Check `PLQueueTestError` removes the overlay and displays an actionable result. With Windows animations off, expect a static gear and the same controls.
+
 ## Queue layout
 
 In WSL, build and run the projection and partial-edit regression test.
