@@ -575,7 +575,12 @@ void GUI::draw_table(nana::paint::graphics &g)
 					rect(icon+scale(6)+j,cy-(scale(5)-j)/2,1,scale(5)-j,tone);
 		}
 		text(geo.output+scale(21),cy,geo.folder-geo.output-scale(39),to_wstring(r.output),fg);
-		if(r.editable && !conf.common_dl_options) chevron(geo.folder-scale(20),cy,false);
+		if(r.editable && !conf.common_dl_options)
+		{
+			const int side = scale(16);
+			control_marks::chevron(g, {geo.folder - scale(20) - side/2, cy - side/2, unsigned(side), unsigned(side)},
+				r.selected ? picked : hover ? bg.blend(fg, .045) : bg, muted);
+		}
 		const int x = geo.folder, h = scale(10);
 		g.typeface(small);
 		rect(x,cy-h/2,scale(15),h,muted,false);

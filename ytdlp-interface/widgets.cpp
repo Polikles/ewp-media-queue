@@ -662,6 +662,14 @@ void Combox::create(nana::window parent)
 	events().expose([this] { refresh_theme(); });
 	nana::drawing {*this}.draw([this](nana::paint::graphics &g)
 	{
+		// The disabled editor draws a light inner frame, including on dark surfaces.
+		if(!enabled() && g.width() > 4 && g.height() > 4)
+		{
+			g.rectangle(nana::rectangle {g.size()}.pare_off(1), false, bgcolor());
+			const auto arrow = static_cast<unsigned>(scheme().button_size * nana::API::window_dpi(handle()) / 96.);
+			if(g.width() > arrow + 2)
+				g.rectangle({int(g.width() - arrow - 2), 1, 1, g.height() - 2}, true, bgcolor());
+		}
 		g.rectangle(false, bgcolor().blend(fgcolor(), enabled() ? .45 : .24));
 	});
 }
@@ -869,6 +877,10 @@ void Menu::menu_renderer::sub_arrow(graph_reference graph, const nana::point &po
 void Spinbox::create(nana::window parent)
 {
 	spinbox::create(parent);
+	nana::drawing {*this}.draw([this](nana::paint::graphics &g)
+	{
+		g.rectangle(false, bgcolor().blend(fgcolor(), enabled() ? .45 : .24));
+	});
 	typeface(nana::paint::font_info {queue_font, 10, {500}});
 	editable(false);
 	events().expose([this] { refresh_theme(); });
