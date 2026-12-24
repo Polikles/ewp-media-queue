@@ -303,10 +303,10 @@ void GUI::make_form_bottom()
 			<weight=25 <l_out weight=122> <weight=15> <l_outpath> > <weight=10>
 			<weight=25 <l_mode weight=77> <weight=12> <com_mode weight=198> <> <l_height weight=106> <weight=12> <com_height weight=140> <> <btn_tracks weight=155>> <weight=10>
 			<weight=25 
-				<l_rate weight=144> <weight=15> <tbrate weight=45> <weight=15> <com_rate weight=55> 
+				<l_rate weight=144> <weight=15> <tbrate weight=45> <weight=15> <com_rate weight=72>
 				<> <cbtime weight=304> <> <cbsubs weight=140>
 			> <weight=10>
-			<weight=25 <l_chap weight=67> <weight=10> <com_chap weight=65> <> <cbkeyframes weight=194> <> <cbthumb weight=152> <> <cb_save_subs weight=181>>
+			<weight=25 <l_chap weight=67> <weight=10> <com_chap weight=84> <> <cbkeyframes weight=194> <> <cbthumb weight=152> <> <cb_save_subs weight=181>>
 			<weight=10> <weight=24 <cbargs weight=164> <weight=15> <com_args> <weight=10> <btnlabel weight=24> <weight=10> <btnerase weight=24>>
 		)");
 
@@ -493,13 +493,13 @@ void GUI::make_form_bottom()
 	});
 
 	com_chap.editable(false);
-	com_chap.push_back(" ignore");
-	com_chap.push_back(" embed");
-	com_chap.push_back(" split");
+	com_chap.push_back("ignore");
+	com_chap.push_back("embed");
+	com_chap.push_back("split");
 
 	com_rate.editable(false);
-	com_rate.push_back(" KB/s");
-	com_rate.push_back(" MB/s");
+	com_rate.push_back("KB/s");
+	com_rate.push_back("MB/s");
 
 	com_chap.option(conf.com_chap);
 	com_rate.option(conf.ratelim_unit);

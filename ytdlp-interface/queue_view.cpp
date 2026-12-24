@@ -1,4 +1,5 @@
 #include "gui.hpp"
+#include "control_marks.hpp"
 #include <nana/gui/filebox.hpp>
 #include <cmath>
 
@@ -353,7 +354,7 @@ void GUI::rebuild_view(bool force)
 	if(!force && rows == view_rows) return;
 	view_rows = std::move(rows);
 	view_lines = queue_view::project(view_rows, conf.group_by_folder, folded);
-	queue_title.caption("Queue   " + std::to_string(view_rows.size()));
+	queue_title.caption("Queue: " + std::to_string(view_rows.size()));
 	std::string status = std::to_string(ready) + " ready";
 	if(inspecting) status = "Inspecting " + std::to_string(inspecting) + "     /     " + status;
 	if(finished) status += "     /     " + std::to_string(finished) + " completed";
@@ -473,27 +474,13 @@ void GUI::draw_table(nana::paint::graphics &g)
 	};
 	auto tick = [&](int cy, bool checked, bool partial)
 	{
-		const int side = scale(15), y = cy - side / 2;
-		rect(pad,y,side,side,checked || partial ? accent : muted, checked || partial);
-		if(checked)
+		const int side = scale(16), y = cy - side / 2;
+		if(partial)
 		{
-			// Cover each pixel once, including the join, at the actual display scale.
-			const double unit = side / 15.0;
-			for(int iy = 1; iy < side-1; ++iy)
-				for(int ix = 1; ix < side-1; ++ix)
-				{
-					auto distance = [&](double x, double y, double dx, double dy)
-					{
-						const auto u = (ix + .5)/unit - x, v = (iy + .5)/unit - y;
-						const double t = std::clamp((u*dx + v*dy)/(dx*dx + dy*dy), 0., 1.);
-						return std::hypot(u-dx*t, v-dy*t);
-					};
-					const auto d = std::min(distance(3, 7.6, 3.1, 3.1), distance(6.1, 10.7, 6, -6.6));
-					const double coverage = std::clamp(.5 + (1.-d)*unit, 0., 1.);
-					if(coverage > 0) g.set_pixel(pad+ix, y+iy, accent.blend(bg, coverage));
-				}
+			rect(pad, y, side, side, accent, true);
+			rect(pad+scale(3), cy-1, side-scale(6), scale(2), bg);
 		}
-		else if(partial) rect(pad+scale(3),cy-1,side-scale(6),scale(2),bg);
+		else control_marks::choice(g, {pad, y, unsigned(side), unsigned(side)}, bg, muted, checked, false, true, false);
 	};
 	auto chevron = [&](int x, int y, bool closed)
 	{

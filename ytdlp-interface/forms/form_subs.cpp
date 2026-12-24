@@ -22,7 +22,7 @@ void GUI::fm_subs()
 		<msg_row weight=30 <l_message>> <msg_spacer weight=15>
 		<lb_lang>
 		<spacer1 weight=20>
-		<fmt_row weight=25 <l_sub_format weight=110> <weight=10> <com_subs weight=60> <>> <spacer4 weight=15>
+		<fmt_row weight=25 <l_sub_format weight=110> <weight=10> <com_subs weight=84> <>> <spacer4 weight=15>
 		<cb_row weight=26 <cb_sub_selection>> <spacer2 weight=20>
 		<info_row weight=25 <l_info weight=100px> <weight=10> <btn_clear weight=25>> <spacer3 weight=20>
 		<btn_row weight=35 <> <btn_ok weight=110> <> <btn_cancel weight=110> <>>

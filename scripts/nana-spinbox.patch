@@ -1,0 +1,52 @@
+--- a/nana/source/gui/widgets/spinbox.cpp
++++ b/nana/source/gui/widgets/spinbox.cpp
+@@ -20,0 +21,2 @@
++#include "control_marks.hpp"
++
+@@ -478,25 +480,21 @@
+-				auto estate = api::element_state(editor_->window_handle());
+-				double dpiScale = api::window_dpi(editor_->window_handle()) / 96.0;
+-
+-				auto spin_r0 = _m_spins_area();
+-				spin_r0.height /= 2;
+-
+-				auto spin_r1 = spin_r0, btn_r0 = spin_r0;
+-				spin_r1.y += static_cast<int>(spin_r0.height);
+-				spin_r1.height = _m_spins_area().height - spin_r0.height;
+-				auto btn_r1 = spin_r1;
+-
+-				::nana::color bgcolor{ 3, 65, 140 };
+-				facade<element::arrow> arrow;
+-				facade<element::button> button;
+-
+-				auto spin_state = (buttons::increase == spins ? estate : element_state::normal);
+-				button.draw(*graph_, bgcolor, colors::white, btn_r0, spin_state);
+-				//spin_r0.x += 5;
+-				arrow.draw(*graph_, bgcolor, colors::white, spin_r0, spin_state);
+-
+-				spin_state = (buttons::decrease == spins ? estate : element_state::normal);
+-				button.draw(*graph_, bgcolor, colors::white, btn_r1, spin_state);
+-				//spin_r1.x += 5;
+-				arrow.direction(direction::south);
+-				arrow.draw(*graph_, bgcolor, colors::white, spin_r1, spin_state);
++				const auto win = editor_->window_handle();
++				const auto bg = api::bgcolor(win), fg = api::fgcolor(win);
++				const auto area = _m_spins_area();
++				if(area.width < 5 || area.height < 6) return;
++				auto top = area;
++				top.height /= 2;
++				auto bottom = top;
++				bottom.y += int(top.height);
++				bottom.height = area.height - top.height;
++				auto arrow = [&](::nana::rectangle r, buttons which)
++				{
++					const bool active = spins == which && api::window_enabled(win);
++					const auto fill = active ? bg.blend(fg, .13) : bg;
++					graph_->rectangle(r, true, fill);
++					r.x += 2;
++					r.width -= 4;
++					control_marks::chevron(*graph_, r, fill, api::window_enabled(win) ? fg : bg.blend(fg, .5),
++						which == buttons::increase);
++				};
++				arrow(top, buttons::increase);
++				arrow(bottom, buttons::decrease);

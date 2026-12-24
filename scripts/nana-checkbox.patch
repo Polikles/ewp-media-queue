@@ -1,0 +1,54 @@
+--- a/nana/source/gui/widgets/checkbox.cpp
++++ b/nana/source/gui/widgets/checkbox.cpp
+@@ -17,0 +18,2 @@
++#include "control_marks.hpp"
++
+@@ -67,2 +69,5 @@
+-			//draw title
+-			if(graph.width() > scale(16) + scale(interval))
++			const int side = (std::min)(scale(16), static_cast<int>(graph.height()));
++			const int left = side + scale(7);
++			const auto bg = impl_->scheme_ptr->square_bgcolor.get(wdg->bgcolor());
++			const auto fg = wdg->fgcolor();
++			if(static_cast<int>(graph.width()) > left)
+@@ -71,29 +76,9 @@
+-				std::wstring_view title_sv {title.data(), title.size()};
+-
+-				unsigned pixels = graph.width() - (scale(16) + interval);
+-
+-				nana::paint::text_renderer tr(graph);
+-				if(!wdg->enabled())
+-				{
+-					graph.palette(true, colors::white);
+-					tr.render({scale(17) + interval, 2}, title_sv, pixels, paint::text_renderer::mode::word_wrap);
+-					graph.palette(true, static_cast<color_rgb>(0x808080));
+-				}
+-				else
+-					graph.palette(true, wdg->fgcolor());
+-
+-				tr.render({scale(16) + interval, 1}, title_sv, pixels, paint::text_renderer::mode::word_wrap);
+-			}
+-
+-			//draw crook
+-			unsigned txt_px = 0, descent = 0, ileading = 0;
+-			graph.text_metrics(txt_px, descent, ileading);
+-			unsigned cbpx = txt_px - descent;
+-
+-			auto e_state = api::element_state(*wdg);
+-			if(!wdg->enabled())
+-				e_state = element_state::disabled;
+-
+-			impl_->crook.draw(graph,
+-				impl_->scheme_ptr->square_bgcolor.get(wdg->bgcolor()), impl_->scheme_ptr->square_border_color.get(wdg->fgcolor()),
+-				rectangle(0, (graph.height() - cbpx) / 2, cbpx, cbpx), e_state);
++				const int height = graph.text_extent_size(title).height;
++				const int top = (std::max)(0, (int(graph.height()) - height) / 2);
++				graph.palette(true, wdg->enabled() ? fg : bg.blend(fg, .68));
++				paint::text_renderer tr(graph);
++				tr.render({left, top}, std::wstring_view{title}, graph.width() - left, paint::text_renderer::mode::word_wrap);
++			}
++			control_marks::choice(graph, {0, (int(graph.height()) - side) / 2, unsigned(side), unsigned(side)},
++				bg, fg, impl_->crook.checked() != crook_state::unchecked, impl_->radio, wdg->enabled(),
++				api::element_state(*wdg) == element_state::hovered);
+@@ -198,0 +184 @@
++		get_drawer_trigger().impl()->radio = is_radio;

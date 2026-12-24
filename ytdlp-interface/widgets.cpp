@@ -147,7 +147,7 @@ void Label::create(nana::window parent, std::string_view text, bool dpi_adjust)
 	label::create(parent);
 	caption(text);
 	fgcolor(theme::Label_fg);
-	typeface(nana::paint::font_info {"Segoe UI", 12 - (double)(nana::API::screen_dpi(true) > 96) * 2 * dpi_adjust});
+	typeface(nana::paint::font_info {queue_font, dpi_adjust ? 9.5 : 10., {500}});
 	text_align(nana::align::right, nana::align_v::center);
 	nana::API::effects_bground(*this, nana::effects::bground_transparent(0), 0);
 	//bgcolor(nana::colors::dark_red);
@@ -160,7 +160,7 @@ void Text::create(nana::window parent, std::string_view text, bool dpi_adjust)
 	nana::label::create(parent, true);
 	caption(text);
 	fgcolor(theme::Text_fg);
-	typeface(nana::paint::font_info {"Segoe UI", 12 - (double)(nana::API::screen_dpi(true) > 96) * 2 * dpi_adjust});
+	typeface(nana::paint::font_info {queue_font, dpi_adjust ? 9.5 : 10., {500}});
 	text_align(nana::align::left, nana::align_v::center);
 	nana::API::effects_bground(*this, nana::effects::bground_transparent(0), 0);
 	events().expose([this]
@@ -179,7 +179,7 @@ void Separator::create(nana::window parent, std::string title)
 	sep1.create(*this);
 	sep2.create(*this);
 	paint::graphics g {{100, 100}};
-	g.typeface(paint::font_info {"Verdana", 8, {700}});
+	g.typeface(paint::font_info {queue_font, 9.5, {600}});
 	auto tes {g.text_extent_size(title)};
 	auto padding {util::scale(7)};
 	if(title.empty())
@@ -209,7 +209,7 @@ void Separator::create(nana::window parent, std::string title)
 				g.line({x, y + h / 2 + 2}, {val-1, y + h / 2 + 2}, clr2);
 				p.x += 2;
 				p.y -= h / 2;
-				g.typeface(paint::font_info {"Verdana", 8, {700}});
+				g.typeface(paint::font_info {queue_font, 9.5, {600}});
 				g.string(p, title, theme::sep_bg.blend(theme::is_dark() ? colors::white : colors::black, .2));
 			}
 		});
@@ -276,7 +276,7 @@ void cbox::create(nana::window parent, std::string_view text)
 	checkbox::create(parent);
 	caption(text);
 	refresh_theme();
-	typeface(nana::paint::font_info {"Segoe UI", 12});
+	typeface(nana::paint::font_info {queue_font, 10, {500}});
 	nana::API::effects_bground(*this, nana::effects::bground_transparent(0), 0);
 	events().expose([this] { refresh_theme(); });
 }
@@ -621,23 +621,14 @@ void Group::refresh_theme()
 void Combox::my_renderer::item(widget_reference wdg, graph_reference g, const nana::rectangle &r, const item_interface *ii, state_t state)
 {
 	using namespace nana;
-	const unsigned margin {8};
-	const auto &img {ii->image()};
-	const color fg_normal {theme::lbfg},
-	            bg_normal {theme::is_dark() ? theme::fmbg.blend(colors::white, .08) : theme::fmbg},
-	            bg_hilighted {theme::lbselbg},
-	            bg_icon_area {theme::is_dark() ? theme::fmbg.blend(colors::white, .18) : theme::fmbg.blend(colors::black, .03)};
-
-	g.rectangle(r, true, bg_normal);
-	if(state == StateHighlighted)
-	{
-		const auto clr_blend {theme::is_dark() ? colors::black : colors::white};
-		g.rectangle(r, false, theme::lbselfg);
-		g.rectangle(rectangle {r}.pare_off(1), false, bg_hilighted.blend(clr_blend, .4));
-		g.palette(false, bg_normal);
-		paint::draw {g}.corner(r, 1);
-		g.gradual_rectangle(rectangle {r}.pare_off(2), bg_hilighted, bg_hilighted.blend(clr_blend, .25), true);
-	}
+	const int margin = util::scale(7);
+	const auto &img = ii->image();
+	const bool active = state == StateHighlighted, dark = theme::is_dark();
+	const auto normal = dark ? theme::fmbg.blend(colors::white, .08) : theme::fmbg;
+	const color fg_normal = active ? color {dark ? "#f5fff9" : "#10281f"} : theme::lbfg;
+	g.rectangle(r, true, active ? color {dark ? "#21463d" : "#cceee0"} : normal);
+	if(active)
+		g.rectangle({r.x, r.y, unsigned(util::scale(2)), r.height}, true, color {dark ? "#65efa6" : "#097452"});
 	auto size {g.text_extent_size(ii->text())};
 	auto pos {r.position()};
 	pos.x += margin;
@@ -654,7 +645,8 @@ void Combox::my_renderer::item(widget_reference wdg, graph_reference g, const na
 
 unsigned Combox::my_renderer::item_pixels(graph_reference g) const
 {
-	const unsigned padding {6}; // empty space padding the top and bottom of the text area
+	g.typeface(nana::paint::font_info {queue_font, 9.5, {500}});
+	const unsigned padding = util::scale(8);
 	unsigned ascent, descent, internal_leading; // font metrics
 	g.text_metrics(ascent, descent, internal_leading);
 	return ascent + descent + padding;
@@ -664,14 +656,13 @@ unsigned Combox::my_renderer::item_pixels(graph_reference g) const
 void Combox::create(nana::window parent)
 {
 	combox::create(parent);
-	typeface(nana::paint::font_info {"Segoe UI", 9});
+	typeface(nana::paint::font_info {queue_font, 9.5, {500}});
 	renderer(&renderer_);
 	refresh_theme();
 	events().expose([this] { refresh_theme(); });
 	nana::drawing {*this}.draw([this](nana::paint::graphics &g)
 	{
-		if(theme::is_dark())
-			g.rectangle(false, nana::color {"#999A9E"});
+		g.rectangle(false, bgcolor().blend(fgcolor(), enabled() ? .45 : .24));
 	});
 }
 
@@ -816,27 +807,16 @@ void Menu::menu_renderer::item(graph_reference g, const nana::rectangle &r, cons
 	if(!attr.enabled) return;
 	using namespace nana;
 	using util::scale;
-	const unsigned margin {8};
-	const color
-		fg_normal    {theme::lbfg},
-		bg_normal    {theme::is_dark() ? theme::fmbg.blend(colors::white, .08) : theme::fmbg},
-		bg_hilighted {theme::lbselbg},
-		bg_icon_area {theme::is_dark() ? theme::fmbg.blend(colors::white, .18) : theme::fmbg.blend(colors::black, .03)};
-
+	const auto fg_normal = theme::lbfg;
+	const auto bg_normal = theme::is_dark() ? theme::fmbg.blend(colors::white, .08) : theme::fmbg;
+	const auto bg_icon_area = bg_normal.blend(theme::is_dark() ? colors::white : colors::black, .05);
 	g.rectangle(r, true, bg_normal);
 	if(attr.item_state == state::active)
 	{
-		g.rectangle(r, false, theme::lbselfg);
-		g.rectangle(rectangle {r}.pare_off(1), false, bg_hilighted.blend(theme::is_dark() ? colors::black : colors::white, .4));
-		g.palette(false, bg_normal);
-		paint::draw {g}.corner(r, 1);
-		if(theme::is_dark())
-			g.gradual_rectangle(rectangle {r}.pare_off(2), bg_hilighted, bg_hilighted.blend(colors::black, .3), true);
-		else g.gradual_rectangle(rectangle {r}.pare_off(2), bg_hilighted, bg_hilighted.blend(colors::white, .5), true);
-		g.set_pixel(r.x, r.y, bg_icon_area);
-		g.set_pixel(r.x, r.y + r.height - 1, bg_icon_area);
+		g.rectangle(r, true, color {theme::is_dark() ? "#21463d" : "#cceee0"});
+		g.rectangle({r.x, r.y, unsigned(scale(2)), r.height}, true, color {theme::is_dark() ? "#65efa6" : "#097452"});
 	}
-	else g.rectangle({1,r.y,unsigned(scale(28)),r.height}, true, bg_icon_area); // icon area
+	else g.rectangle({1,r.y,unsigned(scale(28)),r.height}, true, bg_icon_area);
 
 	if(attr.checked)
 	{
@@ -889,6 +869,7 @@ void Menu::menu_renderer::sub_arrow(graph_reference graph, const nana::point &po
 void Spinbox::create(nana::window parent)
 {
 	spinbox::create(parent);
+	typeface(nana::paint::font_info {queue_font, 10, {500}});
 	editable(false);
 	events().expose([this] { refresh_theme(); });
 }

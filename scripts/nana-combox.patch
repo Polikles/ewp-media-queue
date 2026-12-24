@@ -1,0 +1,72 @@
+--- a/nana/source/gui/widgets/combox.cpp
++++ b/nana/source/gui/widgets/combox.cpp
+@@ -24,0 +25,2 @@
++#include "control_marks.hpp"
++
+@@ -210,15 +212 @@
+-						auto clr_from = this->widget_ptr()->bgcolor();
+-						auto clr_to = clr_from.blend(colors::white, .1);
+-
+-						int pare_off_px = 1;
+-						if (element_state::pressed == state_.button_state)
+-						{
+-							pare_off_px = 2;
+-							std::swap(clr_from, clr_to);
+-						}
+-
+-						if(enb)
+-							graph.rectangle(::nana::rectangle(::nana::size{image_pixels_+5, graph.height()}).pare_off(pare_off_px), 
+-								true, this->widget_ptr()->bgcolor());
+-						else
+-							graph.gradual_rectangle(::nana::rectangle(graph.size()).pare_off(pare_off_px), clr_from, clr_to, true);
++						graph.rectangle(true, this->widget_ptr()->bgcolor());
+@@ -252 +240 @@
+-					if((editor_->attr().editable == false) || (static_cast<int>(graph.width()) - 22 <= x))
++					if((editor_->attr().editable == false) || (static_cast<int>(graph.width()) - static_cast<int>(_m_button_size()) <= x))
+@@ -381,0 +370 @@
++				graph_->rectangle(true, widget_->bgcolor());
+@@ -516,3 +505,3 @@
+-				auto extension = measurer_->extension();
+-
+-				nana::rectangle r(2, 2, s.width > extension.width ? s.width - extension.width : 0, s.height > extension.height ? s.height - extension.height : 0);
++				const int pad = (std::max)(4, int(api::window_dpi(widget_->handle()) * 7 / 96));
++				const unsigned reserved = unsigned(pad + _m_button_size() + 2);
++				nana::rectangle r(pad, 2, s.width > reserved ? s.width - reserved : 0, s.height > 4 ? s.height - 4 : 0);
+@@ -537,28 +526,9 @@
+-				::nana::rectangle r{graph_->size()};
+-				size_t button_size = _m_button_size();
+-
+-				r.x = r.right() - static_cast<int>(button_size);
+-				r.y = 1;
+-				r.width = static_cast<unsigned>(button_size);
+-				r.height -= 2;
+-
+-				auto estate = state_.button_state;
+-				if (enabled && !items_.empty())
+-				{
+-					if (has_lister() || (element_state::pressed == estate && state_.pointer_where == parts::push_button))
+-						estate = element_state::pressed;
+-				}
+-				else
+-					estate = element_state::disabled;
+-
+-				facade<element::button> button;
+-				button.draw(*graph_, ::nana::color{ 3, 65, 140 }, colors::white, r, estate);
+-
+-				facade<element::arrow> arrow;// ("solid_triangle");
+-				arrow.direction(::nana::direction::south);
+-
+-				//r.x += static_cast<int>(r.width - 8) / 2;
+-				//r.y += static_cast<int>(r.height - 16) / 2;
+-
+-				//r.width = r.height = 16;
+-				arrow.draw(*graph_, {}, colors::white, r, element_state::normal);
++				const unsigned size = static_cast<unsigned>(_m_button_size());
++				if(graph_->width() <= size || graph_->height() <= 2 || !size) return;
++				::nana::rectangle r {int(graph_->width() - size - 1), 1, size, graph_->height() - 2};
++				const auto bg = widget_->bgcolor();
++				const auto fg = widget_->fgcolor();
++				graph_->rectangle(r, true, bg);
++				const bool active = state_.button_state == element_state::hovered || has_lister();
++				control_marks::chevron(*graph_, r, bg, enabled && !items_.empty() ?
++					(active ? fg : bg.blend(fg, .82)) : bg.blend(fg, .45));

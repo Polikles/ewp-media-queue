@@ -1,0 +1,9 @@
+--- a/nana/source/gui/widgets/listbox.cpp
++++ b/nana/source/gui/widgets/listbox.cpp
+@@ -37,0 +38,2 @@
++#include "control_marks.hpp"
++
+@@ -4077 +4079,2 @@
+-								crook_renderer_.draw(*graph, col_bgcolor, col_fgcolor, essence_->checkarea(column_x, coord.y), estate);
++								control_marks::choice(*graph, essence_->checkarea(column_x, coord.y), col_bgcolor,
++									col_fgcolor, item.flags.checked, false, estate != element_state::disabled, estate == element_state::hovered);
