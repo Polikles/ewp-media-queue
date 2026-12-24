@@ -1,4 +1,4 @@
-"""Cross-compile the Windows Shell link check with the GUI's WSL toolchain."""
+"""Cross-compile the Windows Shell link and OLE drop checks in WSL."""
 
 import os
 from pathlib import Path
@@ -7,14 +7,14 @@ import subprocess
 import tempfile
 
 
-def main():
+def build_test(name, source):
     root = Path(__file__).resolve().parents[1]
     build = runpy.run_path(str(root / 'scripts/build-wsl.py'))
     includes, libraries = build['windows_toolchain']()
     cache = Path(os.environ.get('XDG_CACHE_HOME', Path.home() / '.cache')) / 'ytdlp-interface-wsl'
     cache.mkdir(parents=True, exist_ok=True)
     llvm = build['get_tool'](cache, 'llvm').parent
-    target = root / 'dist/shortcut-test.exe'
+    target = root / 'dist' / name
     target.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as work:
         obj = Path(work) / 'test.obj'
@@ -22,7 +22,7 @@ def main():
                         '-fms-compatibility-version=19.44',
                         *(arg for path in includes for arg in ('-imsvc', path)),
                         '/nologo', '/c', '/std:c++latest', '/EHsc', '/utf-8', '/MT', '/O1',
-                        '/DUNICODE', '/D_UNICODE', root / 'tests/windows/desktop_shortcut.cpp',
+                        '/DUNICODE', '/D_UNICODE', root / 'tests/windows' / source,
                         f'/Fo{obj}'], check=True)
         subprocess.run([llvm / 'lld-link', '/nologo', '/subsystem:console', '/entry:wmainCRTStartup',
                         '/Brepro', f'/out:{target}', *(f'/libpath:{p}' for p in libraries), obj,
@@ -31,4 +31,5 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    build_test('shortcut-test.exe', 'desktop_shortcut.cpp')
+    build_test('drop-test.exe', 'browser_drop.cpp')
