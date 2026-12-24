@@ -1,10 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256">
   <title>Media Queue. A person holding a stack of downloads.</title>
   <rect x="4" y="4" width="248" height="248" rx="46" fill="#192b3e" stroke="#36566b" stroke-width="8"/>
-  <g fill="none" stroke="#70e6b2" stroke-width="10" stroke-linecap="round">
-    <path d="M37 99Q46 56 85 40"/>
-    <path d="M171 40Q210 56 219 99"/>
-  </g>
   <circle cx="128" cy="69" r="36" fill="#f5f2e9"/>
   <g stroke="#192b3e" stroke-width="5" stroke-linejoin="round">
     <path fill="#6294b3" d="M44 109q-3-10 8-13l25-7 23 14 29 89-58 14Z"/>
