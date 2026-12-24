@@ -27,7 +27,7 @@ bool GUI::fm_playlist_intake(nana::window parent, const std::wstring &url, const
 	)");
 
 	::widgets::Label heading {fm, "YouTube playlist"}, hint {fm, "Check the videos to add as separate queue items."},
-		status {fm, "Reading playlist with yt-dlp..."};
+		status {fm, "You can go back while the playlist loads."};
 	::widgets::Listbox videos {fm, nullptr, true};
 	::widgets::Button one {fm, "This video only"}, all {fm, "Entire playlist"},
 		chosen {fm, "Use selected (0)"}, skip {fm, "Skip link"}, back {fm, "Back"};
@@ -87,12 +87,55 @@ bool GUI::fm_playlist_intake(nana::window parent, const std::wstring &url, const
 		if(result.entries.empty()) problem = diagnostics::classify(output);
 		return result;
 	});
+	// Dim only the list so Back, Skip and This video only stay usable.
+	paint::image gear;
+	const auto module = GetModuleHandleW(nullptr);
+	if(auto resource = FindResourceW(module, MAKEINTRESOURCEW(219), RT_RCDATA))
+		if(auto data = LoadResource(module, resource))
+			gear.open(LockResource(data), SizeofResource(module, resource));
+	const paint::font wait_title {::widgets::queue_font, 16, {600}};
+	const paint::font wait_text {::widgets::queue_font, 10, {500}};
+	const auto since = std::chrono::steady_clock::now();
+	BOOL animate = TRUE;
+	SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &animate, 0);
+	bool busy = true;
+	drawing overlay {videos};
+	overlay.draw([&](paint::graphics &g)
+	{
+		if(!busy || !g.width() || !g.height()) return;
+		const int cx = int(g.width()) / 2, cy = int(g.height()) / 2;
+		const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+			std::chrono::steady_clock::now() - since).count();
+		const int frame = animate ? int(elapsed / 50 % 72) : 0;
+		const unsigned side = dpi_scale(58);
+		g.blend(rectangle {g.size()}, theme::is_dark() ? color {"#101e2d"} : color {"#f3f8fa"}, .82);
+		if(!gear.empty())
+			gear.stretch({frame % 9 * 96, frame / 9 * 96, 96, 96}, g,
+				{cx - int(side)/2, cy - int(side), side, side});
+		auto center = [&](const std::string &text, int y, const paint::font &font)
+		{
+			g.typeface(font);
+			const int width = g.text_extent_size(text).width;
+			g.string({cx - width/2, y}, text, theme::is_dark() ? color {"#e6f4fa"} : color {"#13273b"});
+		};
+		const auto previous = g.typeface();
+		center("Please wait", cy + dpi_scale(6), wait_title);
+		center("Reading playlist with yt-dlp...", cy + dpi_scale(38), wait_text);
+		g.typeface(previous);
+	});
 	timer poll;
-	poll.interval(std::chrono::milliseconds {100});
+	poll.interval(std::chrono::milliseconds {animate ? 50 : 100});
 	poll.elapse([&]
 	{
-		if(!task.valid() || task.wait_for(std::chrono::seconds {0}) != std::future_status::ready) return;
+		if(!task.valid()) return;
+		if(task.wait_for(std::chrono::seconds {0}) != std::future_status::ready)
+		{
+			if(animate) api::refresh_window(videos);
+			return;
+		}
 		poll.stop();
+		busy = false;
+		api::refresh_window(videos);
 		try { list = task.get(); }
 		catch(const std::exception &) { list = {}; }
 		if(list.entries.empty())
@@ -165,6 +208,7 @@ bool GUI::fm_playlist_intake(nana::window parent, const std::wstring &url, const
 	fm.events().unload([&]
 	{
 		poll.stop();
+		busy = false;
 		reading = false;
 	});
 	fm.theme_callback([&](bool)

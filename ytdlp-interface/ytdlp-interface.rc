@@ -55,6 +55,7 @@ END
 // remains consistent on all systems.
 #ifndef EWP_CLI
 210 RCDATA "fonts/Montserrat-Variable.ttf"
+219 RCDATA "brand/wait-gear.png"
 220 RCDATA "brand/settings-20.png"
 221 RCDATA "brand/settings-25.png"
 222 RCDATA "brand/settings-30.png"

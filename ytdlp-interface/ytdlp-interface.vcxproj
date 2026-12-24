@@ -266,6 +266,7 @@
   </ItemGroup>
   <ItemGroup>
     <Image Include="brand\media-queue.ico" />
+    <Image Include="brand\wait-gear.png" />
   </ItemGroup>
   <ItemGroup>
     <None Include="rt_manif.bin" />
