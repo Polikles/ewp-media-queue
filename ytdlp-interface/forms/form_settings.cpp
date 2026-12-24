@@ -154,24 +154,31 @@ void GUI::fm_settings(bool open_updater)
 		l_template {ytdlp, "Output template:"}, l_maxdl {queuing, "Max concurrent downloads:"}, l_playlist {ytdlp, "Playlist indexing:"},
 		l_opendlg_origin {gui, "When browsing for the output folder, start in:"}, l_sblock {sblock, ""},
 		l_cookies {ytdlp, "Load cookies from browser:"}, l_cookie_options {ytdlp, "Additional options:"},
-		l_maxinfo {queuing, "Max number of concurrent yt-dlp instances used for getting data:"};
+		l_maxinfo {queuing, "Max parallel inspections:"};
 
 	widgets::path_label l_cookies_path {ytdlp, &conf.cookies_path};
 	widgets::Textbox tb_template {ytdlp}, tb_playlist {ytdlp}, tb_proxy {ytdlp}, tb_cookies {ytdlp}, tb_aria {ytdlp};
+	// Keep persisted numeric preference IDs stable while showing the new option first.
+	const unsigned best_index = static_cast<unsigned>(com_res_options.size() - 1);
+	auto resolution_index = [best_index](unsigned value)
+	{
+		if(value == 0) return best_index;
+		return value >= best_index ? 0u : value;
+	};
 	widgets::Combox com_res {ytdlp}, com_video {ytdlp}, com_audio {ytdlp}, com_vcodec {ytdlp}, com_acodec {ytdlp}, com_cookies {ytdlp};
 	widgets::cbox cbfps {ytdlp, "Prefer a higher framerate"}, cbtheme_dark {gui, "Dark"}, cbtheme_light {gui, "Light"},
-		cbtheme_system {gui, "System preference"}, cb_lengthyproc {queuing, "Start next item on lengthy processing"},
+		cbtheme_system {gui, "System preference"}, cb_lengthyproc {queuing, "Start next item during processing"},
 		cb_common {queuing, "Each queue item has its own download options"},
 		cb_zeropadding {ytdlp, "Pad the indexed filenames with zeroes"}, cb_playlist_folder {ytdlp, "Put playlists in their own folders"},
 		cb_origin_progdir {gui, "Program folder"}, cb_origin_curdir {gui, "Currently selected folder"},
 		cb_mark {sblock, "Mark these categories:"}, cb_remove {sblock, "Remove these categories:"}, cb_proxy {ytdlp, "Use this proxy:"},
 		cbsnap {gui, "Snap windows to screen edges"}, cbminw {gui, "No minimum width for the main window"},
-		cb_premium {ytdlp, "[YouTube] For 1080p, prefer the \"premium\" format with enhanced bitrate"},
+		cb_premium {ytdlp, "[YouTube] Prefer 1080p Premium when available"},
 		cb_android {ytdlp, "[YouTube] Use the Android player client for video extraction"},
-		cb_save_errors {queuing, "Save queue items with \"error\" status to the settings file"},
+		cb_save_errors {queuing, "Keep failed items in the queue after restart"},
 		cb_clear_done {queuing, "Automatically remove completed queue entries (always keep files)"},
 		cb_formats_fsize_bytes {gui, "Formats window: display file sizes with exact byte value"},
-		cb_add_on_focus {queuing, "When the main window is activated, automatically add the URL from clipboard"},
+		cb_add_on_focus {queuing, "Add the clipboard URL when the main window gets focus"},
 		cb_display_custom_filenames {queuing, "Display any custom file names in the \"Media title\" column"},
 		cb_aria {ytdlp, "Tell yt-dlp to download with aria2c  (--downloader aria2c)"}, cb_cookies {ytdlp, "Load cookies from file:"};
 	widgets::Separator sep1 {ytdlp}, sep2 {ytdlp}, sep3 {gui}, sep_aria {ytdlp, "aria2c integration"};
@@ -188,24 +195,24 @@ void GUI::fm_settings(bool open_updater)
 	nana::api::effects_bground(pic_aria_present, nana::effects::bground_transparent(0), 0.0);
 
 	ytdlp.div(R"(vert
-		<weight=26 <weight=42> <l_res weight=156> <weight=10> <com_res weight=56> <> 
-			<cbfps weight=228> <btn_info weight=26>> <weight=18>
+		<weight=26 <l_res weight=178> <weight=10> <com_res weight=150> <>
+			<cbfps weight=218> <btn_info weight=26>> <weight=18>
 		<weight=25
-			<l_video weight=198> <weight=10> <com_video weight=56> <>
-			<l_audio weight=200> <weight=10> <com_audio weight=66>
+			<l_video weight=190> <weight=10> <com_video weight=82> <>
+			<l_audio weight=190> <weight=10> <com_audio weight=82>
 		> <weight=18>
 		<weight=26
-			<l_vcodec weight=198> <weight=10> <com_vcodec weight=56> <>
-			<l_acodec weight=198> <weight=10> <com_acodec weight=66>
+			<l_vcodec weight=190> <weight=10> <com_vcodec weight=82> <>
+			<l_acodec weight=190> <weight=10> <com_acodec weight=82>
 		>
-		<spacer_premium weight=18> <row_premium weight=26 <prem_pad weight=36><cb_premium>>
+		<spacer_premium weight=18> <row_premium weight=26 <cb_premium>>
 		<weight=18> <sep1 weight=3> <weight=18>
 		<weight=25 <l_template weight=132> <weight=10> <tb_template> <weight=15> <btn_default weight=140>> <weight=18>
 		<weight=25 <l_playlist weight=132> <weight=10> <tb_playlist> <weight=15> <btn_playlist_default weight=140>> <weight=18>
 		<weight=25 <cb_zeropadding weight=323> <weight=18> <cb_playlist_folder>>
 		<weight=18> <sep2 weight=3> <weight=18>
 		<weight=25 <> <cb_proxy weight=125> <weight=10> <tb_proxy weight=468> > <weight=18>
-		<weight=25 <l_cookies weight=200> <weight=10> <com_cookies weight=80> <weight=10> <l_cookie_options weight=140> <weight=10> <tb_cookies>>
+		<weight=25 <l_cookies weight=200> <weight=10> <com_cookies weight=110> <weight=10> <l_cookie_options weight=140> <weight=10> <tb_cookies>>
 		<weight=18> <weight=25 <weight=5> <cb_cookies weight=180> <weight=10> <l_cookies_path>>
 		<weight=20> <sep_aria weight=3> <weight=20>
 		<weight=25 <pic_aria_present weight=25> <aria_spacer weight=5> <l_aria_present>> <weight=18>
@@ -467,9 +474,9 @@ void GUI::fm_settings(bool open_updater)
 	});
 
 	queuing.div(R"(vert		
-		<weight=25 <l_maxdl weight=196> <weight=10> <sb_maxdl weight=40> <> <cb_lengthyproc weight=290>> <weight=20>
-		<weight=25 <l_maxinfo weight=453> <weight=10> <sb_maxinfo weight=40>> <weight=20>
-		<weight=25 <cb_common weight=408>> <weight=20>
+		<weight=25 <l_maxdl weight=196> <weight=10> <sb_maxdl weight=55> <> <cb_lengthyproc weight=315>> <weight=20>
+		<weight=25 <l_maxinfo weight=196> <weight=10> <sb_maxinfo weight=55>> <weight=20>
+		<weight=25 <cb_common>> <weight=20>
 		<weight=25 <cb_save_errors>> <weight=20>
 		<weight=25 <cb_clear_done>> <weight=20>
 		<weight=25 <cb_add_on_focus>> <weight=20>
@@ -491,8 +498,8 @@ void GUI::fm_settings(bool open_updater)
 	queuing["cb_display_custom_filenames"] << cb_display_custom_filenames;
 
 	gui.div(R"(vert		
-		<weight=25 <l_theme weight=100> <weight=20> <cbtheme_dark weight=65> <weight=20> 
-			<cbtheme_light weight=66> <weight=20> <cbtheme_system weight=178> > <weight=20>
+		<weight=25 <l_theme weight=100> <weight=20> <cbtheme_dark weight=76> <weight=20>
+			<cbtheme_light weight=76> <weight=20> <cbtheme_system weight=178> > <weight=20>
 		<weight=25 <l_contrast weight=70> <weight=20> <slider> >
 		<weight=20>
 		<
@@ -781,7 +788,7 @@ void GUI::fm_settings(bool open_updater)
 		com_video.option(conf.pref_video);
 		com_audio.option(conf.pref_audio);
 		com_cookies.option(conf.com_cookies);
-		com_res.option(conf.pref_res);
+		com_res.option(resolution_index(conf.pref_res < com_res_options.size() ? conf.pref_res : 0));
 		cbfps.check(conf.pref_fps);
 		cb_lengthyproc.check(conf.cb_lengthyproc);
 		cb_common.check(!conf.common_dl_options);
@@ -983,7 +990,7 @@ void GUI::fm_settings(bool open_updater)
 	update_conf = [&]
 	{
 		conf.aria_options = tb_aria.caption();
-		conf.pref_res = com_res.option();
+		conf.pref_res = resolution_index(com_res.option());
 		conf.pref_video = com_video.option();
 		conf.pref_audio = com_audio.option();
 		conf.pref_vcodec = com_vcodec.option();
@@ -1111,9 +1118,8 @@ void GUI::fm_settings(bool open_updater)
 		"If you check this option, then if a queue item has a custom file name,\nit will be shown in the \"Media title\" column instead of the media title."
 	);
 
-	const auto res_tip {"Download the best video with the largest resolution available that is\n"
-		"not higher than the selected value. Resolution is determined using the\n"
-		"smallest dimension, so this works correctly for vertical videos as well."},
+	const auto res_tip {"Best available prioritizes the highest resolution without a fixed target.\n"
+		"Choose none to let yt-dlp use its usual ranking. A queue item's explicit height overrides this preference."},
 
 		maxdl_tip {"When a queue item finishes, the program automatically starts the next one.\nThis setting lets you make it "
 		"start the next two or more items (up to 10).\n\nDoes not limit the number of manually started queue items "
@@ -1185,7 +1191,7 @@ void GUI::fm_settings(bool open_updater)
 	auto premium_handler = [&]
 	{
 		auto &plc {ytdlp.get_place()};
-		if(com_res.option() > 4 || com_vcodec.option() == 0 || com_vcodec.option() == 3)
+		if(resolution_index(com_res.option()) > 4 || com_vcodec.option() == 0 || com_vcodec.option() == 3)
 		{
 			plc.field_display("row_premium", false);
 			plc.field_display("spacer_premium", false);
@@ -1200,23 +1206,23 @@ void GUI::fm_settings(bool open_updater)
 	};
 
 	for(auto &opt : com_vcodec_options)
-		com_vcodec.push_back(" " + nana::to_utf8(opt));
+		com_vcodec.push_back(nana::to_utf8(opt));
 	com_vcodec.events().selected(premium_handler);
 
 	for(auto &opt : com_acodec_options)
-		com_acodec.push_back(" " + nana::to_utf8(opt));
+		com_acodec.push_back(nana::to_utf8(opt));
 
 	for(auto &opt : com_video_options)
-		com_video.push_back(" " + nana::to_utf8(opt));
+		com_video.push_back(nana::to_utf8(opt));
 
 	for(auto &opt : com_audio_options)
-		com_audio.push_back(" " + nana::to_utf8(opt));
+		com_audio.push_back(nana::to_utf8(opt));
 
-	for(auto &opt : com_res_options)
-		com_res.push_back(" " + nana::to_utf8(opt));
+	for(unsigned i = 0; i < com_res_options.size(); ++i)
+		com_res.push_back(nana::to_utf8(com_res_options[resolution_index(i)]));
 
 	for(auto &opt : com_cookies_options)
-		com_cookies.push_back(" " + nana::to_utf8(opt));
+		com_cookies.push_back(nana::to_utf8(opt));
 
 	com_res.events().selected(premium_handler);
 	com_res.tooltip(res_tip);

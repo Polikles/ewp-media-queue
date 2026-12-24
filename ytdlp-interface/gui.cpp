@@ -425,7 +425,9 @@ void GUI::start_download(std::wstring url)
 					cmd += L" --remux-video mkv";
 
 				std::wstring strpref {L" -S \""};
-				if(conf.pref_res)
+				if(conf.pref_res == com_res_options.size() - 1)
+					strpref += L"res";
+				else if(conf.pref_res && conf.pref_res < com_res_options.size())
 					strpref += L"res:" + com_res_options[conf.pref_res];
 				if(conf.pref_video && conf.pref_video != 3)
 				{
@@ -1133,7 +1135,9 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 				if(total_info_threads > active_info_threads)
 					lbq.set_item_bg(url, ::widgets::theme::list_check_highlight_bg);
 				std::wstring fmt_sort {' '}, strpref {L" -S \""}, cookies;
-				if(conf.pref_res)
+				if(conf.pref_res == com_res_options.size() - 1)
+					strpref += L"res";
+				else if(conf.pref_res && conf.pref_res < com_res_options.size())
 					strpref += L"res:" + com_res_options[conf.pref_res];
 				if(conf.pref_video)
 				{

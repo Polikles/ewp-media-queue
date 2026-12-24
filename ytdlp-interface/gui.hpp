@@ -82,7 +82,7 @@ private:
 	struct { nana::menu *m {nullptr}; std::size_t pos {0}; } vidsel_item;
 
 	const std::vector<std::wstring>
-		com_res_options {L"none", L"4320", L"2160", L"1440", L"1080", L"720", L"480", L"360", L"240", L"144"},
+		com_res_options {L"none", L"4320", L"2160", L"1440", L"1080", L"720", L"480", L"360", L"240", L"144", L"Best available"},
 		com_audio_options {L"none", L"m4a", L"mp3", L"ogg", L"webm", L"flac", L"opus"},
 		com_video_options {L"none", L"mp4", L"webm", L"mkv"},
 		com_vcodec_options {L"none", L"av01", L"vp9.2", L"vp9", L"h265", L"h264", L"vp8", L"h263", L"theora"},
@@ -284,7 +284,7 @@ private:
 	nana::timer slide_editor;
 	int slide_step {};
 	nana::place inspector_layout {inspector};
-	widgets::Label queue_title {queue_panel, "Queue"}, queue_status {queue_panel, "Ready"};
+	widgets::Label queue_title {queue_panel, "Queue: 0"}, queue_status {queue_panel, "Ready"};
 	widgets::Button btn_view {queue_panel, "View", true};
 	widgets::Label edit_title {inspector, "Download options"}, edit_count {inspector, ""},
 		edit_output {inspector, "Output"}, edit_height {inspector, "Max height"},
