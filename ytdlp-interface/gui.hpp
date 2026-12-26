@@ -404,6 +404,7 @@ private:
 	enum class removal { selected, group, completed, all };
 	void confirm_removal(removal scope);
 	void queue_make_listbox();
+	void backup_queue(bool importing);
 	void update_queue_size();
 	bool check_disk_space(const std::unordered_set<std::wstring> &targets = {});
 	void queue_pop_menu(int x, int y);

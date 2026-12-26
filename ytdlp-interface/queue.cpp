@@ -1,6 +1,8 @@
 ﻿#include "gui.hpp"
 #include "queue_access.hpp"
 #include "queue_export.hpp"
+#include "queue_backup.hpp"
+#include "intake.hpp"
 #include <commdlg.h>
 #include <codecvt>
 #include <limits>
@@ -77,6 +79,132 @@ namespace
 			ILFree(parent);
 		}
 		return ok;
+	}
+}
+
+void GUI::backup_queue(bool importing)
+{
+	using namespace nana;
+	using namespace queue_backup;
+	const wchar_t *title = importing ? L"Import queue backup" : L"Export queue backup";
+	auto error = [&](const wchar_t *reason) { MessageBoxW(hwnd, reason, title, MB_ICONWARNING | MB_OK); };
+	auto idle = [&]
+	{
+		if(!queue_loaded || g_exiting || total_info_threads || loading_cached_items || removing_items ||
+			adding_links || engine_install.valid()) return false;
+		for(auto &[key, job] : bottoms)
+			if(job->started || job->pending_start || job->info_thread.joinable()) return false;
+		return true;
+	};
+	if(!idle()) return error(L"Stop the queue and wait for inspections to finish first.");
+	auto valid_url = [](const std::string &url) { return intake::valid_url(nana::to_wstring(url)); };
+	wchar_t path[32768] {};
+	if(!importing) wcscpy_s(path, L"queue.ewpq");
+	OPENFILENAMEW dialog {sizeof(dialog)};
+	dialog.hwndOwner = hwnd;
+	dialog.lpstrTitle = importing ? L"Import a trusted queue backup" : L"Save private queue backup (links and destinations)";
+	dialog.lpstrFile = path;
+	dialog.nMaxFile = static_cast<DWORD>(std::size(path));
+	dialog.lpstrFilter = L"EwP queue backup (*.ewpq)\0*.ewpq\0";
+	dialog.lpstrDefExt = L"ewpq";
+	dialog.Flags = OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_DONTADDTORECENT |
+		(importing ? OFN_FILEMUSTEXIST : OFN_OVERWRITEPROMPT);
+	if(!(importing ? GetOpenFileNameW(&dialog) : GetSaveFileNameW(&dialog)))
+	{
+		if(CommDlgExtendedError()) error(L"Could not open the file dialog.");
+		return;
+	}
+	if(!idle()) return error(L"The queue changed. Wait for it to become idle and try again.");
+	const fs::path file = path;
+	if(_wcsicmp(file.extension().c_str(), L".ewpq")) return error(L"Choose a filename ending in .ewpq.");
+	try
+	{
+		auto root = queue_backup::create();
+		bool custom = false;
+		if(!importing)
+		{
+			for(size_t cat = 0; cat < lbq.size_categ(); ++cat)
+				for(auto row : lbq.at(cat))
+				{
+					const auto &url = row.value<lbqval_t>().url;
+					auto &job = bottoms.at(url);
+					nlohmann::json cache;
+					job.to_json(cache, false);
+					auto options = choices(cache);
+					// Make inherited track selections explicit for another installation.
+					options["sub_langs"] = job.match_audio_language() ? gui_bottom::match_audio : job.subtitle_languages();
+					options["sub_format"] = job.sub_format.empty() ? conf.sub_format : job.sub_format;
+					custom |= options.contains("custom_arguments");
+					root["items"].push_back({{"url", to_utf8(url)}, {"title", row.text(2)}, {"format", row.text(7)},
+						{"status", row.checked() ? "skip" : queue_backup::status(row.text(3))},
+						{"size", row.text(8)}, {"options", std::move(options)}});
+				}
+			if(custom)
+			{
+				auto answer = MessageBoxW(hwnd, L"Include custom arguments? They may contain private credentials. "
+					L"They will be disabled on import until you review them.", title, MB_YESNOCANCEL | MB_DEFBUTTON2 | MB_ICONWARNING);
+				if(answer != IDYES && answer != IDNO) return;
+				if(answer == IDNO) for(auto &row : root["items"]) row["options"].erase("custom_arguments");
+			}
+			validate(root, valid_url);
+			const auto serialized = root.dump(2);
+			if(serialized.size() > max_bytes) return error(L"The queue backup exceeds 32 MiB.");
+			wchar_t temporary[MAX_PATH] {};
+			if(!GetTempFileNameW(file.parent_path().c_str(), L"ewp", 0, temporary))
+				return error(L"Cannot create a temporary file in this folder.");
+			std::ofstream out {fs::path(temporary), std::ios::binary};
+			out << serialized;
+			out.close();
+			if(!out || !MoveFileExW(temporary, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+			{
+				DeleteFileW(temporary);
+				error(L"Could not save the queue backup. Check permissions and available space.");
+			}
+			return;
+		}
+
+		const auto length = fs::file_size(file);
+		if(length > max_bytes) return error(L"This file exceeds 32 MiB.");
+		std::string raw(size_t(length), '\0');
+		std::ifstream in {file, std::ios::binary};
+		if(!in.read(raw.data(), raw.size()) || in.peek() != EOF) return error(L"Could not read the backup.");
+		root = nlohmann::json::parse(raw, [](int depth, auto, auto &) { require(depth <= 12); return true; });
+		validate(root, valid_url);
+		std::vector<std::pair<std::wstring, nlohmann::json>> jobs;
+		size_t inspect {};
+		for(const auto &row : root.at("items"))
+		{
+			auto url = to_wstring(row.at("url").get<std::string>());
+			if(bottoms.contains(url)) continue;
+			auto data = recovery(row);
+			if(data.contains("pending_inspection")) ++inspect;
+			custom |= !data.at("com_args").get_ref<const std::string &>().empty();
+			jobs.emplace_back(std::move(url), std::move(data));
+		}
+		if(jobs.empty()) return error(L"All the links in this backup are already in your queue.");
+		auto message = L"Append " + std::to_wstring(jobs.size()) + L" items and keep the current queue? " +
+			std::to_wstring(root.at("items").size() - jobs.size()) + L" duplicates will be skipped.\n\n" +
+			L"yt-dlp will inspect " + std::to_wstring(inspect) + L" links. Downloads will stay idle. "
+			L"Completed rows are history only. Check the destination folders before starting.";
+		if(custom) message += L"\n\nCustom arguments will remain disabled. Review them before enabling.";
+		if(MessageBoxW(hwnd, message.c_str(), title, MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION) != IDYES) return;
+		if(!idle()) return error(L"The queue changed during import. Try again when idle.");
+		const auto store = queue_store();
+		for(auto &[url, data] : jobs)
+		{
+			const auto key = to_utf8(url);
+			if(!store.save_data(key, std::move(data)) || !store.clear_done(key))
+				return error(L"Could not stage all rows for recovery. No items were added.");
+		}
+		for(const auto &[url, data] : jobs) add_url(url, false, false, 0, true);
+		adjust_lbq_headers();
+		queue_save();
+		rebuild_view(true);
+	}
+	catch(const std::exception &)
+	{
+		error(importing ? L"Cannot read this queue backup. Check the file, version and item settings."
+			: L"Cannot export this queue. Check the links and item settings. Backups support up to 1000 items.");
 	}
 }
 
@@ -496,6 +624,7 @@ void GUI::queue_pop_menu(int x, int y)
 	if(removing_items || queue_menu_open || loading_cached_items) return;
 	std::optional<removal> action;
 	std::optional<queue_export::scope> export_scope;
+	std::optional<bool> backup;
 	::widgets::Menu m;
 	m.item_pixels(24);
 	auto sel {lbq.selected()};
@@ -787,6 +916,7 @@ void GUI::queue_pop_menu(int x, int y)
 
 	if(lbq.item_count())
 	{
+		m.append("Export queue backup...", [&](menu::item_proxy) { backup = false; });
 		auto exports = m.create_sub_menu(m.append("Export links to TXT").index());
 		exports->append("Unfinished (exclude skipped)", [&](menu::item_proxy) { export_scope = queue_export::scope::unfinished; });
 		exports->append("Selected", [&](menu::item_proxy) { export_scope = queue_export::scope::selected; }).enabled(!sel.empty());
@@ -804,6 +934,8 @@ void GUI::queue_pop_menu(int x, int y)
 		m.append_splitter();
 	}
 	update_download_controls();
+	m.append("Import queue backup...", [&](menu::item_proxy) { backup = true; });
+	m.append_splitter();
 	m.append("Start queue", [this](menu::item_proxy) { request_downloads(false); }).enabled(btn_start_queue.enabled());
 	m.append("Stop queue", [this](menu::item_proxy) { stop_downloads(false); }).enabled(btn_stop_queue.enabled());
 	m.append_splitter();
@@ -887,6 +1019,7 @@ void GUI::queue_pop_menu(int x, int y)
 	m.popup_await(queue_panel, x, y);
 	queue_menu_open = false;
 	vidsel_item.m = nullptr;
+	if(backup) return backup_queue(*backup);
 	if(action) confirm_removal(*action);
 	if(export_scope)
 	{
