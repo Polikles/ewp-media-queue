@@ -459,7 +459,7 @@ void GUI::rebuild_view(bool force)
 			if(size == "---" || size == "...") size = "Unknown";
 			auto details = item.text(7);
 			if(job.use_strfmt) details = item.text(5);
-			else if(!job.queue_info_ready) details = "...";
+			else if(!job.queue_info_ready && !job.keep_completed) details = "...";
 			else if(includes_video(job.mode) && job.container) details = containers[job.container];
 			if(has_companion(job.mode) && job.queue_info_ready)
 				details = std::string(containers[job.container]) + (job.mode == output_mode::video_wav ?

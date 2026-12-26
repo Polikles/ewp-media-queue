@@ -137,38 +137,21 @@ void GUI::gui_bottom::apply_playsel_string()
 	if(pos0 != -1)
 		str.erase(0, pos0 + 1);
 
-	int a {0}, b {0};
-	size_t pos {0}, pos1 {0};
-	pos1 = str.find_first_of(L",:", pos);
-	if(pos1 == -1)
-		playlist_selection[stoi(str) - 1] = true;
-	while(pos1 != -1)
+	// A playlist may have shrunk since export. Ignore missing positions.
+	std::wistringstream input {str};
+	std::wstring range;
+	while(std::getline(input, range, L','))
 	{
-		a = stoi(str.substr(pos, pos1 - pos)) - 1;
-		pos = pos1 + 1;
-		if(str[pos1] == ',')
+		const auto colon = range.find(L':');
+		try
 		{
-			playlist_selection[a] = true;
-			pos1 = str.find_first_of(L",:", pos);
-			if(pos1 == -1)
-				playlist_selection[stoi(str.substr(pos)) - 1] = true;
+			const auto first = std::stoull(range.substr(0, colon));
+			const auto last = colon == range.npos ? first : std::stoull(range.substr(colon + 1));
+			if(!first || first > last || first > playlist_selection.size()) continue;
+			std::fill(playlist_selection.begin() + (first - 1),
+				playlist_selection.begin() + std::min<size_t>(last, playlist_selection.size()), true);
 		}
-		else // ':'
-		{
-			pos1 = str.find(',', pos);
-			if(pos1 != -1)
-			{
-				b = stoi(str.substr(pos, pos1 - pos)) - 1;
-				pos = pos1 + 1;
-				pos1 = str.find_first_of(L",:", pos);
-				if(pos1 == -1)
-					playlist_selection[stoi(str.substr(pos)) - 1] = true;
-			}
-			else b = stoi(str.substr(pos)) - 1;
-
-			for(auto n {a}; n <= b; n++)
-				playlist_selection[n] = true;
-		}
+		catch(const std::logic_error &) { continue; }
 	}
 }
 
@@ -195,7 +178,14 @@ void GUI::gui_bottom::from_json(const nlohmann::json &j)
 	using nana::to_wstring;
 
 	outputs = j.value("outputs", output_files::list {});
-	keep_completed = !outputs.empty() && j.value("keep_completed", false);
+	keep_completed = (!outputs.empty() || j.value("history_only", false)) && j.value("keep_completed", false);
+	if(j.contains("sections"))
+	{
+		sections.clear();
+		for(const auto &pair : j.at("sections"))
+			sections.emplace_back(to_wstring(pair.at(0).get<std::string>()), to_wstring(pair.at(1).get<std::string>()));
+	}
+	if(j.contains("playsel_string")) playsel_string = to_wstring(j.at("playsel_string").get<std::string>());
 	if(j.contains("vidinfo"))
 	{
 		vidinfo = j.at("vidinfo");
@@ -209,11 +199,7 @@ void GUI::gui_bottom::from_json(const nlohmann::json &j)
 	if(j.contains("playlist_info"))
 	{
 		playlist_info = j.at("playlist_info");
-		if(j.contains("playsel_string"))
-		{
-			playsel_string = to_wstring(j.at("playsel_string").get<std::string>());
-			apply_playsel_string();
-		}
+		if(!playsel_string.empty()) apply_playsel_string();
 		else playlist_selection.assign(playlist_info["entries"].size(), true);
 	}
 	if(j.contains("strfmt"))
@@ -284,6 +270,9 @@ void GUI::gui_bottom::to_json(nlohmann::json &j, bool include_output)
 	using namespace nana;
 	if(!outputs.empty()) j["outputs"] = outputs;
 	if(keep_completed) j["keep_completed"] = true;
+	if(keep_completed && outputs.empty()) j["history_only"] = true;
+	for(const auto &[first, last] : sections)
+		j["sections"].push_back({to_utf8(first), to_utf8(last)});
 	if(!playlist_source.url.empty())
 		j["playlist_source"] = {{"url", to_utf8(playlist_source.url)}, {"position", playlist_source.position}};
 	if(!vidinfo.empty())

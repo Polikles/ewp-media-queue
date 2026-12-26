@@ -1072,6 +1072,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 			}
 
 			bool restored {false};
+			std::string inspected_status {"queued"};
 			if(has_data)
 			{
 				try
@@ -1079,7 +1080,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 					const auto j = queue_store().read_data(to_utf8(url));
 					const bool has_media = j.contains("vidinfo") || j.contains("playlist_info");
 					const bool needs_inspection = !has_media && j.value("pending_inspection", false);
-					if(!has_media && !needs_inspection && !(j.contains("columns") && j.at("columns").value("status", "") == "error"))
+					if(!has_media && !needs_inspection && !j.value("history_only", false) && !(j.contains("columns") && j.at("columns").value("status", "") == "error"))
 						throw std::invalid_argument {"Missing cached media information"};
 					bottom.from_json(j);
 					if(j.contains("columns"))
@@ -1104,6 +1105,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 						if(!(status == "done" && bottom.keep_completed) && status != "skip" &&
 							status != "error" && !status.starts_with("stopped"))
 							status = "queued";
+						if(needs_inspection && (status == "skip" || status.starts_with("stopped"))) inspected_status = status;
 						auto eta {columns.value("eta", std::string {"---"})};
 						auto format {columns.value("format", std::string {"---"})};
 						auto format_note {columns.value("format_note", std::string {"---"})};
@@ -1661,7 +1663,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 
 							if(!g_exiting)
 							{
-								queue_save_item(bottom, {media_website, media_title, "queued", eta, format_id, format_note, ext, filesize});
+								queue_save_item(bottom, {media_website, media_title, inspected_status, eta, format_id, format_note, ext, filesize});
 								bottom.queue_info_ready = !bottom.vidinfo.empty() || !bottom.playlist_info.empty();
 								lbq.set_line_text(url, {media_website, media_title, "", eta, format_id, format_note, ext, filesize});
 

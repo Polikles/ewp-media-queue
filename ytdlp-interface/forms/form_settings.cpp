@@ -1117,7 +1117,7 @@ void GUI::fm_settings(bool open_updater)
 	const auto res_tip {"Best available prioritizes the highest resolution without a fixed target.\n"
 		"Choose none to let yt-dlp use its usual ranking. A queue item's explicit height overrides this preference."},
 
-		maxdl_tip {"Limit active downloads to 1-10. Start queue runs all ready items. Start selected runs only the selection.\\n"
+		maxdl_tip {"Limit active downloads to 1-10. Start queue runs all ready items. Start selected runs only the selection.\n"
 			"Lowering the limit lets active transfers finish before starting more."},
 
 		template_tip {"The output template tells yt-dlp how to name the downloaded files.\nIt's a powerful way to compose the output "
