@@ -27,7 +27,8 @@ namespace intake
 
 	// A bare comma is legal in a URL. Split only on a comma followed by horizontal space.
 	template<class AlreadyQueued>
-	batch parse(std::wstring_view text, AlreadyQueued queued)
+	batch parse(std::wstring_view text, AlreadyQueued queued,
+		const wchar_t *(*translate)(const wchar_t *) = [](const wchar_t *value) { return value; })
 	{
 		batch result;
 		std::unordered_set<std::wstring> seen;
@@ -60,13 +61,13 @@ namespace intake
 			if(first != std::wstring_view::npos)
 			{
 				std::wstring url {value.substr(first, value.find_last_not_of(L" \t") - first + 1)};
-				const auto label = L"Line " + std::to_wstring(line) + L", entry " + std::to_wstring(entry);
+				const auto label = translate(L"Line ") + std::to_wstring(line) + translate(L", entry ") + std::to_wstring(entry);
 				if(!valid_url(url))
-					result.issues.push_back(label + L" - expected an HTTP or HTTPS URL");
+					result.issues.push_back(label + translate(L" - expected an HTTP or HTTPS URL"));
 				else if(queued(url))
-					result.issues.push_back(label + L" - already in queue");
+					result.issues.push_back(label + translate(L" - already in queue"));
 				else if(!seen.insert(url).second)
-					result.issues.push_back(label + L" - duplicate link");
+					result.issues.push_back(label + translate(L" - duplicate link"));
 				else result.urls.push_back(std::move(url));
 			}
 			if(end == text.size()) break;

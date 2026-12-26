@@ -1,9 +1,16 @@
 --- a/nana/source/gui/widgets/listbox.cpp
 +++ b/nana/source/gui/widgets/listbox.cpp
-@@ -37,0 +38,2 @@
+@@ -37,0 +38,3 @@
 +#include "control_marks.hpp"
++#include "ui_language.hpp"
 +
-@@ -4077 +4079,2 @@
+@@ -4070 +4073,4 @@
+-								text_aligner.draw(m_cell.text, { column_x + content_pos, coord.y + txtoff }, col.width_px - content_pos - text_margin_right);
++								if(column_pos == 3 && l10n::polish && essence_->listbox_ptr == l10n::queue_list)
++									text_aligner.draw(l10n::status(m_cell.text), { column_x + content_pos, coord.y + txtoff }, col.width_px - content_pos - text_margin_right);
++								else
++									text_aligner.draw(m_cell.text, { column_x + content_pos, coord.y + txtoff }, col.width_px - content_pos - text_margin_right);
+@@ -4077 +4083,2 @@
 -								crook_renderer_.draw(*graph, col_bgcolor, col_fgcolor, essence_->checkarea(column_x, coord.y), estate);
 +								control_marks::choice(*graph, essence_->checkarea(column_x, coord.y), col_bgcolor,
 +									col_fgcolor, item.flags.checked, false, estate != element_state::disabled, estate == element_state::hovered);

@@ -7,6 +7,9 @@ namespace l10n
 	{
 		if(!polish) return source;
 		static const std::unordered_map<std::basic_string_view<char>, const char *> translations {
+			{"  [author]", "  [autor]"},
+			{"  [translated]", "  [tłumaczenie]"},
+			{"  [auto]", "  [automatyczne]"},
 			{"Delete", "Usuń"},
 			{"ignore", "pomiń"},
 			{"embed", "osadź"},
@@ -715,6 +718,11 @@ namespace l10n
 		static const std::unordered_map<std::basic_string_view<wchar_t>, const wchar_t *> translations {
 			{L"Reset size and position\tCtrl+Num0", L"Przywróć rozmiar i położenie\tCtrl+Num0"},
 			{L"Close\tEsc, Alt+F4", L"Zamknij\tEsc, Alt+F4"},
+			{L"Line ", L"Wiersz "},
+			{L", entry ", L", pozycja "},
+			{L" - expected an HTTP or HTTPS URL", L" – wymagany adres HTTP lub HTTPS"},
+			{L" - already in queue", L" – już w kolejce"},
+			{L" - duplicate link", L" – powtórzony link"},
 			{L"Best available", L"Najlepsza dostępna"},
 			{L" (queue item #", L" (pozycja nr "},
 			{L"In progress ", L"W toku "},

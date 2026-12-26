@@ -332,6 +332,7 @@ void GUI::queue_make_listbox()
 	lbq.hilight_checked(true);
 	lbq.column_movable(false);
 	lbq.typeface(paint::font_info {"Calibri", 12});
+	l10n::queue_list = static_cast<nana::listbox *>(&lbq);
 	lbq.scheme().item_height_ex = 8;
 	lbq.append_header("#", scale(30));
 	lbq.append_header(l10n::tr("Website"), scale(20 + !conf.col_site_text * 10) * conf.col_site_icon + scale(110) * conf.col_site_text);

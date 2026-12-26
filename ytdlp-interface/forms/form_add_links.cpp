@@ -134,7 +134,7 @@ void GUI::fm_add_links(std::wstring text)
 
 	auto parse = [&]
 	{
-		return intake::parse(links.caption_wstring(), [&](const std::wstring &url) { return bottoms.contains(url); });
+		return intake::parse(links.caption_wstring(), [&](const std::wstring &url) { return bottoms.contains(url); }, l10n::tr);
 	};
 	auto review = [&]
 	{

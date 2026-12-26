@@ -141,7 +141,7 @@ void GUI::fm_subs()
 
 	lb_lang.auto_draw(false);
 	lb_lang.append({l10n::tr("Author and audio language"), l10n::tr("Other subtitles")});
-	for(const auto &track : subtitle_list::list(vidinfo, conf.subtitle_filter, {lang_codes.begin(), lang_codes.end()}))
+	for(const auto &track : subtitle_list::list(vidinfo, conf.subtitle_filter, {lang_codes.begin(), lang_codes.end()}, l10n::tr))
 	{
 		auto group = lb_lang.at(track.primary ? 1 : 2);
 		group.push_back(" " + track.label);

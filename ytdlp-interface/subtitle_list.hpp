@@ -77,7 +77,8 @@ namespace subtitle_list
 		bool primary {}, checked {};
 	};
 
-	inline std::vector<track> list(const json &info, const std::string &filter, const std::set<std::string> &selected)
+	inline std::vector<track> list(const json &info, const std::string &filter, const std::set<std::string> &selected,
+		const char *(*translate)(const char *) = [](const char *value) { return value; })
 	{
 		std::vector<track> result;
 		std::set<std::string> seen;
@@ -101,7 +102,7 @@ namespace subtitle_list
 				label = label.empty() ? code : label + " (" + code + ")";
 				const auto url = text(it->front(), "url");
 				const bool translated = url.find("?tlang=") != std::string::npos || url.find("&tlang=") != std::string::npos;
-				label += authored ? "  [author]" : translated ? "  [translated]" : "  [auto]";
+				label += translate(authored ? "  [author]" : translated ? "  [translated]" : "  [auto]");
 				result.push_back({code, label, authored || matches, checked});
 			}
 		}

@@ -493,11 +493,15 @@ void GUI::rebuild_view(bool force)
 	view_rows = std::move(rows);
 	view_lines = queue_view::project(view_rows, conf.group_by_folder, folded);
 	queue_title.caption(l10n::tr("Queue: ") + std::to_string(view_rows.size()));
-	std::string status = std::to_string(ready) + l10n::tr(" ready");
+	auto count = [](size_t n, const char *suffix, const char *label)
+	{
+		return l10n::polish ? label + std::to_string(n) : std::to_string(n) + suffix;
+	};
+	std::string status = count(ready, " ready", "Gotowe: ");
 	if(inspecting) status = l10n::tr("Inspecting ") + std::to_string(inspecting) + "     /     " + status;
-	if(finished) status += "     /     " + std::to_string(finished) + l10n::tr(" completed");
+	if(finished) status += "     /     " + count(finished, " completed", "Pobrano: ");
 	if(view_rows.empty()) status = l10n::tr("Add links or paste with Ctrl+V");
-	if(!keys.empty()) status += "     /     " + std::to_string(keys.size()) + l10n::tr(" selected");
+	if(!keys.empty()) status += "     /     " + count(keys.size(), " selected", "Zaznaczono: ");
 	if(conf.common_dl_options) status += l10n::tr("     /     Shared options");
 	queue_status.caption(status);
 	const bool show = keys.size() > 1 && !detailed && !advanced;
