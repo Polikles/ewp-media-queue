@@ -2,7 +2,7 @@
 
 [English user guide](docs/guide.md) · [Polska instrukcja użytkownika](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Engineering documentation](docs/README.md)
 
-This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.13.0-dev**.
+This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.14.0-dev**.
 
 ## Why this fork exists
 
@@ -59,7 +59,7 @@ The chooser applies to YouTube playlist links, including links passed to the exe
 
 ## Choose a format
 
-- **Video** normally includes sound. In **Select formats**, choose MP4 (the fresh default), MKV or Automatic. Choose **Preferences**, **Best available** or a maximum height. A 2160p cap accepts a 1080p source without upscaling. **Advanced streams...** opens exact source formats on supported entries. Changing the output mode or height clears manual stream selection.
+- **Video** normally includes sound. In **Select formats**, choose MP4 (the fresh default), MKV or Automatic. Automatic displays **Auto** until the download finishes and can result in WebM. To request MP4 for multiple editable videos, use **Video container** in the selection panel. Stop a running or waiting job before changing its format. Choose **Preferences**, **Best available** or a maximum height. A 2160p cap accepts a 1080p source without upscaling. **Advanced streams...** opens exact source formats on supported entries. Changing the output mode or height clears manual stream selection.
 - **Video + original audio**, **Video + WAV** and **Video + MP3** keep the movie and save a separate audio file from the same download in the GUI. Original tries to copy the first audio stream, with MP3 fallback. Use High, Medium or Low for MP3 encoding. Right-click a row and enable **Extra columns → Format** to see its output in the queue.
 - `Audio (original first)` prefers an audio-only stream and can also extract audio from video. It keeps the encoded audio when possible. If the codec lacks an output mapping or the copy fails, it encodes MP3 from the same download. **Audio (WAV)** and **Audio (MP3)** use FFmpeg. Feed the resulting file to your downstream tools independently.
 - **Subtitles only** downloads tracks supplied by the site. **Select subtitles** groups authored tracks and the audio language first. Limit other languages under **Settings → Subtitle languages...** with codes such as `pl, en`. Clear the field to see all available tracks. Choose Auto, VTT or SRT. With no tracks checked, each item follows its audio language. Authored subtitles take priority over automatic captions. Select tracks explicitly to override that choice for all selected rows. Use **Save subtitle files** for separate files alongside media, or **Embed subtitles** for compatible video formats.
@@ -68,7 +68,7 @@ When the audio language is unknown or a matching track is missing, the media can
 
 ## Check disk space
 
-**Size** shows a planning estimate prefixed by `~` until the job finishes. When byte counts are missing, the app can estimate from duration and stream rates. Completed jobs show the measured sum of their recorded files. **Remaining** shows the estimated media output for unfinished, unskipped rows. **Disk space...** groups those jobs by destination volume. Select a row to see its full folder path. Use **Refresh** to read current free space and recalculate after inspection or a drive change.
+**Size** shows a planning estimate prefixed by `~` until the job finishes. When byte counts are missing, the app can estimate from duration and stream rates. Standard downloads show stream stages such as **1/2** and **2/2** when yt-dlp selects separate tracks. Regular video estimates update as yt-dlp reports stream lengths. Completed jobs show the measured sum of their recorded files. **Remaining** shows the estimated media output for unfinished, unskipped rows. **Disk space...** groups those jobs by destination volume. Select a row to see its full folder path. Use **Refresh** to read current free space and recalculate after inspection or a drive change.
 
 - **Output** estimates the files you keep. WAV uses duration, sample rate and channel count for 16-bit PCM, with a 48 kHz stereo fallback.
 - **Temporary** allows for the source streams that may coexist with a merge or conversion. A direct download that only renames a partial file needs no extra copy. If post-processing can release a download slot early, the calculation allows all conversions to overlap. Otherwise it uses the largest temporary requirements up to the download limit.
@@ -88,7 +88,7 @@ Right-click a job and choose **Show in File Explorer** to select its recorded me
 - To recycle the listed files, check the box and choose **Move to Recycle Bin**. This option is limited to verified files on local fixed drives. The app skips partial downloads, folders and files created after the preview. It never searches the folder for similar names.
 - A locked, missing, changed or shared file can prevent recycling. Check the paths shown in the error report. Affected entries and their remaining outputs are retained across restart for manual follow-up. Files already moved are in the Windows Recycle Bin. To keep the remaining files, remove the entries with the box clear.
 
-As in earlier builds, reopening restores unfinished work. Completed entries normally leave the queue at shutdown. Entries kept after a recycling error are an exception.
+Verified downloads stay in the local queue across restarts with their last measured size and file records. Leave **Automatically remove completed queue entries (always keep files)** off under **Preferences → Queuing** to keep them. An upgrade cannot recreate rows discarded by older releases. A portable queue backup carries completed history without local file permissions.
 
 ## Process a recurring batch
 
@@ -136,6 +136,8 @@ Install application updates manually. Close both programs and back up your setti
 The startup option controls the yt-dlp check only. Opening **Updater** can also query FFmpeg and Deno release information.
 
 The website column uses a local icon. Restoring inspected jobs does not fetch remote icons. A pending inspection may still contact a source. The optional GitHub token for FFmpeg and Deno lasts for the current session only. Older settings and backups may contain an earlier token. See the [network and privacy report](docs/reports/0.8.0-dev.md) for what was checked.
+
+See [outgoing traffic during downloads](docs/guide.md#why-does-a-download-send-data) for the role of requests, acknowledgments and adapter counters.
 
 Treat settings, output logs and the `unfinished_qitems` folder as private. They can contain source URLs and inspection metadata. Keep them out of commits, test packages and screenshots.
 

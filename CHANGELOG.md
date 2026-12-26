@@ -2,6 +2,13 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.14.0-dev (unreleased)
+
+- Retain verified downloads and their file records after restart by default. Honor the explicit automatic removal preference.
+- Show a stop-first message for waiting and active jobs. Change the video container for a selection and distinguish Automatic from the final file extension.
+- Identify stream stages in normal downloads. Prefer exact lengths over estimates and refine regular video sizes as streams arrive.
+- Document expected outbound traffic and how to check it in both user guides.
+
 ## 0.13.0-dev (unreleased)
 
 - Add **Parallel** to the queue footer and a live header with the processed count, active transfers and current row progress.
