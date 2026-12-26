@@ -24,6 +24,8 @@ python3 scripts/package-portable.py /path/to/portable-runtime
 
 The `dist/ewp-media-queue-<version>-win64.zip` archive contains both executables, the English and Polish user guides, the CLI reference, the project license, the Montserrat license, the EwP artwork credits and terms, the five named runtime files and the [media extension](../queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py). The GUI passes its own plugin directory to yt-dlp for original-first audio and language matching. The Windows yt-dlp executable loads the extension without a separate Python installation. The wrapper locates the adjacent engine. Raw yt-dlp remains available for advanced options. The script checks the ZIP entries and CRCs and prints a SHA-256 digest. Extract it to a new writable folder for the [Windows smoke test](testing.md). The archive is intended for local tests. Review third-party redistribution requirements before publishing any bundled runtime.
 
+For a portable upgrade run `python3 scripts/package-portable.py --app-only` in WSL. The `-app-only.zip` contains the GUI, CLI, media extension, guides and notices. Extract it over a **copy** of a closed portable installation. The existing runtime, settings and queue remain in the copied folder. This archive needs an existing runtime.
+
 ## Windows artwork
 
 The regular build reads the committed resources. Only maintainers changing the artwork need `gdk-pixbuf-thumbnailer` and the librsvg loader in WSL. To regenerate the resources from the fork root run

@@ -14,19 +14,25 @@ TOOLS = ('yt-dlp.exe', 'ffmpeg.exe', 'ffprobe.exe', 'deno.exe', '7z.dll')
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('runtime', type=Path, help='Directory containing the five portable runtime files')
+    parser.add_argument('runtime', nargs='?', type=Path, help='Directory containing the five portable runtime files')
+    parser.add_argument('--app-only', action='store_true', help='Upgrade a portable copy without replacing its installed tools')
     args = parser.parse_args()
+    if args.app_only == bool(args.runtime):
+        parser.error('Choose either a runtime directory or --app-only')
     version = re.search(r'^#define YTDLP_INTERFACE_VERSION "([0-9A-Za-z.-]+)"$',
                         (REPO / 'ytdlp-interface/version.h').read_text(), re.MULTILINE)
     if not version:
         parser.error('Cannot read the fork version')
     dist = REPO / 'dist'
-    target = dist / f'ewp-media-queue-{version[1]}-win64.zip'
+    suffix = '-app-only' if args.app_only else ''
+    target = dist / f'ewp-media-queue-{version[1]}-win64{suffix}.zip'
     # Never include settings, queue records, caches, or media from the test directory.
     plugin = 'queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py'
     files = {'01 - Start EwP Media Queue.exe': dist / '01 - Start EwP Media Queue.exe', 'LICENSE': REPO / 'LICENSE',
              'ewp-fetch.exe': dist / 'ewp-fetch.exe',
-             plugin: dist / plugin, **{name: args.runtime / name for name in TOOLS}}
+             plugin: dist / plugin}
+    if not args.app_only:
+        files.update({name: args.runtime / name for name in TOOLS})
     files['licenses/Montserrat-OFL.txt'] = REPO / 'ytdlp-interface/fonts/OFL.txt'
     for name in ('LICENSE-ASSETS.txt', 'CREDITS.txt'):
         files[f'licenses/ewp/{name}'] = REPO / 'ytdlp-interface/brand' / name
