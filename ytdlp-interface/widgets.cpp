@@ -554,32 +554,19 @@ void Progress::create(nana::window parent)
 {
 	nana::progress_ex::create(parent, true);
 	refresh_theme();
-	typeface(nana::paint::font_info {"Segoe UI", 11, {800}});
-	nana::paint::image img;
-	img.open(arr_progbar_jpg, sizeof arr_progbar_jpg);
-	image(img);
+	typeface(nana::paint::font_info {queue_font, 10, {500}});
 	events().expose([this] { refresh_theme(); });
 }
 
 
 void Progress::refresh_theme()
 {
-	if(theme::is_dark())
-	{
-		dark_bg(true);
-		outline_color(nana::color {"#2a3b5c"});
-		text_contrast_colors(theme::Label_fg, theme::Label_fg);
-		scheme().background = theme::fmbg.blend(nana::colors::black, .1);
-		scheme().lower_background = theme::fmbg.blend(nana::colors::white, .1);
-	}
-	else
-	{
-		dark_bg(false);
-		outline_color(nana::color {"#678"});
-		text_contrast_colors(nana::colors::white, nana::color {"#678"});
-		scheme().background = nana::color {nana::colors::white}.blend(nana::colors::light_grey, .3 - theme::contrast());
-		scheme().lower_background = nana::color {"#f5f5f5"}.blend(nana::colors::light_grey, .3 - theme::contrast());
-	}
+	const bool dark = theme::is_dark();
+	scheme().background = theme::lb_headerbg;
+	scheme().foreground = dark ? nana::color {"#18533f"} : nana::color {"#a3dcc9"};
+	outline_color(dark ? nana::color {"#65efa6"} : nana::color {"#006345"});
+	text_contrast(false);
+	text_color(theme::Label_fg);
 }
 
 

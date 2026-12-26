@@ -18,7 +18,26 @@ bool nana::progress_ex::create(window parent, const rectangle &r, bool visible, 
 
 		drawing(*this).draw([this](paint::graphics &graph)
 		{
-			if(!img.empty() && !graph.empty())
+			if(graph.width() <= 2 || graph.height() <= 2) return;
+			if(img.empty())
+			{
+				const unsigned width = graph.width(), height = graph.height();
+				auto filled = [width](unsigned current, unsigned total) -> unsigned
+				{
+					return total ? unsigned(double(width) * (current > total ? total : current) / total) : 0;
+				};
+				const unsigned pixels = filled(value(), amount());
+				graph.rectangle(true, scheme().background);
+				if(pixels)
+				{
+					graph.rectangle({0, 0, pixels, height}, true, scheme().foreground);
+					const unsigned line = height > 36 ? 4 : 3;
+					graph.rectangle({0, int(height-line), pixels, line}, true, clr_outline);
+				}
+				if(shadow_amount > 0 && shadow_value > 0)
+					graph.rectangle({0, 0, filled(shadow_value, shadow_amount), 2}, true, clr_outline);
+			}
+			else
 			{
 				const double unit {static_cast<double>(amount()) / static_cast<double>(graph.width() - 2)};
 				unsigned pixels {static_cast<unsigned>(static_cast<double>(value()) / unit)};
@@ -59,7 +78,7 @@ bool nana::progress_ex::create(window parent, const rectangle &r, bool visible, 
 
 			case text_modes::percentage:
 				if(!unknown())
-					render_text(graph, std::to_string(value() / (amount() / 100)) + '%');
+					render_text(graph, std::to_string(amount() ? 100ULL * value() / amount() : 0) + '%');
 				break;
 			}
 		});
