@@ -98,7 +98,7 @@ bool GUI::gui_bottom::browse_for_filename()
 {
 	nana::filebox fb {*pgui, false};
 	fb.allow_multi_select(false);
-	fb.title("Specify the name to give the downloaded file");
+	fb.title(l10n::tr("Specify the name to give the downloaded file"));
 	if(outfile.empty())
 	{
 		if(!vidinfo.empty() && vidinfo_contains("_filename"))
@@ -112,7 +112,7 @@ bool GUI::gui_bottom::browse_for_filename()
 			}
 			fb.init_file(outpath / fname);
 		}
-		else fb.init_file(outpath / "type the file name here (this overrides the output template from settings)");
+		else fb.init_file(outpath / l10n::tr("type the file name here (this overrides the output template from settings)"));
 	}
 	else fb.init_file(outpath / outfile.filename());
 	auto res {fb()};
@@ -121,8 +121,8 @@ bool GUI::gui_bottom::browse_for_filename()
 		outfile = res.front();
 		outpath = conf.outpath = outfile.parent_path();
 		pgui->l_outpath.caption(outpath.u8string());
-		pgui->l_outpath.tooltip("Custom file name:\n<bold>" + outfile.filename().string() +
-			"</>\n(this overrides the output template from the settings)");
+		pgui->l_outpath.tooltip(l10n::tr("Custom file name:\n<bold>") + outfile.filename().string() +
+			l10n::tr("</>\n(this overrides the output template from the settings)"));
 		if(conf.common_dl_options)
 			pgui->bottoms.propagate_misc_options(*this);
 		if(conf.outpaths.size() >= 11 && conf.outpaths.find(outpath) == conf.outpaths.end())
@@ -260,8 +260,8 @@ void GUI::gui_bottom::from_json(const nlohmann::json &j)
 		max_height = j.value("max_height", 0u);
 		container = j.value("container", 0u);
 		quality = j.value("quality", 0u);
-		if(container >= std::size(containers)) container = 0;
-		if(quality >= std::size(qualities)) quality = 0;
+		if(container >= std::size(pgui->containers)) container = 0;
+		if(quality >= std::size(pgui->qualities)) quality = 0;
 		save_subs = j.value("save_subs", false);
 		cbargs = j.at("cbargs");
 		argset = j.at("com_args").get<std::string>();

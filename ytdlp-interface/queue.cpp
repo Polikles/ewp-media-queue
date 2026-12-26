@@ -18,37 +18,37 @@ namespace
 		const auto data = queue_export::batch(rows, which);
 		auto error = [owner](const wchar_t *message)
 		{
-			MessageBoxW(owner, message, L"Export links to TXT", MB_ICONWARNING | MB_OK);
+			MessageBoxW(owner, message, l10n::tr(L"Export links to TXT"), MB_ICONWARNING | MB_OK);
 		};
-		if(!data) return error(L"A queue entry contains an invalid URL. No file was written.");
-		if(data->empty()) return error(L"No links match this export.");
+		if(!data) return error(l10n::tr(L"A queue entry contains an invalid URL. No file was written."));
+		if(data->empty()) return error(l10n::tr(L"No links match this export."));
 		wchar_t path[32768] {L"queue.txt"};
 		OPENFILENAMEW dialog {sizeof(dialog)};
 		dialog.hwndOwner = owner;
-		dialog.lpstrTitle = L"Export private links for yt-dlp (URLs only)";
+		dialog.lpstrTitle = l10n::tr(L"Export private links for yt-dlp (URLs only)");
 		dialog.lpstrFile = path;
 		dialog.nMaxFile = static_cast<DWORD>(std::size(path));
-		dialog.lpstrFilter = L"Text files (*.txt)\0*.txt\0";
+		dialog.lpstrFilter = l10n::tr(L"Text files (*.txt)\0*.txt\0");
 		dialog.lpstrDefExt = L"txt";
 		dialog.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_DONTADDTORECENT;
 		if(!GetSaveFileNameW(&dialog))
 		{
-			if(CommDlgExtendedError()) error(L"Could not open the save dialog.");
+			if(CommDlgExtendedError()) error(l10n::tr(L"Could not open the save dialog."));
 			return;
 		}
 		const fs::path file = path;
 		if(_wcsicmp(file.extension().c_str(), L".txt"))
-			return error(L"Choose a filename ending in .txt.");
+			return error(l10n::tr(L"Choose a filename ending in .txt."));
 		wchar_t temp[MAX_PATH] {};
 		if(!GetTempFileNameW(file.parent_path().c_str(), L"ytq", 0, temp))
-			return error(L"Cannot create a temporary file in this folder.");
+			return error(l10n::tr(L"Cannot create a temporary file in this folder."));
 		std::ofstream out {fs::path(temp), std::ios::binary};
 		out << *data;
 		out.close();
 		if(!out || !MoveFileExW(temp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
 		{
 			DeleteFileW(temp);
-			error(L"Could not save the list. Check folder permissions and available space.");
+			error(l10n::tr(L"Could not save the list. Check folder permissions and available space."));
 		}
 	}
 
@@ -86,7 +86,7 @@ void GUI::backup_queue(bool importing)
 {
 	using namespace nana;
 	using namespace queue_backup;
-	const wchar_t *title = importing ? L"Import queue backup" : L"Export queue backup";
+	const wchar_t *title = importing ? l10n::tr(L"Import queue backup") : l10n::tr(L"Export queue backup");
 	auto error = [&](const wchar_t *reason) { MessageBoxW(hwnd, reason, title, MB_ICONWARNING | MB_OK); };
 	auto idle = [&]
 	{
@@ -96,27 +96,27 @@ void GUI::backup_queue(bool importing)
 			if(job->started || job->pending_start || job->info_thread.joinable()) return false;
 		return true;
 	};
-	if(!idle()) return error(L"Stop the queue and wait for inspections to finish first.");
+	if(!idle()) return error(l10n::tr(L"Stop the queue and wait for inspections to finish first."));
 	auto valid_url = [](const std::string &url) { return intake::valid_url(nana::to_wstring(url)); };
 	wchar_t path[32768] {};
 	if(!importing) wcscpy_s(path, L"queue.ewpq");
 	OPENFILENAMEW dialog {sizeof(dialog)};
 	dialog.hwndOwner = hwnd;
-	dialog.lpstrTitle = importing ? L"Import a trusted queue backup" : L"Save private queue backup (links and destinations)";
+	dialog.lpstrTitle = importing ? l10n::tr(L"Import a trusted queue backup") : l10n::tr(L"Save private queue backup (links and destinations)");
 	dialog.lpstrFile = path;
 	dialog.nMaxFile = static_cast<DWORD>(std::size(path));
-	dialog.lpstrFilter = L"EwP queue backup (*.ewpq)\0*.ewpq\0";
+	dialog.lpstrFilter = l10n::tr(L"EwP queue backup (*.ewpq)\0*.ewpq\0");
 	dialog.lpstrDefExt = L"ewpq";
 	dialog.Flags = OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_DONTADDTORECENT |
 		(importing ? OFN_FILEMUSTEXIST : OFN_OVERWRITEPROMPT);
 	if(!(importing ? GetOpenFileNameW(&dialog) : GetSaveFileNameW(&dialog)))
 	{
-		if(CommDlgExtendedError()) error(L"Could not open the file dialog.");
+		if(CommDlgExtendedError()) error(l10n::tr(L"Could not open the file dialog."));
 		return;
 	}
-	if(!idle()) return error(L"The queue changed. Wait for it to become idle and try again.");
+	if(!idle()) return error(l10n::tr(L"The queue changed. Wait for it to become idle and try again."));
 	const fs::path file = path;
-	if(_wcsicmp(file.extension().c_str(), L".ewpq")) return error(L"Choose a filename ending in .ewpq.");
+	if(_wcsicmp(file.extension().c_str(), L".ewpq")) return error(l10n::tr(L"Choose a filename ending in .ewpq."));
 	try
 	{
 		auto root = queue_backup::create();
@@ -145,33 +145,33 @@ void GUI::backup_queue(bool importing)
 				}
 			if(custom)
 			{
-				auto answer = MessageBoxW(hwnd, L"Include custom arguments? They may contain private credentials. "
-					L"They will be disabled on import until you review them.", title, MB_YESNOCANCEL | MB_DEFBUTTON2 | MB_ICONWARNING);
+				auto answer = MessageBoxW(hwnd, l10n::tr(L"Include custom arguments? They may contain private credentials. "
+					L"They will be disabled on import until you review them."), title, MB_YESNOCANCEL | MB_DEFBUTTON2 | MB_ICONWARNING);
 				if(answer != IDYES && answer != IDNO) return;
 				if(answer == IDNO) for(auto &row : root["items"]) row["options"].erase("custom_arguments");
 			}
 			validate(root, valid_url);
 			const auto serialized = root.dump(2);
-			if(serialized.size() > max_bytes) return error(L"The queue backup exceeds 32 MiB.");
+			if(serialized.size() > max_bytes) return error(l10n::tr(L"The queue backup exceeds 32 MiB."));
 			wchar_t temporary[MAX_PATH] {};
 			if(!GetTempFileNameW(file.parent_path().c_str(), L"ewp", 0, temporary))
-				return error(L"Cannot create a temporary file in this folder.");
+				return error(l10n::tr(L"Cannot create a temporary file in this folder."));
 			std::ofstream out {fs::path(temporary), std::ios::binary};
 			out << serialized;
 			out.close();
 			if(!out || !MoveFileExW(temporary, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
 			{
 				DeleteFileW(temporary);
-				error(L"Could not save the queue backup. Check permissions and available space.");
+				error(l10n::tr(L"Could not save the queue backup. Check permissions and available space."));
 			}
 			return;
 		}
 
 		const auto length = fs::file_size(file);
-		if(length > max_bytes) return error(L"This file exceeds 32 MiB.");
+		if(length > max_bytes) return error(l10n::tr(L"This file exceeds 32 MiB."));
 		std::string raw(size_t(length), '\0');
 		std::ifstream in {file, std::ios::binary};
-		if(!in.read(raw.data(), raw.size()) || in.peek() != EOF) return error(L"Could not read the backup.");
+		if(!in.read(raw.data(), raw.size()) || in.peek() != EOF) return error(l10n::tr(L"Could not read the backup."));
 		root = nlohmann::json::parse(raw, [](int depth, auto, auto &) { require(depth <= 12); return true; });
 		validate(root, valid_url);
 		std::vector<std::pair<std::wstring, nlohmann::json>> jobs;
@@ -192,20 +192,20 @@ void GUI::backup_queue(bool importing)
 			custom |= !data.at("com_args").get_ref<const std::string &>().empty();
 			jobs.emplace_back(std::move(url), std::move(data));
 		}
-		if(jobs.empty()) return error(L"All the links in this backup are already in your queue.");
-		auto message = L"Append " + std::to_wstring(jobs.size()) + L" items and keep the current queue? " +
-			std::to_wstring(root.at("items").size() - jobs.size()) + L" duplicates will be skipped.\n\n" +
-			L"yt-dlp will inspect " + std::to_wstring(inspect) + L" links. Downloads will stay idle. "
-			L"Completed rows are history only. Check the destination folders before starting.";
-		if(custom) message += L"\n\nCustom arguments will remain disabled. Review them before enabling.";
+		if(jobs.empty()) return error(l10n::tr(L"All the links in this backup are already in your queue."));
+		auto message = l10n::tr(L"Append ") + std::to_wstring(jobs.size()) + l10n::tr(L" items and keep the current queue? ") +
+			std::to_wstring(root.at("items").size() - jobs.size()) + l10n::tr(L" duplicates will be skipped.\n\n") +
+			l10n::tr(L"yt-dlp will inspect ") + std::to_wstring(inspect) + l10n::tr(L" links. Downloads will stay idle. "
+			L"Completed rows are history only. Check the destination folders before starting.");
+		if(custom) message += l10n::tr(L"\n\nCustom arguments will remain disabled. Review them before enabling.");
 		if(MessageBoxW(hwnd, message.c_str(), title, MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION) != IDYES) return;
-		if(!idle()) return error(L"The queue changed during import. Try again when idle.");
+		if(!idle()) return error(l10n::tr(L"The queue changed during import. Try again when idle."));
 		const auto store = queue_store();
 		for(auto &[url, data] : jobs)
 		{
 			const auto key = to_utf8(url);
 			if(!store.save_data(key, std::move(data)) || !store.clear_done(key))
-				return error(L"Could not stage all rows for recovery. No items were added.");
+				return error(l10n::tr(L"Could not stage all rows for recovery. No items were added."));
 		}
 		for(const auto &[url, data] : jobs) add_url(url, false, false, 0, true);
 		adjust_lbq_headers();
@@ -214,8 +214,8 @@ void GUI::backup_queue(bool importing)
 	}
 	catch(const std::exception &)
 	{
-		error(importing ? L"Cannot read this queue backup. Check the file, version and item settings."
-			: L"Cannot export this queue. Check the links and item settings. Backups support up to 1000 items.");
+		error(importing ? l10n::tr(L"Cannot read this queue backup. Check the file, version and item settings.")
+			: l10n::tr(L"Cannot export this queue. Check the links and item settings. Backups support up to 1000 items."));
 	}
 }
 
@@ -244,15 +244,15 @@ void GUI::update_queue_size()
 				if(note == "---") note = field("format_note");
 				if(job.mode == output_mode::subtitles)
 				{
-					format = "Subtitles";
-					note = job.match_audio_language() ? "Audio language" : job.subtitle_languages();
+					format = l10n::tr("Subtitles");
+					note = job.match_audio_language() ? l10n::tr("Audio language") : job.subtitle_languages();
 					ext = job.sub_format.empty() ? conf.sub_format : job.sub_format;
 					if(ext.empty()) ext = "Auto";
 				}
 				else if(job.audio_only())
 				{
-					format = "Audio";
-					note = job.mode == output_mode::original_audio ? "Original or MP3" : "Best audio";
+					format = l10n::tr("Audio");
+					note = job.mode == output_mode::original_audio ? l10n::tr("Original or MP3") : l10n::tr("Best audio");
 					ext = job.mode == output_mode::wav ? "wav" : job.mode == output_mode::mp3 ? "mp3" : "Auto";
 				}
 				else
@@ -280,7 +280,7 @@ void GUI::update_queue_size()
 				++unknown;
 		}
 
-	std::string caption {"Remaining: "};
+	std::string caption {l10n::tr("Remaining: ")};
 	if(total)
 		caption += '~' + util::int_to_filesize(total, false);
 	else if(!unknown)
@@ -289,7 +289,7 @@ void GUI::update_queue_size()
 	{
 		if(total)
 			caption += " + ";
-		caption += std::to_string(unknown) + " unknown";
+		caption += std::to_string(unknown) + l10n::tr(" unknown");
 	}
 	if(l_queue_size.caption() != caption)
 		l_queue_size.caption(caption);
@@ -308,13 +308,13 @@ bool GUI::queue_options_editable(nana::listbox::item_proxy item)
 void GUI::update_queue_options_caption()
 {
 	const auto selected {lbq.selected()};
-	std::string caption {"Download options"};
+	std::string caption {l10n::tr("Download options")};
 	if(!conf.common_dl_options)
 	{
 		if(selected.size() == 1)
-			caption += " for queue item #" + lbq.at(selected.front()).text(0);
+			caption += l10n::tr(" for queue item #") + lbq.at(selected.front()).text(0);
 		else if(selected.size() > 1)
-			caption += " for " + std::to_string(selected.size()) + " selected items";
+			caption += l10n::tr(" for ") + std::to_string(selected.size()) + l10n::tr(" selected items");
 	}
 	if(gpopt.caption() != caption)
 		gpopt.caption(caption);
@@ -334,14 +334,14 @@ void GUI::queue_make_listbox()
 	lbq.typeface(paint::font_info {"Calibri", 12});
 	lbq.scheme().item_height_ex = 8;
 	lbq.append_header("#", scale(30));
-	lbq.append_header("Website", scale(20 + !conf.col_site_text * 10) * conf.col_site_icon + scale(110) * conf.col_site_text);
-	lbq.append_header("Media title", scale(584));
-	lbq.append_header("Status", scale(116));
-	lbq.append_header("ETA", scale(80));
+	lbq.append_header(l10n::tr("Website"), scale(20 + !conf.col_site_text * 10) * conf.col_site_icon + scale(110) * conf.col_site_text);
+	lbq.append_header(l10n::tr("Media title"), scale(584));
+	lbq.append_header(l10n::tr("Status"), scale(116));
+	lbq.append_header(l10n::tr("ETA"), scale(80));
 	lbq.append_header("Format", scale(130));
-	lbq.append_header("Format note", scale(150));
-	lbq.append_header("Ext", scale(60));
-	lbq.append_header("Filesize", scale(100));
+	lbq.append_header(l10n::tr("Format note"), scale(150));
+	lbq.append_header(l10n::tr("Ext"), scale(60));
+	lbq.append_header(l10n::tr("Filesize"), scale(100));
 	lbq.column_movable(false);
 	lbq.column_resizable(false);
 	lbq.column_at(4).visible(conf.col_eta);
@@ -645,7 +645,7 @@ void GUI::queue_pop_menu(int x, int y)
 		if(sel.size() == 1)
 		{
 			auto item {lbq.at(sel.front())};
-			auto item_name {"item #" + item.text(0)};
+			auto item_name {l10n::tr("item #") + item.text(0)};
 			auto url {item.value<lbqval_t>().url};
 			auto &bottom {bottoms.current()};
 			const auto is_live {bottom.vidinfo_contains("is_live") && bottom.vidinfo["is_live"] ||
@@ -654,36 +654,36 @@ void GUI::queue_pop_menu(int x, int y)
 				vidsel_item.m = &m;
 
 			update_download_controls();
-			const auto verb = selection_action == download_action::stop ? "Stop " :
-				selection_action == download_action::retry ? "Retry " : "Start ";
+			const auto verb = selection_action == download_action::stop ? l10n::tr("Stop ") :
+				selection_action == download_action::retry ? l10n::tr("Retry ") : l10n::tr("Start ");
 			m.append(verb + item_name, [this](menu::item_proxy) { on_btn_dl(); }).enabled(btndl.enabled());
-			m.append("Remove " + item_name, [&](menu::item_proxy) { action = removal::selected; });
+			m.append(l10n::tr("Remove ") + item_name, [&](menu::item_proxy) { action = removal::selected; });
 
 			m.append_splitter();
-			m.append("Show in File Explorer", [this, url](menu::item_proxy)
+			m.append(l10n::tr("Show in File Explorer"), [this, url](menu::item_proxy)
 			{
 				if(!show_in_explorer(bottoms.at(url).outputs))
 				{
-					::widgets::msgbox message {*this, "Show in File Explorer"};
-					message.icon(MB_ICONWARNING) << "Could not select the recorded files. They may have been moved, changed or removed.";
+					::widgets::msgbox message {*this, l10n::tr("Show in File Explorer")};
+					message.icon(MB_ICONWARNING) << l10n::tr("Could not select the recorded files. They may have been moved, changed or removed.");
 					message();
 				}
 			}).enabled(!bottom.outputs.empty());
 
-			m.append("Open destination folder", [&, this](menu::item_proxy)
+			m.append(l10n::tr("Open destination folder"), [&, this](menu::item_proxy)
 			{
 				ShellExecuteW(hwnd, L"open", bottom.outpath.c_str(), nullptr, nullptr, SW_NORMAL);
 			});
 
-			if(!bottom.outputs.empty()) m.append("Open file of " + item_name, [this, url](menu::item_proxy)
+			if(!bottom.outputs.empty()) m.append(l10n::tr("Open file of ") + item_name, [this, url](menu::item_proxy)
 			{
 				const auto &file = bottoms.at(url).outputs.front();
 				if(output_files::unchanged(file))
 					ShellExecuteW(hwnd, L"open", file.path.c_str(), nullptr, nullptr, SW_NORMAL);
 				else
 				{
-					::widgets::msgbox message {*this, "Open file"};
-					message.icon(MB_ICONWARNING) << "The recorded file is missing or has changed.";
+					::widgets::msgbox message {*this, l10n::tr("Open file")};
+					message.icon(MB_ICONWARNING) << l10n::tr("The recorded file is missing or has changed.");
 					message();
 				}
 			});
@@ -691,7 +691,7 @@ void GUI::queue_pop_menu(int x, int y)
 			if(queue_options_editable(item) && !bottom.is_ytplaylist && !bottom.is_bcplaylist && !bottom.is_ytchan &&
 				!bottom.is_yttab && !bottom.is_bcchan)
 			{
-				m.append("Set file name of " + item_name, [&](menu::item_proxy)
+				m.append(l10n::tr("Set file name of ") + item_name, [&](menu::item_proxy)
 				{
 					bottom.browse_for_filename();
 				});
@@ -699,7 +699,7 @@ void GUI::queue_pop_menu(int x, int y)
 
 			if(!bottom.outfile.empty() && queue_options_editable(item))
 			{
-				m.append("Clear custom filename", [&](menu::item_proxy)
+				m.append(l10n::tr("Clear custom filename"), [&](menu::item_proxy)
 				{
 					bottom.outfile.clear();
 					l_outpath.tooltip("");
@@ -712,8 +712,8 @@ void GUI::queue_pop_menu(int x, int y)
 				if(bottom.is_ytplaylist || bottom.is_bcplaylist || bottom.is_scplaylist || bottom.is_gen_playlist)
 				{
 					auto count {bottom.playlist_selection.size()};
-					std::string item_text {(bottom.is_ytplaylist || bottom.is_gen_playlist ? "Select videos (" : "Select songs (") + (count && !bottom.playlist_info.empty() ?
-						std::to_string(bottom.playlist_selected()) + '/' + std::to_string(count) + ")" : "getting data...)")};
+					std::string item_text {(bottom.is_ytplaylist || bottom.is_gen_playlist ? l10n::tr("Select videos (") : l10n::tr("Select songs (")) + (count && !bottom.playlist_info.empty() ?
+						std::to_string(bottom.playlist_selected()) + '/' + std::to_string(count) + ")" : l10n::tr("getting data...)"))};
 
 					auto mitem = m.append(item_text, [this](menu::item_proxy)
 					{
@@ -725,7 +725,7 @@ void GUI::queue_pop_menu(int x, int y)
 						mitem.enabled(false);
 						vidsel_item = {&m, mitem.index()};
 					}
-					else m.append("Split playlist (add videos to queue)", [&, count, url, item](menu::item_proxy)
+					else m.append(l10n::tr("Split playlist (add videos to queue)"), [&, count, url, item](menu::item_proxy)
 					{
 						lbq.item_from_value(url).select(false);
 						split_source = url;
@@ -746,7 +746,7 @@ void GUI::queue_pop_menu(int x, int y)
 				}
 				else if(bottom.is_yttab)
 				{
-					m.append("Treat as playlist", [&, url](menu::item_proxy)
+					m.append(l10n::tr("Treat as playlist"), [&, url](menu::item_proxy)
 					{
 						bottom.is_ytplaylist = true;
 						add_url(url, true);
@@ -754,7 +754,7 @@ void GUI::queue_pop_menu(int x, int y)
 				}
 				else if(!bottom.is_ytchan && !bottom.is_bcchan && !is_live && item.text(2).find("[live event scheduled to begin in") != 0)
 				{
-					m.append("Download sections", [this](menu::item_proxy)
+					m.append(l10n::tr("Download sections"), [this](menu::item_proxy)
 					{
 						if(!warn_locked(qurl)) fm_sections();
 					});
@@ -762,19 +762,19 @@ void GUI::queue_pop_menu(int x, int y)
 
 				if(item.text(2) == "..." && !bottom.is_ytchan)
 				{
-					m.append("Select formats", [this](menu::item_proxy) { fm_formats(); }).enabled(false);
-					m.append("Select subtitles", [this](menu::item_proxy) { fm_subs(); }).enabled(false);
+					m.append(l10n::tr("Select formats"), [this](menu::item_proxy) { fm_formats(); }).enabled(false);
+					m.append(l10n::tr("Select subtitles"), [this](menu::item_proxy) { fm_subs(); }).enabled(false);
 				}
 				else if(bottom.queue_info_ready && item.text(3) != "done")
 				{
-					m.append("Select formats", [this](menu::item_proxy)
+					m.append(l10n::tr("Select formats"), [this](menu::item_proxy)
 					{
 						fm_formats();
 					});
-					m.append("Select subtitles", [this](menu::item_proxy) { fm_subs(); }).enabled(queue_options_editable(item));
+					m.append(l10n::tr("Select subtitles"), [this](menu::item_proxy) { fm_subs(); }).enabled(queue_options_editable(item));
 				}
 
-				auto jitem = m.append("View JSON data", [this](menu::item_proxy)
+				auto jitem = m.append(l10n::tr("View JSON data"), [this](menu::item_proxy)
 				{
 					fm_json();
 				});
@@ -785,7 +785,7 @@ void GUI::queue_pop_menu(int x, int y)
 
 			if(item.text(2) != "..." && !bottom.started && !bottom.pending_start)
 			{
-				m.append("Refresh (reacquire data)", [&, url](menu::item_proxy ip)
+				m.append(l10n::tr("Refresh (reacquire data)"), [&, url](menu::item_proxy ip)
 				{
 					vidsel_item = {&m, vidsel_item.pos};
 					show_btnfmt(false);
@@ -794,7 +794,7 @@ void GUI::queue_pop_menu(int x, int y)
 			}
 
 			if(!bottom.started && item.text(3) != "done" && item.text(3) != "error")
-				m.append("Do not download", [this, url](menu::item_proxy)
+				m.append(l10n::tr("Do not download"), [this, url](menu::item_proxy)
 				{
 					auto item = lbq.item_from_value(url);
 					if(item == lbq.empty_item || bottoms.at(url).started ||
@@ -831,15 +831,15 @@ void GUI::queue_pop_menu(int x, int y)
 			}
 
 			if(can_start)
-				m.append("Start selected", [this](menu::item_proxy) { request_downloads(true); });
+				m.append(l10n::tr("Start selected"), [this](menu::item_proxy) { request_downloads(true); });
 			if(can_stop)
-				m.append("Stop selected", [this](menu::item_proxy) { stop_downloads(true); });
+				m.append(l10n::tr("Stop selected"), [this](menu::item_proxy) { stop_downloads(true); });
 			if(can_retry)
-				m.append("Retry failed selection", [this](menu::item_proxy) { request_downloads(true, true); });
+				m.append(l10n::tr("Retry failed selection"), [this](menu::item_proxy) { request_downloads(true, true); });
 
-			m.append("Remove selected", [&](menu::item_proxy) { action = removal::selected; });
+			m.append(l10n::tr("Remove selected"), [&](menu::item_proxy) { action = removal::selected; });
 
-			m.append("Refresh selected", [&, sel](menu::item_proxy)
+			m.append(l10n::tr("Refresh selected"), [&, sel](menu::item_proxy)
 			{
 				vidsel_item = {&m, sel.front().item};
 				for(auto &el : sel)
@@ -856,7 +856,7 @@ void GUI::queue_pop_menu(int x, int y)
 
 			if((startables_not_done.empty() || skippers.empty()) && (!startables_not_done.empty() || !skippers.empty()))
 			{
-				m.append("Do not download", [skippers, startables_not_done, this](menu::item_proxy)
+				m.append(l10n::tr("Do not download"), [skippers, startables_not_done, this](menu::item_proxy)
 				{
 					bool check {false};
 					if(startables_not_done.empty())
@@ -876,7 +876,7 @@ void GUI::queue_pop_menu(int x, int y)
 			{
 				if(!startables_not_done.empty())
 				{
-					m.append("Do not download", [startables_not_done, this](menu::item_proxy)
+					m.append(l10n::tr("Do not download"), [startables_not_done, this](menu::item_proxy)
 					{
 						lbq.auto_draw(false);
 						for(auto item : startables_not_done)
@@ -890,7 +890,7 @@ void GUI::queue_pop_menu(int x, int y)
 
 				if(!skippers.empty())
 				{
-					m.append("Make downloadable", [skippers, this](menu::item_proxy)
+					m.append(l10n::tr("Make downloadable"), [skippers, this](menu::item_proxy)
 					{
 						lbq.auto_draw(false);
 						for(auto item : skippers)
@@ -904,7 +904,7 @@ void GUI::queue_pop_menu(int x, int y)
 
 				if(!skippers.empty() && !startables_not_done.empty())
 				{
-					m.append("Toggle download ability", [startables_not_done, skippers, this](menu::item_proxy)
+					m.append(l10n::tr("Toggle download ability"), [startables_not_done, skippers, this](menu::item_proxy)
 					{
 						lbq.auto_draw(false);
 						for(auto item : startables_not_done)
@@ -928,11 +928,11 @@ void GUI::queue_pop_menu(int x, int y)
 
 	if(lbq.item_count())
 	{
-		m.append("Export queue backup...", [&](menu::item_proxy) { backup = false; });
-		auto exports = m.create_sub_menu(m.append("Export links to TXT").index());
-		exports->append("Unfinished (exclude skipped)", [&](menu::item_proxy) { export_scope = queue_export::scope::unfinished; });
-		exports->append("Selected", [&](menu::item_proxy) { export_scope = queue_export::scope::selected; }).enabled(!sel.empty());
-		exports->append("Entire queue", [&](menu::item_proxy) { export_scope = queue_export::scope::all; });
+		m.append(l10n::tr("Export queue backup..."), [&](menu::item_proxy) { backup = false; });
+		auto exports = m.create_sub_menu(m.append(l10n::tr("Export links to TXT")).index());
+		exports->append(l10n::tr("Unfinished (exclude skipped)"), [&](menu::item_proxy) { export_scope = queue_export::scope::unfinished; });
+		exports->append(l10n::tr("Selected"), [&](menu::item_proxy) { export_scope = queue_export::scope::selected; }).enabled(!sel.empty());
+		exports->append(l10n::tr("Entire queue"), [&](menu::item_proxy) { export_scope = queue_export::scope::all; });
 		m.append_splitter();
 		bool completed = false;
 		for(size_t cat = 0; cat < lbq.size_categ(); ++cat)
@@ -940,16 +940,16 @@ void GUI::queue_pop_menu(int x, int y)
 				completed |= row.text(3) == "done";
 		if(!sel.empty() && sel.front().cat && std::all_of(sel.begin(), sel.end(),
 			[&](const auto &row) { return row.cat == sel.front().cat; }))
-			m.append("Remove this playlist", [&](menu::item_proxy) { action = removal::group; });
-		m.append("Remove completed items", [&](menu::item_proxy) { action = removal::completed; }).enabled(completed);
-		m.append("Clear queue", [&](menu::item_proxy) { action = removal::all; });
+			m.append(l10n::tr("Remove this playlist"), [&](menu::item_proxy) { action = removal::group; });
+		m.append(l10n::tr("Remove completed items"), [&](menu::item_proxy) { action = removal::completed; }).enabled(completed);
+		m.append(l10n::tr("Clear queue"), [&](menu::item_proxy) { action = removal::all; });
 		m.append_splitter();
 	}
 	update_download_controls();
-	m.append("Import queue backup...", [&](menu::item_proxy) { backup = true; });
+	m.append(l10n::tr("Import queue backup..."), [&](menu::item_proxy) { backup = true; });
 	m.append_splitter();
-	m.append("Start queue", [this](menu::item_proxy) { request_downloads(false); }).enabled(btn_start_queue.enabled());
-	m.append("Stop queue", [this](menu::item_proxy) { stop_downloads(false); }).enabled(btn_stop_queue.enabled());
+	m.append(l10n::tr("Start queue"), [this](menu::item_proxy) { request_downloads(false); }).enabled(btn_start_queue.enabled());
+	m.append(l10n::tr("Stop queue"), [this](menu::item_proxy) { stop_downloads(false); }).enabled(btn_stop_queue.enabled());
 	m.append_splitter();
 
 	auto update_inline_widgets = [this]
@@ -962,18 +962,18 @@ void GUI::queue_pop_menu(int x, int y)
 		adjust_lbq_headers();
 	};
 
-	make_columns_menu(m.create_sub_menu(m.append("Extra columns").index()));
+	make_columns_menu(m.create_sub_menu(m.append(l10n::tr("Extra columns")).index()));
 	if(detailed)
 	{
-		auto m2 {m.create_sub_menu(m.append("Website column").index())};
+		auto m2 {m.create_sub_menu(m.append(l10n::tr("Website column")).index())};
 
-		m2->append("Link icon", [&](menu::item_proxy)
+		m2->append(l10n::tr("Link icon"), [&](menu::item_proxy)
 		{
 			conf.col_site_icon = !conf.col_site_icon;
 			update_inline_widgets();
 		}).checked(conf.col_site_icon);
 
-		m2->append("Text", [&](menu::item_proxy)
+		m2->append(l10n::tr("Text"), [&](menu::item_proxy)
 		{
 			conf.col_site_text = !conf.col_site_text;
 			update_inline_widgets();
@@ -981,44 +981,44 @@ void GUI::queue_pop_menu(int x, int y)
 	}
 
 	m.append_splitter();
-	auto m3 {m.create_sub_menu(m.append("When finished...").index())};
+	auto m3 {m.create_sub_menu(m.append(l10n::tr("When finished...")).index())};
 
 	auto warning_msg = [this](std::string action)
 	{
 		::widgets::msgbox mbox {*this, title};
-		mbox << "The process does not seem to have shutdown privilege, possibly because it's running in a non-administrator "
-			"user session. The program will attempt to " << action << ", but it might fail.";
+		mbox << l10n::tr("The process does not seem to have shutdown privilege, possibly because it's running in a non-administrator "
+			"user session. The program will attempt to ") << action << l10n::tr(", but it might fail.");
 		mbox.icon(MB_ICONEXCLAMATION)();
 	};
 
-	m3->append("Shutdown", [&](menu::item_proxy)
+	m3->append(l10n::tr("Shutdown"), [&](menu::item_proxy)
 	{
 		pwr_shutdown = !pwr_shutdown;
 		pwr_hibernate = false;
 		pwr_sleep = false;
 		close_when_finished = false;
-		if(pwr_shutdown && !pwr_can_shutdown) warning_msg("shut down the system");
+		if(pwr_shutdown && !pwr_can_shutdown) warning_msg(l10n::tr("shut down the system"));
 	}).checked(pwr_shutdown);
 
-	m3->append("Hibernate", [&](menu::item_proxy)
+	m3->append(l10n::tr("Hibernate"), [&](menu::item_proxy)
 	{
 		pwr_hibernate = !pwr_hibernate;
 		pwr_sleep = false;
 		pwr_shutdown = false;
 		close_when_finished = false;
-		if(pwr_hibernate && !pwr_can_shutdown) warning_msg("initiate hibernation");
+		if(pwr_hibernate && !pwr_can_shutdown) warning_msg(l10n::tr("initiate hibernation"));
 	}).checked(pwr_hibernate).enabled(util::pwr_can_hibernate());
 
-	m3->append("Sleep", [&](menu::item_proxy)
+	m3->append(l10n::tr("Sleep"), [&](menu::item_proxy)
 	{
 		pwr_sleep = !pwr_sleep;
 		pwr_hibernate = false;
 		pwr_shutdown = false;
 		close_when_finished = false;
-		if(pwr_sleep && !pwr_can_shutdown) warning_msg("put the system to sleep");
+		if(pwr_sleep && !pwr_can_shutdown) warning_msg(l10n::tr("put the system to sleep"));
 	}).checked(pwr_sleep);
 
-	m3->append("Exit", [&](menu::item_proxy)
+	m3->append(l10n::tr("Exit"), [&](menu::item_proxy)
 	{
 		close_when_finished = !close_when_finished;
 		pwr_hibernate = false;
@@ -1151,7 +1151,7 @@ void GUI::make_columns_menu(nana::menu *m)
 		}).checked(conf.col_format);
 
 		if(!detailed) return;
-		m->append("ETA", [this](menu::item_proxy ip)
+		m->append(l10n::tr("ETA"), [this](menu::item_proxy ip)
 		{
 			conf.col_eta = !conf.col_eta;
 			ip.checked(conf.col_eta);
@@ -1161,7 +1161,7 @@ void GUI::make_columns_menu(nana::menu *m)
 			lbq.auto_draw(true);
 		}).checked(conf.col_eta);
 
-		m->append("Format note", [this](menu::item_proxy ip)
+		m->append(l10n::tr("Format note"), [this](menu::item_proxy ip)
 		{
 			conf.col_format_note = !conf.col_format_note;
 			ip.checked(conf.col_format_note);
@@ -1171,7 +1171,7 @@ void GUI::make_columns_menu(nana::menu *m)
 			lbq.auto_draw(true);
 		}).checked(conf.col_format_note);
 
-		m->append("Ext", [this](menu::item_proxy ip)
+		m->append(l10n::tr("Ext"), [this](menu::item_proxy ip)
 		{
 			conf.col_ext = !conf.col_ext;
 			ip.checked(conf.col_ext);
@@ -1181,7 +1181,7 @@ void GUI::make_columns_menu(nana::menu *m)
 			lbq.auto_draw(true);
 		}).checked(conf.col_ext);
 
-		m->append("Filesize", [this](menu::item_proxy ip)
+		m->append(l10n::tr("Filesize"), [this](menu::item_proxy ip)
 		{
 			conf.col_fsize = !conf.col_fsize;
 			ip.checked(conf.col_fsize);

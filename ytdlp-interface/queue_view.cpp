@@ -29,7 +29,7 @@ namespace
 		std::string result;
 		if(size.bytes || !size.unknown) result = "~" + util::int_to_filesize(size.bytes, false);
 		if(size.unknown)
-			result += (result.empty() ? "" : " + ") + std::to_string(size.unknown) + " unknown";
+			result += (result.empty() ? "" : " + ") + std::to_string(size.unknown) + l10n::tr(" unknown");
 		return result;
 	}
 
@@ -65,14 +65,14 @@ void GUI::make_queue_view()
 	plc_queue.field_display("activity", false);
 	plc_queue["parallel"] << btn_parallel;
 	conf.max_concurrent_downloads = std::clamp(conf.max_concurrent_downloads, 1u, 10u);
-	btn_parallel.tooltip("Maximum simultaneous downloads. A lower limit applies as current transfers finish.");
+	btn_parallel.tooltip(l10n::tr("Maximum simultaneous downloads. A lower limit applies as current transfers finish."));
 	btn_parallel.events().click([this]
 	{
 		::widgets::Menu menu;
 		menu.item_pixels(27);
 		unsigned choice {};
 		for(unsigned i = 1; i <= 10; ++i)
-			menu.append(std::to_string(i) + (i == 1 ? " download" : " downloads"),
+			menu.append(std::to_string(i) + (i == 1 ? l10n::tr(" download") : l10n::tr(" downloads")),
 				[&, i](menu::item_proxy) { choice = i; }).checked(i == conf.max_concurrent_downloads);
 		menu.popup_await(btn_parallel, 0, btn_parallel.size().height);
 		if(!choice || choice == conf.max_concurrent_downloads) return;
@@ -183,10 +183,10 @@ void GUI::make_queue_view()
 	});
 	table.events().mouse_leave([this] { hover_line = -1; API::refresh_window(table); });
 	btn_view.events().click([this] { show_view_menu(); });
-	btn_view.tooltip("Group by folder, change columns or show advanced settings.");
+	btn_view.tooltip(l10n::tr("Group by folder, change columns or show advanced settings."));
 	btn_start_queue.primary(true);
-	btn_add_links.caption("+  Add links");
-	btn_stop_queue.caption("Stop queue");
+	btn_add_links.caption(l10n::tr("+  Add links"));
+	btn_stop_queue.caption(l10n::tr("Stop queue"));
 
 	inspector_layout.div(R"(vert margin=[15,16,12,16]
 		<title weight=28> <count weight=23> <weight=12>
@@ -214,13 +214,13 @@ void GUI::make_queue_view()
 	inspector_layout["cancel"] << batch_cancel;
 	inspector_layout.collocate();
 
-	batch_mode.push_back("Keep current outputs");
+	batch_mode.push_back(l10n::tr("Keep current outputs"));
 	for(auto text : mode_names) batch_mode.push_back(text);
-	batch_height.push_back("Keep current limits");
+	batch_height.push_back(l10n::tr("Keep current limits"));
 	for(auto h : heights) batch_height.push_back(height_name(h));
-	batch_container.push_back("Keep current containers");
+	batch_container.push_back(l10n::tr("Keep current containers"));
 	for(auto text : containers) batch_container.push_back(text);
-	batch_container.tooltip("Applies to video presets. Automatic can produce MP4 or WebM. Advanced stream selections stay unchanged.");
+	batch_container.tooltip(l10n::tr("Applies to video presets. Automatic can produce MP4 or WebM. Advanced stream selections stay unchanged."));
 	batch_container.events().selected([this]
 	{
 		if(loading_editor) return;
@@ -262,7 +262,7 @@ void GUI::make_queue_view()
 		const auto targets = editing;
 		folderbox box {*this, draft.folder ? fs::path(*draft.folder) : conf.outpath};
 		box.allow_multi_select(false);
-		box.title("Select destination for the selected items");
+		box.title(l10n::tr("Select destination for the selected items"));
 		auto paths = box();
 		if(!paths.empty() && targets == editing)
 		{
@@ -281,9 +281,9 @@ void GUI::make_queue_view()
 		commit_edits(keys, changes);
 	});
 	batch_apply.primary(true);
-	batch_default.tooltip("Use the current Windows user's Downloads folder.");
-	batch_cancel.tooltip("Discard these edits and clear the selection.");
-	batch_height.tooltip("Limits the height of video jobs. Other output modes are unaffected.");
+	batch_default.tooltip(l10n::tr("Use the current Windows user's Downloads folder."));
+	batch_cancel.tooltip(l10n::tr("Discard these edits and clear the selection."));
+	batch_height.tooltip(l10n::tr("Limits the height of video jobs. Other output modes are unaffected."));
 	style_queue();
 }
 
@@ -328,9 +328,9 @@ void GUI::show_activity(size_t running, size_t waiting, std::wstring name, std::
 	const bool was_busy = !activity_title.empty();
 	if(busy)
 	{
-		activity_title = L"In progress " + std::to_wstring(processed) + L"/" +
-			std::to_wstring(processed + running + waiting) + L"   ·   " + std::to_wstring(running) + L" active";
-		activity_item = running ? std::move(name) : L"Waiting for a slot";
+		activity_title = l10n::tr(L"In progress ") + std::to_wstring(processed) + L"/" +
+			std::to_wstring(processed + running + waiting) + L"   ·   " + std::to_wstring(running) + l10n::tr(L" active");
+		activity_item = running ? std::move(name) : l10n::tr(L"Waiting for a slot");
 		activity_percent = progress.empty() ? L"" : L"   " + progress;
 	}
 	else
@@ -366,11 +366,11 @@ void GUI::show_view_menu()
 	int choice {};
 	::widgets::Menu menu;
 	menu.item_pixels(28);
-	menu.append("Group by folder", [&](menu::item_proxy) { choice = 1; }).checked(conf.group_by_folder);
-	menu.append("Show advanced settings", [&](menu::item_proxy) { choice = 2; }).checked(advanced);
-	menu.append("Detailed columns and reordering", [&](menu::item_proxy) { choice = 3; }).checked(detailed);
+	menu.append(l10n::tr("Group by folder"), [&](menu::item_proxy) { choice = 1; }).checked(conf.group_by_folder);
+	menu.append(l10n::tr("Show advanced settings"), [&](menu::item_proxy) { choice = 2; }).checked(advanced);
+	menu.append(l10n::tr("Detailed columns and reordering"), [&](menu::item_proxy) { choice = 3; }).checked(detailed);
 	menu.append_splitter();
-	menu.append("Show output", [&](menu::item_proxy) { choice = 4; }).enabled(!qurl.empty());
+	menu.append(l10n::tr("Show output"), [&](menu::item_proxy) { choice = 4; }).enabled(!qurl.empty());
 	menu.popup_await(btn_view, 0, btn_view.size().height);
 	if(!choice) return;
 	if(choice == 4) return show_output();
@@ -420,23 +420,23 @@ void GUI::rebuild_view(bool force)
 			switch(job.mode)
 			{
 			case output_mode::video:
-				format = job.max_height == best_available ? "Best" : job.max_height ? height_name(job.max_height) : "Video";
+				format = job.max_height == best_available ? l10n::tr("Best") : job.max_height ? height_name(job.max_height) : l10n::tr("Video");
 				break;
-			case output_mode::original_audio: format = "Original"; break;
+			case output_mode::original_audio: format = l10n::tr("Original"); break;
 			case output_mode::wav: format = "WAV"; break;
 			case output_mode::mp3: format = "MP3"; break;
-			case output_mode::subtitles: format = "Subtitles"; break;
-			case output_mode::video_original: format = "Video + audio"; break;
-			case output_mode::video_wav: format = "Video + WAV"; break;
-			case output_mode::video_mp3: format = "Video + MP3"; break;
+			case output_mode::subtitles: format = l10n::tr("Subtitles"); break;
+			case output_mode::video_original: format = l10n::tr("Video + audio"); break;
+			case output_mode::video_wav: format = l10n::tr("Video + WAV"); break;
+			case output_mode::video_mp3: format = l10n::tr("Video + MP3"); break;
 			}
-			if(job.using_custom_fmt() || job.use_strfmt) format = "Custom";
+			if(job.using_custom_fmt() || job.use_strfmt) format = l10n::tr("Custom");
 			auto title = item.text(2), state = item.text(3);
 			const bool included = !item.checked() && state != "skip" && state != "done";
 			if(state == "done") ++finished;
 			if(!job.queue_info_ready && state != "error" && state != "done" && state != "skip" && state != "stopped")
 			{
-				state = "Inspecting...";
+				state = l10n::tr("Inspecting...");
 				++inspecting;
 				if(title.empty() || title == "...")
 				{
@@ -451,7 +451,7 @@ void GUI::rebuild_view(bool force)
 			}
 			else if(state == "queued" && included && !job.started && !job.pending_start)
 			{
-				state = "Ready";
+				state = l10n::tr("Ready");
 				++ready;
 			}
 			if(job.queue_info_ready && job.vidinfo.is_object())
@@ -468,12 +468,12 @@ void GUI::rebuild_view(bool force)
 					}
 				}
 			}
-			if(title.empty() || title == "...") title = "Item " + item.text(0);
+			if(title.empty() || title == "...") title = l10n::tr("Item ") + item.text(0);
 			if(item.selected()) keys.insert(url);
 			const auto folder = job.outpath.lexically_normal().wstring();
 			auto bytes = included ? job.storage_estimate().output : std::optional<std::uint64_t>{};
 			auto size = item.text(8);
-			if(size == "---" || size == "...") size = "Unknown";
+			if(size == "---" || size == "...") size = l10n::tr("Unknown");
 			auto details = item.text(7);
 			if(!job.keep_completed)
 			{
@@ -492,13 +492,13 @@ void GUI::rebuild_view(bool force)
 	if(!force && rows == view_rows) return;
 	view_rows = std::move(rows);
 	view_lines = queue_view::project(view_rows, conf.group_by_folder, folded);
-	queue_title.caption("Queue: " + std::to_string(view_rows.size()));
-	std::string status = std::to_string(ready) + " ready";
-	if(inspecting) status = "Inspecting " + std::to_string(inspecting) + "     /     " + status;
-	if(finished) status += "     /     " + std::to_string(finished) + " completed";
-	if(view_rows.empty()) status = "Add links or paste with Ctrl+V";
-	if(!keys.empty()) status += "     /     " + std::to_string(keys.size()) + " selected";
-	if(conf.common_dl_options) status += "     /     Shared options";
+	queue_title.caption(l10n::tr("Queue: ") + std::to_string(view_rows.size()));
+	std::string status = std::to_string(ready) + l10n::tr(" ready");
+	if(inspecting) status = l10n::tr("Inspecting ") + std::to_string(inspecting) + "     /     " + status;
+	if(finished) status += "     /     " + std::to_string(finished) + l10n::tr(" completed");
+	if(view_rows.empty()) status = l10n::tr("Add links or paste with Ctrl+V");
+	if(!keys.empty()) status += "     /     " + std::to_string(keys.size()) + l10n::tr(" selected");
+	if(conf.common_dl_options) status += l10n::tr("     /     Shared options");
 	queue_status.caption(status);
 	const bool show = keys.size() > 1 && !detailed && !advanced;
 	if(keys != editing || show != inspector_open)
@@ -546,12 +546,12 @@ void GUI::refresh_inspector()
 			}
 			subtotal.add(preview);
 			if(path.empty()) path = row.folder;
-			else if(path != row.folder) path = L"Keep current folders";
+			else if(path != row.folder) path = l10n::tr(L"Keep current folders");
 		}
 	const bool writable = !conf.common_dl_options && editable > 0;
-	edit_count.caption(conf.common_dl_options ? "Shared options enabled" :
-		std::to_string(editing.size()) + " selected   /   " + std::to_string(editable) + " editable");
-	edit_size.caption("Selected: " + estimate_label(subtotal));
+	edit_count.caption(conf.common_dl_options ? l10n::tr("Shared options enabled") :
+		std::to_string(editing.size()) + l10n::tr(" selected   /   ") + std::to_string(editable) + l10n::tr(" editable"));
+	edit_size.caption(l10n::tr("Selected: ") + estimate_label(subtotal));
 	if(draft.folder) path = *draft.folder;
 	edit_path.tooltip(nana::to_utf8(path));
 	edit_path.caption(path);
@@ -655,19 +655,19 @@ void GUI::draw_table(nana::paint::graphics &g)
 	rect(0,0,width,geo.header,bar);
 	g.typeface(small);
 	tick(geo.header/2, !view_rows.empty() && editing.size() == view_rows.size(), !editing.empty() && editing.size() != view_rows.size());
-	text(title_x,geo.header/2,geo.output-title_x,L"Title",muted);
-	text(geo.output,geo.header/2,geo.folder-geo.output,L"Output",muted);
-	text(geo.folder,geo.header/2,geo.format-geo.folder,L"Destination",muted);
+	text(title_x,geo.header/2,geo.output-title_x,l10n::tr(L"Title"),muted);
+	text(geo.output,geo.header/2,geo.folder-geo.output,l10n::tr(L"Output"),muted);
+	text(geo.folder,geo.header/2,geo.format-geo.folder,l10n::tr(L"Destination"),muted);
 	if(conf.col_format) text(geo.format,geo.header/2,geo.size-geo.format,L"Format",muted,false,false,true);
-	text(geo.size,geo.header/2,geo.end-geo.size,L"Size",muted,false,true);
+	text(geo.size,geo.header/2,geo.end-geo.size,l10n::tr(L"Size"),muted,false,true);
 	if(view_rows.empty())
 	{
 		const int x = width/2, y = (height+geo.header)/2;
 		g.typeface(paint::font_info {::widgets::queue_font, 14, {600}});
-		std::wstring label = L"Your queue is empty";
+		std::wstring label = l10n::tr(L"Your queue is empty");
 		g.string({x-static_cast<int>(g.text_extent_size(label).width/2),y-scale(26)},label,fg);
 		g.typeface(normal);
-		label = L"Add a video, a playlist or a TXT list to get started.";
+		label = l10n::tr(L"Add a video, a playlist or a TXT list to get started.");
 		g.string({x-static_cast<int>(g.text_extent_size(label).width/2),y+scale(7)},label,muted);
 	}
 	const size_t offset = scroll.offset;
@@ -699,11 +699,11 @@ void GUI::draw_table(nana::paint::graphics &g)
 		text(title_x,cy-scale(10),title_w,to_wstring(r.title),fg);
 		g.typeface(small);
 		const auto state = r.status.starts_with("error") ? theme::Text_fg_error : r.status.starts_with("done") ? accent : muted;
-		text(title_x,cy+scale(11),title_w,L"#"+std::to_wstring(line.index+1)+L"   ·   "+to_wstring(r.status),state);
+		text(title_x,cy+scale(11),title_w,L"#"+std::to_wstring(line.index+1)+L"   ·   "+to_wstring(l10n::status(r.status)),state);
 		g.typeface(normal);
 		const auto field = r.editable && !conf.common_dl_options ? accent : muted;
 		const auto icon = geo.output;
-		const bool audio = r.output == "Original" || r.output == "WAV" || r.output == "MP3";
+		const bool audio = r.output == l10n::tr("Original") || r.output == "WAV" || r.output == "MP3";
 		const auto tone = audio || !theme::is_dark() ? field : color {"#adbeff"};
 		if(audio)
 		{
@@ -717,7 +717,7 @@ void GUI::draw_table(nana::paint::graphics &g)
 		else
 		{
 			rect(icon,cy-scale(6),scale(15),scale(12),tone,false);
-			if(r.output == "Subtitles")
+			if(r.output == l10n::tr("Subtitles"))
 			{
 				rect(icon+scale(3),cy,scale(9),1,tone);
 				rect(icon+scale(3),cy+scale(3),scale(7),1,tone);
@@ -888,8 +888,8 @@ void GUI::quick_edit(const std::wstring &key, bool folder, nana::point pos)
 	if(!bottoms.contains(key)) return;
 	if(conf.common_dl_options)
 	{
-		::widgets::msgbox message {*this, "Shared download options"};
-		message.icon(MB_ICONINFORMATION) << "Enable 'Each queue item has its own download options' in Settings to edit individual rows.";
+		::widgets::msgbox message {*this, l10n::tr("Shared download options")};
+		message.icon(MB_ICONINFORMATION) << l10n::tr("Enable 'Each queue item has its own download options' in Settings to edit individual rows.");
 		message();
 		return;
 	}
@@ -902,8 +902,8 @@ void GUI::quick_edit(const std::wstring &key, bool folder, nana::point pos)
 	auto &job = bottoms.at(key);
 	if(folder)
 	{
-		menu.append("Browse...", [&](auto) { browse = true; });
-		menu.append("Default (Downloads)", [&](auto) { patch.folder = util::get_sys_folder(FOLDERID_Downloads); });
+		menu.append(l10n::tr("Browse..."), [&](auto) { browse = true; });
+		menu.append(l10n::tr("Default (Downloads)"), [&](auto) { patch.folder = util::get_sys_folder(FOLDERID_Downloads); });
 		std::set<fs::path> paths = {conf.outpath.lexically_normal()};
 		for(const auto &row : view_rows) paths.insert(row.folder);
 		for(const auto &p : conf.outpaths) paths.insert(fs::path(p).lexically_normal());
@@ -917,7 +917,7 @@ void GUI::quick_edit(const std::wstring &key, bool folder, nana::point pos)
 	else
 	{
 		for(auto height : heights)
-			menu.append("Video  ·  " + (height && height != best_available ? std::string("max ") : std::string{}) + height_name(height),
+			menu.append(l10n::tr("Video  ·  ") + (height && height != best_available ? std::string(l10n::tr("max ")) : std::string{}) + height_name(height),
 				[&,height](auto) { patch.mode = 0; patch.height = height; })
 				.checked(!job.use_strfmt && job.mode == output_mode::video && job.max_height == height);
 		menu.append_splitter();
@@ -925,7 +925,7 @@ void GUI::quick_edit(const std::wstring &key, bool folder, nana::point pos)
 			menu.append(mode_names[i], [&,i](auto) { patch.mode = i; })
 				.checked(!job.use_strfmt && static_cast<unsigned>(job.mode) == i);
 		menu.append_splitter();
-		menu.append("Select formats...", [&](auto) { streams = true; })
+		menu.append(l10n::tr("Select formats..."), [&](auto) { streams = true; })
 			.enabled(job.queue_info_ready && !job.vidinfo.empty());
 	}
 	queue_menu_open = true;
@@ -943,7 +943,7 @@ void GUI::quick_edit(const std::wstring &key, bool folder, nana::point pos)
 	{
 		nana::folderbox picker {*this, bottoms.at(key).outpath};
 		picker.allow_multi_select(false);
-		picker.title("Choose destination for this item");
+		picker.title(l10n::tr("Choose destination for this item"));
 		auto paths = picker();
 		if(!paths.empty()) patch.folder = util::to_relative_path(paths.front()).wstring();
 	}
@@ -958,8 +958,8 @@ void GUI::commit_edits(const std::set<std::wstring> &keys, const queue_view::cha
 		std::error_code ec;
 		if(!fs::is_directory(*patch.folder, ec))
 		{
-			::widgets::msgbox message {*this, "Choose another folder"};
-			message.icon(MB_ICONWARNING) << "The destination is unavailable. No settings have changed.";
+			::widgets::msgbox message {*this, l10n::tr("Choose another folder")};
+			message.icon(MB_ICONWARNING) << l10n::tr("The destination is unavailable. No settings have changed.");
 			message();
 			return;
 		}

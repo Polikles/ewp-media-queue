@@ -116,8 +116,8 @@ void GUI::gui_bottoms::show(std::wstring key)
 		gui->l_outpath.tooltip("");
 	else
 	{
-		gui->l_outpath.tooltip("Custom file name:\n<bold>" + bot.outfile.filename().string() +
-			"</>\n(this overrides the output template from the settings)");
+		gui->l_outpath.tooltip(l10n::tr("Custom file name:\n<bold>") + bot.outfile.filename().string() +
+			l10n::tr("</>\n(this overrides the output template from the settings)"));
 	}
 	gui->show_btnfmt(bot.queue_info_ready && !bot.vidinfo.empty());
 }

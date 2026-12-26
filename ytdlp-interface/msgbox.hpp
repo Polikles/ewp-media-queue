@@ -1,4 +1,5 @@
 #pragma once
+#include "ui_language.hpp"
 
 #include "themed_form.hpp"
 #include "msgbox_icons.hpp"
@@ -81,8 +82,8 @@ namespace widgets
 
 			case nana::msgbox::yes_no:
 			case MB_YESNO:
-				btn2.create(bot_panel, "Yes");
-				btn3.create(bot_panel, "No");
+				btn2.create(bot_panel, l10n::tr("Yes"));
+				btn3.create(bot_panel, l10n::tr("No"));
 				btn2.events().click([this] {user_choice = IDYES; close(); });
 				btn3.events().click([this] {user_choice = IDNO; close(); });
 				plc_bot["btn2"] << btn2;
@@ -91,9 +92,9 @@ namespace widgets
 
 			case nana::msgbox::yes_no_cancel:
 			case MB_YESNOCANCEL:
-				btn1.create(bot_panel, "Yes");
-				btn2.create(bot_panel, "No");
-				btn3.create(bot_panel, "Cancel");
+				btn1.create(bot_panel, l10n::tr("Yes"));
+				btn2.create(bot_panel, l10n::tr("No"));
+				btn3.create(bot_panel, l10n::tr("Cancel"));
 				btn1.events().click([this] {user_choice = IDYES; close(); });
 				btn2.events().click([this] {user_choice = IDNO; close(); });
 				btn3.events().click([this] {user_choice = IDCANCEL; close(); });

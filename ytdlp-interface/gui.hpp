@@ -83,7 +83,7 @@ private:
 	struct { nana::menu *m {nullptr}; std::size_t pos {0}; } vidsel_item;
 
 	const std::vector<std::wstring>
-		com_res_options {L"none", L"4320", L"2160", L"1440", L"1080", L"720", L"480", L"360", L"240", L"144", L"Best available"},
+		com_res_options {L"none", L"4320", L"2160", L"1440", L"1080", L"720", L"480", L"360", L"240", L"144", l10n::tr(L"Best available")},
 		com_audio_options {L"none", L"m4a", L"mp3", L"ogg", L"webm", L"flac", L"opus"},
 		com_video_options {L"none", L"mp4", L"webm", L"mkv"},
 		com_vcodec_options {L"none", L"av01", L"vp9.2", L"vp9", L"h265", L"h264", L"vp8", L"h263", L"theora"},
@@ -98,11 +98,17 @@ private:
 	version_t ver_ffmpeg, ver_ffmpeg_latest;
 	semver_t ver_deno, ver_deno_latest;
 
+	static std::string height_name(unsigned value)
+	{
+		if(!value) return l10n::tr("Preferences");
+		return value == best_available ? l10n::tr("Best available") : ::height_name(value);
+	}
+
 	inline static const std::vector<unsigned> heights {0, best_available, 2160, 1440, 1080, 720, 480, 360, 240, 144};
-	inline static constexpr const char *mode_names[] {"Video", "Audio (original first)", "Audio (WAV)", "Audio (MP3)", "Subtitles only",
-		"Video + original audio", "Video + WAV", "Video + MP3"};
-	inline static constexpr const char *containers[] {"Automatic", "MP4", "MKV"};
-	inline static constexpr const char *qualities[] {"High", "Medium", "Low"};
+	const char *mode_names[8] {l10n::tr("Video"), l10n::tr("Audio (original first)"), l10n::tr("Audio (WAV)"), l10n::tr("Audio (MP3)"), l10n::tr("Subtitles only"),
+		l10n::tr("Video + original audio"), l10n::tr("Video + WAV"), l10n::tr("Video + MP3")};
+	const char *containers[3] {l10n::tr("Automatic"), "MP4", "MKV"};
+	const char *qualities[3] {l10n::tr("High"), l10n::tr("Medium"), l10n::tr("Low")};
 	struct batch_options
 	{
 		fs::path folder;
@@ -277,10 +283,10 @@ private:
 	nana::panel<false> queue_panel {*this};
 	nana::place plc_queue {queue_panel};
 	widgets::Listbox lbq {queue_panel, &g_exiting};
-	widgets::Label l_queue_size {queue_panel, "Remaining: 0 B"};
-	widgets::Button btn_qact {queue_panel, "Queue actions", true}, btn_settings {queue_panel, "Settings", true};
-	widgets::Button btn_add_links {queue_panel, "Add links..."}, btn_disk_space {queue_panel, "Disk space..."};
-	widgets::Button btn_start_queue {queue_panel, "Start queue"}, btn_stop_queue {queue_panel, "Stop queue"};
+	widgets::Label l_queue_size {queue_panel, l10n::tr("Remaining: 0 B")};
+	widgets::Button btn_qact {queue_panel, l10n::tr("Queue actions"), true}, btn_settings {queue_panel, l10n::tr("Settings"), true};
+	widgets::Button btn_add_links {queue_panel, l10n::tr("Add links...")}, btn_disk_space {queue_panel, l10n::tr("Disk space...")};
+	widgets::Button btn_start_queue {queue_panel, l10n::tr("Start queue")}, btn_stop_queue {queue_panel, l10n::tr("Stop queue")};
 	std::wstring qurl;
 	// Keep lbq as the canonical job list for worker messages, export and scheduling.
 	nana::panel<true> table {queue_panel.handle()}, inspector {queue_panel.handle()};
@@ -293,17 +299,17 @@ private:
 	std::wstring activity_title, activity_item, activity_percent;
 	size_t processed {};
 	void show_activity(size_t running, size_t waiting, std::wstring name, std::wstring progress);
-	widgets::Button btn_parallel {queue_panel, "Parallel: 1", true};
+	widgets::Button btn_parallel {queue_panel, l10n::tr("Parallel: 1"), true};
 	int slide_step {};
 	nana::place inspector_layout {inspector};
-	widgets::Label queue_title {queue_panel, "Queue: 0"}, queue_status {queue_panel, "Ready"};
-	widgets::Button btn_view {queue_panel, "View", true};
-	widgets::Label edit_title {inspector, "Download options"}, edit_count {inspector, ""},
-		edit_output {inspector, "Output"}, edit_height {inspector, "Max height"}, edit_container {inspector, "Video container"},
-		edit_folder {inspector, "Destination"}, edit_path {inspector, ""}, edit_size {inspector, ""};
+	widgets::Label queue_title {queue_panel, l10n::tr("Queue: 0")}, queue_status {queue_panel, l10n::tr("Ready")};
+	widgets::Button btn_view {queue_panel, l10n::tr("View"), true};
+	widgets::Label edit_title {inspector, l10n::tr("Download options")}, edit_count {inspector, ""},
+		edit_output {inspector, l10n::tr("Output")}, edit_height {inspector, l10n::tr("Max height")}, edit_container {inspector, l10n::tr("Video container")},
+		edit_folder {inspector, l10n::tr("Destination")}, edit_path {inspector, ""}, edit_size {inspector, ""};
 	widgets::Combox batch_mode {inspector}, batch_height {inspector}, batch_container {inspector};
-	widgets::Button batch_browse {inspector, "Browse...", true}, batch_default {inspector, "Default", true},
-		batch_apply {inspector, "Apply changes", true}, batch_cancel {inspector, "Cancel", true};
+	widgets::Button batch_browse {inspector, l10n::tr("Browse..."), true}, batch_default {inspector, l10n::tr("Default"), true},
+		batch_apply {inspector, l10n::tr("Apply changes"), true}, batch_cancel {inspector, l10n::tr("Cancel"), true};
 	std::vector<queue_view::row> view_rows;
 	std::vector<queue_view::line> view_lines;
 	queue_view::folders folded;
@@ -330,21 +336,21 @@ private:
 
 /*** bottom ***/
 
-	widgets::Group gpopt {*this, "Download options"};
+	widgets::Group gpopt {*this, l10n::tr("Download options")};
 	nana::place plcopt {*this};
 	widgets::Textbox tbrate {gpopt};
 	widgets::Progress prog {*this, this};
-	widgets::Button btn_ytfmtlist {*this, "Select formats"}, btndl {*this, "Start download"}, btnlabel {gpopt}, btnerase {gpopt},
-		btnq {*this, "Show output"}, btncopy {*this, "Apply options to all queue items"};
-	widgets::Label l_out {gpopt, "Download folder:"}, l_rate {gpopt, "Download rate limit:"}, l_chap {gpopt, "Chapters:"};
+	widgets::Button btn_ytfmtlist {*this, l10n::tr("Select formats")}, btndl {*this, l10n::tr("Start download")}, btnlabel {gpopt}, btnerase {gpopt},
+		btnq {*this, l10n::tr("Show output")}, btncopy {*this, l10n::tr("Apply options to all queue items")};
+	widgets::Label l_out {gpopt, l10n::tr("Download folder:")}, l_rate {gpopt, l10n::tr("Download rate limit:")}, l_chap {gpopt, l10n::tr("Chapters:")};
 	widgets::path_label l_outpath {gpopt, &conf.outpath};
 	widgets::Combox com_rate {gpopt}, com_args {gpopt}, com_chap {gpopt};
 	widgets::Combox com_mode {gpopt}, com_height {gpopt};
-	widgets::Label l_mode {gpopt, "Output:"}, l_height {gpopt, "Max height:"};
-	widgets::Button btn_tracks {gpopt, "Subtitle tracks"};
-	widgets::cbox cbkeyframes {gpopt, "Force keyframes at cuts"}, cb_save_subs {gpopt, "Save subtitle files"},
-		cbsubs {gpopt, "Embed subtitles"}, cbthumb {gpopt, "Embed thumbnail"}, 
-		cbtime {gpopt, "File modification time = time of writing"}, cbargs {gpopt, "Custom arguments:"};
+	widgets::Label l_mode {gpopt, l10n::tr("Output:")}, l_height {gpopt, l10n::tr("Max height:")};
+	widgets::Button btn_tracks {gpopt, l10n::tr("Subtitle tracks")};
+	widgets::cbox cbkeyframes {gpopt, l10n::tr("Force keyframes at cuts")}, cb_save_subs {gpopt, l10n::tr("Save subtitle files")},
+		cbsubs {gpopt, l10n::tr("Embed subtitles")}, cbthumb {gpopt, l10n::tr("Embed thumbnail")},
+		cbtime {gpopt, l10n::tr("File modification time = time of writing")}, cbargs {gpopt, l10n::tr("Custom arguments:")};
 	widgets::Separator separator {*this};
 	widgets::Expcol expcol {*this};
 
@@ -483,32 +489,32 @@ private:
 
 	std::unordered_map<std::string, std::pair<std::string, std::string>> sblock_infos
 	{
-		{"all", {"All", "Select this to indicate all categories."}},
-		{"sponsor", {"Sponsor", "Segments promoting a product or service not directly related to the creator."}},
+		{"all", {l10n::tr("All"), l10n::tr("Select this to indicate all categories.")}},
+		{"sponsor", {"Sponsor", l10n::tr("Segments promoting a product or service not directly related to the creator.")}},
 
-		{"intro", {"Intermission/Intro Animation", "Segments typically found at the start of a video that include an animation, "
+		{"intro", {l10n::tr("Intermission/Intro Animation"), l10n::tr("Segments typically found at the start of a video that include an animation, "
 		          "still frame or clip which are also seen in other videos by the same creator. This can include livestream pauses "
-		          "with no content\n(looping animations or chat windows) and Copyright / Fair Use disclaimers."}},
+		          "with no content\n(looping animations or chat windows) and Copyright / Fair Use disclaimers.")}},
 
-		{"outro", {"Endcards/Credits (Outro)", "Typically near or at the end of the video when the credits pop up and/or endcards are shown."}},
+		{"outro", {l10n::tr("Endcards/Credits (Outro)"), l10n::tr("Typically near or at the end of the video when the credits pop up and/or endcards are shown.")}},
 
-		{"selfpromo", {"Unpaid/Self Promotion", "Segments promoting a product or service that is directly related to the creator themselves.\n"
-		              "This usually includes merchandise or promotion of monetized platforms."}},
+		{"selfpromo", {l10n::tr("Unpaid/Self Promotion"), l10n::tr("Segments promoting a product or service that is directly related to the creator themselves.\n"
+		              "This usually includes merchandise or promotion of monetized platforms.")}},
 
-		{"preview", {"Preview/Recap", "Collection of clips that show what is coming up in in this video or other videos in a series."}},
+		{"preview", {l10n::tr("Preview/Recap"), l10n::tr("Collection of clips that show what is coming up in in this video or other videos in a series.")}},
 
-		{"hook", {"Hook/Greetings", "Narrated trailers for the upcoming video, greetings and goodbyes. Does not include conclusions with information."}},
+		{"hook", {l10n::tr("Hook/Greetings"), l10n::tr("Narrated trailers for the upcoming video, greetings and goodbyes. Does not include conclusions with information.")}},
 
-		{"filler", {"Filler Tangent/Jokes", "Tangential scenes added only for filler or humor, that are not required to understand the main "
+		{"filler", {l10n::tr("Filler Tangent/Jokes"), l10n::tr("Tangential scenes added only for filler or humor, that are not required to understand the main "
 		           "content of the video. This can also include: Timelapses / B-Roll, Fake Sponsors and slow-motion clips that do not provide "
-		           "any context or are used as replays or B-roll."}},
+		           "any context or are used as replays or B-roll.")}},
 
-		{"interaction", {"Interaction Reminder (Subscribe)", "Explicit reminders to like, subscribe or interact with them on any paid or "
-			            "free platform(s)\n(e.g. click on a video)."}},
+		{"interaction", {l10n::tr("Interaction Reminder (Subscribe)"), l10n::tr("Explicit reminders to like, subscribe or interact with them on any paid or "
+			            "free platform(s)\n(e.g. click on a video).")}},
 
-		{"music_offtopic", {"Music: Non-Music Section", "Section devoid of music in videos which feature music as the primary content."}},
-		{"poi_highlight", {"Highlight", "A point of interest in the video, possibly the most important part of the video."}},
-		{"chapter", {"Chapter", "Chapters designated by SponsorBlock (presumably in a video that doesn't have chapters otherwise)."}}
+		{"music_offtopic", {l10n::tr("Music: Non-Music Section"), l10n::tr("Section devoid of music in videos which feature music as the primary content.")}},
+		{"poi_highlight", {l10n::tr("Highlight"), l10n::tr("A point of interest in the video, possibly the most important part of the video.")}},
+		{"chapter", {l10n::tr("Chapter"), l10n::tr("Chapters designated by SponsorBlock (presumably in a video that doesn't have chapters otherwise).")}}
 	};
 
 	public:

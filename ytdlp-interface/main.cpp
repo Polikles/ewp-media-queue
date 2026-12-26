@@ -128,9 +128,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 		try { f >> jconf; }
 		catch(const nlohmann::detail::exception &)
 		{
-			msgbox mbox {"EwP Media Queue JSON error"};
+			msgbox mbox {l10n::tr("EwP Media Queue JSON error")};
 			mbox.icon(msgbox::icon_error);
-			(mbox << source.string() << "\n\nCannot parse the settings file. Check the original before retrying.")();
+			(mbox << source.string() << l10n::tr("\n\nCannot parse the settings file. Check the original before retrying."))();
 			return 1;
 		}
 		if(!jconf.empty())
@@ -141,7 +141,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 			{
 				msgbox box {"EwP Media Queue"};
 				box.icon(msgbox::icon_error);
-				(box << "Cannot import earlier settings. Check write access to this folder.")();
+				(box << l10n::tr("Cannot import earlier settings. Check write access to this folder."))();
 				return 1;
 			}
 			std::error_code ec;
@@ -182,9 +182,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 		if(!gui.fn_write_conf() && errno)
 		{
 			std::string error {std::strerror(errno)};
-			msgbox mbox {"EwP Media Queue - error writing settings file"};
+			msgbox mbox {l10n::tr("EwP Media Queue - error writing settings file")};
 			mbox.icon(msgbox::icon_error);
-			(mbox << confpath.string() << "\n\nAn error occured when trying to save the settings file:\n\n" << error)();
+			(mbox << confpath.string() << l10n::tr("\n\nAn error occured when trying to save the settings file:\n\n") << error)();
 		}
 	});
 	nana::exec();

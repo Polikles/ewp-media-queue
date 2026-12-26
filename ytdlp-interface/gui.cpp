@@ -92,8 +92,8 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 		{
 			queue_write_warning_shown = true;
 			tmsg_parent = *this;
-			tmsg_title = "Queue recovery";
-			tmsg_text = "Some queue changes could not be saved.\n\n" + queue_storage::error_message();
+			tmsg_title = l10n::tr("Queue recovery");
+			tmsg_text = l10n::tr("Some queue changes could not be saved.\n\n") + queue_storage::error_message();
 		}
 	});
 	tqueue.start();
@@ -202,16 +202,16 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 	auto m {GetSystemMenu(hwnd, FALSE)};
 	if(m)
 	{
-		MENUITEMINFOA i {0};
+		MENUITEMINFOW i {0};
 		i.cbSize = sizeof i;
 		i.fMask = MIIM_FTYPE | MIIM_STRING | MIIM_ID;
 		i.fType = MFT_STRING;
 		i.wID = 1337;
-		i.dwTypeData = (CHAR*)"Reset size and position\tCtrl+Num0";
-		InsertMenuItemA(m, SC_CLOSE, FALSE, &i);
-		i.dwTypeData = (CHAR*)"Close\tEsc, Alt+F4";
+		i.dwTypeData = const_cast<wchar_t *>(l10n::tr(L"Reset size and position\tCtrl+Num0"));
+		InsertMenuItemW(m, SC_CLOSE, FALSE, &i);
+		i.dwTypeData = const_cast<wchar_t *>(l10n::tr(L"Close\tEsc, Alt+F4"));
 		i.fMask = MIIM_STRING;
-		SetMenuItemInfoA(m, SC_CLOSE, FALSE, &i);
+		SetMenuItemInfoW(m, SC_CLOSE, FALSE, &i);
 	}
 }
 
@@ -254,7 +254,7 @@ void GUI::start_download(std::wstring url)
 		if(tbpipe.current() == url)
 		{
 			tbpipe.clear();
-			if(tbpipe_overlay.visible() && btnq.caption().find("queue") != -1)
+			if(tbpipe_overlay.visible() && btnq.caption() == l10n::tr("Show queue"))
 				tbpipe.show(url);
 		}
 		else tbpipe.clear(url);
@@ -1120,7 +1120,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 					const bool has_media = j.contains("vidinfo") || j.contains("playlist_info");
 					const bool needs_inspection = !has_media && j.value("pending_inspection", false);
 					if(!has_media && !needs_inspection && !j.value("history_only", false) && !(j.contains("columns") && j.at("columns").value("status", "") == "error"))
-						throw std::invalid_argument {"Missing cached media information"};
+						throw std::invalid_argument {l10n::tr("Missing cached media information")};
 					bottom.from_json(j);
 					if(j.contains("columns"))
 					{
@@ -1139,7 +1139,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 							media_title = u8conv.to_bytes(wstr);
 						}
 						if(media_title.empty())
-							media_title = columns.value("title", std::string {"!!! failed to restore the media title !!!"});
+							media_title = columns.value("title", std::string {l10n::tr("!!! failed to restore the media title !!!")});
 						auto status {columns.value("status", std::string {"queued"})};
 						if(!(status == "done" && bottom.keep_completed) && status != "skip" &&
 							status != "error" && !status.starts_with("stopped"))
@@ -1222,7 +1222,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 				std::string media_info, media_website {"---"}, media_title, eta {"---"}, format_id {"---"}, format_note {"---"}, ext {"---"}, filesize {"---"};
 				auto json_error = [&](const nlohmann::detail::exception &e)
 				{
-					media_title = "Can't parse the JSON data produced by yt-dlp! See output for details.";
+					media_title = l10n::tr("Can't parse the JSON data produced by yt-dlp! See output for details.");
 					lbq.set_line_text(url, {"", "", "error", "", "", "", "", ""});
 					outbox.caption(e.what() + std::string {"\n\n"} + media_info, url);
 					if(outbox.current() == url)
@@ -1302,7 +1302,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 									const auto &jpl {bottom.playlist_info["entries"]};
 									if(jpl.size() == 0)
 									{
-										lbq.set_line_text(url, {"---", "error: playlist with zero entries!", "---", "---", "---", "---", "---"});
+										lbq.set_line_text(url, {"---", l10n::tr("error: playlist with zero entries!"), "---", "---", "---", "---", "---"});
 										bottom.vidinfo.clear();
 										bottom.playlist_info.clear();
 										lbq.set_item_bg(url, ::widgets::theme::lbbg);
@@ -1493,7 +1493,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 									for(int n {0}; n < m.size(); n++)
 									{
 										m.enabled(n, true);
-										if(m.text(n) == "Select formats" && !bottom.btnfmt_visible())
+										if(m.text(n) == l10n::tr("Select formats") && !bottom.btnfmt_visible())
 											m.erase(n--);
 									}
 									SendMessage(hwnd, WM_REFRESH, reinterpret_cast<WPARAM>(m.handle()), 0);
@@ -1559,7 +1559,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 									const auto &jpl {bottom.playlist_info["entries"]};
 									if(jpl.size() == 0)
 									{
-										lbq.set_line_text(url, {"---", "error: playlist with zero entries!", "---", "---", "---", "---", "---"});
+										lbq.set_line_text(url, {"---", l10n::tr("error: playlist with zero entries!"), "---", "---", "---", "---", "---"});
 										bottom.vidinfo.clear();
 										bottom.playlist_info.clear();
 										lbq.set_item_bg(url, ::widgets::theme::lbbg);
@@ -1630,8 +1630,8 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 										auto pos {vidsel_item.pos};
 										auto str {std::to_string(playlist_size)};
 										if(bottom.playsel_string.empty())
-											m.text(pos, (bottom.is_ytplaylist ? "Select videos (" : "Select songs (") + str + '/' + str + ")");
-										else m.text(pos, (bottom.is_ytplaylist ? "Select videos (" : "Select songs (") + std::to_string(bottom.playlist_selected()) + '/' + str + ")");
+											m.text(pos, (bottom.is_ytplaylist ? l10n::tr("Select videos (") : l10n::tr("Select songs (")) + str + '/' + str + ")");
+										else m.text(pos, (bottom.is_ytplaylist ? l10n::tr("Select videos (") : l10n::tr("Select songs (")) + std::to_string(bottom.playlist_selected()) + '/' + str + ")");
 										m.enabled(pos, true);
 										m.enabled(pos + 1, true);
 										m.enabled(pos + 2, true);
@@ -1717,7 +1717,7 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 						{
 							const auto problem = diagnostics::classify(media_info);
 							bottom.media_title.clear();
-							lbq.set_line_text(url, {" ", problem.hint, "error", " ", " ", " ", " ", " "});
+							lbq.set_line_text(url, {" ", l10n::tr(problem.hint), "error", " ", " ", " ", " ", " "});
 
 							auto cmdline {bottom.playlist_vid_cmdinfo.empty() ? to_utf8(bottom.cmdinfo) : to_utf8(bottom.playlist_vid_cmdinfo)};
 							outbox.caption(std::string {"[GUI] "} + problem.hint + "\n" + cmdline + "\n\n" + media_info + "\n", url);
@@ -1758,8 +1758,8 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 					else if(bottom.working_info && bottom.info_thread.joinable())
 					{
 						if(conf.ytdlp_path.empty() || !fs::exists(conf.ytdlp_path))
-							lbq.set_line_text(url, {"", "can't get data for URL, yt-dlp.exe missing!", "", "", "", "", "", " "});
-						else lbq.set_line_text(url, {"", "yt-dlp did not provide any data for this URL!", "", "", "", "", "", " "});
+							lbq.set_line_text(url, {"", l10n::tr("can't get data for URL, yt-dlp.exe missing!"), "", "", "", "", "", " "});
+						else lbq.set_line_text(url, {"", l10n::tr("yt-dlp did not provide any data for this URL!"), "", "", "", "", "", " "});
 					}
 				}
 				if(!g_exiting)
@@ -1772,9 +1772,9 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 						for(int n {0}; n < m.size(); n++)
 						{
 							m.enabled(n, true);
-							if(m.text(n) == "Select formats" && !bottom.btnfmt_visible())
+							if(m.text(n) == l10n::tr("Select formats") && !bottom.btnfmt_visible())
 								m.erase(n--);
-							if(m.text(n) == "Select subtitles")
+							if(m.text(n) == l10n::tr("Select subtitles"))
 							{
 								if(!vidinfo.empty() && vidinfo.contains("subtitles") && vidinfo.at("subtitles").is_object())
 								{
@@ -1785,11 +1785,11 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 										for(auto it {jsubs.begin()}; it != jsubs.end(); it++)
 											if(it.key() != "live_chat" && it->is_array() && it->size() && it->front().contains("name"))
 												subcount++;
-										m.text(n, "Select subtitles (0/" + std::to_string(subcount) + ')');
+										m.text(n, l10n::tr("Select subtitles (0/") + std::to_string(subcount) + ')');
 									}
 									catch(...) {};
 								}
-								else (m.text(n, "Select subtitles (0/0)"));
+								else (m.text(n, l10n::tr("Select subtitles (0/0)")));
 							}
 						}
 						SendMessage(hwnd, WM_REFRESH, reinterpret_cast<WPARAM>(m.handle()), 0);
@@ -1909,7 +1909,7 @@ void GUI::show_queue(bool freeze_redraw)
 	const auto px {nana::API::screen_dpi(true) >= 144};
 	change_field_attr("Bottom", "weight", 298 - 240 * expcol.collapsed() - px);
 	auto &plc {get_place()};
-	btnq.caption("Show output");
+	btnq.caption(l10n::tr("Show output"));
 	plc.field_display("Bottom", advanced);
 	plc.field_display("prog", false);
 	plc.field_display("separator", true);
@@ -1928,7 +1928,7 @@ void GUI::show_output()
 {
 	SendMessage(hwnd, WM_SETREDRAW, FALSE, 0);
 	change_field_attr("Bottom", "weight", 325 - 240 * expcol.collapsed());
-	btnq.caption("Show queue");
+	btnq.caption(l10n::tr("Show queue"));
 	auto &curbot {bottoms.current()};
 	auto &plc {get_place()};
 	plc.field_display("Bottom", true);
@@ -1967,15 +1967,15 @@ void GUI::get_latest_ffmpeg(nana::window parent_for_msgbox)
 			catch(nlohmann::detail::exception e)
 			{
 				tmsg_parent = parent_for_msgbox;
-				tmsg_title = "EwP Media Queue error";
+				tmsg_title = l10n::tr("EwP Media Queue error");
 				std::string str;
 				if(jtext.size() > 600)
 				{
 					jtext.erase(600);
-					str = " (showing the first 600 characters)";
+					str = l10n::tr(" (showing the first 600 characters)");
 				}
-				tmsg_text = "Got an unexpected response when checking GitHub for a new FFmpeg version" + str + ":\n\n" + jtext +
-					"\n\nError from the JSON parser:\n\n" + e.what();
+				tmsg_text = l10n::tr("Got an unexpected response when checking GitHub for a new FFmpeg version") + str + ":\n\n" + jtext +
+					l10n::tr("\n\nError from the JSON parser:\n\n") + e.what();
 				if(thr_releases_ffmpeg.joinable())
 					thr_releases_ffmpeg.detach();
 				return;
@@ -2021,12 +2021,12 @@ void GUI::get_latest_deno(nana::window parent_for_msgbox)
 			catch(nlohmann::detail::exception e)
 			{
 				tmsg_parent = parent_for_msgbox;
-				tmsg_title = "EwP Media Queue JSON error";
+				tmsg_title = l10n::tr("EwP Media Queue JSON error");
 				std::string str;
 				if(jtext.size() > 600)
-					str = " (showing the first 600 characters)";
-				tmsg_text = "Got an unexpected response when checking GitHub for a new Deno version" + str + ":\n\n" + jtext.substr(0, 600) +
-					"\n\nError from the JSON parser:\n\n" + e.what();
+					str = l10n::tr(" (showing the first 600 characters)");
+				tmsg_text = l10n::tr("Got an unexpected response when checking GitHub for a new Deno version") + str + ":\n\n" + jtext.substr(0, 600) +
+					l10n::tr("\n\nError from the JSON parser:\n\n") + e.what();
 				if(thr_releases_deno.joinable())
 					thr_releases_deno.detach();
 				return;
@@ -2231,8 +2231,8 @@ void GUI::request_downloads(bool selected_only, bool retry)
 {
 	if(inspector_open && !draft.empty())
 	{
-		::widgets::msgbox message {*this, "Pending changes"};
-		message.icon(MB_ICONINFORMATION) << "Apply or cancel the pending changes before starting a download.";
+		::widgets::msgbox message {*this, l10n::tr("Pending changes")};
+		message.icon(MB_ICONINFORMATION) << l10n::tr("Apply or cancel the pending changes before starting a download.");
 		message();
 		return;
 	}
@@ -2312,7 +2312,7 @@ void GUI::update_download_controls()
 	bool active {false}, ready {false};
 	size_t running {}, waiting {}, index {};
 	std::wstring name, progress;
-	const auto parallel = "Parallel: " + std::to_string(conf.max_concurrent_downloads);
+	const auto parallel = l10n::tr("Parallel: ") + std::to_string(conf.max_concurrent_downloads);
 	if(btn_parallel.caption() != parallel) btn_parallel.caption(parallel);
 	const bool multiple {lbq.selected().size() > 1};
 	for(size_t cat {0}; cat < lbq.size_categ(); ++cat)
@@ -2340,7 +2340,7 @@ void GUI::update_download_controls()
 						title += L"…";
 					}
 					name = L"#" + std::to_wstring(index) + L"  " + title;
-					progress = status == "queued" || status == "started" ? L"Starting..." : nana::to_wstring(status);
+					progress = status == "queued" || status == "started" ? l10n::tr(L"Starting...") : nana::to_wstring(l10n::status(status));
 				}
 			}
 			active |= busy;
@@ -2365,12 +2365,14 @@ void GUI::update_download_controls()
 	btndl.enable(selected_active || (can_start && (selected_ready || selected_failed)));
 	selection_action = selected_active ? download_action::stop :
 		(selected_failed && !selected_ready ? download_action::retry : download_action::start);
-	std::string action {"Start"};
+	std::string action {l10n::tr("Start")};
 	if(selection_action == download_action::stop)
-		action = "Stop";
+		action = l10n::tr("Stop");
 	else if(selection_action == download_action::retry)
-		action = "Retry";
-	action += multiple ? " selected" : " download";
+		action = l10n::tr("Retry");
+	if(l10n::polish)
+		action += multiple ? " zaznaczone" : " pobieranie";
+	else action += multiple ? " selected" : " download";
 	if(btndl.caption() != action)
 		btndl.caption(action);
 }
@@ -2532,7 +2534,7 @@ void GUI::adjust_lbq_headers()
 		if(conf.col_site_icon || conf.col_site_text)
 		{
 			lbq.column_at(1).width(one);
-			lbq.column_at(1).text(conf.col_site_text ? "Website" : "");
+			lbq.column_at(1).text(conf.col_site_text ? l10n::tr("Website") : "");
 			if(!lbq.column_at(1).visible())
 				lbq.column_at(1).visible(true);
 		}

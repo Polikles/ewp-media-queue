@@ -33,11 +33,11 @@ void GUI::make_form()
 		vert
 		<weight=34 <queue_title> <btn_view weight=82> <weight=8> <btn_settings weight=128> <weight=8> <btn_qact weight=142>>
 		<weight=18>
-		<weight=42 <queue_status> <activity> <weight=8> <btn_add_links weight=138> <weight=10> <btn_start_queue weight=150> <btn_stop_queue weight=150>>
+		<weight=42 <queue_status> <activity> <weight=8> <btn_add_links weight=138> <weight=10> <btn_start_queue weight=168> <btn_stop_queue weight=168>>
 		<weight=14>
 		<workspace <table> <lbq> <editor weight=282>>
 		<weight=12>
-		<weight=32 <l_queue_size> <weight=8> <parallel weight=134> <weight=12> <btn_disk_space weight=139>>
+		<weight=32 <l_queue_size> <weight=8> <parallel weight=150> <weight=12> <btn_disk_space weight=162>>
 		<url_line vert weight=34 <weight=8> <l_url>>
 	)");
 	make_queue_view();
@@ -45,7 +45,7 @@ void GUI::make_form()
 	plc_queue.field_display("lbq", false);
 	plc_queue["btn_add_links"] << btn_add_links;
 	btn_add_links.events().click([this] { fm_add_links(); });
-	btn_add_links.tooltip("Enter links, paste a list or import a TXT file.");
+	btn_add_links.tooltip(l10n::tr("Enter links, paste a list or import a TXT file."));
 	plc_queue["btn_start_queue"] << btn_start_queue;
 	plc_queue["btn_stop_queue"] << btn_stop_queue;
 	plc_queue.field_display("btn_stop_queue", false);
@@ -53,11 +53,11 @@ void GUI::make_form()
 	btn_stop_queue.enable(false);
 	btn_start_queue.events().click([this] { request_downloads(false); });
 	btn_stop_queue.events().click([this] { stop_downloads(false); });
-	btn_start_queue.tooltip("Start ready and stopped items. Failed items require Retry.");
-	btn_stop_queue.tooltip("Stop active downloads and hold the rest of the queue.");
+	btn_start_queue.tooltip(l10n::tr("Start ready and stopped items. Failed items require Retry."));
+	btn_stop_queue.tooltip(l10n::tr("Stop active downloads and hold the rest of the queue."));
 	plc_queue["btn_disk_space"] << btn_disk_space;
 	btn_disk_space.events().click([this] { check_disk_space(); });
-	btn_disk_space.tooltip("Check free space, estimated output and temporary files on each destination volume.");
+	btn_disk_space.tooltip(l10n::tr("Check free space, estimated output and temporary files on each destination volume."));
 	plc_queue["l_queue_size"] << l_queue_size;
 	plc_queue["l_url"] << l_url;
 	plc_queue["btn_qact"] << btn_qact;
@@ -78,29 +78,29 @@ void GUI::make_form()
 		::widgets::Menu menu;
 		menu.item_pixels(28);
 		int choice {};
-		menu.append("Preferences...", [&](menu::item_proxy) { choice = 1; });
-		menu.append(engine_status.available() ? "Updates...  (available)" : "Updates...",
+		menu.append(l10n::tr("Preferences..."), [&](menu::item_proxy) { choice = 1; });
+		menu.append(engine_status.available() ? l10n::tr("Updates...  (available)") : l10n::tr("Updates..."),
 			[&](menu::item_proxy) { choice = 2; });
-		menu.append("Filter subtitle list...", [&](menu::item_proxy) { choice = 4; });
+		menu.append(l10n::tr("Filter subtitle list..."), [&](menu::item_proxy) { choice = 4; });
 		menu.append_splitter();
-		menu.append("Add desktop shortcut", [&](menu::item_proxy) { choice = 3; });
+		menu.append(l10n::tr("Add desktop shortcut"), [&](menu::item_proxy) { choice = 3; });
 		menu.popup_await(btn_settings, 0, btn_settings.size().height);
 		if(choice == 3)
 		{
 			const auto result = desktop_shortcut::create(util::get_sys_folder(FOLDERID_Desktop), self_path);
-			::widgets::msgbox box {*this, "Desktop shortcut"};
+			::widgets::msgbox box {*this, l10n::tr("Desktop shortcut")};
 			box.icon(result == desktop_shortcut::result::failed ? msgbox::icon_error : msgbox::icon_information);
 			if(result == desktop_shortcut::result::created)
-				box << "Added EwP Media Queue to your desktop. Keep the portable folder in its current location.";
+				box << l10n::tr("Added EwP Media Queue to your desktop. Keep the portable folder in its current location.");
 			else if(result == desktop_shortcut::result::exists)
-				box << "EwP Media Queue.lnk already exists on your desktop. To link this copy, rename or remove the old shortcut first.";
+				box << l10n::tr("EwP Media Queue.lnk already exists on your desktop. To link this copy, rename or remove the old shortcut first.");
 			else
-				box << "Could not create the shortcut. Check that the desktop folder is available and writable.";
+				box << l10n::tr("Could not create the shortcut. Check that the desktop folder is available and writable.");
 			box();
 		}
 		else if(choice == 4)
 		{
-			auto entry = input_box(*this, "Filter subtitle list", "Limit the languages shown under Other subtitles. Use codes like pl,en or pl, en. Leave blank to show all.\nAuthor tracks, the audio language and selected tracks stay visible.", conf.subtitle_filter);
+			auto entry = input_box(*this, l10n::tr("Filter subtitle list"), l10n::tr("Limit the languages shown under Other subtitles. Use codes like pl,en or pl, en. Leave blank to show all.\nAuthor tracks, the audio language and selected tracks stay visible."), conf.subtitle_filter);
 			if(entry.first)
 			{
 				conf.subtitle_filter = entry.second;
@@ -109,17 +109,17 @@ void GUI::make_form()
 		}
 		else if(choice) fm_settings(choice == 2);
 	});
-	btn_qact.tooltip("Pops up a menu with actions that can be performed on\nthe queue items (same as right-clicking on the queue).");
-	l_queue_size.tooltip("Estimated size of queued media. Completed and skipped items are excluded.\n"
-		"Use Disk space to include temporary files and compare with available space.");
+	btn_qact.tooltip(l10n::tr("Pops up a menu with actions that can be performed on\nthe queue items (same as right-clicking on the queue)."));
+	l_queue_size.tooltip(l10n::tr("Estimated size of queued media. Completed and skipped items are excluded.\n"
+		"Use Disk space to include temporary files and compare with available space."));
 
 	l_url.events().mouse_enter([this]
 	{
 		auto text {util::get_clipboard_text()};
 		if(text.empty())
-			l_url.caption("the clipboard does not contain any text");
+			l_url.caption(l10n::tr("the clipboard does not contain any text"));
 		else if(text.find('\n') != -1 || text.find(L", ") != -1)
-			l_url.caption("Click to review links from the clipboard");
+			l_url.caption(l10n::tr("Click to review links from the clipboard"));
 		else
 		{
 			auto item {lbq.item_from_value(text)};
@@ -135,7 +135,7 @@ void GUI::make_form()
 			{
 				//qurl = text + L" (queue item #" + to_wstring(item.text(0)) + L")";
 				//l_url.update_caption();
-				l_url.caption(text + L" (queue item #" + to_wstring(item.text(0)) + L")");
+				l_url.caption(text + l10n::tr(L" (queue item #") + to_wstring(item.text(0)) + L")");
 			}
 		}
 		if(theme::is_dark())
@@ -198,11 +198,11 @@ void GUI::make_form()
 		if(!queue_save_data() && errno)
 		{
 			std::string error {std::strerror(errno)};
-			::widgets::msgbox mbox {*this, "EwP Media Queue - error writing settings file"};
+			::widgets::msgbox mbox {*this, l10n::tr("EwP Media Queue - error writing settings file")};
 			mbox.icon(msgbox::icon_error);
-			(mbox << confpath.string() << "\n\nAn error occured when trying to save the settings file:\n\n" << error)();
+			(mbox << confpath.string() << l10n::tr("\n\nAn error occured when trying to save the settings file:\n\n") << error)();
 		}
-		auto pfm {fm_alert("Shutting down active yt-dlp instances", "Please wait...", false)};
+		auto pfm {fm_alert(l10n::tr("Shutting down active yt-dlp instances"), l10n::tr("Please wait..."), false)};
 		if(bottoms.joinable_info_threads() || bottoms.joinable_dl_threads())
 		{
 			pfm->show();
@@ -401,7 +401,7 @@ void GUI::make_form_bottom()
 	btnlabel.events().click([&]
 	{
 		const auto existing_label {label_from_argset(com_args.caption())};
-		auto input {input_box(*this, "Argset label", "Label for argument set:", existing_label.data())};
+		auto input {input_box(*this, l10n::tr("Argset label"), l10n::tr("Label for argument set:"), existing_label.data())};
 		if(input.first)
 		{
 			while(!input.second.empty() && input.second.front() == '[')
@@ -441,7 +441,7 @@ void GUI::make_form_bottom()
 
 	btnq.events().click([&]
 	{
-		if(btnq.caption().find("queue") != -1)
+		if(btnq.caption() == l10n::tr("Show queue"))
 			show_queue();
 		else show_output();
 	});
@@ -493,9 +493,9 @@ void GUI::make_form_bottom()
 	});
 
 	com_chap.editable(false);
-	com_chap.push_back("ignore");
-	com_chap.push_back("embed");
-	com_chap.push_back("split");
+	com_chap.push_back(l10n::tr("ignore"));
+	com_chap.push_back(l10n::tr("embed"));
+	com_chap.push_back(l10n::tr("split"));
 
 	com_rate.editable(false);
 	com_rate.push_back("KB/s");
@@ -539,32 +539,32 @@ void GUI::make_form_bottom()
 		plc.collocate();
 	});
 
-	com_chap.tooltip("<bold>--embed-chapters</>\tAdd chapter markers to the video file.\n"
-		"<bold>--split-chapters</> \t\tSplit video into multiple files based on chapters.");
-	cbkeyframes.tooltip("Force keyframes around the chapters before\nremoving/splitting them. Requires a\n"
+	com_chap.tooltip(l10n::tr("<bold>--embed-chapters</>\tAdd chapter markers to the video file.\n"
+		"<bold>--split-chapters</> \t\tSplit video into multiple files based on chapters."));
+	cbkeyframes.tooltip(l10n::tr("Force keyframes around the chapters before\nremoving/splitting them. Requires a\n"
 		"reencode and thus is very slow, but the\nresulting video may have fewer artifacts\n"
-		"around the cuts. (<bold>--force-keyframes-at-cuts</>)");
-	cbtime.tooltip("Do not use the Last-modified header to set the file modification time (<bold>--no-mtime</>)");
-	cbsubs.tooltip("Embed subtitles in the video (only for mp4, webm and mkv videos) (<bold>--embed-subs</>)");
-	cbthumb.tooltip("Embed thumbnail in the video as cover art (<bold>--embed-thumbnail</>)");
-	com_mode.tooltip("Audio (original first) keeps the source audio without re-encoding when possible. "
-		"If copying fails, it converts the same download to MP3.");
-	cb_save_subs.tooltip("Keep separate subtitle files alongside the media. By default, match the audio language.");
-	btn_tracks.tooltip("Choose site-provided subtitles and the output format for the selected items.");
-	btnlabel.tooltip("Label this argument set");
-	btnerase.tooltip("Remove this argument set from the list");
-	btncopy.tooltip("Copy the options for this queue item to all the other queue items.");
-	btn_ytfmtlist.tooltip("Choose an output, video container and audio quality. Advanced streams shows the source formats.");
+		"around the cuts. (<bold>--force-keyframes-at-cuts</>)"));
+	cbtime.tooltip(l10n::tr("Do not use the Last-modified header to set the file modification time (<bold>--no-mtime</>)"));
+	cbsubs.tooltip(l10n::tr("Embed subtitles in the video (only for mp4, webm and mkv videos) (<bold>--embed-subs</>)"));
+	cbthumb.tooltip(l10n::tr("Embed thumbnail in the video as cover art (<bold>--embed-thumbnail</>)"));
+	com_mode.tooltip(l10n::tr("Audio (original first) keeps the source audio without re-encoding when possible. "
+		"If copying fails, it converts the same download to MP3."));
+	cb_save_subs.tooltip(l10n::tr("Keep separate subtitle files alongside the media. By default, match the audio language."));
+	btn_tracks.tooltip(l10n::tr("Choose site-provided subtitles and the output format for the selected items."));
+	btnlabel.tooltip(l10n::tr("Label this argument set"));
+	btnerase.tooltip(l10n::tr("Remove this argument set from the list"));
+	btncopy.tooltip(l10n::tr("Copy the options for this queue item to all the other queue items."));
+	btn_ytfmtlist.tooltip(l10n::tr("Choose an output, video container and audio quality. Advanced streams shows the source formats."));
 	std::string args_tip
 	{
-		"Custom options for yt-dlp, separated by space. Some useful examples:\n\n"
+		l10n::tr("Custom options for yt-dlp, separated by space. Some useful examples:\n\n"
 			"<bold>-f ba</> : best audio (downloads just audio-only format, if available)\n"
 			"<bold>-f wa</> : worst audio\n"
 			"<bold>-f wv+wa</> : combines the worst video format with the worst audio format\n"
 			"<bold>--live-from-start</> : Downloads livestreams from the start. Currently \n"
 			"								  only supported for YouTube (experimental).\n\n"
 			"For more, read the yt-dlp documentation:\n"
-			"https://github.com/yt-dlp/yt-dlp#usage-and-options"
+			"https://github.com/yt-dlp/yt-dlp#usage-and-options")
 	};
 	cbargs.tooltip(args_tip);
 	com_args.tooltip(args_tip);
@@ -610,7 +610,7 @@ void GUI::make_form_bottom()
 		{
 			nana::folderbox fb {*this, conf.open_dialog_origin ? outpath : appdir};
 			fb.allow_multi_select(false);
-			fb.title("Locate and select the desired download folder");
+			fb.title(l10n::tr("Locate and select the desired download folder"));
 			auto res {fb()};
 			if(res.size())
 			{
@@ -627,14 +627,14 @@ void GUI::make_form_bottom()
 		else
 		{
 			::widgets::Menu m;
-			m.append("Choose folder...", [&](menu::item_proxy &)
+			m.append(l10n::tr("Choose folder..."), [&](menu::item_proxy &)
 			{
 				pop_folder_selection_box();
 				if(conf.outpaths.size() >= 11 && conf.outpaths.find(outpath) == conf.outpaths.end())
 					conf.outpaths.erase(conf.outpaths.begin());
 				conf.outpaths.insert(outpath);
 			});
-			m.append("Clear folder history", [&](menu::item_proxy &)
+			m.append(l10n::tr("Clear folder history"), [&](menu::item_proxy &)
 			{
 				conf.outpaths.clear();
 				conf.outpaths.insert(outpath);
@@ -670,7 +670,7 @@ void GUI::make_form_bottom()
 	com_height.editable(false);
 	for(auto height : heights)
 		com_height.push_back(height_name(height));
-	com_height.tooltip("Choose the best video at or below a limit. Best available ignores the preferred resolution.");
+	com_height.tooltip(l10n::tr("Choose the best video at or below a limit. Best available ignores the preferred resolution."));
 	com_height.option(0);
 	update_media_controls();
 	cbargs.check(conf.cbargs);
@@ -768,7 +768,7 @@ void GUI::make_form_bottom()
 
 			auto cliptext {util::get_clipboard_text()};
 
-			m.append("Paste", [&](menu::item_proxy)
+			m.append(l10n::tr("Paste"), [&](menu::item_proxy)
 			{
 				com_args.focus();
 				keybd_event(VK_LCONTROL, 0, 0, 0);
