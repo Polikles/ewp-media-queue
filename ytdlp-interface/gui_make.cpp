@@ -100,7 +100,7 @@ void GUI::make_form()
 		}
 		else if(choice == 4)
 		{
-			auto entry = input_box(*this, l10n::tr("Filter subtitle list"), l10n::tr("Limit the languages shown under Other subtitles. Use codes like pl,en or pl, en. Leave blank to show all.\nAuthor tracks, the audio language and selected tracks stay visible."), conf.subtitle_filter);
+			auto entry = input_box(*this, l10n::tr("Filter subtitle list"), l10n::tr("Choose which languages appear under Other subtitles.\nEnter codes like pl,en or pl, en. Leave blank to show all languages.\nAuthor tracks, tracks in the audio language and your selections\nalways stay visible."), conf.subtitle_filter);
 			if(entry.first)
 			{
 				conf.subtitle_filter = entry.second;
