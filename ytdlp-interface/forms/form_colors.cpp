@@ -38,7 +38,7 @@ void GUI::fm_colors(themed_form &parent)
 
 	themed_form fm {nullptr, parent, {}, appear::decorate<appear::minimize>{}};
 	fm.center(1000, 696);
-	fm.caption(title + " - custom " + (theme::is_dark() ? "dark " : "light ") + "color theme");
+	fm.caption(title + l10n::tr(" - custom ") + (theme::is_dark() ? l10n::tr("dark ") : l10n::tr("light ")) + l10n::tr("color theme"));
 	fm.bgcolor(t_custom.fmbg);
 	fm.snap(conf.cbsnap);
 
@@ -118,34 +118,34 @@ void GUI::fm_colors(themed_form &parent)
 		tb_lbselfg {c_lbselfg, picker, &t_custom.lbselfg}, tb_lbselbg {c_lbselbg, picker, &t_custom.lbselbg},
 		tb_lbhilite {c_lbhilite , picker, &t_custom.lbhilite}, tb_lbskip {c_lbskip , picker, &t_custom.list_check_highlight_fg};
 
-	my_label l_label {c_label, "Label"}, l_fmbg {c_fmbg, "Window background"}, l_nimbus {c_nimbus, "Focus rectangle"},
-		l_sep {c_sep, "Separator"}, l_btnbg {c_btnbg, "Button background"}, l_btnfg {c_btnfg, "Button foreground"},
-		l_tbfg {c_tbfg, "Textbox foreground"}, l_tbsel {c_tbsel, "Textbox selection"}, l_headerbg {c_headerbg, "Listbox header"},
-		l_tbsel_unfocused {c_tbsel_unfocused, "Textbox sel. unfocused"}, l_gp {c_gp, "Group title"},
-		l_tree_selbg {c_tree_selbg, "Tree selection bground"}, l_tree_selfg {c_tree_selfg, "Tree selection border"},
-		l_tree_hilitebg {c_tree_hilitebg, "Tree hovered bground"}, l_tree_hilitefg {c_tree_hilitefg, "Tree hovered border"},
-		l_tree_parent {c_tree_parent, "Tree parent node"}, l_json_key {c_json_key, "JSON key"}, l_json_val {c_json_val, "JSON value"},
-		l_lbselbg {c_lbselbg, "Listbox selection bg"}, l_lbselfg {c_lbselfg, "Listbox sel. border"},
-		l_lbhilite {c_lbhilite, "Listbox hovered item"}, l_lbskip {c_lbskip, "Listbox special item"};
+	my_label l_label {c_label, l10n::tr("Label")}, l_fmbg {c_fmbg, l10n::tr("Window background")}, l_nimbus {c_nimbus, l10n::tr("Focus rectangle")},
+		l_sep {c_sep, "Separator"}, l_btnbg {c_btnbg, l10n::tr("Button background")}, l_btnfg {c_btnfg, l10n::tr("Button foreground")},
+		l_tbfg {c_tbfg, l10n::tr("Textbox foreground")}, l_tbsel {c_tbsel, l10n::tr("Textbox selection")}, l_headerbg {c_headerbg, l10n::tr("Listbox header")},
+		l_tbsel_unfocused {c_tbsel_unfocused, l10n::tr("Textbox sel. unfocused")}, l_gp {c_gp, l10n::tr("Group title")},
+		l_tree_selbg {c_tree_selbg, l10n::tr("Tree selection bground")}, l_tree_selfg {c_tree_selfg, l10n::tr("Tree selection border")},
+		l_tree_hilitebg {c_tree_hilitebg, l10n::tr("Tree hovered bground")}, l_tree_hilitefg {c_tree_hilitefg, l10n::tr("Tree hovered border")},
+		l_tree_parent {c_tree_parent, l10n::tr("Tree parent node")}, l_json_key {c_json_key, l10n::tr("JSON key")}, l_json_val {c_json_val, l10n::tr("JSON value")},
+		l_lbselbg {c_lbselbg, l10n::tr("Listbox selection bg")}, l_lbselfg {c_lbselfg, l10n::tr("Listbox sel. border")},
+		l_lbhilite {c_lbhilite, l10n::tr("Listbox hovered item")}, l_lbskip {c_lbskip, l10n::tr("Listbox special item")};
 
-	::widgets::Text l_itext {c_itext, "Info text"}, l_itext_error {c_itext_error, "Info text (error mode)"}, 
-		text_info {fm, "Right-click a color description to reset the color to its default value."};
+	::widgets::Text l_itext {c_itext, l10n::tr("Info text")}, l_itext_error {c_itext_error, l10n::tr("Info text (error mode)")},
+		text_info {fm, l10n::tr("Right-click a color description to reset the color to its default value.")};
 	l_itext_error.error_mode(true);
 	::widgets::Separator sep {fm};
-	::widgets::cbox cbox {c_cbox, "Checkbox"};
-	::widgets::Button btnapply {fm, "Apply changes"}, btndef {fm, "Reset to default"}, btnsave {fm, "Save"}, btnload {fm, "Load"};
-	::widgets::Title title {c_title, "Large header"};
-	std::wstring url {L"URL box"};
+	::widgets::cbox cbox {c_cbox, l10n::tr("Checkbox")};
+	::widgets::Button btnapply {fm, l10n::tr("Apply changes")}, btndef {fm, l10n::tr("Reset to default")}, btnsave {fm, l10n::tr("Save")}, btnload {fm, l10n::tr("Load")};
+	::widgets::Title title {c_title, l10n::tr("Large header")};
+	std::wstring url {l10n::tr(L"URL box")};
 	fs::path path {"c:\\path\\box"};
 	::widgets::path_label l_url {c_url, &url}, l_path {c_path, &path};
 	api::effects_edge_nimbus(l_url, effects::edge_nimbus::none);
 	api::effects_edge_nimbus(l_path, effects::edge_nimbus::none);
-	auto tip {"The custom color theme is automatically saved to\nthe settings file when you click the apply button,\n"
-		"but you can also save/load it to/from an arbitrary file."};
+	auto tip {l10n::tr("The custom color theme is automatically saved to\nthe settings file when you click the apply button,\n"
+		"but you can also save/load it to/from an arbitrary file.")};
 	btnsave.tooltip(tip);
 	btnload.tooltip(tip);
 
-	::widgets::Group gp {fm, "JSON Viewer"};
+	::widgets::Group gp {fm, l10n::tr("JSON Viewer")};
 	gp.div("jtree margin=10");
 	gp.enable_format_caption(true);
 
@@ -163,11 +163,11 @@ void GUI::fm_colors(themed_form &parent)
 	lb.hilight_checked(true);
 	lb.scheme().item_height_ex = 8;
 	lb.typeface(paint::font_info {"Calibri", 12});
-	lb.append_header("Media title", util::scale(200));
-	lb.append_header("Status", util::scale(90));
-	lb.at(0).append({"Good Media (part 1)", "queued"});
-	lb.at(0).append({"Media I will download later", "skip"});
-	lb.at(0).append({"Good Media (part 2)", "queued"});
+	lb.append_header(l10n::tr("Media title"), util::scale(200));
+	lb.append_header(l10n::tr("Status"), util::scale(90));
+	lb.at(0).append({l10n::tr("Good Media (part 1)"), "queued"});
+	lb.at(0).append({l10n::tr("Media I will download later"), "skip"});
+	lb.at(0).append({l10n::tr("Good Media (part 2)"), "queued"});
 	lb.at(0).at(1).check(true);
 	lb.at(0).at(2).select(true);
 
@@ -499,17 +499,17 @@ void GUI::fm_colors(themed_form &parent)
 		nana::filebox fb {fm, false};
 		fb.allow_multi_select(false);
 		if(theme::is_dark())
-			fb.add_filter("Dark theme file", "*.dtheme");
-		else fb.add_filter("Light theme file", "*.ltheme");
-		fb.title("Choose which file to save to");
+			fb.add_filter(l10n::tr("Dark theme file"), "*.dtheme");
+		else fb.add_filter(l10n::tr("Light theme file"), "*.ltheme");
+		fb.title(l10n::tr("Choose which file to save to"));
 		if(!theme_path.empty())
 			fb.init_file(theme_path);
 		else
 		{
 			theme_path = confpath;
 			if(theme::is_dark())
-				fb.init_file(theme_path.replace_filename("custom dark theme"));
-			else fb.init_file(theme_path.replace_filename("custom light theme"));
+				fb.init_file(theme_path.replace_filename(l10n::tr("custom dark theme")));
+			else fb.init_file(theme_path.replace_filename(l10n::tr("custom light theme")));
 		}
 		auto res {fb()};
 		if(res.size())
@@ -528,17 +528,17 @@ void GUI::fm_colors(themed_form &parent)
 		nana::filebox fb {fm, true};
 		fb.allow_multi_select(false);
 		if(theme::is_dark())
-			fb.add_filter("Dark theme file", "*.dtheme");
-		else fb.add_filter("Light theme file", "*.ltheme");
-		fb.title("Choose which file to load from");
+			fb.add_filter(l10n::tr("Dark theme file"), "*.dtheme");
+		else fb.add_filter(l10n::tr("Light theme file"), "*.ltheme");
+		fb.title(l10n::tr("Choose which file to load from"));
 		if(!theme_path.empty())
 			fb.init_file(theme_path);
 		else
 		{
 			theme_path = confpath;
 			if(theme::is_dark())
-				fb.init_file(theme_path.replace_filename("custom dark theme"));
-			else fb.init_file(theme_path.replace_filename("custom light theme"));
+				fb.init_file(theme_path.replace_filename(l10n::tr("custom dark theme")));
+			else fb.init_file(theme_path.replace_filename(l10n::tr("custom light theme")));
 		}
 		auto res {fb()};
 		if(res.size())
@@ -630,7 +630,7 @@ void container::refresh_btn_state()
 	auto clrconf {reinterpret_cast<nana::color*>(reinterpret_cast<intptr_t>(t_conf) + off)};
 	btn.enable(*tb.clr != *clrconf);
 	if(btn.enabled())
-		btn.tooltip("Revert unapplied changes");
+		btn.tooltip(l10n::tr("Revert unapplied changes"));
 	else btn.tooltip("");
 }
 

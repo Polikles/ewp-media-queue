@@ -13,7 +13,7 @@ void GUI::fm_subs()
 
 	themed_form fm {nullptr, *this, {}, appear::decorate<appear::minimize, appear::sizable>{}};
 	fm.center(550, 525);
-	fm.caption(title + " - subtitle selection");
+	fm.caption(title + l10n::tr(" - subtitle selection"));
 	fm.bgcolor(theme::fmbg);
 	fm.snap(conf.cbsnap);
 	fm.div(R"(
@@ -29,11 +29,11 @@ void GUI::fm_subs()
 	)");
 
 	::widgets::Combox com_subs {fm};
-	::widgets::Title l_message {fm, "No matching tracks. Check the language filter."};
-	::widgets::Label l_sub_format {fm, "Subtitle format:"};
-	::widgets::Text l_info {fm}, l_help {fm, "No tracks checked = match each item's audio language."};
-	::widgets::cbox cb_sub_selection {fm, "Make this selection the default for all downloads"};
-	::widgets::Button btn_ok {fm, "OK"}, btn_cancel {fm, "Cancel"}, btn_clear {fm};
+	::widgets::Title l_message {fm, l10n::tr("No matching tracks. Check the language filter.")};
+	::widgets::Label l_sub_format {fm, l10n::tr("Subtitle format:")};
+	::widgets::Text l_info {fm}, l_help {fm, l10n::tr("No tracks checked = match each item's audio language.")};
+	::widgets::cbox cb_sub_selection {fm, l10n::tr("Make this selection the default for all downloads")};
+	::widgets::Button btn_ok {fm, "OK"}, btn_cancel {fm, l10n::tr("Cancel")}, btn_clear {fm};
 	nana::picture pic_help {fm};
 
 	nana::paint::image img_help;	
@@ -49,7 +49,7 @@ void GUI::fm_subs()
 	pic_help.transparent(true);
 	pic_help.align(align::center, align_v::center);
 
-	if(!conf.subtitle_filter.empty()) l_help.caption("Other languages: " + conf.subtitle_filter + ". Uncheck all to match audio.");
+	if(!conf.subtitle_filter.empty()) l_help.caption(l10n::tr("Other languages: ") + conf.subtitle_filter + l10n::tr(". Uncheck all to match audio."));
 	l_help.format(false);
 	l_help.typeface(nana::paint::font_info {"Segoe UI", 10});
 
@@ -64,8 +64,8 @@ void GUI::fm_subs()
 	lb_lang.column_resizable(false);
 	lb_lang.show_header(false);
 
-	btn_ok.tooltip("Select tracks to override automatic matching. Leave all unchecked to follow each item's audio.");
-	btn_clear.tooltip("Stop using this for all downloads by default");
+	btn_ok.tooltip(l10n::tr("Select tracks to override automatic matching. Leave all unchecked to follow each item's audio."));
+	btn_clear.tooltip(l10n::tr("Stop using this for all downloads by default"));
 	btn_clear.events().click([&]
 	{
 		conf.sub_langs.clear();
@@ -120,7 +120,7 @@ void GUI::fm_subs()
 	{
 		fm.change_field_attr("spacer2", "weight", 10);
 		std::string strfmt {conf.sub_format.empty() ? "" : conf.sub_format};
-		l_info.caption("Current default: " + strfmt + (conf.sub_langs.empty() ? "" : (strfmt.empty() ? conf.sub_langs : " | " + conf.sub_langs)));
+		l_info.caption(l10n::tr("Current default: ") + strfmt + (conf.sub_langs.empty() ? "" : (strfmt.empty() ? conf.sub_langs : " | " + conf.sub_langs)));
 		fm.change_field_attr("l_info", "weight", l_info.measure(0).width);
 	}
 
@@ -140,7 +140,7 @@ void GUI::fm_subs()
 	com_subs.option(current == "srt" ? 2 : current == "vtt" ? 1 : 0);
 
 	lb_lang.auto_draw(false);
-	lb_lang.append({"Author and audio language", "Other subtitles"});
+	lb_lang.append({l10n::tr("Author and audio language"), l10n::tr("Other subtitles")});
 	for(const auto &track : subtitle_list::list(vidinfo, conf.subtitle_filter, {lang_codes.begin(), lang_codes.end()}))
 	{
 		auto group = lb_lang.at(track.primary ? 1 : 2);

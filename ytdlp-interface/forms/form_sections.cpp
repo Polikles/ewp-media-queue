@@ -10,7 +10,7 @@ void GUI::fm_sections()
 
 	auto &bottom {bottoms.current()};
 	themed_form fm {nullptr, *this, {}, appear::decorate<appear::minimize>{}};
-	fm.caption(title + " - media sections");
+	fm.caption(title + l10n::tr(" - media sections"));
 	fm.snap(conf.cbsnap);
 	fm.center(788, 678);
 	fm.div(R"(vert margin=[15,20,20,20] 
@@ -62,10 +62,10 @@ void GUI::fm_sections()
 		}
 	};
 
-	::widgets::Text l_start {fm, "Define section from"}, l_end {fm, "to"};
+	::widgets::Text l_start {fm, l10n::tr("Define section from")}, l_end {fm, l10n::tr("to")};
 	::widgets::Label l_help {fm, ""};
-	::widgets::Button btnadd {fm, "Add to list", true}, btnremove {fm, "Remove from list", true}, btnclear {fm, "Clear list", true},
-		btnclose {fm, "Close"};
+	::widgets::Button btnadd {fm, l10n::tr("Add to list"), true}, btnremove {fm, l10n::tr("Remove from list"), true}, btnclear {fm, l10n::tr("Clear list"), true},
+		btnclose {fm, l10n::tr("Close")};
 	::widgets::Listbox lbs {fm, nullptr, true};
 	tbox tbfirst {fm}, tbsecond {fm};
 
@@ -90,13 +90,13 @@ void GUI::fm_sections()
 	l_help.typeface(paint::font_info {"Tahoma", 10});
 	l_help.text_align(align::left, align_v::top);
 	l_help.format(true);
-	std::string helptext {"Here you can tell yt-dlp to download only a section (or multiple sections) of the media. "
+	std::string helptext {l10n::tr("Here you can tell yt-dlp to download only a section (or multiple sections) of the media. "
 		"Define a section by specifying a start point and an end point, then add it to the list. The time points are "
 		"in the format <bold color=0x>[hour:][minute:]second</>.\n\nFor example, <bold color=0x>54</> means second 54, "
 		"<bold color=0x>9:54</> means minute 9 second 54, "
 		"and <bold color=0x>1:9:54</> means hour 1 minute 9 second 54.\nTo indicate the end of the media, put <bold color=0x>0</> "
 		"in the \"to\" field or leave it blank. \n\nThe downloading of sections is done through FFmpeg (which is much slower), "
-		"and each section is downloaded to its own file."};
+		"and each section is downloaded to its own file.")};
 
 	for(auto &val : bottom.sections)
 	{
@@ -178,17 +178,17 @@ void GUI::fm_sections()
 		timepoint tp1 {first}, tp2 {second};
 		if(first == "0" && second == "0")
 		{
-			(::widgets::msgbox {fm, "validation error"}.icon(nana::msgbox::icon_error) << "section spans entire length")();
+			(::widgets::msgbox {fm, l10n::tr("validation error")}.icon(nana::msgbox::icon_error) << l10n::tr("section spans entire length"))();
 			return;
 		}
 		if(tp1.equal(tp2))
 		{
-			(::widgets::msgbox {fm, "validation error"}.icon(nana::msgbox::icon_error) << "timepoints are identical")();
+			(::widgets::msgbox {fm, l10n::tr("validation error")}.icon(nana::msgbox::icon_error) << l10n::tr("timepoints are identical"))();
 			return;
 		}
 		else if(tp1 > tp2 && second != "0")
 		{
-			(::widgets::msgbox {fm, "validation error"}.icon(nana::msgbox::icon_error) << "second timepoint precedes the first one")();
+			(::widgets::msgbox {fm, l10n::tr("validation error")}.icon(nana::msgbox::icon_error) << l10n::tr("second timepoint precedes the first one"))();
 			return;
 		}
 

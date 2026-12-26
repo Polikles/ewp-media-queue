@@ -23,7 +23,7 @@ void GUI::fm_settings(bool open_updater)
 
 	themed_form fm {nullptr, *this, {}, appear::decorate<appear::minimize, appear::sizable>{}};
 	fm.center(820, 656);
-	fm.caption(title + " - settings");
+	fm.caption(title + l10n::tr(" - settings"));
 	fm.bgcolor(theme::fmbg);
 	fm.snap(conf.cbsnap);
 
@@ -48,11 +48,11 @@ void GUI::fm_settings(bool open_updater)
 	widgets::conf_tree tree {fm, &fm.get_place()};
 	tree.add("yt-dlp", "ytdlp");
 	tree.add("SponsorBlock", "sblock");
-	tree.add("Queuing", "queuing");
-	tree.add("Interface", "gui");
-	tree.add("Updater", "updater");
-	tree.add("Config presets", "presets");
-	tree.add("About", "about");
+	tree.add(l10n::tr("Queuing"), "queuing");
+	tree.add(l10n::tr("Interface"), "gui");
+	tree.add(l10n::tr("Updater"), "updater");
+	tree.add(l10n::tr("Config presets"), "presets");
+	tree.add(l10n::tr("About"), "about");
 
 	fm["tree"] << tree;
 	fm["ytdlp"] << ytdlp.actual_handle();
@@ -82,22 +82,22 @@ void GUI::fm_settings(bool open_updater)
 		<weight=28 <l_esc> <weight=20> <l_close>>
 	)");
 
-	std::string vertext {ver_tag + " (" + (X64 ? "64-bit)" : "32-bit)") + "  -  Fork of ErrorFlynn/ytdlp-interface" +
+	std::string vertext {ver_tag + " (" + (X64 ? "64-bit)" : "32-bit)") + l10n::tr("  -  Fork of ErrorFlynn/ytdlp-interface") +
 		"\n<color=0x url=\"https://github.com/Polikles/ytdlp-interface\">https://github.com/Polikles/ytdlp-interface</>"};
 	std::string about_text {""};
 
 	about_label l_about_ver {about, ""};
 	nana::panel<true> pnl_header {about.handle()};
 	widgets::Separator about_sep1 {about}, about_sep2 {about};
-	widgets::Title libtitle {about, nana::to_string(u8"\u2606  Libraries used  \u2606")}, 
-		kbtitle {about, nana::to_string(u8"\u2606  Keyboard shortcuts  \u2606")};
+	widgets::Title libtitle {about, l10n::tr("\u2606  Libraries used  \u2606")},
+		kbtitle {about, l10n::tr("\u2606  Keyboard shortcuts  \u2606")};
 	widgets::Label l_nana {about, "Nana C++ GUI library"}, l_jpeg {about, "libjpeg-turbo"}, l_bit7z {about, "bit7z"},
 		l_png {about, "libpng"}, l_json {about, "JSON for Modern C++"}, l_ctrls {about, "Ctrl+S"}, l_ctrlc {about, "Ctrl+C"}, l_ctrlf {about, "Ctrl+F"},
 		l_ctrltab {about, "Ctrl+Tab"}, l_f2 {about, "F2"}, l_del {about, "Delete"}, l_esc {about, "Esc"}, l_ctrlnum0 {about, "Ctrl+Num0"};
-	widgets::Text l_nana_ver {about, "v1.8 (custom)"}, l_jpeg_ver {about, "v3.1.2"}, l_bit7z_ver {about, "v3.1.3"},
-		l_png_ver {about, "v1.6.37"}, l_json_ver {about, "v3.12.0"}, l_settings {about, "Settings"}, l_formats {about, "Formats"},
-		l_view {about, "Switch view (queue/output)"}, l_fname {about, "Set file name of queue item"}, l_copy {about, "Copy selected URL(s)"}, 
-		l_delitem {about, "Delete queue item(s)"}, l_close {about, "Close window"}, l_winpos {about, "Reset window size and position"};
+	widgets::Text l_nana_ver {about, l10n::tr("v1.8 (custom)")}, l_jpeg_ver {about, "v3.1.2"}, l_bit7z_ver {about, "v3.1.3"},
+		l_png_ver {about, "v1.6.37"}, l_json_ver {about, "v3.12.0"}, l_settings {about, l10n::tr("Settings")}, l_formats {about, l10n::tr("Formats")},
+		l_view {about, l10n::tr("Switch view (queue/output)")}, l_fname {about, l10n::tr("Set file name of queue item")}, l_copy {about, l10n::tr("Copy selected URL(s)")},
+		l_delitem {about, l10n::tr("Delete queue item(s)")}, l_close {about, l10n::tr("Close window")}, l_winpos {about, l10n::tr("Reset window size and position")};
 
 	//about["title"] << title;
 	about["pnl_header"] << pnl_header;
@@ -146,12 +146,12 @@ void GUI::fm_settings(bool open_updater)
 			title, theme::title_fg);
 	});
 
-	widgets::Label l_res {ytdlp, "Preferred resolution:"}, l_vcodec {ytdlp, "Preferred video codec:"}, l_acodec {ytdlp, "Preferred audio codec:"},
-		l_video {ytdlp, "Preferred video container:"}, l_audio {ytdlp, "Preferred audio container:"}, l_theme {gui, "Color theme:"}, l_contrast {gui, "Contrast:"}, 
-		l_template {ytdlp, "Output template:"}, l_maxdl {queuing, "Max concurrent downloads:"}, l_playlist {ytdlp, "Playlist indexing:"},
-		l_opendlg_origin {gui, "When browsing for the output folder, start in:"}, l_sblock {sblock, ""},
-		l_cookies {ytdlp, "Load cookies from browser:"}, l_cookie_options {ytdlp, "Additional options:"},
-		l_maxinfo {queuing, "Max parallel inspections:"};
+	widgets::Label l_res {ytdlp, l10n::tr("Preferred resolution:")}, l_vcodec {ytdlp, l10n::tr("Preferred video codec:")}, l_acodec {ytdlp, l10n::tr("Preferred audio codec:")},
+		l_video {ytdlp, l10n::tr("Preferred video container:")}, l_audio {ytdlp, l10n::tr("Preferred audio container:")}, l_theme {gui, l10n::tr("Color theme:")}, l_contrast {gui, l10n::tr("Contrast:")},
+		l_template {ytdlp, l10n::tr("Output template:")}, l_maxdl {queuing, l10n::tr("Max concurrent downloads:")}, l_playlist {ytdlp, l10n::tr("Playlist indexing:")},
+		l_opendlg_origin {gui, l10n::tr("When browsing for the output folder, start in:")}, l_sblock {sblock, ""},
+		l_cookies {ytdlp, l10n::tr("Load cookies from browser:")}, l_cookie_options {ytdlp, l10n::tr("Additional options:")},
+		l_maxinfo {queuing, l10n::tr("Max parallel inspections:")};
 
 	widgets::path_label l_cookies_path {ytdlp, &conf.cookies_path};
 	widgets::Textbox tb_template {ytdlp}, tb_playlist {ytdlp}, tb_proxy {ytdlp}, tb_cookies {ytdlp}, tb_aria {ytdlp};
@@ -163,36 +163,36 @@ void GUI::fm_settings(bool open_updater)
 		return value >= best_index ? 0u : value;
 	};
 	widgets::Combox com_res {ytdlp}, com_video {ytdlp}, com_audio {ytdlp}, com_vcodec {ytdlp}, com_acodec {ytdlp}, com_cookies {ytdlp};
-	widgets::cbox cbfps {ytdlp, "Prefer a higher framerate"}, cbtheme_dark {gui, "Dark"}, cbtheme_light {gui, "Light"},
-		cbtheme_system {gui, "System preference"}, cb_lengthyproc {queuing, "Start next item during processing"},
-		cb_common {queuing, "Each queue item has its own download options"},
-		cb_zeropadding {ytdlp, "Pad the indexed filenames with zeroes"}, cb_playlist_folder {ytdlp, "Put playlists in their own folders"},
-		cb_origin_progdir {gui, "Program folder"}, cb_origin_curdir {gui, "Currently selected folder"},
-		cb_mark {sblock, "Mark these categories:"}, cb_remove {sblock, "Remove these categories:"}, cb_proxy {ytdlp, "Use this proxy:"},
-		cbsnap {gui, "Snap windows to screen edges"}, cbminw {gui, "No minimum width for the main window"},
-		cb_premium {ytdlp, "[YouTube] Prefer 1080p Premium when available"},
-		cb_android {ytdlp, "[YouTube] Use the Android player client for video extraction"},
-		cb_save_errors {queuing, "Keep failed items in the queue after restart"},
-		cb_clear_done {queuing, "Automatically remove completed queue entries (always keep files)"},
-		cb_formats_fsize_bytes {gui, "Formats window: display file sizes with exact byte value"},
-		cb_add_on_focus {queuing, "Add the clipboard URL when the main window gets focus"},
-		cb_display_custom_filenames {queuing, "Display any custom file names in the \"Media title\" column"},
-		cb_aria {ytdlp, "Tell yt-dlp to download with aria2c  (--downloader aria2c)"}, cb_cookies {ytdlp, "Load cookies from file:"};
-	widgets::Separator sep1 {ytdlp}, sep2 {ytdlp}, sep3 {gui}, sep_aria {ytdlp, "aria2c integration"};
-	widgets::Button btn_close {fm, "Close"}, btn_default {ytdlp, "Reset to default", true},
-		btn_playlist_default {ytdlp, "Reset to default", true}, btn_info {ytdlp};
+	widgets::cbox cbfps {ytdlp, l10n::tr("Prefer a higher framerate")}, cbtheme_dark {gui, l10n::tr("Dark")}, cbtheme_light {gui, l10n::tr("Light")},
+		cbtheme_system {gui, l10n::tr("System preference")}, cb_lengthyproc {queuing, l10n::tr("Start next item during processing")},
+		cb_common {queuing, l10n::tr("Each queue item has its own download options")},
+		cb_zeropadding {ytdlp, l10n::tr("Pad the indexed filenames with zeroes")}, cb_playlist_folder {ytdlp, l10n::tr("Put playlists in their own folders")},
+		cb_origin_progdir {gui, l10n::tr("Program folder")}, cb_origin_curdir {gui, l10n::tr("Currently selected folder")},
+		cb_mark {sblock, l10n::tr("Mark these categories:")}, cb_remove {sblock, l10n::tr("Remove these categories:")}, cb_proxy {ytdlp, l10n::tr("Use this proxy:")},
+		cbsnap {gui, l10n::tr("Snap windows to screen edges")}, cbminw {gui, l10n::tr("No minimum width for the main window")},
+		cb_premium {ytdlp, l10n::tr("[YouTube] Prefer 1080p Premium when available")},
+		cb_android {ytdlp, l10n::tr("[YouTube] Use the Android player client for video extraction")},
+		cb_save_errors {queuing, l10n::tr("Keep failed items in the queue after restart")},
+		cb_clear_done {queuing, l10n::tr("Automatically remove completed queue entries (always keep files)")},
+		cb_formats_fsize_bytes {gui, l10n::tr("Formats window: display file sizes with exact byte value")},
+		cb_add_on_focus {queuing, l10n::tr("Add the clipboard URL when the main window gets focus")},
+		cb_display_custom_filenames {queuing, l10n::tr("Display any custom file names in the \"Media title\" column")},
+		cb_aria {ytdlp, l10n::tr("Tell yt-dlp to download with aria2c  (--downloader aria2c)")}, cb_cookies {ytdlp, l10n::tr("Load cookies from file:")};
+	widgets::Separator sep1 {ytdlp}, sep2 {ytdlp}, sep3 {gui}, sep_aria {ytdlp, l10n::tr("aria2c integration")};
+	widgets::Button btn_close {fm, l10n::tr("Close")}, btn_default {ytdlp, l10n::tr("Reset to default"), true},
+		btn_playlist_default {ytdlp, l10n::tr("Reset to default"), true}, btn_info {ytdlp};
 	widgets::Spinbox sb_maxdl {queuing}, sb_maxinfo {queuing};
 	widgets::Slider slider {gui};
 	widgets::sblock_listbox lbmark {sblock}, lbremove {sblock};
 	widgets::Infobox l_info {sblock};
-	widgets::Label l_aria_present {ytdlp, ""}, l_aria_options {ytdlp, "Options for aria2c (--downloader-args):"};
+	widgets::Label l_aria_present {ytdlp, ""}, l_aria_options {ytdlp, l10n::tr("Options for aria2c (--downloader-args):")};
 	l_aria_present.text_align(nana::align::left, nana::align_v::center);
 	nana::picture pic_aria_present {ytdlp};
 	pic_aria_present.align(nana::align::center, nana::align_v::center);
 	nana::api::effects_bground(pic_aria_present, nana::effects::bground_transparent(0), 0.0);
 
 	ytdlp.div(R"(vert
-		<weight=26 <l_res weight=178> <weight=10> <com_res weight=150> <>
+		<weight=26 <l_res weight=162> <weight=10> <com_res weight=174> <>
 			<cbfps weight=218> <btn_info weight=26>> <weight=18>
 		<weight=25
 			<l_video weight=190> <weight=10> <com_video weight=82> <>
@@ -279,8 +279,8 @@ void GUI::fm_settings(bool open_updater)
 		}
 		else fb.init_path(appdir);
 		fb.allow_multi_select(false);
-		fb.add_filter("Cookies file", "*.txt;*.*");
-		fb.title("Locate and select a text file that contains cookies exported from a browser");
+		fb.add_filter(l10n::tr("Cookies file"), "*.txt;*.*");
+		fb.title(l10n::tr("Locate and select a text file that contains cookies exported from a browser"));
 		auto res {fb()};
 		if(res.size())
 		{
@@ -301,8 +301,8 @@ void GUI::fm_settings(bool open_updater)
 		std::error_code ec;
 		const bool local = fs::exists(conf.ytdlp_path.parent_path() / "aria2c.exe", ec);
 		aria_available = local || util::is_file_in_sys_path(L"aria2c.exe");
-		l_aria_present.caption(local ? "aria2c.exe found in the yt-dlp folder" :
-			aria_available ? "aria2c.exe found on PATH" : "aria2c.exe not found in the yt-dlp folder or on PATH");
+		l_aria_present.caption(local ? l10n::tr("aria2c.exe found in the yt-dlp folder") :
+			aria_available ? l10n::tr("aria2c.exe found on PATH") : l10n::tr("aria2c.exe not found in the yt-dlp folder or on PATH"));
 		nana::API::refresh_window(pic_aria_present);
 	};
 
@@ -338,7 +338,7 @@ void GUI::fm_settings(bool open_updater)
 	tb_cookies.typeface(nana::paint::font_info {::widgets::queue_font, 10, {500}});
 	tb_cookies.multi_lines(false);
 
-	std::string sblock_text {"<color=0x url=\"https://sponsor.ajay.app\">SponsorBlock</> lets users mark or remove segments in YouTube videos"};
+	std::string sblock_text {l10n::tr("<color=0x url=\"https://sponsor.ajay.app\">SponsorBlock</> lets users mark or remove segments in YouTube videos")};
 	l_sblock.format(true);
 	l_sblock.tooltip("https://sponsor.ajay.app");
 	l_sblock.text_align(nana::align::center, nana::align_v::center);
@@ -354,8 +354,8 @@ void GUI::fm_settings(bool open_updater)
 		lbremove.at(0).push_back(sblock_infos[key].first);
 		lbremove.at(0).back().value(key);
 	}
-	cb_mark.tooltip("yt-dlp will create chapters for the segments in these categories\n(this passes <bold>--sponsorblock-mark</> to yt-dlp)");
-	cb_remove.tooltip("yt-dlp will remove the segments in these categories\n(this passes <bold>--sponsorblock-remove</> to yt-dlp)");
+	cb_mark.tooltip(l10n::tr("yt-dlp will create chapters for the segments in these categories\n(this passes <bold>--sponsorblock-mark</> to yt-dlp)"));
+	cb_remove.tooltip(l10n::tr("yt-dlp will remove the segments in these categories\n(this passes <bold>--sponsorblock-remove</> to yt-dlp)"));
 
 	size_t hovitem_mark {nana::npos};
 	lbmark.events().mouse_move([&](const nana::arg_mouse &arg)
@@ -439,7 +439,7 @@ void GUI::fm_settings(bool open_updater)
 	queuing["cb_display_custom_filenames"] << cb_display_custom_filenames;
 
 	gui.div(R"(vert		
-		<weight=28 <language_title weight=116> <language weight=144> <weight=16> <language_hint>> <weight=17>
+		<weight=28 <language_title weight=116> <weight=12> <language weight=144> <weight=16> <language_hint>> <weight=17>
 		<weight=25 <l_theme weight=100> <weight=20> <cbtheme_dark weight=76> <weight=20>
 			<cbtheme_light weight=76> <weight=20> <cbtheme_system weight=178> > <weight=20>
 		<weight=25 <l_contrast weight=70> <weight=20> <slider> >
@@ -468,11 +468,11 @@ void GUI::fm_settings(bool open_updater)
 	gui["language"] << language;
 	gui["language_hint"] << language_hint;
 
-	widgets::cbox cb_custom_dark_theme {gui, "Use custom dark color theme"},
-		cb_custom_light_theme {gui, "Use custom light color theme"};
-	widgets::Button btn_edit_theme {gui, "Edit custom theme", true};
+	widgets::cbox cb_custom_dark_theme {gui, l10n::tr("Use custom dark color theme")},
+		cb_custom_light_theme {gui, l10n::tr("Use custom light color theme")};
+	widgets::Button btn_edit_theme {gui, l10n::tr("Edit custom theme"), true};
 	btn_edit_theme.events().click([&] { fm_colors(fm); });
-	widgets::Separator gui_sep1 {gui, "GitHub access"};
+	widgets::Separator gui_sep1 {gui, l10n::tr("GitHub access")};
 	widgets::Label l_token_info {gui, ""};
 	l_token_info.text_align(nana::align::left, nana::align_v::top);
 	widgets::Textbox tb_token {gui};
@@ -482,9 +482,9 @@ void GUI::fm_settings(bool open_updater)
 	tb_token.mask(L'*');
 	tb_token.typeface(nana::paint::font_info {::widgets::queue_font, 10, {500}});
 
-	std::string token_info_text {"Public release checks work without an account. Leave this field blank unless you need a "
+	std::string token_info_text {l10n::tr("Public release checks work without an account. Leave this field blank unless you need a "
 		"<color=0x url=\"https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens\">Personal Access Token</> "
-		"for FFmpeg and Deno checks on GitHub. It is kept only until you exit. The yt-dlp check always runs without a token."};
+		"for FFmpeg and Deno checks on GitHub. It is kept only until you exit. The yt-dlp check always runs without a token.")};
 	l_token_info.format(true);
 	bool token_info_hilite {false};
 	l_token_info.events().mouse_move([&](const nana::arg_mouse &arg)
@@ -543,15 +543,15 @@ void GUI::fm_settings(bool open_updater)
 		<weight=35 <><btn_save weight=100> <weight=20> <btn_load weight=100> <weight=20> <btn_delete weight=110> <weight=20> <btn_rename weight=110> <>>
 	)");
 
-	widgets::Label l_pinfo {presets, "<bold>Configuration presets</> are snapshots of the settings found in the first three categories "
+	widgets::Label l_pinfo {presets, l10n::tr("<bold>Configuration presets</> are snapshots of the settings found in the first three categories "
 		"(yt-dlp, SponsorBlock, Queuing), as well as the ones in the \"Download options\" group in the main window. The \"Save\" button saves the current "
-		"settings to the selected preset, and the \"Load\" button loads the selected preset into the current settings."}, 
-		l_add {presets, "Name for new preset:"};
+		"settings to the selected preset, and the \"Load\" button loads the selected preset into the current settings.")},
+		l_add {presets, l10n::tr("Name for new preset:")};
 	widgets::Separator sep_presets {presets};
 	widgets::Listbox lb_presets {presets};
 	widgets::Textbox tb_add {presets};
-	widgets::Button btn_add {presets, "Create", true}, btn_save {presets, "Save"}, btn_load {presets, "Load"}, btn_delete {presets, "Delete"}, 
-		btn_rename {presets, "Rename"};
+	widgets::Button btn_add {presets, l10n::tr("Create"), true}, btn_save {presets, l10n::tr("Save")}, btn_load {presets, l10n::tr("Load")}, btn_delete {presets, l10n::tr("Delete")},
+		btn_rename {presets, l10n::tr("Rename")};
 
 	l_pinfo.text_align(nana::align::left, nana::align_v::top);
 	l_pinfo.format(true);
@@ -590,7 +590,7 @@ void GUI::fm_settings(bool open_updater)
 	btn_save.enable(false);
 	btn_load.enable(false);
 	btn_delete.enable(false);
-	btn_add.tooltip("Create a new preset and save the current settings to it.");
+	btn_add.tooltip(l10n::tr("Create a new preset and save the current settings to it."));
 
 	presets["l_pinfo"] << l_pinfo;
 	presets["lb_presets"] << lb_presets;
@@ -627,18 +627,18 @@ void GUI::fm_settings(bool open_updater)
 		for(const auto &el : conf_presets)
 			if(el.first == newname)
 			{
-				(widgets::msgbox {fm, "Duplicate name"}.icon(MB_ICONERROR) << "A preset with the name \"" << newname << "\" already exists.")();
+				(widgets::msgbox {fm, l10n::tr("Duplicate name")}.icon(MB_ICONERROR) << l10n::tr("A preset with the name \"") << newname << l10n::tr("\" already exists."))();
 				return;
 			}
 		if(newname.empty())
 		{
-			if((widgets::msgbox {fm, "Blank name", MB_YESNO} << "Are you sure you want to create a preset with a blank name?")() == IDNO)
+			if((widgets::msgbox {fm, l10n::tr("Blank name"), MB_YESNO} << l10n::tr("Are you sure you want to create a preset with a blank name?"))() == IDNO)
 				return;
 		}
 		for(const auto &el : conf_presets)
 			if(conf.equals_preset(el.second))
 			{
-				(widgets::msgbox {fm, "Duplicate preset"}.icon(MB_ICONERROR) << "The preset \"" << el.first << "\" already contains the current settings.")();
+				(widgets::msgbox {fm, l10n::tr("Duplicate preset")}.icon(MB_ICONERROR) << l10n::tr("The preset \"") << el.first << l10n::tr("\" already contains the current settings."))();
 				return;
 			}
 		conf_presets[newname] = conf;
@@ -656,7 +656,7 @@ void GUI::fm_settings(bool open_updater)
 			for(const auto &el : conf_presets)
 				if(conf.equals_preset(el.second))
 				{
-					(widgets::msgbox {fm, "Duplicate preset"}.icon(MB_ICONERROR) << "The preset \"" << el.first << "\" already contains the current settings.")();
+					(widgets::msgbox {fm, l10n::tr("Duplicate preset")}.icon(MB_ICONERROR) << l10n::tr("The preset \"") << el.first << l10n::tr("\" already contains the current settings."))();
 					return;
 				}
 			conf_presets[name].from_preset(conf);
@@ -700,18 +700,18 @@ void GUI::fm_settings(bool open_updater)
 		if(!sel.empty())
 		{
 			auto item {lb_presets.at(sel.front())};
-			const auto res {input_box(fm, "Rename preset", "New name for preset:")};
+			const auto res {input_box(fm, l10n::tr("Rename preset"), l10n::tr("New name for preset:"))};
 			if(res.first)
 			{
 				const auto new_name {res.second}, old_name {item.text(0)};
 				for(const auto &el : conf_presets)
 					if(el.first == new_name)
 					{
-						(widgets::msgbox {fm, "Duplicate name"}.icon(MB_ICONERROR) << "A preset with the name \"" << new_name << "\" already exists.")();
+						(widgets::msgbox {fm, l10n::tr("Duplicate name")}.icon(MB_ICONERROR) << l10n::tr("A preset with the name \"") << new_name << l10n::tr("\" already exists."))();
 						return;
 					}
 				if(new_name.empty())
-					if((widgets::msgbox {fm, "Blank name", MB_YESNO} << "Are you sure you want to make the preset name blank?")() == IDNO)
+					if((widgets::msgbox {fm, l10n::tr("Blank name"), MB_YESNO} << l10n::tr("Are you sure you want to make the preset name blank?"))() == IDNO)
 						return;
 				item.text(0, new_name);
 				auto node {conf_presets.extract(old_name)};
@@ -839,7 +839,7 @@ void GUI::fm_settings(bool open_updater)
 
 	l_opendlg_origin.text_align(nana::align::left, nana::align_v::center);
 
-	btn_info.tooltip("How yt-dlp chooses a format");
+	btn_info.tooltip(l10n::tr("How yt-dlp chooses a format"));
 	nana::drawing {btn_info}.draw([&](nana::paint::graphics &g)
 	{
 		control_marks::status(g, theme::btn_bg, theme::path_link_fg);
@@ -999,10 +999,10 @@ void GUI::fm_settings(bool open_updater)
 				l_outpath.source_path(&curbot.outpath);
 				show_btncopy(true);
 			}
-			std::string cap {"Download options"};
+			std::string cap {l10n::tr("Download options")};
 			auto sel {lbq.selected()};
 			if(!sel.empty())
-				gpopt.caption(conf.common_dl_options ? cap : cap + " for queue item #" + lbq.at(sel.front()).text(0));
+				gpopt.caption(conf.common_dl_options ? cap : cap + l10n::tr(" for queue item #") + lbq.at(sel.front()).text(0));
 			nana::api::refresh_window(gpopt);
 		}
 
@@ -1030,86 +1030,86 @@ void GUI::fm_settings(bool open_updater)
 	};
 
 	cb_save_errors.enabled(false);
-	cb_save_errors.tooltip("Unfinished downloads are always kept for recovery.");
+	cb_save_errors.tooltip(l10n::tr("Unfinished downloads are always kept for recovery."));
 
-	cb_premium.tooltip("This option lets you override your video codec preference, in the case when a video\n"
+	cb_premium.tooltip(l10n::tr("This option lets you override your video codec preference, in the case when a video\n"
 		"has format 616 available (which has the \"premium\" bitrate). For example, if you're\ndownloading a 1080p video and "
 		"you prefer the H264 codec, this option will override\nthat codec preference by requesting format 616 from yt-dlp "
-		"(with the argument\n\"-f 616+ba\").");
+		"(with the argument\n\"-f 616+ba\")."));
 
-	cb_android.tooltip("Forces yt-dlp to use the Android client for extracting the video by passing\n"
+	cb_android.tooltip(l10n::tr("Forces yt-dlp to use the Android client for extracting the video by passing\n"
 		"\"<bold>--extractor-args youtube:player_client=android</>\". This can be useful\nbecause some formats are only available "
 		"to the Android client."
-		"\n\nHowever, be aware of the warning from yt-dlp:\n\"<bold>Android client formats are broken and may yield HTTP Error 403</>\"");
+		"\n\nHowever, be aware of the warning from yt-dlp:\n\"<bold>Android client formats are broken and may yield HTTP Error 403</>\""));
 
-	cbfps.tooltip("If several different formats have the same resolution,\ndownload the one with the highest framerate.");
+	cbfps.tooltip(l10n::tr("If several different formats have the same resolution,\ndownload the one with the highest framerate."));
 
-	cb_lengthyproc.tooltip("When yt-dlp finishes downloading all the files associated with a queue item,\n"
+	cb_lengthyproc.tooltip(l10n::tr("When yt-dlp finishes downloading all the files associated with a queue item,\n"
 		"it performs actions on the files referred to as \"post-processing\". These actions\ncan be a number of things, depending "
 		"on the context, and on the options used.\n\nSometimes this post-processing phase can take a long time, so this setting\n"
-		"makes the program automatically start the next queue item when processing\ntakes longer that 3 seconds.");
+		"makes the program automatically start the next queue item when processing\ntakes longer that 3 seconds."));
 
-	cb_zeropadding.tooltip("This option pads the index numbers in the filenames of playlist videos\nwith zeroes, when the playlist "
+	cb_zeropadding.tooltip(l10n::tr("This option pads the index numbers in the filenames of playlist videos\nwith zeroes, when the playlist "
 		"contains more than 9 videos. This allows\nthe filenames to be sorted properly when viewed in a file manager (for\nexample, "
 		"<bold>\"2 - name\"</> comes after <bold>\"14 - name\"</> in the sort order, but\n<bold>\"02 - name\"</> comes before <bold>\"14 - name\"</>).\n\n"
 		"This feature works by automatically editing the \"Playlist indexing\" string\ndefined above, as long as it contains "
 		"<bold>\"%(playlist_index)d\"</>.\n\nAn appropriate amount of zeroes is added, according to the size of the\nplaylist "
-		"(if it has tens of videos, up to one zero; if it has hundreds of\nvideos, up to two zeroes; etc).");
+		"(if it has tens of videos, up to one zero; if it has hundreds of\nvideos, up to two zeroes; etc)."));
 
-	cb_playlist_folder.tooltip("Put playlist videos in a subfolder of the output folder, using the\nplaylist title as the name of "
+	cb_playlist_folder.tooltip(l10n::tr("Put playlist videos in a subfolder of the output folder, using the\nplaylist title as the name of "
 		"the subfolder.\n\nThis works by automatically prepending <bold>\"%(playlist_title)s\\\"</> to the\noutput template defined above, "
 		"whenever a playlist is downloaded\n\nSince v1.9, this setting also applies to channels and channel tabs.\n\n"
-		"Since v2.1, this setting also applies to Bandcamp albums (prepends\n<bold>\"%(artist)s\\%(album)s\\\"</> to the output template).");
+		"Since v2.1, this setting also applies to Bandcamp albums (prepends\n<bold>\"%(artist)s\\%(album)s\\\"</> to the output template)."));
 
-	cb_add_on_focus.tooltip("If this option is checked, whenever the main window receives the input focus,\nany URL in the clipboard will "
+	cb_add_on_focus.tooltip(l10n::tr("If this option is checked, whenever the main window receives the input focus,\nany URL in the clipboard will "
 		"be automatically added to the queue (if it's not\nalready there). This only works for a single URL (if you have a multi-line list "
-		"of\nURLs, you'll have to add it manually)."
+		"of\nURLs, you'll have to add it manually).")
 	);
 
-	cb_display_custom_filenames.tooltip("You can provide a custom file name for a queue item by selecting\n<bold>Set file name for item #</> "
+	cb_display_custom_filenames.tooltip(l10n::tr("You can provide a custom file name for a queue item by selecting\n<bold>Set file name for item #</> "
 		"from the queue menu, or by pressing <bold>F2</>.\nThis name is \"custom\" because it overrides the output template\ndefined in the settings.\n\n"
-		"If you check this option, then if a queue item has a custom file name,\nit will be shown in the \"Media title\" column instead of the media title."
+		"If you check this option, then if a queue item has a custom file name,\nit will be shown in the \"Media title\" column instead of the media title.")
 	);
 
-	const auto res_tip {"Best available prioritizes the highest resolution without a fixed target.\n"
-		"Choose none to let yt-dlp use its usual ranking. A queue item's explicit height overrides this preference."},
+	const auto res_tip {l10n::tr("Best available prioritizes the highest resolution without a fixed target.\n"
+		"Choose none to let yt-dlp use its usual ranking. A queue item's explicit height overrides this preference.")},
 
-		maxdl_tip {"Limit active downloads to 1-10. Start queue runs all ready items. Start selected runs only the selection.\n"
-			"Lowering the limit lets active transfers finish before starting more."},
+		maxdl_tip {l10n::tr("Limit active downloads to 1-10. Start queue runs all ready items. Start selected runs only the selection.\n"
+			"Lowering the limit lets active transfers finish before starting more.")},
 
-		template_tip {"The output template tells yt-dlp how to name the downloaded files.\nIt's a powerful way to compose the output "
+		template_tip {l10n::tr("The output template tells yt-dlp how to name the downloaded files.\nIt's a powerful way to compose the output "
 		"file name, allowing many \ncharacteristics of the downloaded media to be incorporated \ninto the name. To learn how to use it, "
-		"see the documentation at \n<bold>https://github.com/yt-dlp/yt-dlp#output-template</>"},
+		"see the documentation at \n<bold>https://github.com/yt-dlp/yt-dlp#output-template</>")},
 
-		playlist_tip {"This is a string that the program optionally incorporates into the \noutput template defined above, only when "
+		playlist_tip {l10n::tr("This is a string that the program optionally incorporates into the \noutput template defined above, only when "
 		"downloading \nYouTube playlists. It is prepended to the output template string, \nso with default values, the result would "
 		"look like this:\n\n<bold>\"%(playlist_index)d - %(title)s.%(ext)s\"</>\n\nThis output template produces filenames that look like this:\n\n"
-		"<bold>1 - title.ext\n2 - title.ext\n3 - title.ext</>\n\nLeave blank if you don't want playlist videos to be numbered."},
+		"<bold>1 - title.ext\n2 - title.ext\n3 - title.ext</>\n\nLeave blank if you don't want playlist videos to be numbered.")},
 
-		container_tip {"A container format allows multiple data streams to be embedded\ninto a single file. A media container is a file that "
+		container_tip {l10n::tr("A container format allows multiple data streams to be embedded\ninto a single file. A media container is a file that "
 		"can contain multiple \nvideo and/or audio streams. The codec with which the video and \naudio streams are encoded affects which "
 		"container they can fit in.\n\nFor example, the MPEG-4 video container format (<bold>.mp4</> file) can \ncontain audio streams encoded with the "
 		"<bold>mp4a</> codec, but doesn't\nsupport audio encoded with the <bold>opus</> codec (which yt-dlp considers\nto be the better "
 		"of the two).\n\nFor that reason, if you select <bold>mp4</> "
 		"as the preferred video container,\nyou must select <bold>m4a</> as the preferred audio container. Otherwise,\nyt-dlp will be forced to "
 		"merge the streams into an <bold>.mkv</> file instead\nof an <bold>.mp4</> file (when combining an <bold>.mp4</> video-only format "
-		"with\nan incompatible audio-only format)."},
+		"with\nan incompatible audio-only format).")},
 
-		proxy_tip {"Tell yt-dlp to use a proxy server (this passes <bold>--proxy</> to yt-dlp)\n\n"
+		proxy_tip {l10n::tr("Tell yt-dlp to use a proxy server (this passes <bold>--proxy</> to yt-dlp)\n\n"
 		"\tHTTP proxy:  <bold>IP_ADDRESS:PORT</>\n\n\tSOCKS proxy:  <bold>socks5://IP_ADDRESS:PORT</>\n\n"
-		"\tSOCKS proxy with authentication:  <bold>socks5://USER:PASS@IP_ADDRESS:PORT</>\t"},
+		"\tSOCKS proxy with authentication:  <bold>socks5://USER:PASS@IP_ADDRESS:PORT</>\t")},
 
-		codec_tip {"In the context of digital video and audio, a codec is a processing algorithm\nused to compress data, and the "
+		codec_tip {l10n::tr("In the context of digital video and audio, a codec is a processing algorithm\nused to compress data, and the "
 		"process of compressing data with a codec\nis called \"encoding\".\n\nA website like YouTube may offer multiple formats that "
-		"use the same\ncontainer, but different codecs, so specifying a preferred codec can prevent\nunwanted formats from being downloaded."},
+		"use the same\ncontainer, but different codecs, so specifying a preferred codec can prevent\nunwanted formats from being downloaded.")},
 
-		ffmpeg_tip {"Here you can tell the program where to put the FFmpeg files when\nit updates FFmpeg (via Settings->Updater). "
+		ffmpeg_tip {l10n::tr("Here you can tell the program where to put the FFmpeg files when\nit updates FFmpeg (via Settings->Updater). "
 			"If the folder you choose\nis not the yt-dlp folder, the program will offer to set up yt-dlp\n(via config file) "
-			"to look for the FFmpeg files in that folder.\n<bold>.\\ </>means the program folder (where the EwP Media Queue launcher is located)."},
+			"to look for the FFmpeg files in that folder.\n<bold>.\\ </>means the program folder (where the EwP Media Queue launcher is located).")},
 
-		ytdlp_tip {"<bold>.\\ </>means the program folder (where the EwP Media Queue launcher is located)."},
+		ytdlp_tip {l10n::tr("<bold>.\\ </>means the program folder (where the EwP Media Queue launcher is located).")},
 		
-		maxinfo_tip {"When a URL is added to the queue, the program uses yt-dlp to get info about it,\nand about the media that can be "
+		maxinfo_tip {l10n::tr("When a URL is added to the queue, the program uses yt-dlp to get info about it,\nand about the media that can be "
 			"downloaded from it. When adding multiple\nURLs to the queue (either by pasting a list of URLs or by splitting a playlist), "
 			"the\nprogram uses multiple concurrent yt-dlp instances, up to a maximum of 4 by\ndefault. You can increase this number "
 			"up to the number of logical processors on\nyour system, but you should be aware of a few considerations before you do.\n\n"
@@ -1117,15 +1117,15 @@ void GUI::fm_settings(bool open_updater)
 			"for making too many requests too quickly.\nI don't know how likely that is to happen, but I know it's possible.\n\n"
 			"Second, yt-dlp eats a lot of CPU resources for what it does, because Python is an\ninterpreted language (yt-dlp.exe "
 			"contains the Python interpreter, which runs the\nyt-dlp program). It's possible to max out your CPU utilization by "
-			"increasing this\nnumber, and the responsiveness of the interface may be lowered."},
+			"increasing this\nnumber, and the responsiveness of the interface may be lowered.")},
 		
-		cookie_options_tip {"Additional options for the <bold>--cookies-from-browser</> argument,\nin the format <bold>[:PROFILE][::CONTAINER]</>."
-			"\n\nThe text you type is passed to yt-dlp as is, without any validation."},
+		cookie_options_tip {l10n::tr("Additional options for the <bold>--cookies-from-browser</> argument,\nin the format <bold>[:PROFILE][::CONTAINER]</>."
+			"\n\nThe text you type is passed to yt-dlp as is, without any validation.")},
 
-		cookies_tip {"The program will use <bold>--cookies-from-browser</> when downloading\nand when getting data for a URL.\n\nThis will cause "
+		cookies_tip {l10n::tr("The program will use <bold>--cookies-from-browser</> when downloading\nand when getting data for a URL.\n\nThis will cause "
 			"yt-dlp to automatically authenticate with the website\nyou're downloading from, if you're logged into it in your browser.\n\n"
 			"Use the drop-down list to select which browser to get cookies from,\nand type any additional options in the textbox.\n\n"
-			"WARNING: Due to recent changes to how Chrome handles cookies,\nthis will probably not work with Chrome."};
+			"WARNING: Due to recent changes to how Chrome handles cookies,\nthis will probably not work with Chrome.")};
 
 	l_cookie_options.tooltip(cookie_options_tip);
 	tb_cookies.tooltip(cookie_options_tip);
@@ -1158,23 +1158,23 @@ void GUI::fm_settings(bool open_updater)
 	};
 
 	for(auto &opt : com_vcodec_options)
-		com_vcodec.push_back(nana::to_utf8(opt));
+		com_vcodec.push_back((opt == L"none" && l10n::polish) ? "brak" : nana::to_utf8(opt));
 	com_vcodec.events().selected(premium_handler);
 
 	for(auto &opt : com_acodec_options)
-		com_acodec.push_back(nana::to_utf8(opt));
+		com_acodec.push_back((opt == L"none" && l10n::polish) ? "brak" : nana::to_utf8(opt));
 
 	for(auto &opt : com_video_options)
-		com_video.push_back(nana::to_utf8(opt));
+		com_video.push_back((opt == L"none" && l10n::polish) ? "brak" : nana::to_utf8(opt));
 
 	for(auto &opt : com_audio_options)
-		com_audio.push_back(nana::to_utf8(opt));
+		com_audio.push_back((opt == L"none" && l10n::polish) ? "brak" : nana::to_utf8(opt));
 
 	for(unsigned i = 0; i < com_res_options.size(); ++i)
-		com_res.push_back(nana::to_utf8(com_res_options[resolution_index(i)]));
+		com_res.push_back(l10n::polish && resolution_index(i) == 0 ? "brak" : nana::to_utf8(com_res_options[resolution_index(i)]));
 
 	for(auto &opt : com_cookies_options)
-		com_cookies.push_back(nana::to_utf8(opt));
+		com_cookies.push_back((opt == L"none" && l10n::polish) ? "brak" : nana::to_utf8(opt));
 
 	com_res.events().selected(premium_handler);
 	com_res.tooltip(res_tip);
@@ -1201,7 +1201,7 @@ void GUI::fm_settings(bool open_updater)
 		if(engine_install.valid())
 		{
 			arg.cancel = true;
-			prog_updater_misc.caption("Cancel the update or wait for it to finish.");
+			prog_updater_misc.caption(l10n::tr("Cancel the update or wait for it to finish."));
 			return;
 		}
 		engine_page = false;
@@ -1266,9 +1266,9 @@ void GUI::fm_settings(bool open_updater)
 		if(!fn_write_conf() && errno)
 		{
 			std::string error {std::strerror(errno)};
-			widgets::msgbox mbox {fm, "EwP Media Queue - error writing settings file"};
+			widgets::msgbox mbox {fm, l10n::tr("EwP Media Queue - error writing settings file")};
 			mbox.icon(MB_ICONERROR);
-			(mbox << confpath.string() << "\n\nAn error occured when trying to save the settings file:\n\n" << error)();
+			(mbox << confpath.string() << l10n::tr("\n\nAn error occured when trying to save the settings file:\n\n") << error)();
 		}
 	});
 
@@ -1343,13 +1343,13 @@ void GUI::fm_settings_info(nana::window owner, nana::window page, unsigned heigh
 		}
 	}
 	themed_form fm {nullptr, owner, {}, appear::decorate{}};
-	fm.caption(title + " - Format preferences");
+	fm.caption(title + l10n::tr(" - Format preferences"));
 	fm.snap(conf.cbsnap);
 	const int gap = fm.dpi_scale(22);
 	const int width = (std::max)(fm.dpi_scale(600), int(snapshot.width()));
 	fm.center(width + 2 * gap, snapshot.height() + fm.dpi_scale(356), false);
 	fm.div("vert <><weight=34 <><close weight=120><>><weight=20>");
-	::widgets::Button close {fm, "Close"};
+	::widgets::Button close {fm, l10n::tr("Close")};
 	fm["close"] << close;
 	close.events().click([&] { fm.close(); });
 	fm.events().key_press([&](const arg_keyboard &arg) { if(arg.key == keyboard::escape) fm.close(); });
@@ -1358,7 +1358,7 @@ void GUI::fm_settings_info(nana::window owner, nana::window page, unsigned heigh
 	{
 		int y = gap;
 		g.typeface(paint::font_info {::widgets::queue_font, 13, {600}});
-		g.string({gap,y}, "How yt-dlp chooses a format", theme::title_fg);
+		g.string({gap,y}, l10n::tr("How yt-dlp chooses a format"), theme::title_fg);
 		y += fm.dpi_scale(38);
 		if(!snapshot.empty())
 		{
@@ -1396,9 +1396,9 @@ void GUI::fm_settings_info(nana::window owner, nana::window page, unsigned heigh
 			flush(true);
 			y += fm.dpi_scale(10);
 		};
-		paragraph("The settings above guide automatic selection. Leave a preference at none to use the usual yt-dlp ranking for that property.");
-		paragraph("Best available favors the highest resolution. A 2160p limit still allows a 1080p source. Container, codec and frame rate preferences help rank the available streams.");
-		paragraph("To set the saved file type, use Video container in Select formats. Advanced streams and a custom -f argument can override automatic stream selection.");
+		paragraph(l10n::tr("The settings above guide automatic selection. Leave a preference at none to use the usual yt-dlp ranking for that property."));
+		paragraph(l10n::tr("Best available favors the highest resolution. A 2160p limit still allows a 1080p source. Container, codec and frame rate preferences help rank the available streams."));
+		paragraph(l10n::tr("To set the saved file type, use Video container in Select formats. Advanced streams and a custom -f argument can override automatic stream selection."));
 	});
 	fm.theme_callback([&](bool) { fm.bgcolor(theme::fmbg); fm.refresh_widgets(); return false; });
 	fm.dark_theme(theme::is_dark());
@@ -1417,7 +1417,7 @@ void GUI::make_updater_page(themed_form &parent)
 		<weight=25 <l_ffmpeg weight=132> <weight=10> <l_ffmpeg_path> > <weight=20>
 		<weight=30 <l_ver_ytdlp weight=170> <weight=10> <l_ytdlp_text> > <weight=11>
 		<weight=30 <l_ver_ffmpeg weight=170> <weight=10> <l_ffmpeg_text> > <weight=13>
-		<channel weight=25 <l_channel weight=170> <weight=20> <cb_chan_stable weight=75> <weight=10> <cb_chan_nightly weight=85> <> >
+		<channel weight=25 <l_channel weight=170> <weight=20> <cb_chan_stable weight=112> <weight=10> <cb_chan_nightly weight=110> <> >
 		<channel_spacer weight=17> <weight=25 <weight=14> <cb_ffplay>> <weight=20>
 		<weight=30 <prog_misc>> <weight=25>
 		<weight=30 <> <btn_check_engine weight=145> <weight=12> <btn_update_ytdlp weight=160> <weight=12> <btn_update_ffmpeg weight=160> <> >
@@ -1437,37 +1437,37 @@ void GUI::make_updater_page(themed_form &parent)
 	if(win7 || !X64)
 		updater.get_place().field_display("deno_section", false);
 
-	l_ytdlp.create(updater, "Path to yt-dlp:");
-	l_ffmpeg.create(updater, "FFmpeg folder:");
+	l_ytdlp.create(updater, l10n::tr("Path to yt-dlp:"));
+	l_ffmpeg.create(updater, l10n::tr("FFmpeg folder:"));
 	l_ytdlp_path.create(updater, &engine_status.target);
-	btn_copy_engine.create(updater, "Copy path");
+	btn_copy_engine.create(updater, l10n::tr("Copy path"));
 	btn_copy_engine.events().click([this] { util::set_clipboard_text(hwnd, engine_path().wstring()); });
 	l_ffmpeg_path.create(updater, &conf.ffmpeg_path);
-	l_ver.create(updater, "GUI version:");
-	l_ver_ytdlp.create(updater, "yt-dlp versions:");
-	l_ver_ffmpeg.create(updater, "Latest FFmpeg version:");
-	l_ver_deno.create(updater, "Latest Deno version:");
-	l_channel.create(updater, "yt-dlp release channel:");
-	l_vertext.create(updater, ver_tag + " (manual)");
-	l_ytdlp_text.create(updater, "checking...");
-	l_ffmpeg_text.create(updater, "checking...");
-	l_deno_text.create(updater, "checking...");
-	btn_check_engine.create(updater, "Check yt-dlp");
-	cb_check_engine.create(updater, "Check yt-dlp at startup");
+	l_ver.create(updater, l10n::tr("GUI version:"));
+	l_ver_ytdlp.create(updater, l10n::tr("yt-dlp versions:"));
+	l_ver_ffmpeg.create(updater, l10n::tr("Latest FFmpeg version:"));
+	l_ver_deno.create(updater, l10n::tr("Latest Deno version:"));
+	l_channel.create(updater, l10n::tr("yt-dlp release channel:"));
+	l_vertext.create(updater, ver_tag + l10n::tr(" (manual)"));
+	l_ytdlp_text.create(updater, l10n::tr("checking..."));
+	l_ffmpeg_text.create(updater, l10n::tr("checking..."));
+	l_deno_text.create(updater, l10n::tr("checking..."));
+	btn_check_engine.create(updater, l10n::tr("Check yt-dlp"));
+	cb_check_engine.create(updater, l10n::tr("Check yt-dlp at startup"));
 	cb_check_engine.check(conf.check_yt_dlp_on_startup);
 	cb_check_engine.events().checked([this] { conf.check_yt_dlp_on_startup = cb_check_engine.checked(); });
-	cb_check_engine.tooltip("Check GitHub for a new version on launch. Installation always requires a click.");
-	btn_update_ytdlp.create(updater, "Update yt-dlp");
-	btn_update_ffmpeg.create(updater, "Update FFmpeg");
-	btn_update_deno.create(updater, "Update Deno");
-	cb_chan_stable.create(updater, "Stable");
-	cb_chan_nightly.create(updater, "Nightly");
-	cb_ffplay.create(updater, "When updating ffmpeg, also extract \"ffplay.exe\"");
+	cb_check_engine.tooltip(l10n::tr("Check GitHub for a new version on launch. Installation always requires a click."));
+	btn_update_ytdlp.create(updater, l10n::tr("Update yt-dlp"));
+	btn_update_ffmpeg.create(updater, l10n::tr("Update FFmpeg"));
+	btn_update_deno.create(updater, l10n::tr("Update Deno"));
+	cb_chan_stable.create(updater, l10n::tr("Stable"));
+	cb_chan_nightly.create(updater, l10n::tr("Nightly"));
+	cb_ffplay.create(updater, l10n::tr("When updating ffmpeg, also extract \"ffplay.exe\""));
 	prog_updater_misc.create(updater);
 	prog_updater_deno.create(updater);
 	sep1.create(updater, "EwP Media Queue");
 	sep2.create(updater, "ffmpeg & yt-dlp");
-	sep3.create(updater, "JavaScript runtime");
+	sep3.create(updater, l10n::tr("JavaScript runtime"));
 
 	updater["sep1"] << sep1;
 	updater["l_ver"] << l_ver;
@@ -1501,8 +1501,8 @@ void GUI::make_updater_page(themed_form &parent)
 	cb_chan_stable.radio(true);
 	cb_chan_nightly.radio(true);
 
-	cb_chan_stable.tooltip("Official stable releases. Switching channels never installs an older version.");
-	cb_chan_nightly.tooltip("More frequent builds, including recent site fixes.");
+	cb_chan_stable.tooltip(l10n::tr("Official stable releases. Switching channels never installs an older version."));
+	cb_chan_nightly.tooltip(l10n::tr("More frequent builds, including recent site fixes."));
 	if(!rgp_chan.size())
 	{
 		rgp_chan.add(cb_chan_stable);
@@ -1535,8 +1535,8 @@ void GUI::make_updater_page(themed_form &parent)
 		}
 		else fb.init_path(appdir);
 		fb.allow_multi_select(false);
-		fb.add_filter("yt-dlp executable", ytdlp_fname + (win7 ? "" : ";ytdl-patched-red.exe"));
-		fb.title("Locate and select " + ytdlp_fname + (win7 ? "" : " or ytdl-patched-red.exe"));
+		fb.add_filter(l10n::tr("yt-dlp executable"), ytdlp_fname + (win7 ? "" : ";ytdl-patched-red.exe"));
+		fb.title(l10n::tr("Locate and select ") + ytdlp_fname + (win7 ? "" : l10n::tr(" or ytdl-patched-red.exe")));
 		auto res {fb()};
 		if(res.size())
 		{
@@ -1554,7 +1554,7 @@ void GUI::make_updater_page(themed_form &parent)
 	{
 		nana::folderbox fb {updater, conf.ffmpeg_path.empty() ? (conf.ytdlp_path.empty() ? appdir : conf.ytdlp_path.parent_path()) : conf.ffmpeg_path};
 		fb.allow_multi_select(false);
-		fb.title("Locate and select the FFmpeg folder");
+		fb.title(l10n::tr("Locate and select the FFmpeg folder"));
 		auto res {fb()};
 		if(res.size())
 		{
@@ -1563,11 +1563,11 @@ void GUI::make_updater_page(themed_form &parent)
 			l_ffmpeg_path.update_caption();
 			if(!updater_check_paths(true))
 			{
-				widgets::msgbox mbox {parent, "Custom FFmpeg folder", nana::msgbox::yes_no};
-				mbox << conf.ffmpeg_path.string() << "\n\nThe selected folder doesn't seem to contain ffmpeg.exe. "
+				widgets::msgbox mbox {parent, l10n::tr("Custom FFmpeg folder"), nana::msgbox::yes_no};
+				mbox << conf.ffmpeg_path.string() << l10n::tr("\n\nThe selected folder doesn't seem to contain ffmpeg.exe. "
 					"Are you sure you want to use this folder for the FFmpeg files?\n\nPress \"Yes\" if you intend to "
 					"add the FFmpeg files to the folder (you can use the updater to download the latest version).\n\n"
-					"Press \"No\" to choose a different folder.";
+					"Press \"No\" to choose a different folder.");
 				if(mbox() == IDNO)
 				{
 					conf.ffmpeg_path = orig_path;
@@ -1589,15 +1589,15 @@ void GUI::make_updater_page(themed_form &parent)
 				{
 					if(!fs::exists(ytdlp_dir / "yt-dlp.conf"))
 					{
-						widgets::msgbox mbox {parent, "Custom FFmpeg folder", nana::msgbox::yes_no};
+						widgets::msgbox mbox {parent, l10n::tr("Custom FFmpeg folder"), nana::msgbox::yes_no};
 						mbox.icon(nana::msgbox::icon_question);
-						std::string msg {"When updating FFmpeg, the program will put the FFmpeg files in the "
+						std::string msg {l10n::tr("When updating FFmpeg, the program will put the FFmpeg files in the "
 							"folder you selected. There's just one problem though, the folder you selected is not "
 							"the same as the folder that contains yt-dlp.exe, so yt-dlp will not know how to find "
 							"the FFmpeg files.\n\n[ Yes ] To fix that, a configuration file (yt-dlp.conf) containing the "
 							"argument \"--ffmpeg-location\" can be created in the yt-dlp folder.\n\n[ No ] Or, the program "
 							"can pass \"--ffmpeg-location\" to yt-dlp through the command line.\n\n"
-							"Should the program create yt-dlp.conf for you now?"};
+							"Should the program create yt-dlp.conf for you now?")};
 						if((mbox << msg)() == IDYES)
 						{
 							auto conf_path {ytdlp_dir / "yt-dlp.conf"};
@@ -1605,19 +1605,19 @@ void GUI::make_updater_page(themed_form &parent)
 							if(of.good())
 							{
 								of << "--ffmpeg-location " << conf.ffmpeg_path;
-								widgets::msgbox mb {parent, "Custom FFmpeg folder"};
+								widgets::msgbox mb {parent, l10n::tr("Custom FFmpeg folder")};
 								mb.icon(nana::msgbox::icon_information) << conf_path.string() <<
-									"\n\nThe file has been created, and yt-dlp should now know where to find the FFmpeg files.";
+									l10n::tr("\n\nThe file has been created, and yt-dlp should now know where to find the FFmpeg files.");
 								mb.show();
 							}
 							else
 							{
-								widgets::msgbox err {parent, "Custom FFmpeg folder"};
+								widgets::msgbox err {parent, l10n::tr("Custom FFmpeg folder")};
 								err.icon(nana::msgbox::icon_error);
-								err << conf_path.string() << "\n\nCould not open the file for writing! "
+								err << conf_path.string() << l10n::tr("\n\nCould not open the file for writing! "
 									"Make sure the yt-dlp folder isn't \"Program Files\" or any other "
 									"folder that requires elevated priviliges for write access. Otherwise, "
-									"you must use \"Run as administrator\" to launch EwP Media Queue.";
+									"you must use \"Run as administrator\" to launch EwP Media Queue.");
 								err.show();
 							}
 						}
@@ -1635,32 +1635,32 @@ void GUI::make_updater_page(themed_form &parent)
 							auto pos {str.find("--ffmpeg-location")};
 							if(pos == -1)
 							{
-								widgets::msgbox mbox {parent, "Custom FFmpeg folder", nana::msgbox::yes_no};
+								widgets::msgbox mbox {parent, l10n::tr("Custom FFmpeg folder"), nana::msgbox::yes_no};
 								mbox.icon(nana::msgbox::icon_question);
-								std::string msg {"The yt-dlp folder contains a configuration file (yt-dlp.conf), "
+								std::string msg {l10n::tr("The yt-dlp folder contains a configuration file (yt-dlp.conf), "
 									"but the file doesn't contain the argument \"--ffmpeg-location\". That argument "
 									"must be present to tell yt-dlp where to find the FFmpeg files. "
 									"Should the program add the argument to the config file?\n\n"
 									"If you select \"no\", the program will have to pass \"--ffmpeg-location\" "
-									"to yt-dlp through the command line."};
+									"to yt-dlp through the command line.")};
 								if((mbox << msg)() == IDYES)
 								{
 									std::ofstream ofs {ytdlp_dir / "yt-dlp.conf", std::ios_base::app};
 									if(ofs.good())
 									{
 										ofs << "\n\n--ffmpeg-location " << conf.ffmpeg_path;
-										nana::msgbox mb {parent, "Custom FFmpeg folder"};
-										mb.icon(nana::msgbox::icon_information) << "The argument has been added.";
+										nana::msgbox mb {parent, l10n::tr("Custom FFmpeg folder")};
+										mb.icon(nana::msgbox::icon_information) << l10n::tr("The argument has been added.");
 										mb.show();
 									}
 									else
 									{
-										widgets::msgbox err {parent, "Custom FFmpeg folder"};
+										widgets::msgbox err {parent, l10n::tr("Custom FFmpeg folder")};
 										err.icon(nana::msgbox::icon_error);
-										err << "Could not open file for writing! "
+										err << l10n::tr("Could not open file for writing! "
 											"Make sure the yt-dlp folder isn't \"Program Files\" or any other "
 											"folder that requires elevated priviliges for write access. Otherwise, "
-											"you must use \"Run as administrator\" to launch EwP Media Queue.";
+											"you must use \"Run as administrator\" to launch EwP Media Queue.");
 										err.show();
 									}
 								}
@@ -1720,10 +1720,10 @@ void GUI::make_updater_page(themed_form &parent)
 					updater_update_ffmpeg(appdir);
 				else
 				{
-					::widgets::msgbox mbox {parent, "No place to put the ffmpeg files"};
+					::widgets::msgbox mbox {parent, l10n::tr("No place to put the ffmpeg files")};
 					mbox.icon(nana::msgbox::icon_error);
-					(mbox << "Neither the program folder, nor the specified yt-dlp folder can be written in. Run the program "
-						"as administrator to fix that.")();
+					(mbox << l10n::tr("Neither the program folder, nor the specified yt-dlp folder can be written in. Run the program "
+						"as administrator to fix that."))();
 				}
 				return;
 			}
@@ -1791,7 +1791,7 @@ void GUI::updater_display_version_ffmpeg()
 	if(url_latest_ffmpeg.empty())
 	{
 		l_ffmpeg_text.error_mode(true);
-		l_ffmpeg_text.caption("unable to get from GitHub");
+		l_ffmpeg_text.caption(l10n::tr("unable to get from GitHub"));
 		if(!inet_error.empty())
 			l_ffmpeg_text.tooltip(inet_error);
 	}
@@ -1801,12 +1801,12 @@ void GUI::updater_display_version_ffmpeg()
 		if(ver_ffmpeg_latest > ver_ffmpeg)
 		{
 			std::string errclr {widgets::theme::is_dark() ? "<color=0xe09999>" : "<color=0xbb5555>"};
-			l_ffmpeg_text.caption(ver_ffmpeg_latest.string() + "  (current = " +
-				(!fs::exists(conf.ffmpeg_path / "ffmpeg.exe") ? errclr + "not present</>)" : ver_ffmpeg.string() + ")"));
+			l_ffmpeg_text.caption(ver_ffmpeg_latest.string() + l10n::tr("  (current = ") +
+				(!fs::exists(conf.ffmpeg_path / "ffmpeg.exe") ? errclr + l10n::tr("not present</>)") : ver_ffmpeg.string() + ")"));
 			btn_update_ffmpeg.enabled(true);
 			btn_update_ffmpeg.tooltip(url_latest_ffmpeg);
 		}
-		else l_ffmpeg_text.caption(ver_ffmpeg_latest.string() + "  (current)");
+		else l_ffmpeg_text.caption(ver_ffmpeg_latest.string() + l10n::tr("  (current)"));
 	}
 };
 
@@ -1881,7 +1881,7 @@ void GUI::poll_engine()
 	if(engine_check.valid() && engine_check.wait_for(seconds {0}) == std::future_status::ready)
 	{
 		try { engine_status = engine_check.get(); }
-		catch(...) { engine_status.error = "Unable to check yt-dlp."; }
+		catch(...) { engine_status.error = l10n::tr("Unable to check yt-dlp."); }
 		if(engine_status.target != engine_path() || engine_status.nightly != conf.ytdlp_nightly)
 		{
 			check_engine(true);
@@ -1898,19 +1898,19 @@ void GUI::poll_engine()
 			const auto bytes = engine_work.bytes.load();
 			prog_updater_misc.value(bytes);
 			if(!engine_work.cancel)
-				prog_updater_misc.caption(bytes == engine_status.latest->bytes ? "Verifying SHA-256 and executable version..." :
-					"Downloading yt-dlp  " + std::to_string(100ull * bytes / engine_status.latest->bytes) + "%");
+				prog_updater_misc.caption(bytes == engine_status.latest->bytes ? l10n::tr("Verifying SHA-256 and executable version...") :
+					l10n::tr("Downloading yt-dlp  ") + std::to_string(100ull * bytes / engine_status.latest->bytes) + "%");
 			return;
 		}
 		try { engine_message = engine_install.get(); }
-		catch(...) { engine_message = "Update failed. Check the engine folder."; }
+		catch(...) { engine_message = l10n::tr("Update failed. Check the engine folder."); }
 		prog_updater_misc.value(0);
 		if(engine_message.empty())
 		{
 			conf.ytdlp_path = util::to_relative_path(engine_status.target);
 			engine_status.installed = engine_status.latest->tag;
 			engine_status.missing = false;
-			engine_message = "yt-dlp updated to " + engine_status.installed + ".";
+			engine_message = l10n::tr("yt-dlp updated to ") + engine_status.installed + ".";
 			manifest_sizes = true;
 			queue_save();
 		}
@@ -1926,24 +1926,24 @@ void GUI::updater_display_version_ytdlp()
 	bool checking = engine_check.valid(), installing = engine_install.valid();
 	const auto &state = engine_status;
 	const bool available = state.available();
-	btn_settings.caption(available && !installing ? "Settings  *" : "Settings");
-	btn_settings.tooltip(available ? "Review yt-dlp " + state.latest->tag + " in Settings before installing." :
-		"Preferences (Ctrl+S), updates and desktop shortcut.");
+	btn_settings.caption(available && !installing ? l10n::tr("Settings  *") : l10n::tr("Settings"));
+	btn_settings.tooltip(available ? l10n::tr("Review yt-dlp ") + state.latest->tag + l10n::tr(" in Settings before installing.") :
+		l10n::tr("Preferences (Ctrl+S), updates and desktop shortcut."));
 	if(!engine_page) return;
 
 	engine_was_busy = engine_in_use();
 	const auto current = state.installed.empty() ? (state.missing ? "missing" : "unknown") : state.installed;
-	std::string versions = "Installed " + current;
-	if(checking) versions = "Checking yt-dlp...";
+	std::string versions = l10n::tr("Installed ") + current;
+	if(checking) versions = l10n::tr("Checking yt-dlp...");
 	else if(state.latest)
 	{
-		versions = (state.missing ? std::string {"Not installed"} : current + " installed") + "   /   " + state.latest->tag + " latest";
-		if(current == state.latest->tag) versions = current + "   (up to date)";
-		else if(!available) versions = current + " installed   /   " + state.latest->tag + " older";
+		versions = (state.missing ? std::string {l10n::tr("Not installed")} : current + l10n::tr(" installed")) + "   /   " + state.latest->tag + l10n::tr(" latest");
+		if(current == state.latest->tag) versions = current + l10n::tr("   (up to date)");
+		else if(!available) versions = current + l10n::tr(" installed   /   ") + state.latest->tag + l10n::tr(" older");
 	}
-	else if(state.error.empty()) versions += "   /   Not checked";
+	else if(state.error.empty()) versions += l10n::tr("   /   Not checked");
 	l_ytdlp_text.caption(versions);
-	l_ytdlp_text.tooltip(state.latest ? "Open release notes on GitHub." : "");
+	l_ytdlp_text.tooltip(state.latest ? l10n::tr("Open release notes on GitHub.") : "");
 	l_ytdlp_path.update_caption();
 	l_ytdlp_path.tooltip(nana::to_utf8(engine_path().wstring()));
 
@@ -1953,14 +1953,14 @@ void GUI::updater_display_version_ytdlp()
 	cb_chan_stable.enabled(unlocked);
 	cb_chan_nightly.enabled(unlocked);
 	btn_update_ytdlp.enabled(installing ? !engine_work.cancel : unlocked && available && !engine_was_busy);
-	btn_update_ytdlp.caption(installing ? "Cancel update" : "Update yt-dlp");
+	btn_update_ytdlp.caption(installing ? l10n::tr("Cancel update") : l10n::tr("Update yt-dlp"));
 	if(!updater_working && !updater_working_deno)
 	{
 		std::string message = engine_message;
-		if(installing) message = engine_work.cancel ? "Cancelling update..." : "Downloading yt-dlp...";
+		if(installing) message = engine_work.cancel ? l10n::tr("Cancelling update...") : l10n::tr("Downloading yt-dlp...");
 		else if(!state.error.empty()) message = state.error;
-		else if(available && engine_was_busy) message = "Wait for inspections, downloads and other updates to finish.";
-		else if(message.empty() && available) message = "New version available. Click Update yt-dlp to install.";
+		else if(available && engine_was_busy) message = l10n::tr("Wait for inspections, downloads and other updates to finish.");
+		else if(message.empty() && available) message = l10n::tr("New version available. Click Update yt-dlp to install.");
 		prog_updater_misc.caption(message);
 	}
 }
@@ -1971,7 +1971,7 @@ void GUI::updater_display_version_deno()
 	if(url_latest_deno.empty())
 	{
 		l_deno_text.error_mode(true);
-		l_deno_text.caption("unable to get from GitHub");
+		l_deno_text.caption(l10n::tr("unable to get from GitHub"));
 		if(!inet_error.empty())
 			l_deno_text.tooltip(inet_error);
 	}
@@ -1986,25 +1986,25 @@ void GUI::updater_display_version_deno()
 		else if(!fs::exists(conf.ytdlp_path.parent_path() / "deno.exe"))
 			not_present = true;
 		l_deno_text.error_mode(false);
-		std::string click_for_changelog {url_latest_deno_relnotes.empty() ? "" : "  [click for changelog]"};
+		std::string click_for_changelog {url_latest_deno_relnotes.empty() ? "" : l10n::tr("  [click for changelog]")};
 		if(ver_deno_latest != ver_deno)
 		{
 			std::string errclr {widgets::theme::is_dark() ? "<color=0xe09999>" : "<color=0xbb5555>"};
-			l_deno_text.caption(ver_deno_latest.string() + "  (current = " +
-				(not_present ? errclr + "not present</>)" + click_for_changelog : ver_deno.string() + ")" + click_for_changelog));
+			l_deno_text.caption(ver_deno_latest.string() + l10n::tr("  (current = ") +
+				(not_present ? errclr + l10n::tr("not present</>)") + click_for_changelog : ver_deno.string() + ")" + click_for_changelog));
 			btn_update_deno.enabled(true);
 			btn_update_deno.tooltip(url_latest_deno);
 		}
-		else l_deno_text.caption(ver_deno_latest.string() + "  (current)" + click_for_changelog);
+		else l_deno_text.caption(ver_deno_latest.string() + l10n::tr("  (current)") + click_for_changelog);
 	}
 }
 
 
 void GUI::updater_update_deno(themed_form &parent)
 {
-	if(btn_update_deno.caption() != "Cancel")
+	if(btn_update_deno.caption() != l10n::tr("Cancel"))
 	{
-		btn_update_deno.caption("Cancel");
+		btn_update_deno.caption(l10n::tr("Cancel"));
 		updater_working_deno = true;
 		thr_updater_deno = std::thread {[this]
 		{
@@ -2017,7 +2017,7 @@ void GUI::updater_update_deno(themed_form &parent)
 				progval += prog_chunk;
 				auto total {util::int_to_filesize(size_latest_deno, false)},
 					pct {std::to_string(progval / (size_latest_deno / 100)) + '%'};
-				prog_updater_deno.caption(arc_path.filename().string() + "  :  " + pct + " of " + total);
+				prog_updater_deno.caption(arc_path.filename().string() + "  :  " + pct + (l10n::polish ? " z " : " of ") + total);
 				prog_updater_deno.value(progval);
 			};
 
@@ -2029,13 +2029,13 @@ void GUI::updater_update_deno(themed_form &parent)
 				{
 					const fs::path tempdir {fs::temp_directory_path()};
 					std::error_code ec;
-					prog_updater_deno.caption("Unpacking archive to temporary folder...");
+					prog_updater_deno.caption(l10n::tr("Unpacking archive to temporary folder..."));
 					if(fs::exists(tempdir / "deno.exe"))
 						fs::remove(tempdir / "deno.exe", ec);
 					auto error {util::extract_7z(arc_path, tempdir)};
 					if(error.empty())
 					{
-						prog_updater_deno.caption("Copying deno.exe to yt-dlp folder...");
+						prog_updater_deno.caption(l10n::tr("Copying deno.exe to yt-dlp folder..."));
 						fs::path denopath;
 						if(conf.ytdlp_path.empty())
 							denopath = appdir / "deno.exe";
@@ -2047,13 +2047,13 @@ void GUI::updater_update_deno(themed_form &parent)
 						if(!ec)
 						{
 							ver_deno = ver_deno_latest;
-							prog_updater_deno.caption("Deno update complete");
-							l_deno_text.caption(ver_deno_latest.string() + "  (current)  [click to see changelog]");
+							prog_updater_deno.caption(l10n::tr("Deno update complete"));
+							l_deno_text.caption(ver_deno_latest.string() + l10n::tr("  (current)  [click to see changelog]"));
 							l_deno_text.error_mode(false);
 							btn_update_deno.tooltip("");
 							btn_update_deno.enabled(false);
 						}
-						else prog_updater_deno.caption("File copy error: " + ec.message());
+						else prog_updater_deno.caption(l10n::tr("File copy error: ") + ec.message());
 						fs::remove(tempdir / "deno.exe", ec);
 					}
 					else prog_updater_deno.caption(error);
@@ -2061,7 +2061,7 @@ void GUI::updater_update_deno(themed_form &parent)
 				}
 				else prog_updater_deno.caption(download_result);
 				updater_working_deno = false;
-				btn_update_deno.caption("Update deno");
+				btn_update_deno.caption(l10n::tr("Update deno"));
 				thr_updater_deno.detach();
 			}
 		}};
@@ -2075,9 +2075,9 @@ void GUI::updater_update_ffmpeg(fs::path target)
 	arc_path = fs::temp_directory_path() / url_latest_ffmpeg.substr(url_latest_ffmpeg.rfind('/') + 1);
 
 	auto &btn = btn_update_ffmpeg;
-	if(btn.caption() != "Cancel")
+	if(btn.caption() != l10n::tr("Cancel"))
 	{
-		btn.caption("Cancel");
+		btn.caption(l10n::tr("Cancel"));
 		updater_working = true;
 		thr_updater = std::thread {[target, this]
 		{
@@ -2091,7 +2091,7 @@ void GUI::updater_update_ffmpeg(fs::path target)
 				progval += prog_chunk;
 				auto total {util::int_to_filesize(arc_size, false)},
 					pct {std::to_string(progval / (arc_size / 100)) + '%'};
-				prog_updater_misc.caption(arc_path.filename().string() + "  :  " + pct + " of " + total);
+				prog_updater_misc.caption(arc_path.filename().string() + "  :  " + pct + (l10n::polish ? " z " : " of ") + total);
 				prog_updater_misc.value(progval);
 			};
 			const auto download_result = util::dl_inet_res(arc_url, arc_path, &updater_working, cb_progress);
@@ -2104,12 +2104,12 @@ void GUI::updater_update_ffmpeg(fs::path target)
 					fs::create_directory(tempdir, ec);
 					if(fs::exists(tempdir))
 					{
-						prog_updater_misc.caption("Extracting files to temporary folder...");
+						prog_updater_misc.caption(l10n::tr("Extracting files to temporary folder..."));
 						auto error {util::extract_7z(arc_path, tempdir, cb_ffplay.checked() + 1)};
 						if(error.empty())
 						{
-							prog_updater_misc.caption(std::string {"Copying files to "} + (target == appdir ?
-																				   "program folder..." : "FFmpeg folder..."));
+							prog_updater_misc.caption(std::string {l10n::tr("Copying files to ")} + (target == appdir ?
+																				   l10n::tr("program folder...") : l10n::tr("FFmpeg folder...")));
 							for(auto const &dir_entry : fs::recursive_directory_iterator {tempdir})
 							{
 								if(dir_entry.is_regular_file())
@@ -2120,7 +2120,7 @@ void GUI::updater_update_ffmpeg(fs::path target)
 									fs::copy_file(dir_entry, target_path, ec);
 									if(ec)
 									{
-										prog_updater_misc.caption("Copy error: " + ec.message());
+										prog_updater_misc.caption(l10n::tr("Copy error: ") + ec.message());
 										break;
 									}
 								}
@@ -2130,22 +2130,22 @@ void GUI::updater_update_ffmpeg(fs::path target)
 								conf.ffmpeg_path = target;
 								ver_ffmpeg = ver_ffmpeg_latest;
 								btn_update_ffmpeg.enabled(false);
-								prog_updater_misc.caption("FFmpeg update complete");
-								l_ffmpeg_text.caption(ver_ffmpeg_latest.string() + "  (current)");
+								prog_updater_misc.caption(l10n::tr("FFmpeg update complete"));
+								l_ffmpeg_text.caption(ver_ffmpeg_latest.string() + l10n::tr("  (current)"));
 								btn_update_ffmpeg.tooltip("");
 								updater_check_paths(true);
 							}
 						}
-						else prog_updater_misc.caption("Error: " + error);
+						else prog_updater_misc.caption(l10n::tr("Error: ") + error);
 					}
-					else prog_updater_misc.caption("!!! FAILED TO CREATE TEMPORARY DIRECTORY !!!");
+					else prog_updater_misc.caption(l10n::tr("!!! FAILED TO CREATE TEMPORARY DIRECTORY !!!"));
 
 					fs::remove(arc_path, ec);
 					fs::remove_all(tempdir, ec);
 				}
 				else prog_updater_misc.caption(download_result);
 
-				btn_update_ffmpeg.caption("Update FFmpeg");
+				btn_update_ffmpeg.caption(l10n::tr("Update FFmpeg"));
 				updater_working = false;
 				thr_updater.detach();
 			}
@@ -2154,7 +2154,7 @@ void GUI::updater_update_ffmpeg(fs::path target)
 	else
 	{
 		updater_working = false;
-		btn_update_ffmpeg.caption("Update FFmpeg");
+		btn_update_ffmpeg.caption(l10n::tr("Update FFmpeg"));
 		thr_updater.detach();
 	}
 };
@@ -2163,9 +2163,9 @@ void GUI::updater_update_ffmpeg(fs::path target)
 void GUI::updater_init_page(nana::window parent_for_msgbox)
 {
 	l_ffmpeg_text.error_mode(false);
-	l_ffmpeg_text.caption("checking...");
+	l_ffmpeg_text.caption(l10n::tr("checking..."));
 	l_deno_text.error_mode(false);
-	l_deno_text.caption("checking...");
+	l_deno_text.caption(l10n::tr("checking..."));
 
 	if(prog_updater_misc.value() == prog_updater_misc.amount())
 	{
@@ -2220,8 +2220,8 @@ bool GUI::updater_check_paths(bool ffmpeg_only)
 	if(!fs::exists(conf.ffmpeg_path / "ffmpeg.exe"))
 	{
 		if(conf.ffmpeg_path == fs::current_path() || conf.ffmpeg_path.empty() && !fs::exists(appdir / "ffmpeg.exe"))
-			l_ffmpeg_path.caption("!!!  FFMPEG.EXE NOT FOUND IN THE PROGRAM FOLDER  !!!");
-		else l_ffmpeg_path.caption("!!!  FFMPEG.EXE NOT FOUND IN THE SELECTED FOLDER  !!!");
+			l_ffmpeg_path.caption(l10n::tr("!!!  FFMPEG.EXE NOT FOUND IN THE PROGRAM FOLDER  !!!"));
+		else l_ffmpeg_path.caption(l10n::tr("!!!  FFMPEG.EXE NOT FOUND IN THE SELECTED FOLDER  !!!"));
 		ver_ffmpeg = {0, 0, 0};
 		l_ffmpeg_path.refresh_theme();
 		updater_t1.start();

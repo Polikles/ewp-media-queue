@@ -9,7 +9,7 @@ void GUI::fm_json(nana::window parent, const nlohmann::json *j, const std::strin
 
 	themed_form fm {nullptr, parent, {}, appear::decorate<appear::sizable, appear::minimize, appear::maximize>{}};
 	fm.center(1000, 1006);
-	fm.caption(title + " - JSON viewer");
+	fm.caption(title + l10n::tr(" - JSON viewer"));
 	fm.bgcolor(theme::fmbg);
 	fm.snap(conf.cbsnap);
 
@@ -41,10 +41,10 @@ void GUI::fm_json(nana::window parent, const nlohmann::json *j, const std::strin
 	lcmd.text_align(align::left, align_v::top);
 	lcmd.format(true);
 
-	std::string lcmd_text_dark {"<color=0xb0b0b0>The data was obtained from yt-dlp using this command line:</>\n"
-		"<bold color=0xa09080>" + to_utf8(bottom.cmdinfo) + "</>"};
-	std::string lcmd_text_light {"<color=0x707070>The data was obtained from yt-dlp using this command line:</>\n"
-		"<bold color=0x8090a0>" + to_utf8(bottom.cmdinfo) + "</>"};
+	std::string lcmd_text_dark {l10n::tr("<color=0xb0b0b0>The data was obtained from yt-dlp using this command line:</>\n"
+		"<bold color=0xa09080>") + to_utf8(bottom.cmdinfo) + "</>"};
+	std::string lcmd_text_light {l10n::tr("<color=0x707070>The data was obtained from yt-dlp using this command line:</>\n"
+		"<bold color=0x8090a0>") + to_utf8(bottom.cmdinfo) + "</>"};
 	lcmd.events().expose([&]
 	{
 		lcmd.caption(theme::is_dark() ? lcmd_text_dark : lcmd_text_light);
@@ -73,7 +73,7 @@ void GUI::fm_json(nana::window parent, const nlohmann::json *j, const std::strin
 				}
 				fb.allow_multi_select(false);
 				fb.add_filter(desc, filter);
-				fb.title("Save as");
+				fb.title(l10n::tr("Save as"));
 				auto res {fb()};
 				if(res.size())
 					return res.front();
@@ -97,7 +97,7 @@ void GUI::fm_json(nana::window parent, const nlohmann::json *j, const std::strin
 						seltext.pop_back();
 					}
 					auto val {seltext.substr(pos)};
-					m.append("Copy selected value", [val, this](menu::item_proxy ip)
+					m.append(l10n::tr("Copy selected value"), [val, this](menu::item_proxy ip)
 					{
 						util::set_clipboard_text(hwnd, to_wstring(val));
 					});
@@ -105,12 +105,12 @@ void GUI::fm_json(nana::window parent, const nlohmann::json *j, const std::strin
 				}
 			}
 
-			m.append("Save as .txt", [&](menu::item_proxy ip)
+			m.append(l10n::tr("Save as .txt"), [&](menu::item_proxy ip)
 			{
-				auto path {file_selector("Text file", "*.txt")};
+				auto path {file_selector(l10n::tr("Text file"), "*.txt")};
 				if(!path.empty())
 				{
-					std::string text {"Text version of the JSON data for URL: " + to_utf8(bottom.url) + "\n\n"};
+					std::string text {l10n::tr("Text version of the JSON data for URL: ") + to_utf8(bottom.url) + "\n\n"};
 					std::function<void(treebox::item_proxy)> recfn = [&](treebox::item_proxy parent)
 					{
 						for(auto node : parent)
@@ -129,23 +129,23 @@ void GUI::fm_json(nana::window parent, const nlohmann::json *j, const std::strin
 				}
 			});
 
-			m.append("Save as .json", [&](menu::item_proxy ip)
+			m.append(l10n::tr("Save as .json"), [&](menu::item_proxy ip)
 			{
-				auto path {file_selector("JSON data format", "*.json")};
+				auto path {file_selector(l10n::tr("JSON data format"), "*.json")};
 				if(!path.empty())
 					std::ofstream {path} << *t.jdata();
 			});
 
-			m.append("Save as .json (prettified)", [&](menu::item_proxy ip)
+			m.append(l10n::tr("Save as .json (prettified)"), [&](menu::item_proxy ip)
 			{
-				auto path {file_selector("JSON data format", "*.json")};
+				auto path {file_selector(l10n::tr("JSON data format"), "*.json")};
 				if(!path.empty())
 					std::ofstream {path} << std::setw(4) << *t.jdata();
 			});
 
 			m.append_splitter();
 
-			m.append("Hide null values", [&](menu::item_proxy ip)
+			m.append(l10n::tr("Hide null values"), [&](menu::item_proxy ip)
 			{
 				conf.json_hide_null = !conf.json_hide_null;
 				ip.checked(conf.json_hide_null);

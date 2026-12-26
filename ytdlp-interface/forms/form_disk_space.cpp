@@ -11,11 +11,11 @@ namespace
 		std::error_code error;
 		auto folder = fs::canonical(path, error);
 		if(error || !fs::is_directory(folder, error))
-			return {L"missing:" + path, path, {}};
+			return {l10n::tr(L"missing:") + path, path, {}};
 
 		std::wstring root(32768, L'\0');
 		if(!GetVolumePathNameW(folder.c_str(), root.data(), static_cast<DWORD>(root.size())))
-			return {L"unresolved:" + path, path, {}};
+			return {l10n::tr(L"unresolved:") + path, path, {}};
 		root.resize(wcslen(root.c_str()));
 
 		// A volume mounted at multiple local paths has one pool of free space.
@@ -66,11 +66,11 @@ namespace
 
 	std::string assessment(const volume &v)
 	{
-		if(!v.disk.available) return "Unavailable";
-		if(v.overflow) return "Over limit";
-		if(!*v.disk.available) return "Disk full";
-		if(v.warning()) return quantity(v.required - *v.disk.available) + " short";
-		return v.partial ? "Partial" : "Fits estimate";
+		if(!v.disk.available) return l10n::tr("Unavailable");
+		if(v.overflow) return l10n::tr("Over limit");
+		if(!*v.disk.available) return l10n::tr("Disk full");
+		if(v.warning()) return quantity(v.required - *v.disk.available) + l10n::tr(" short");
+		return v.partial ? l10n::tr("Partial") : l10n::tr("Fits estimate");
 	}
 
 	bool warning(const report &data)
@@ -117,7 +117,7 @@ bool GUI::check_disk_space(const std::unordered_set<std::wstring> &targets)
 	bool approved = false;
 	themed_form fm {nullptr, *this, {}, appear::decorate<appear::minimize, appear::sizable>{}};
 	fm.center(875, 496);
-	fm.caption(title + " - Disk space");
+	fm.caption(title + l10n::tr(" - Disk space"));
 	fm.snap(conf.cbsnap);
 	fm.bgcolor(theme::fmbg);
 	fm.div(R"(vert margin=18
@@ -128,12 +128,12 @@ bool GUI::check_disk_space(const std::unordered_set<std::wstring> &targets)
 		<weight=34 <refresh weight=112> <> <proceed weight=154> <weight=10> <cancel weight=111>>
 	)");
 
-	::widgets::Label summary {fm, "Checking destination folders..."},
-		scope {fm, before_start ? "Requested jobs and active or waiting jobs on the same volumes" :
-			"Queue items by volume, excluding completed and skipped jobs"},
-		help {fm, "Needed includes output and temporary files. A question mark means some sizes are unknown."},
-		detail {fm, conf.cb_lengthyproc ? "Temporary space allows for overlapping conversions and merges." :
-			"Temporary space accounts for the configured number of simultaneous downloads."};
+	::widgets::Label summary {fm, l10n::tr("Checking destination folders...")},
+		scope {fm, before_start ? l10n::tr("Requested jobs and active or waiting jobs on the same volumes") :
+			l10n::tr("Queue items by volume, excluding completed and skipped jobs")},
+		help {fm, l10n::tr("Needed includes output and temporary files. A question mark means some sizes are unknown.")},
+		detail {fm, conf.cb_lengthyproc ? l10n::tr("Temporary space allows for overlapping conversions and merges.") :
+			l10n::tr("Temporary space accounts for the configured number of simultaneous downloads.")};
 	::widgets::Listbox drives {fm}, files {fm};
 	::widgets::Label path_label {fm, "Folder"};
 	::widgets::Textbox folder_path {fm};
@@ -146,7 +146,7 @@ bool GUI::check_disk_space(const std::unordered_set<std::wstring> &targets)
 		if(arg.item.selected())
 			folder_path.caption(arg.item.value<std::wstring>());
 	});
-	::widgets::Button refresh {fm, "Refresh"}, proceed {fm, "Start anyway"}, cancel {fm, before_start ? "Cancel" : "Close"};
+	::widgets::Button refresh {fm, l10n::tr("Refresh")}, proceed {fm, l10n::tr("Start anyway")}, cancel {fm, before_start ? l10n::tr("Cancel") : l10n::tr("Close")};
 	fm["summary"] << summary;
 	fm["drives"] << drives;
 	fm["scope"] << scope;
@@ -167,18 +167,18 @@ bool GUI::check_disk_space(const std::unordered_set<std::wstring> &targets)
 		table->column_movable(false);
 		table->scheme().item_height_ex = 8;
 	}
-	drives.append_header("Volume", dpi_scale(116));
-	drives.append_header("Jobs", dpi_scale(49));
-	drives.append_header("Output", dpi_scale(131));
-	drives.append_header("Temporary", dpi_scale(131));
-	drives.append_header("Needed", dpi_scale(135));
-	drives.append_header("Free", dpi_scale(108));
-	drives.append_header("Status", dpi_scale(137));
+	drives.append_header(l10n::tr("Volume"), dpi_scale(116));
+	drives.append_header(l10n::tr("Jobs"), dpi_scale(49));
+	drives.append_header(l10n::tr("Output"), dpi_scale(131));
+	drives.append_header(l10n::tr("Temporary"), dpi_scale(131));
+	drives.append_header(l10n::tr("Needed"), dpi_scale(135));
+	drives.append_header(l10n::tr("Free"), dpi_scale(108));
+	drives.append_header(l10n::tr("Status"), dpi_scale(137));
 	files.append_header("#", dpi_scale(46));
-	files.append_header("Media title", dpi_scale(231));
-	files.append_header("Output", dpi_scale(131));
-	files.append_header("Temporary", dpi_scale(131));
-	files.append_header("Destination", dpi_scale(275));
+	files.append_header(l10n::tr("Media title"), dpi_scale(231));
+	files.append_header(l10n::tr("Output"), dpi_scale(131));
+	files.append_header(l10n::tr("Temporary"), dpi_scale(131));
+	files.append_header(l10n::tr("Destination"), dpi_scale(275));
 	files.events().resized([&]
 	{
 		const auto fixed = dpi_scale(46 + 231 + 131 + 131 + 30);
@@ -204,7 +204,7 @@ bool GUI::check_disk_space(const std::unordered_set<std::wstring> &targets)
 		}
 		catch(const std::exception &)
 		{
-			summary.caption("Could not check the destinations. Refresh to try again.");
+			summary.caption(l10n::tr("Could not check the destinations. Refresh to try again."));
 			return;
 		}
 		const bool alert = warning(data);
@@ -236,13 +236,13 @@ bool GUI::check_disk_space(const std::unordered_set<std::wstring> &targets)
 		drives.auto_draw(true);
 		files.auto_draw(true);
 		if(files.at(0).size()) files.at(0).at(0).select(true);
-		if(data.empty()) summary.caption("No unfinished jobs to check.");
-		else if(alert) summary.caption("Low space or unavailable destination. Check the folders before starting.");
-		else if(!any_known) summary.caption("Size estimates are unavailable. Check free space before starting.");
-		else if(partial) summary.caption("Known sizes fit. Incomplete estimates for " + std::to_string(partial) +
-			(partial == 1 ? " item." : " items."));
-		else summary.caption("Estimated output and temporary files fit on all listed volumes.");
-		proceed.caption(alert ? "Start anyway" : "Start");
+		if(data.empty()) summary.caption(l10n::tr("No unfinished jobs to check."));
+		else if(alert) summary.caption(l10n::tr("Low space or unavailable destination. Check the folders before starting."));
+		else if(!any_known) summary.caption(l10n::tr("Size estimates are unavailable. Check free space before starting."));
+		else if(partial) summary.caption(l10n::tr("Known sizes fit. Incomplete estimates for ") + std::to_string(partial) +
+			(partial == 1 ? l10n::tr(" item.") : l10n::tr(" items.")));
+		else summary.caption(l10n::tr("Estimated output and temporary files fit on all listed volumes."));
+		proceed.caption(alert ? l10n::tr("Start anyway") : l10n::tr("Start"));
 		proceed.enabled(before_start && !data.empty());
 	});
 	refresh.events().click([&]
@@ -253,7 +253,7 @@ bool GUI::check_disk_space(const std::unordered_set<std::wstring> &targets)
 		drives.clear();
 		files.clear();
 		folder_path.caption("");
-		summary.caption("Checking destination folders...");
+		summary.caption(l10n::tr("Checking destination folders..."));
 		task = inspect();
 		poll.start();
 	});

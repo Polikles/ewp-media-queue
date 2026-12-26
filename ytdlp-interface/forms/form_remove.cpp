@@ -28,11 +28,11 @@ namespace
 
 				const wchar_t *reason = nullptr;
 				if(!file.identity.empty() && shared.contains(file.identity))
-					reason = L"Another queue item uses this file";
+					reason = l10n::tr(L"Another queue item uses this file");
 				else if(!output_files::unchanged(file))
-					reason = L"Missing, changed or inaccessible";
+					reason = l10n::tr(L"Missing, changed or inaccessible");
 				else if(FAILED(com) || !recycle_bin::move(file))
-					reason = L"Could not confirm a move to the Recycle Bin";
+					reason = l10n::tr(L"Could not confirm a move to the Recycle Bin");
 				else
 				{
 					recycled.emplace(file.path, file.identity);
@@ -92,9 +92,9 @@ void GUI::confirm_removal(removal scope)
 	removing_items = true;
 	themed_form fm {nullptr, *this, {}, appear::decorate<appear::sizable>{}};
 	fm.center(720, 395);
-	const std::string caption = scope == removal::all ? "Clear queue" :
-		scope == removal::group ? "Remove this playlist" :
-		scope == removal::completed ? "Remove completed items" : "Remove selected items";
+	const std::string caption = scope == removal::all ? l10n::tr("Clear queue") :
+		scope == removal::group ? l10n::tr("Remove this playlist") :
+		scope == removal::completed ? l10n::tr("Remove completed items") : l10n::tr("Remove selected items");
 	fm.caption(title + " - " + caption);
 	fm.snap(conf.cbsnap);
 	fm.bgcolor(theme::fmbg);
@@ -103,14 +103,14 @@ void GUI::confirm_removal(removal scope)
 		<disk weight=25> <detail weight=25> <weight=12>
 		<weight=34 <> <remove weight=168> <weight=10> <cancel weight=110>>
 	)");
-	::widgets::Label summary {fm, "Remove " + std::to_string(targets.size()) +
-		(targets.size() == 1 ? " item from the queue?" : " items from the queue?")},
-		hint {fm, active ? "Active jobs in this list will stop. Partial files and new outputs will stay on disk." :
-			"Review the queue items and their recorded output paths."},
-		detail {fm, jobs.empty() ? "No finished files are recorded for these items." : "All files will stay on disk."};
+	::widgets::Label summary {fm, l10n::tr("Remove ") + std::to_string(targets.size()) +
+		(targets.size() == 1 ? l10n::tr(" item from the queue?") : l10n::tr(" items from the queue?"))},
+		hint {fm, active ? l10n::tr("Active jobs in this list will stop. Partial files and new outputs will stay on disk.") :
+			l10n::tr("Review the queue items and their recorded output paths.")},
+		detail {fm, jobs.empty() ? l10n::tr("No finished files are recorded for these items.") : l10n::tr("All files will stay on disk.")};
 	::widgets::Textbox items {fm};
-	::widgets::cbox disk {fm, "Delete files from disk"};
-	::widgets::Button remove {fm, "Remove"}, cancel {fm, "Cancel"};
+	::widgets::cbox disk {fm, l10n::tr("Delete files from disk")};
+	::widgets::Button remove {fm, l10n::tr("Remove")}, cancel {fm, l10n::tr("Cancel")};
 	fm["summary"] << summary;
 	fm["hint"] << hint;
 	fm["items"] << items;
@@ -129,9 +129,9 @@ void GUI::confirm_removal(removal scope)
 	disk.enabled(!jobs.empty());
 	disk.events().checked([&]
 	{
-		detail.caption(disk.checked() ? "Move listed files to the Windows Recycle Bin. Keep items with file errors." :
-			"All files will stay on disk.");
-		remove.caption(disk.checked() ? "Move to Recycle Bin" : "Remove");
+		detail.caption(disk.checked() ? l10n::tr("Move listed files to the Windows Recycle Bin. Keep items with file errors.") :
+			l10n::tr("All files will stay on disk."));
+		remove.caption(disk.checked() ? l10n::tr("Move to Recycle Bin") : l10n::tr("Remove"));
 	});
 
 	bool busy = false, dispatched = false;
@@ -148,7 +148,7 @@ void GUI::confirm_removal(removal scope)
 			catch(...)
 			{
 				report.failed = jobs;
-				report.details = L"Could not verify the Recycle Bin operation.\r\n" + preview;
+				report.details = l10n::tr(L"Could not verify the Recycle Bin operation.\r\n") + preview;
 			}
 		}
 
@@ -160,7 +160,7 @@ void GUI::confirm_removal(removal scope)
 			if(!workers_stopped(url)) return;
 		if(disk.checked() && !dispatched && !jobs.empty())
 		{
-			detail.caption("Moving files to the Recycle Bin...");
+			detail.caption(l10n::tr("Moving files to the Recycle Bin..."));
 			dispatched = true;
 			try
 			{
@@ -170,7 +170,7 @@ void GUI::confirm_removal(removal scope)
 			catch(...)
 			{
 				report.failed = jobs;
-				report.details = L"Could not start the Recycle Bin operation.\r\n" + preview;
+				report.details = l10n::tr(L"Could not start the Recycle Bin operation.\r\n") + preview;
 			}
 		}
 
@@ -192,14 +192,14 @@ void GUI::confirm_removal(removal scope)
 		if(report.failed.empty()) fm.close();
 		else
 		{
-			summary.caption("Kept " + std::to_string(report.failed.size()) +
-				(report.failed.size() == 1 ? " item in the queue." : " items in the queue."));
-			hint.caption("Check these files and try again, or remove the entries without deleting files.");
+			summary.caption(l10n::tr("Kept ") + std::to_string(report.failed.size()) +
+				(report.failed.size() == 1 ? l10n::tr(" item in the queue.") : l10n::tr(" items in the queue.")));
+			hint.caption(l10n::tr("Check these files and try again, or remove the entries without deleting files."));
 			items.caption(report.details);
-			detail.caption("Files already moved can be restored from the Recycle Bin.");
+			detail.caption(l10n::tr("Files already moved can be restored from the Recycle Bin."));
 			disk.hide();
 			remove.hide();
-			cancel.caption("Close");
+			cancel.caption(l10n::tr("Close"));
 			cancel.enabled(true);
 			cancel.focus();
 		}
@@ -210,7 +210,7 @@ void GUI::confirm_removal(removal scope)
 		disk.enabled(false);
 		remove.enabled(false);
 		cancel.enabled(false);
-		detail.caption("Waiting for active jobs to stop...");
+		detail.caption(l10n::tr("Waiting for active jobs to stop..."));
 		for(const auto &url : targets)
 		{
 			auto &job = bottoms.at(url);

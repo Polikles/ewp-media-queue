@@ -6,9 +6,9 @@ bool GUI::warn_locked(const std::wstring &key)
 	if(!bottoms.contains(key)) return false;
 	const auto &job = bottoms.at(key);
 	if(!job.pending_start && !job.started) return false;
-	::widgets::msgbox message {*this, "Download options locked"};
-	message.icon(MB_ICONINFORMATION) << "This item is waiting for a download slot or is already running.\n\n"
-		"Stop this item first, then choose Select formats again. Other downloads can continue.";
+	::widgets::msgbox message {*this, l10n::tr("Download options locked")};
+	message.icon(MB_ICONINFORMATION) << l10n::tr("This item is waiting for a download slot or is already running.\n\n"
+		"Stop this item first, then choose Select formats again. Other downloads can continue.");
 	message();
 	return true;
 }
@@ -28,7 +28,7 @@ void GUI::fm_formats()
 	bool streams = false;
 	themed_form fm {nullptr, *this, {}, appear::decorate{}};
 	fm.center(526, 361);
-	fm.caption(title + " - Select formats");
+	fm.caption(title + l10n::tr(" - Select formats"));
 	fm.bgcolor(theme::fmbg);
 	fm.div(R"(vert margin=20
 		<heading weight=29> <weight=12>
@@ -39,10 +39,10 @@ void GUI::fm_formats()
 		<hint weight=50> <>
 		<weight=35 <streams weight=190> <> <cancel weight=104> <weight=10> <apply weight=112>>
 	)");
-	::widgets::Label heading {fm, "Download format"}, label {fm, "Output"}, limit {fm, "Max height"},
-		video {fm, "Video container"}, audio {fm, "MP3 quality"}, hint {fm, ""};
+	::widgets::Label heading {fm, l10n::tr("Download format")}, label {fm, l10n::tr("Output")}, limit {fm, l10n::tr("Max height")},
+		video {fm, l10n::tr("Video container")}, audio {fm, l10n::tr("MP3 quality")}, hint {fm, ""};
 	::widgets::Combox mode {fm}, height {fm}, file {fm}, quality {fm};
-	::widgets::Button detail {fm, "Advanced streams..."}, cancel {fm, "Cancel"}, apply {fm, "Apply"};
+	::widgets::Button detail {fm, l10n::tr("Advanced streams...")}, cancel {fm, l10n::tr("Cancel")}, apply {fm, l10n::tr("Apply")};
 	fm["heading"] << heading;
 	fm["output_label"] << label; fm["mode"] << mode;
 	fm["height_label"] << limit; fm["video_height"] << height;
@@ -57,7 +57,7 @@ void GUI::fm_formats()
 		l->text_align(align::left, align_v::center);
 	}
 	heading.typeface(paint::font_info {::widgets::queue_font, 13, {600}});
-	if(conf.common_dl_options) heading.caption("Shared download format");
+	if(conf.common_dl_options) heading.caption(l10n::tr("Shared download format"));
 	for(auto box : {&mode, &height, &file, &quality})
 	{
 		box->editable(false);
@@ -79,15 +79,15 @@ void GUI::fm_formats()
 		file.enabled(includes_video(chosen));
 		quality.enabled(chosen == output_mode::mp3 || chosen == output_mode::video_mp3 ||
 			chosen == output_mode::video_original);
-		if(job.using_custom_fmt()) hint.caption("Custom format arguments override this selection. Edit them in advanced settings.");
+		if(job.using_custom_fmt()) hint.caption(l10n::tr("Custom format arguments override this selection. Edit them in advanced settings."));
 		else if(includes_video(chosen) && file.option() == 0)
-			hint.caption("Automatic can produce MP4 or WebM. Choose MP4 for a consistent movie container.");
-		else if(chosen == output_mode::video_original) hint.caption("Keep the movie with sound. Save its audio separately, using MP3 only if copying fails.");
-		else if(has_companion(chosen)) hint.caption("Save a movie with sound and a separate audio file from the same download.");
-		else if(includes_video(chosen)) hint.caption("Video includes sound. A height limit picks the best available version at or below it.");
-		else if(chosen == output_mode::original_audio) hint.caption("Copy the original audio stream when possible. Otherwise convert it to MP3.");
-		else if(chosen == output_mode::subtitles) hint.caption("Choose subtitle tracks from Select subtitles. The default follows the audio language.");
-		else hint.caption("Save only the audio track.");
+			hint.caption(l10n::tr("Automatic can produce MP4 or WebM. Choose MP4 for a consistent movie container."));
+		else if(chosen == output_mode::video_original) hint.caption(l10n::tr("Keep the movie with sound. Save its audio separately, using MP3 only if copying fails."));
+		else if(has_companion(chosen)) hint.caption(l10n::tr("Save a movie with sound and a separate audio file from the same download."));
+		else if(includes_video(chosen)) hint.caption(l10n::tr("Video includes sound. A height limit picks the best available version at or below it."));
+		else if(chosen == output_mode::original_audio) hint.caption(l10n::tr("Copy the original audio stream when possible. Otherwise convert it to MP3."));
+		else if(chosen == output_mode::subtitles) hint.caption(l10n::tr("Choose subtitle tracks from Select subtitles. The default follows the audio language."));
+		else hint.caption(l10n::tr("Save only the audio track."));
 	};
 	mode.events().selected(update);
 	file.events().selected(update);
@@ -137,7 +137,7 @@ void GUI::fm_streams()
 	auto &vidinfo {bottom.is_scplaylist ? bottom.playlist_info["entries"][0] : bottom.vidinfo};
 
 	themed_form fm {nullptr, *this, {}, appear::decorate<appear::minimize, appear::sizable>{}};
-	fm.caption(title + " - manual selection of formats");
+	fm.caption(title + l10n::tr(" - manual selection of formats"));
 	fm.bgcolor(theme::fmbg);
 	fm.snap(conf.cbsnap);
 	fm.div(R"(
@@ -160,16 +160,16 @@ void GUI::fm_streams()
 		)");
 
 	::widgets::Title l_title {fm};
-	::widgets::Label l_dur {fm, "Duration:"}, l_chap {fm, "Chapters:"},
-		l_upl {fm, "Uploader:"}, l_date {fm, "Upload date:"};
+	::widgets::Label l_dur {fm, l10n::tr("Duration:")}, l_chap {fm, l10n::tr("Chapters:")},
+		l_upl {fm, l10n::tr("Uploader:")}, l_date {fm, l10n::tr("Upload date:")};
 	::widgets::Text l_durtext {fm, ""}, l_chaptext {fm, ""}, l_upltext {fm, ""}, l_datetext {fm, ""};
 	nana::picture thumb {fm};
 	::widgets::thumb_label thumb_label {fm};
 	::widgets::Separator sep1 {fm}, sep2 {fm};
-	::widgets::cbox cb_streams {fm, "Select multiple audio formats to merge into .mkv file as audio tracks "
-		"(this passes --audio-multistreams to yt-dlp)"};
+	::widgets::cbox cb_streams {fm, l10n::tr("Select multiple audio formats to merge into .mkv file as audio tracks "
+		"(this passes --audio-multistreams to yt-dlp)")};
 	::widgets::Listbox list {fm, nullptr, true};
-	::widgets::Button btnok {fm, "Use the selected format(s)"}, btncancel {fm, "Let yt-dlp choose the best formats (default)"};
+	::widgets::Button btnok {fm, l10n::tr("Use the selected format(s)")}, btncancel {fm, l10n::tr("Let yt-dlp choose the best formats (default)")};
 
 	fm["l_title"] << l_title;
 	fm["l_dur"] << l_dur;
@@ -206,7 +206,7 @@ void GUI::fm_streams()
 	list.append_header("abr", dpi_scale(40));
 	list.append_header("tbr", dpi_scale(40));
 	list.append_header("asr", dpi_scale(50));
-	list.append_header("filesize", dpi_scale(160));
+	list.append_header(l10n::tr("filesize"), dpi_scale(160));
 
 	list.events().selected([&](const arg_listbox &arg)
 	{
@@ -219,7 +219,7 @@ void GUI::fm_streams()
 		if(conf.audio_multistreams)
 		{
 			auto pos {list.cast({arg.pos.x, arg.pos.y})};
-			if(pos.is_category() && list.at(pos.cat).text() == "Audio only")
+			if(pos.is_category() && list.at(pos.cat).text() == l10n::tr("Audio only"))
 			{
 				list.auto_draw(false);
 				for(auto ip : list.at(pos.cat))
@@ -245,13 +245,13 @@ void GUI::fm_streams()
 				if(list.size_categ() == 3)
 					for(auto ip : list.at(2))
 						ip.check(false);
-				if(list.size_categ() > 1 && (!conf.audio_multistreams || list.at(1).text() == "Video only"))
+				if(list.size_categ() > 1 && (!conf.audio_multistreams || list.at(1).text() == l10n::tr("Video only")))
 					for(auto ip : list.at(1))
 						ip.check(false);
 			}
 			else if(list.size_categ() > 1)
 			{
-				if(list.at(pos.cat).text() == "Video only")
+				if(list.at(pos.cat).text() == l10n::tr("Video only"))
 				{
 					for(auto ip : list.at(0))
 						ip.check(false);
@@ -277,7 +277,7 @@ void GUI::fm_streams()
 	cb_streams.events().checked([&]
 	{
 		conf.audio_multistreams = cb_streams.checked();
-		if(!conf.audio_multistreams && list.size_categ() > 1 && list.at(1).text() == "Audio only")
+		if(!conf.audio_multistreams && list.size_categ() > 1 && list.at(1).text() == l10n::tr("Audio only"))
 		{
 			list.auto_draw(false);
 			int count {0};
@@ -364,7 +364,7 @@ void GUI::fm_streams()
 		size_t vidcat {0};
 		if(list.size_categ() == 3)
 			vidcat = 2;
-		else if(list.size_categ() == 2 && list.at(1).text() == "Video only")
+		else if(list.size_categ() == 2 && list.at(1).text() == l10n::tr("Video only"))
 			vidcat = 1;
 
 		bool mergeall {false};
@@ -423,7 +423,7 @@ void GUI::fm_streams()
 					fsize = util::int_to_filesize(fmt["filesize"].get<std::uint64_t>(), false);
 				else if(fmt.contains("filesize_approx") && fmt["filesize_approx"] != nullptr)
 					fsize = util::int_to_filesize(fmt["filesize_approx"].get<std::uint64_t>(), false);
-				if(list.at(sel.front().cat).text() == "Audio only")
+				if(list.at(sel.front().cat).text() == l10n::tr("Audio only"))
 					fmt_note = get_string(fmt, "format_note");
 				else fmt_note = get_string(fmt, "resolution");
 				ext = get_string(fmt, "ext");
@@ -483,9 +483,9 @@ void GUI::fm_streams()
 		bottoms.show(url);
 		if(bottom.using_custom_fmt())
 		{
-			::widgets::msgbox mbox {fm, "Warning: conflicting -f arguments"};
-			std::string text {"The \"Custom arguments\" checkbox is checked, and \"-f\" is present as a custom argument.\n\n"
-				"If you don't uncheck that checkbox, the \"-f\" custom argument will override the selection you have made here."};
+			::widgets::msgbox mbox {fm, l10n::tr("Warning: conflicting -f arguments")};
+			std::string text {l10n::tr("The \"Custom arguments\" checkbox is checked, and \"-f\" is present as a custom argument.\n\n"
+				"If you don't uncheck that checkbox, the \"-f\" custom argument will override the selection you have made here.")};
 			mbox.icon(nana::msgbox::icon_warning);
 			(mbox << text)();
 		}
@@ -495,7 +495,7 @@ void GUI::fm_streams()
 	btnok.enabled(false);
 	thumb.transparent(true);
 
-	std::string thumb_url, title {"[title missing]"};
+	std::string thumb_url, title {l10n::tr("[title missing]")};
 	if(bottom.vidinfo_contains("title"))
 		title = vidinfo["title"];
 	if(!bottom.is_ytlink)
@@ -523,7 +523,7 @@ void GUI::fm_streams()
 	}
 
 	l_title.caption(title);
-	list.append({"Audio only", "Video only"});
+	list.append({l10n::tr("Audio only"), l10n::tr("Video only")});
 
 	int dur {0};
 	bool live {bottom.vidinfo_contains("is_live") && bottom.vidinfo["is_live"] ||
@@ -558,7 +558,7 @@ void GUI::fm_streams()
 	if(bottom.vidinfo_contains("chapters"))
 		strchap = std::to_string(vidinfo["chapters"].size());
 	if(strchap.empty() || strchap == "0")
-		l_chaptext.caption("none");
+		l_chaptext.caption(l10n::tr("none"));
 	else l_chaptext.caption(strchap);
 
 	if(bottom.vidinfo_contains("uploader"))
@@ -595,8 +595,8 @@ void GUI::fm_streams()
 						ext = thumb_url.substr(pos, idx-pos);
 					}
 					if(ext.empty())
-						thumb_label.caption("thumbnail format unsupported");
-					else thumb_label.caption("thumbnail format unsupported\n(" + ext + ')');
+						thumb_label.caption(l10n::tr("thumbnail format unsupported"));
+					else thumb_label.caption(l10n::tr("thumbnail format unsupported\n(") + ext + ')');
 					fm.get_place().field_display("thumb_label", true);
 					fm.collocate();
 				}
@@ -609,7 +609,7 @@ void GUI::fm_streams()
 			else
 			{
 				if(error.empty())
-					thumb_label.caption("error downloading thumbnail");
+					thumb_label.caption(l10n::tr("error downloading thumbnail"));
 				else thumb_label.caption(error);
 				fm.get_place().field_display("thumb_label", true);
 				fm.collocate();
@@ -618,7 +618,7 @@ void GUI::fm_streams()
 	}
 	else
 	{
-		thumb_label.caption("thumbnail not available");
+		thumb_label.caption(l10n::tr("thumbnail not available"));
 		fm.get_place().field_display("thumb_label", true);
 		fm.collocate();
 	}

@@ -16,7 +16,7 @@ bool GUI::fm_playlist_intake(nana::window parent, const std::wstring &url, const
 	bool accepted = false;
 	themed_form fm {nullptr, parent, {}, appear::decorate<appear::minimize, appear::sizable>{}};
 	fm.center(760, 466);
-	fm.caption(title + " - YouTube playlist");
+	fm.caption(title + l10n::tr(" - YouTube playlist"));
 	fm.snap(conf.cbsnap);
 	fm.bgcolor(theme::fmbg);
 	fm.div(R"(vert margin=18
@@ -26,11 +26,11 @@ bool GUI::fm_playlist_intake(nana::window parent, const std::wstring &url, const
 			<chosen weight=181> <> <skip_link weight=103> <weight=10> <back weight=85>>
 	)");
 
-	::widgets::Label heading {fm, "YouTube playlist"}, hint {fm, "Check the videos to add as separate queue items."},
-		status {fm, "You can go back while the playlist loads."};
+	::widgets::Label heading {fm, l10n::tr("YouTube playlist")}, hint {fm, l10n::tr("Check the videos to add as separate queue items.")},
+		status {fm, l10n::tr("You can go back while the playlist loads.")};
 	::widgets::Listbox videos {fm, nullptr, true};
-	::widgets::Button one {fm, "This video only"}, all {fm, "Entire playlist"},
-		chosen {fm, "Use selected (0)"}, skip {fm, "Skip link"}, back {fm, "Back"};
+	::widgets::Button one {fm, l10n::tr("This video only")}, all {fm, l10n::tr("Entire playlist")},
+		chosen {fm, l10n::tr("Use selected (0)")}, skip {fm, l10n::tr("Skip link")}, back {fm, l10n::tr("Back")};
 	fm["heading"] << heading;
 	fm["hint"] << hint;
 	fm["videos"] << videos;
@@ -44,10 +44,10 @@ bool GUI::fm_playlist_intake(nana::window parent, const std::wstring &url, const
 	fm.get_place().field_display("skip_link", mixed);
 	for(auto label : {&heading, &hint, &status})
 		label->text_align(align::left, align_v::center);
-	heading.caption(L"Playlist " + link.list_id);
+	heading.caption(l10n::tr(L"Playlist ") + link.list_id);
 	if(linked)
-		hint.caption(duplicate ? "The linked video is already in the queue or this batch." :
-			"Choose the linked video, all available videos or check individual rows.");
+		hint.caption(duplicate ? l10n::tr("The linked video is already in the queue or this batch.") :
+			l10n::tr("Choose the linked video, all available videos or check individual rows."));
 	one.enabled(!duplicate);
 	all.enabled(false);
 	chosen.enabled(false);
@@ -59,8 +59,8 @@ bool GUI::fm_playlist_intake(nana::window parent, const std::wstring &url, const
 	videos.column_movable(false);
 	videos.append_header("", dpi_scale(28));
 	videos.append_header("#", dpi_scale(54));
-	videos.append_header("Video title", dpi_scale(463));
-	videos.append_header("Status", dpi_scale(146));
+	videos.append_header(l10n::tr("Video title"), dpi_scale(463));
+	videos.append_header(l10n::tr("Status"), dpi_scale(146));
 	videos.events().resized([&]
 	{
 		const auto fixed = dpi_scale(28 + 54 + 146 + 30);
@@ -119,8 +119,8 @@ bool GUI::fm_playlist_intake(nana::window parent, const std::wstring &url, const
 			g.string({cx - width/2, y}, text, theme::is_dark() ? color {"#e6f4fa"} : color {"#13273b"});
 		};
 		const auto previous = g.typeface();
-		center("Please wait", cy + dpi_scale(6), wait_title);
-		center("Reading playlist with yt-dlp...", cy + dpi_scale(38), wait_text);
+		center(l10n::tr("Please wait"), cy + dpi_scale(6), wait_title);
+		center(l10n::tr("Reading playlist with yt-dlp..."), cy + dpi_scale(38), wait_text);
 		g.typeface(previous);
 	});
 	timer poll;
@@ -141,7 +141,7 @@ bool GUI::fm_playlist_intake(nana::window parent, const std::wstring &url, const
 		if(list.entries.empty())
 		{
 			status.caption(problem.code == diagnostics::unknown.code ?
-				"No playlist entries found. Check the link, access and yt-dlp, or go back to try again." : problem.hint);
+				l10n::tr("No playlist entries found. Check the link, access and yt-dlp, or go back to try again.") : l10n::tr(problem.hint));
 			return;
 		}
 		if(!list.title.empty()) heading.caption(list.title);
@@ -151,13 +151,13 @@ bool GUI::fm_playlist_intake(nana::window parent, const std::wstring &url, const
 		{
 			const bool is_linked = linked && row.id == link.video_id;
 			videos.at(0).append({"", std::to_string(row.position), row.title,
-				row.available() ? (is_linked ? "Linked video" : "Ready") : row.reason});
+				row.available() ? (is_linked ? l10n::tr("Linked video") : l10n::tr("Ready")) : row.reason});
 			if(row.available()) ++available;
 		}
 		videos.auto_draw(true);
 		all.enabled(available != 0);
-		status.caption(std::to_string(available) + " available, " +
-			std::to_string(list.entries.size() - available) + " skipped. Each video gets its own queue row.");
+		status.caption(std::to_string(available) + l10n::tr(" available, ") +
+			std::to_string(list.entries.size() - available) + l10n::tr(" skipped. Each video gets its own queue row."));
 	});
 
 	videos.events().selected([&](const arg_listbox &arg)
@@ -174,7 +174,7 @@ bool GUI::fm_playlist_intake(nana::window parent, const std::wstring &url, const
 		}
 		const auto count = videos.checked().size();
 		chosen.enabled(count != 0);
-		chosen.caption("Use selected (" + std::to_string(count) + ")");
+		chosen.caption(l10n::tr("Use selected (") + std::to_string(count) + ")");
 	});
 
 	auto finish = [&]

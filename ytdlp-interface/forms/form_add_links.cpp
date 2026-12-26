@@ -35,7 +35,7 @@ void GUI::fm_add_links(std::wstring text)
 
 	themed_form fm {nullptr, *this, {}, appear::decorate<appear::minimize, appear::sizable>{}};
 	fm.center(680, 525);
-	fm.caption(title + " - Add links");
+	fm.caption(title + l10n::tr(" - Add links"));
 	fm.snap(conf.cbsnap);
 	fm.bgcolor(theme::fmbg);
 	fm.div(R"(vert margin=18
@@ -52,19 +52,19 @@ void GUI::fm_add_links(std::wstring text)
 	const bool shared = conf.common_dl_options && lbq.item_count();
 	auto folder = conf.outpath;
 	::widgets::Textbox links {fm}, issues {fm};
-	::widgets::Label hint {fm, "One link per line or comma + space. # starts a comment line."},
-		count {fm, ""}, location {fm, "Folder"}, format {fm, "Output"}, height_label {fm, "Max height"},
-		status {fm, shared ? "Using shared queue options" : "Downloads wait for Start"};
-	::widgets::Button import_file {fm, "Import TXT..."}, browse {fm, "Browse..."}, reset {fm, "Default"},
-		add {fm, "Add to queue"}, cancel {fm, "Cancel"};
+	::widgets::Label hint {fm, l10n::tr("One link per line or comma + space. # starts a comment line.")},
+		count {fm, ""}, location {fm, "Folder"}, format {fm, l10n::tr("Output")}, height_label {fm, l10n::tr("Max height")},
+		status {fm, shared ? l10n::tr("Using shared queue options") : l10n::tr("Downloads wait for Start")};
+	::widgets::Button import_file {fm, l10n::tr("Import TXT...")}, browse {fm, l10n::tr("Browse...")}, reset {fm, l10n::tr("Default")},
+		add {fm, l10n::tr("Add to queue")}, cancel {fm, l10n::tr("Cancel")};
 	::widgets::path_label destination {fm, &folder};
 	::widgets::Combox mode {fm}, height {fm}, file {fm}, quality {fm};
-	::widgets::Label file_label {fm, "Container"}, quality_label {fm, "MP3 quality"};
+	::widgets::Label file_label {fm, l10n::tr("Container")}, quality_label {fm, l10n::tr("MP3 quality")};
 	fm["file_label"] << file_label;
 	fm["quality_label"] << quality_label;
 	fm["file"] << file;
 	fm["quality"] << quality;
-	::widgets::cbox subs {fm, "Save subtitle files"}, embed {fm, "Embed subtitles"};
+	::widgets::cbox subs {fm, l10n::tr("Save subtitle files")}, embed {fm, l10n::tr("Embed subtitles")};
 	fm["hint"] << hint;
 	fm["import"] << import_file;
 	fm["links"] << links;
@@ -106,9 +106,9 @@ void GUI::fm_add_links(std::wstring text)
 	for(auto name : qualities) quality.push_back(name);
 	file.option(source.container);
 	quality.option(source.quality);
-	height.tooltip("A limit never upscales video. Best available ignores the preferred height.");
-	file.tooltip("MP4 and MKV remux the movie without resizing it. Automatic lets yt-dlp choose, including WebM.");
-	mode.tooltip("Video + audio saves a movie with sound and a separate audio file.");
+	height.tooltip(l10n::tr("A limit never upscales video. Best available ignores the preferred height."));
+	file.tooltip(l10n::tr("MP4 and MKV remux the movie without resizing it. Automatic lets yt-dlp choose, including WebM."));
+	mode.tooltip(l10n::tr("Video + audio saves a movie with sound and a separate audio file."));
 	for(auto name : mode_names) mode.push_back(name);
 	for(auto h : heights) height.push_back(height_name(h));
 	mode.option(static_cast<size_t>(shared ? source.mode : conf.mode));
@@ -139,14 +139,14 @@ void GUI::fm_add_links(std::wstring text)
 	auto review = [&]
 	{
 		const auto result = parse();
-		count.caption(std::to_string(result.urls.size()) + " ready to inspect, " +
-			std::to_string(result.issues.size()) + " skipped");
+		count.caption(std::to_string(result.urls.size()) + l10n::tr(" ready to inspect, ") +
+			std::to_string(result.issues.size()) + l10n::tr(" skipped"));
 		std::wstring lines;
 		for(const auto &issue : result.issues) lines += issue + L"\n";
 		issues.caption(lines);
 		const bool has_playlist = std::any_of(result.urls.begin(), result.urls.end(),
 			[](const auto &url) { return !playlists::youtube(url).list_id.empty(); });
-		add.caption(has_playlist ? "Review playlists..." : "Add to queue");
+		add.caption(has_playlist ? l10n::tr("Review playlists...") : l10n::tr("Add to queue"));
 		add.enable(!result.urls.empty());
 	};
 	links.events().text_changed(review);
@@ -154,7 +154,7 @@ void GUI::fm_add_links(std::wstring text)
 	review();
 	auto error = [&](const char *message)
 	{
-		::widgets::msgbox box {fm, "Add links"};
+		::widgets::msgbox box {fm, l10n::tr("Add links")};
 		box.icon(nana::msgbox::icon_warning);
 		(box << message)();
 	};
@@ -162,16 +162,16 @@ void GUI::fm_add_links(std::wstring text)
 	{
 		nana::filebox picker {fm, true};
 		picker.allow_multi_select(false);
-		picker.add_filter("UTF-8 text files", "*.txt");
-		picker.title("Import media links");
+		picker.add_filter(l10n::tr("UTF-8 text files"), "*.txt");
+		picker.title(l10n::tr("Import media links"));
 		auto paths = picker();
 		if(paths.empty()) return;
 		std::ifstream input {paths.front(), std::ios::binary};
-		if(!input) return error("Could not open this text file.");
+		if(!input) return error(l10n::tr("Could not open this text file."));
 		std::string data {std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
 		if(data.starts_with("\xEF\xBB\xBF")) data.erase(0, 3);
 		if(input.bad() || data.find('\0') != std::string::npos || !is_utf8(data))
-			return error("Could not read the file as UTF-8 text.");
+			return error(l10n::tr("Could not read the file as UTF-8 text."));
 		auto existing = links.caption_wstring();
 		if(!existing.empty()) existing += L'\n';
 		links.caption(existing + to_wstring(data));
@@ -190,7 +190,7 @@ void GUI::fm_add_links(std::wstring text)
 	};
 	browse.events().click(choose);
 	destination.events().click(choose);
-	reset.tooltip("Use this Windows user's Downloads folder.");
+	reset.tooltip(l10n::tr("Use this Windows user's Downloads folder."));
 	reset.events().click([&]
 	{
 		folder = util::get_sys_folder(FOLDERID_Downloads);
@@ -205,7 +205,7 @@ void GUI::fm_add_links(std::wstring text)
 			return review();
 		std::error_code ec;
 		if(!fs::is_directory(folder, ec))
-			return error("Choose an existing download folder.");
+			return error(l10n::tr("Choose an existing download folder."));
 		playlists::keys taken;
 		for(const auto &[url, item] : bottoms)
 			taken.insert(playlists::key(url));
@@ -228,13 +228,13 @@ void GUI::fm_add_links(std::wstring text)
 				taken.insert(jobs[i].url);
 		}
 		if(jobs.empty())
-			return error("No new videos to add. Check the selection and links already in the queue.");
+			return error(l10n::tr("No new videos to add. Check the selection and links already in the queue."));
 		if(loading_cached_items || removing_items)
-			return error("The queue is changing. Please try again.");
+			return error(l10n::tr("The queue is changing. Please try again."));
 		if(overlaps)
 		{
-			::widgets::msgbox box {fm, "Duplicate videos"};
-			(box << std::to_string(overlaps) << " repeated video link(s) skipped in this batch.")();
+			::widgets::msgbox box {fm, l10n::tr("Duplicate videos")};
+			(box << std::to_string(overlaps) << l10n::tr(" repeated video link(s) skipped in this batch."))();
 		}
 		const auto output = static_cast<output_mode>(mode.option());
 		const batch_options options {folder, output, heights.at(height.option()),
@@ -247,7 +247,7 @@ void GUI::fm_add_links(std::wstring text)
 			conf.mode = output;
 		}
 		// Publish the new rows before waiting for any inspection result or timer tick.
-		status.caption("Adding " + std::to_string(jobs.size()) + " to the queue...");
+		status.caption(l10n::tr("Adding ") + std::to_string(jobs.size()) + l10n::tr(" to the queue..."));
 		add.enable(false);
 		api::refresh_window(status);
 		api::update_window(fm, true);

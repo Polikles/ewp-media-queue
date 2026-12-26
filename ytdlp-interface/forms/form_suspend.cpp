@@ -8,7 +8,7 @@ void GUI::fm_suspend()
 	using namespace nana;
 
 	themed_form fm {nullptr, *this};
-	fm.caption(title + " - queue finished");
+	fm.caption(title + l10n::tr(" - queue finished"));
 	fm.snap(conf.cbsnap);
 	fm.center(400, 170);
 
@@ -19,11 +19,11 @@ void GUI::fm_suspend()
 	fm["countdown"] << l_countdown;
 
 	if(pwr_shutdown)
-		l_title.caption(pwr_can_shutdown ? "shutting down in:" : "attempting to shut down in:");
+		l_title.caption(pwr_can_shutdown ? l10n::tr("shutting down in:") : l10n::tr("attempting to shut down in:"));
 	else if(pwr_hibernate)
-		l_title.caption(pwr_can_shutdown ? "hibernating in:" : "attempting to hibernate in:");
+		l_title.caption(pwr_can_shutdown ? l10n::tr("hibernating in:") : l10n::tr("attempting to hibernate in:"));
 	else if(pwr_sleep)
-		l_title.caption(pwr_can_shutdown ? "sleeping in:" : "attempting to sleep in:");
+		l_title.caption(pwr_can_shutdown ? l10n::tr("sleeping in:") : l10n::tr("attempting to sleep in:"));
 
 	int cnt {15};
 	l_countdown.caption(std::to_string(cnt));
@@ -38,7 +38,7 @@ void GUI::fm_suspend()
 		auto errmsg = [&](std::string action)
 		{
 			::widgets::msgbox mbox {fm, title};
-			mbox << "The attempt to " << action << " has failed. Error message from the system:\n\n" << util::get_last_error_str();
+			mbox << l10n::tr("The attempt to ") << action << l10n::tr(" has failed. Error message from the system:\n\n") << util::get_last_error_str();
 			mbox.icon(MB_ICONERROR)();
 		};
 
@@ -68,7 +68,7 @@ void GUI::fm_suspend()
 		}
 	});
 
-	::widgets::Button btn {fm, "Cancel"};
+	::widgets::Button btn {fm, l10n::tr("Cancel")};
 	fm["btn"] << btn;
 
 	btn.events().click([&] {fm.close();});
