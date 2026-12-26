@@ -2292,7 +2292,13 @@ void GUI::update_download_controls()
 				++running;
 				if(name.empty() || url == qurl)
 				{
-					name = L"#" + std::to_wstring(index) + L"  " + nana::to_wstring(item.text(2));
+					auto title = nana::to_wstring(item.text(2));
+					if(title.size() > 28)
+					{
+						title.resize(IS_HIGH_SURROGATE(title[27]) ? 27 : 28);
+						title += L"…";
+					}
+					name = L"#" + std::to_wstring(index) + L"  " + title;
 					progress = status == "queued" || status == "started" ? L"Starting..." : nana::to_wstring(status);
 				}
 			}

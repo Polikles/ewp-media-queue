@@ -131,6 +131,10 @@ void GUI::backup_queue(bool importing)
 					nlohmann::json cache;
 					job.to_json(cache, false);
 					auto options = choices(cache);
+					// A relative path was relative to the old portable installation.
+					options["outpath"] = to_utf8((appdir / job.outpath).lexically_normal().wstring());
+					if(!job.outfile.empty())
+						options["outfile"] = to_utf8((appdir / job.outpath / job.outfile.filename()).lexically_normal().wstring());
 					// Make inherited track selections explicit for another installation.
 					options["sub_langs"] = job.match_audio_language() ? gui_bottom::match_audio : job.subtitle_languages();
 					options["sub_format"] = job.sub_format.empty() ? conf.sub_format : job.sub_format;
@@ -177,6 +181,13 @@ void GUI::backup_queue(bool importing)
 			auto url = to_wstring(row.at("url").get<std::string>());
 			if(bottoms.contains(url)) continue;
 			auto data = recovery(row);
+			const fs::path directory = to_wstring(data.at("outpath").get<std::string>());
+			require(directory.is_absolute());
+			if(data.contains("outfile"))
+			{
+				const fs::path custom = to_wstring(data.at("outfile").get<std::string>());
+				require(custom.has_filename() && custom == directory / custom.filename());
+			}
 			if(data.contains("pending_inspection")) ++inspect;
 			custom |= !data.at("com_args").get_ref<const std::string &>().empty();
 			jobs.emplace_back(std::move(url), std::move(data));
