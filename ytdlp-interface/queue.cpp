@@ -1297,7 +1297,8 @@ void GUI::queue_save_item(gui_bottom &bottom, const qline_t &columns, bool inclu
 			{"eta", idle ? columns[3] : "---"}, {"format", columns[4]},
 			{"format_note", columns[5]}, {"ext", columns[6]}, {"fsize", columns[7]}
 		};
-		if(!queue_store().save_data(nana::to_utf8(bottom.url), std::move(data)))
+		if(!queue_store().save_data(nana::to_utf8(bottom.url), std::move(data),
+			std::this_thread::get_id() != main_thread_id))
 			queue_write_failed = true;
 	}
 	catch(const std::exception &e)

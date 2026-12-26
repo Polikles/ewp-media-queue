@@ -84,7 +84,7 @@ namespace queue_storage
 		return json::from_msgpack(bytes, true, false);
 	}
 
-	inline bool write_json(const fs::path &path, const json &data, int indent = -1, bool item = false)
+	inline bool write_json(const fs::path &path, const json &data, int indent = -1, bool item = false, bool background = false)
 	{
 		auto temporary = path;
 		temporary += ".tmp";
@@ -107,8 +107,12 @@ namespace queue_storage
 			// Windows can report a locked source as a sharing violation and a
 			// locked destination as access denied. Retry only the atomic rename.
 			// Persistent failures still reach the recovery warning.
-			for(int delay : {10, 20, 40, 80})
+			// Inspecting a large batch can temporarily overlap a reader
+			// without delete sharing. Give workers a longer retry window
+			// without making a foreground settings write wait that long.
+			for(int delay : {10, 20, 40, 80, 160, 320, 640, 1000})
 			{
+				if(!background && delay > 80) break;
 				if(ec.value() != ERROR_SHARING_VIOLATION && ec.value() != ERROR_ACCESS_DENIED) break;
 				std::this_thread::sleep_for(std::chrono::milliseconds {delay});
 				fs::rename(temporary, path, ec);
@@ -150,12 +154,12 @@ namespace queue_storage
 		fs::path data_path(std::string_view url) const { return directory / (key(url) + ".json"); }
 		fs::path done_path(std::string_view url) const { return directory / (key(url) + ".done"); }
 
-		bool write(const fs::path &path, const json &record, bool item = false) const
+		bool write(const fs::path &path, const json &record, bool item = false, bool background = false) const
 		{
 			std::error_code ec;
 			fs::create_directories(directory, ec);
 			if(ec) return report(directory, "Creating directory, system error " + std::to_string(ec.value()));
-			return write_json(path, record, -1, item);
+			return write_json(path, record, -1, item, background);
 		}
 
 	public:
@@ -175,9 +179,9 @@ namespace queue_storage
 			return {};
 		}
 
-		bool save_data(const std::string &url, json data) const
+		bool save_data(const std::string &url, json data, bool background = false) const
 		{
-			return write(data_path(url), {{"url", url}, {"data", std::move(data)}}, true);
+			return write(data_path(url), {{"url", url}, {"data", std::move(data)}}, true, background);
 		}
 
 		bool mark_done(const std::string &url) const { return write(done_path(url), url); }
