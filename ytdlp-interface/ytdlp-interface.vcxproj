@@ -246,6 +246,7 @@
     <ClInclude Include="output_files.hpp" />
     <ClInclude Include="recycle_bin.hpp" />
     <ClInclude Include="media_estimate.hpp" />
+    <ClInclude Include="transfer_progress.hpp" />
     <ClInclude Include="playlists.hpp" />
     <ClInclude Include="hsl_picker.hpp" />
     <ClInclude Include="icons.hpp" />

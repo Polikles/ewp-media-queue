@@ -141,6 +141,7 @@ private:
 			return mode == output_mode::original_audio || mode == output_mode::wav || mode == output_mode::mp3;
 		}
 
+		std::atomic<std::uint64_t> live_bytes {0};
 		std::atomic_bool working {false}, graceful_exit {false}, working_info {true}, started {false}, queue_info_ready {false};
 		std::atomic_bool finished {false};
 		bool keep_completed {false}, pending_start {false}, succeeded {false}, released_slot {false};

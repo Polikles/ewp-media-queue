@@ -1,5 +1,6 @@
 ﻿#include "gui.hpp"
 #include "queue_access.hpp"
+#include "transfer_progress.hpp"
 #include "diagnostics.hpp"
 #include "icons.hpp"
 #include "intake.hpp"
@@ -227,6 +228,7 @@ void GUI::start_download(std::wstring url)
 	if(!bottom.started)
 	{
 		bottom.finished = false;
+		bottom.live_bytes = 0;
 		bottom.retain_result = !conf.cb_clear_done;
 		bottom.received_format.clear();
 		bottom.received_size.clear();
@@ -625,6 +627,8 @@ void GUI::start_download(std::wstring url)
 		auto display_cmd {cmd};
 
 		cmd += L"--encoding UTF-8 --progress-delta .8 ";
+		const bool track_streams = !subtitles_only && !conf.cb_aria && argset.empty() && bottom.sections.empty();
+		if(track_streams) cmd += transfer_progress::arguments;
 
 		std::wstringstream ss;
 		ss << hwnd;
@@ -736,7 +740,7 @@ void GUI::start_download(std::wstring url)
 			queue_save_item(bottom, {item.text(1), item.text(2), "queued", "---",
 				item.text(5), item.text(6), item.text(7), item.text(8)});
 
-		bottom.dl_thread = std::thread([&, tempfile, display_cmd, cmd, url, expected_files, subtitles_only, companion]
+		bottom.dl_thread = std::thread([&, tempfile, display_cmd, cmd, url, expected_files, subtitles_only, companion, track_streams]
 		{
 			queue_access::worker access;
 			auto ca {tbpipe.colored_area_access()};
@@ -765,10 +769,11 @@ void GUI::start_download(std::wstring url)
 			SendMessage(hwnd, WM_REFRESH, reinterpret_cast<WPARAM>(tbpipe.handle()), 0);
 			ULONGLONG prev_val {0};
 			bool playlist_progress {false};
+			transfer_progress::tracker transfer;
 
 			auto cb_progress = [&, url](ULONGLONG completed, ULONGLONG total, std::string text, int playlist_completed, int playlist_total)
 			{
-				if(text.find("Unknown B/s") != -1)
+				if(transfer.prefix().empty() && text.find("Unknown B/s") != -1)
 					return;
 
 				std::string streta;
@@ -807,7 +812,8 @@ void GUI::start_download(std::wstring url)
 					text.pop_back();
 				if(total != -1)
 				{
-					auto strpct {(std::stringstream {} << static_cast<double>(completed) / 10).str() + '%'};
+					text = transfer.prefix() + text;
+					auto strpct {transfer.prefix() + (std::stringstream {} << static_cast<double>(completed) / 10).str() + '%'};
 					if(playlist_progress && working)
 					{
 						auto strprog {"[" + std::to_string(playlist_completed + 1) + "/" + std::to_string(playlist_total) + "] "};
@@ -917,7 +923,14 @@ void GUI::start_download(std::wstring url)
 					outbox.append(url, text);
 				}
 			};
-			const auto res {util::run_piped_process(cmd, &working, cb_append, cb_progress, &graceful_exit, tempfile.filename().string())};
+			auto progress_line = [&](std::string &line)
+			{
+				if(!track_streams || !transfer.update(line)) return false;
+				bottom.live_bytes = transfer.total();
+				return true;
+			};
+			const auto res {util::run_piped_process(cmd, &working, cb_append, cb_progress, &graceful_exit,
+				tempfile.filename().string(), progress_line)};
 			bottom.received_procmsg = false;
 			output_files::receipts outputs;
 			if(!tempfile.empty())

@@ -139,7 +139,7 @@ std::vector<HWND> util::hwnds_from_pid(DWORD pid)
 std::string util::run_piped_process
 (
 	std::wstring cmd, std::atomic_bool *working, append_callback cbappend, progress_callback cbprog, 
-	std::atomic_bool *graceful_exit, std::string suppress
+	std::atomic_bool *graceful_exit, std::string suppress, std::function<bool(std::string &)> filter
 )
 {
 	const std::string strtid {"[tid " + (std::stringstream {} << std::hex << std::this_thread::get_id()).str() + "]"};
@@ -264,6 +264,7 @@ std::string util::run_piped_process
 							lnend = -1;
 						else lnstart = lnend + 1;
 					}
+					if(filter && filter(line)) subs = false;
 					if(!line.empty() && (suppress.empty() || line.find(suppress) == -1))
 					{
 						if(cbappend && *working && line[0] == '[')
