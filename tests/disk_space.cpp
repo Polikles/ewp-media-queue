@@ -77,6 +77,13 @@ void test_media()
 	assert(media(lesson, {}).output == expected);
 	lesson["formats"][1]["filesize"] = 1000000000;
 	assert(media(lesson, {}).output == 1115200000);
+	lesson["requested_formats"][0]["filesize"] = nullptr;
+	lesson["requested_formats"][0]["filesize_approx"] = 8700000000ULL;
+	assert(media(lesson, {}).output == 1115200000);
+	lesson["requested_formats"][0].erase("filesize_approx");
+	json replay = {{"format_id", "combined"}, {"filesize_approx", 8700000000ULL},
+		{"formats", json::array({{{"format_id","combined"}, {"filesize",1940000000}}})}};
+	assert(media(replay, {}).output == 1940000000);
 	lesson["formats"][1].erase("filesize");
 	lesson["formats"][1].erase("vbr");
 	lesson["tbr"] = 128;

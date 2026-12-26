@@ -114,12 +114,15 @@ namespace disk_space
 		auto stream_size = [&](const json &format) -> amount
 		{
 			// A requested stream can be just a summary of a full format record.
-			if(have_formats && format.contains("format_id") && &format != &info &&
-				!format.contains("filesize") && !format.contains("filesize_approx"))
+			if(have_formats && format.contains("format_id") && !positive_number(format, "filesize"))
 			{
 				for(const auto &candidate : *formats)
 					if(candidate.contains("format_id") && candidate["format_id"] == format["format_id"])
-						if(auto size = media_bytes(candidate, duration)) return size;
+					{
+						if(positive_number(candidate, "filesize") || !positive_number(format, "filesize_approx"))
+							if(auto size = media_bytes(candidate, duration)) return size;
+						break;
+					}
 			}
 			return media_bytes(format, duration);
 		};
@@ -191,7 +194,7 @@ namespace disk_space
 			const auto requested = info.find("requested_formats");
 			if(requested == info.end() || !requested->is_array() || requested->empty())
 			{
-				if(auto size = media_bytes(info)) return video(size, false);
+				if(auto size = stream_size(info)) return video(size, false);
 				if(!have_formats) return video({}, false);
 				if(info.contains("format_id") && info["format_id"].is_string())
 				{
