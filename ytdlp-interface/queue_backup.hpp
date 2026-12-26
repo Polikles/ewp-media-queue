@@ -4,7 +4,7 @@
 #include <limits>
 #include <string>
 #include <unordered_set>
-#include "json.hpp"
+#include "media_estimate.hpp"
 
 namespace queue_backup
 {
@@ -72,7 +72,8 @@ namespace queue_backup
 		if(data.contains("outfile")) require(text(data.at("outfile")).find('"') == std::string::npos);
 		for(auto key : {"cbtime", "cbsubs", "cbkeyframes", "cbthumb", "save_subs"})
 			require(data.at(key).is_boolean());
-		number(data.at("output_mode"), 7);
+		const auto &mode = data.at("output_mode");
+		require(mode.is_string() && json(mode.get<output_mode>()) == mode);
 		number(data.at("container"), 2);
 		number(data.at("quality"), 2);
 		number(data.at("com_rate"), 1);

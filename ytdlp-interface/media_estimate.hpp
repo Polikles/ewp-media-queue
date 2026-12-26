@@ -6,6 +6,14 @@
 
 enum class output_mode { video, original_audio, wav, mp3, subtitles, video_original, video_wav, video_mp3 };
 
+NLOHMANN_JSON_SERIALIZE_ENUM(output_mode, {
+	{output_mode::video, "video"}, {output_mode::original_audio, "original_audio"},
+	{output_mode::wav, "wav"}, {output_mode::mp3, "mp3"}, {output_mode::subtitles, "subtitles"},
+	{output_mode::video_original, "video_original"}, {output_mode::video_wav, "video_wav"},
+	{output_mode::video_mp3, "video_mp3"}
+})
+
+
 inline bool has_companion(output_mode mode)
 {
 	return mode == output_mode::video_original || mode == output_mode::video_wav || mode == output_mode::video_mp3;
