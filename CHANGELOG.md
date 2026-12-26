@@ -2,6 +2,14 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.13.0-dev (unreleased)
+
+- Add **Parallel** to the queue footer and a live header with the processed count, active transfers and current row progress.
+- Export and import versioned `.ewpq` queue backups. Restore editable per-item settings and absolute destinations, skip duplicate URLs and keep completed entries as history. Leave imported custom arguments off.
+- Show actual recorded output sizes on completion, use bitrate estimates where possible and label the unfinished total **Remaining**.
+- Center Format, replace the compact queue scrollbar, render the About title at native resolution and give the Updater heading more space.
+- Build an optional app-only upgrade ZIP that keeps existing tools and queue files.
+
 ## 0.12.0-dev (unreleased)
 
 - Finish the browser drop before opening **Add links**. Preserve the clipboard and support Unicode URLs.

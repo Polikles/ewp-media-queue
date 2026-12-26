@@ -16,7 +16,7 @@ To upgrade, close the old app and back up the entire folder first. Extract the n
 2. Select **Output** and a folder. **Browse...** changes the last location. **Default** selects your Windows Downloads folder. Select **Add to queue**.
 3. For YouTube lists, select **Review playlists...**. The list shows **Please wait** while yt-dlp reads the playlist. **Back** cancels the review. Choose **This video only** for a linked video, **Entire playlist** for the available entries or check several rows and choose **Use selected**. Each video has its own queue entry.
 4. Click a row's **Output** to choose audio, video, a resolution limit, subtitles or a separate audio file. Click **Destination** to change its folder. Check several rows or use Ctrl-click or Shift-click. In the side panel, change only the fields you want and choose **Apply changes**. A height limit alone affects only videos. **Cancel** clears the selection. Keep **Each queue item has its own download options** enabled in Preferences.
-5. Check **Queue size** and **Disk space...**. Unknown estimates are marked separately. Merging and conversion may need additional temporary space.
+5. Check **Remaining** and **Disk space...**. Unknown estimates are marked separately. Merging and conversion may need additional temporary space.
 
 **View → Group by folder** groups jobs without changing the order used for downloads and TXT exports. Click a folder header to collapse it or its checkbox to select the group. **View → Show advanced settings** reveals more options below the queue. Use **View → Detailed columns and reordering** for the technical table and drag-and-drop. Open **Settings → Preferences...** for the application settings. An asterisk on Settings signals an available yt-dlp update.
 
@@ -30,7 +30,19 @@ https://example.org/lesson-2.mp4#chapter
 
 Blank and comment lines are ignored. A comma followed by a space separates links on one line. A bare comma or a fragment within a URL stays intact. For portable lists use one URL per line. **Queue actions → Export links to TXT** writes unfinished jobs excluding skipped rows, the current selection or the entire queue. Exported URLs retain order. Subsets selected from playlists stay individual links. Format choices and folders stay in the app.
 
+## Move a queue between versions
+
+For an existing portable installation, close the app, copy the **whole folder** and extract the matching `-app-only.zip` over the copy. Start the launcher in the copy. Your runtime tools, settings and unfinished jobs stay together. The smaller archive needs the installed runtime. Leave the old folder untouched until you have checked the new copy. Stop both apps before switching versions.
+
+For a separate queue backup, wait for inspection to finish and stop downloads. Choose **Queue actions → Export queue backup...**. The private `.ewpq` file contains JSON with up to 1,000 current rows (32 MiB maximum), in queue order. It includes links, titles, output choices, destination paths, custom filenames, stream selections, subtitles and sections. If prompted, omit custom arguments unless you need them and can protect the file. They may contain credentials. Store the file privately.
+
+In the other installation choose **Queue actions → Import queue backup...**. Open a file you trust and confirm the item count. Existing rows win when links match. The app appends new rows and checks unfinished sources again. Expect network requests for inspection. No media downloads start. Failed items wait for a retry. Completed rows are history only and cannot authorize deletion. Review imported paths and any disabled custom arguments before starting. Global preferences, cookies, tools, media and partial downloads are separate from the backup.
+
 ## Download and manage files
+
+- **Parallel** sets the same limit as **Preferences → Queuing**. Start with two or three transfers for a large batch. The default is one. Lowering the limit lets current transfers finish. Post-processing may overlap with new transfers if enabled. A single selected job still starts just one download.
+- **In progress** counts processed jobs in this run and shows how many are active. The second line shows the selected active row or the first active row and its current transfer stage or percentage. Individual streams can report separate percentages. Check each row for errors.
+- **Size** prefixes estimates with `~`. When bytes are missing, the app can use duration and bitrate. A verified download replaces the estimate with the total of recorded files including separate audio and captions. **Remaining** excludes completed and skipped rows.
 
 - After **Add to queue**, the queue shows **Inspecting** until source details arrive. Right-click a row and enable **Extra columns → Format** to see the file format in the compact view.
 - **Select formats** offers MP4, MKV and Automatic. **Max height → Preferences** uses your current settings. In **Settings → Preferences... → yt-dlp → Preferred resolution**, choose **Best available** to prioritize resolution without a fixed target or **none** for the usual yt-dlp ranking. **Best available** removes the height preference. A 2160p limit selects up to 2160p, so a source that tops out at 1080p stays at 1080p. Use **Advanced streams...** to choose individual streams where available. Custom format arguments can override the presets.

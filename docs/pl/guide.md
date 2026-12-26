@@ -16,7 +16,7 @@ Przy zmianie wersji zamknij aplikację i zrób kopię całego folderu. Rozpakuj 
 2. Wybierz format w polu **Output** i katalog docelowy. Program pamięta ostatni folder. **Browse...** pozwala go zmienić, a **Default** wskazuje systemowy folder Pobrane. Kliknij **Add to queue**.
 3. Dla playlisty YouTube wybierz **Review playlists...**. Podczas odczytu listy widać komunikat **Please wait**. Przycisk **Back** przerywa odczyt. Opcja **This video only** dotyczy filmu z linku. **Entire playlist** dodaje dostępne pozycje. Możesz też zaznaczyć kilka filmów i wybrać **Use selected**. Każdy dostaje osobny wiersz.
 4. Kliknij pole **Output** w wierszu, aby wybrać audio, wideo, limit rozdzielczości, napisy lub film z dodatkowym plikiem audio. Kliknij **Destination**, aby zmienić folder. Zaznacz kilka wierszy polami wyboru lub kliknięciami z Ctrl albo Shift. W panelu bocznym ustaw tylko pola do zmiany i wybierz **Apply changes**. Sam limit wysokości dotyczy tylko wideo. **Cancel** czyści zaznaczenie. W preferencjach pozostaw włączone **Each queue item has its own download options**.
-5. Sprawdź sumę w **Queue size** i miejsce na dyskach w **Disk space...**. Program osobno oznacza brakujące oszacowania. Łączenie strumieni i konwersja mogą wymagać dodatkowego miejsca na pliki tymczasowe.
+5. Sprawdź sumę w **Remaining** i miejsce na dyskach w **Disk space...**. Program osobno oznacza brakujące oszacowania. Łączenie strumieni i konwersja mogą wymagać dodatkowego miejsca na pliki tymczasowe.
 
 **View → Group by folder** grupuje zadania bez zmiany kolejności pobierania i eksportu TXT. Kliknij nagłówek folderu, żeby go zwinąć, lub pole wyboru, żeby zaznaczyć grupę. **View → Show advanced settings** odsłania dodatkowe opcje pod kolejką. **View → Detailed columns and reordering** otwiera tabelę techniczną z możliwością przeciągania pozycji. Ustawienia aplikacji są w **Settings → Preferences...**. Gwiazdka przy Settings oznacza dostępną aktualizację yt-dlp.
 
@@ -32,7 +32,19 @@ Program pomija puste wiersze i komentarze rozpoczynające się od `#`, również
 
 W **Queue actions → Export links to TXT** wybierz niezakończone zadania bez pominiętych, zaznaczone wiersze albo całą kolejkę. Plik zawiera po jednym adresie na wiersz, w kolejności z programu. Wybrane filmy z playlisty zachowują osobne adresy. Ustawienia formatów i folderów pozostają w GUI.
 
+## Przenoszenie kolejki między wersjami
+
+Przy aktualizacji wersji portable zamknij aplikację, skopiuj **cały folder programu** i rozpakuj pasującą paczkę `-app-only.zip` do kopii. Uruchom program z kopii. W ten sposób zachowasz narzędzia, ustawienia i niedokończoną kolejkę. Mniejsza paczka wymaga już zainstalowanych narzędzi. Zachowaj oryginalny folder do czasu sprawdzenia nowej wersji. Przed przełączeniem wersji zamknij obie aplikacje.
+
+Aby zapisać osobną kopię kolejki, poczekaj na zakończenie sprawdzania linków i zatrzymaj pobieranie. Wybierz **Queue actions → Export queue backup...**. Prywatny plik `.ewpq` w formacie JSON mieści do 1000 pozycji (maksymalnie 32 MiB) w kolejności z programu. Zawiera linki, tytuły, formaty, ścieżki docelowe, własne nazwy plików, wybór strumieni, ustawienia napisów i zakresy czasu. Opcjonalne argumenty mogą zawierać dane logowania. Dodawaj je tylko wtedy, gdy są potrzebne. Chroń kopię przed dostępem osób postronnych.
+
+W drugiej instalacji wybierz **Queue actions → Import queue backup...**. Otwórz zaufaną kopię i potwierdź liczbę pozycji. Program zachowa istniejące wpisy, pominie powtórzone adresy i dopisze nowe. Ponowne sprawdzenie niedokończonych zadań wymaga połączenia ze źródłem. Program nie zacznie sam pobierać materiałów. Błędne pozycje czekają na ręczne ponowienie. Ukończone wpisy wracają jako historia bez możliwości kasowania plików z dysku. Przed startem sprawdź foldery i ewentualne wyłączone argumenty. Kopia nie przenosi globalnych preferencji programu, cookies, narzędzi ani plików pobranych w całości lub częściowo.
+
 ## Pobieranie i pliki
+
+- **Parallel** zmienia ten sam limit co **Preferences → Queuing**. Domyślnie program pobiera jeden materiał. Przy dużej kolejce zacznij od dwóch lub trzech. Obniżenie limitu pozwala trwającym transferom się zakończyć. W zależności od ustawień przetwarzanie może się pokrywać z kolejnymi pobraniami. Uruchomienie jednej zaznaczonej pozycji pobiera tylko ją.
+- **In progress** podaje liczbę przetworzonych zadań w bieżącej partii oraz liczbę aktywnych. Niżej widać numer i tytuł wybranego aktywnego zadania lub pierwszego trwającego transferu oraz etap albo procent postępu. Oddzielne strumienie mogą mieć własne wskaźniki. Sprawdź wiersze pod kątem błędów.
+- **Size** oznacza oszacowania znakiem `~`. Gdy brakuje rozmiaru, program może wykorzystać czas trwania i bitrate. Po zweryfikowaniu pobrania pokazuje sumę rozmiarów zapisanych plików, w tym osobnego audio i napisów. **Remaining** pomija pozycje pobrane i pominięte.
 
 - Po wybraniu **Add to queue** zobaczysz wiersze ze statusem **Inspecting**. Kliknij wiersz prawym przyciskiem i włącz **Extra columns → Format**, aby zobaczyć format pliku w zwykłym widoku kolejki.
 - W **Select formats** wybierz MP4, MKV lub Automatic. W polu **Max height** opcja **Preferences** stosuje ustawienia programu, a **Best available** pomija preferowany limit wysokości. W **Settings → Preferences... → yt-dlp → Preferred resolution** wybierz **Best available**, aby nadać priorytet najwyższej dostępnej rozdzielczości, lub **none**, aby zachować standardową kolejność wyboru yt-dlp. Przy limicie 2160p film dostępny maksymalnie w 1080p zachowa 1080p. Poszczególne strumienie można wybrać w **Advanced streams...**, jeśli są dostępne. Własne argumenty wyboru formatu mogą zmienić wynik.

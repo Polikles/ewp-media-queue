@@ -2,7 +2,7 @@
 
 [English user guide](docs/guide.md) · [Polska instrukcja użytkownika](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Engineering documentation](docs/README.md)
 
-This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.12.0-dev**.
+This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.13.0-dev**.
 
 ## Why this fork exists
 
@@ -24,7 +24,7 @@ Use `01 - Start EwP Media Queue.exe` to prepare an editable queue. Use `ewp-fetc
 | Review storage | Individual file estimates | Output estimates and a per-volume space check including temporary files |
 | Run a batch | Optional automatic starts | Explicit start and stop for the queue or selection, manual retry after failures |
 | Find and remove files | Open a single inferred output or folder and remove queue entries | Select recorded media and subtitles in Explorer, confirm queue changes and optionally move files to the Recycle Bin |
-| Reuse the queue | GUI queue records | Import annotated UTF-8 lists and export unfinished, selected or all URLs |
+| Reuse the queue | GUI queue records | Import and export TXT lists or [back up the queue](docs/guide.md#move-a-queue-between-versions) with per-row choices and destinations |
 | Automate downloads | Call yt-dlp directly | Standalone CLI with offline planning, single and batch runs, a TXT success list and JSON Lines results |
 | Install updates | GUI releases from the original project | Manual GUI updates, an optional yt-dlp startup check and a verified installation after you click. Separate FFmpeg and Deno controls |
 | Build | Visual Studio projects | A repeatable Windows x64 build and local packaging from WSL |
@@ -36,7 +36,7 @@ The comparison uses the [upstream revision this fork started from](https://githu
 1. Extract the portable test ZIP to a new writable folder. Keep the executable, companion tools and `queue-tools` folder together. Launch `01 - Start EwP Media Queue.exe` directly on Windows. Optionally select **Settings → Add desktop shortcut** once the folder is in its final location. WSL is only needed for [building and packaging](docs/build.md).
 2. Choose **Add links** or press Ctrl+V in the main window. Type or paste HTTP(S) links on separate lines or separate them with a comma and space. **Import TXT...** appends a UTF-8 list to the editor. Blank lines and lines starting with `#` after optional spaces or tabs are ignored. Review duplicates and malformed entries, choose the output and folder, then select **Add to queue** or [**Review playlists...**](#youtube-playlists).
 3. Select rows with Ctrl-click or Shift-click. Keep **Each queue item has its own download options** enabled for independent editing. Click **Output** or **Destination** in a row to edit it. For several items use the checkboxes, edit just the fields you need in the side panel and choose **Apply changes**.
-4. Use **Queue actions → Start selected** for a subset or **Start queue** for all ready items. Items added later wait for a new start request.
+4. Choose **Parallel** to set the number of simultaneous transfers (1–10). Use **Queue actions → Start selected** for a subset or **Start queue** for all ready items. Items added later wait for a new start request.
 5. Use **Stop queue** to stop active transfers and hold the remaining jobs. Reopening the application restores unfinished jobs without starting them. Select failed jobs separately to retry. If inspection failed, retry inspects the link again before you start the download.
 
 The add dialog starts with the last destination. **Default** selects your Windows Downloads folder. Cancel leaves the queue and folder unchanged. With per-item settings enabled, newly added rows start with custom arguments off. Existing rows keep their settings. If shared options are enabled and jobs already exist, new jobs inherit those options.
@@ -68,7 +68,7 @@ When the audio language is unknown or a matching track is missing, the media can
 
 ## Check disk space
 
-**Queue size** shows the estimated media output for unfinished, unskipped rows. **Disk space...** groups those jobs by destination volume. Select a row to see its full folder path. Use **Refresh** to read current free space and recalculate after inspection or a drive change.
+**Size** shows a planning estimate prefixed by `~` until the job finishes. When byte counts are missing, the app can estimate from duration and stream rates. Completed jobs show the measured sum of their recorded files. **Remaining** shows the estimated media output for unfinished, unskipped rows. **Disk space...** groups those jobs by destination volume. Select a row to see its full folder path. Use **Refresh** to read current free space and recalculate after inspection or a drive change.
 
 - **Output** estimates the files you keep. WAV uses duration, sample rate and channel count for 16-bit PCM, with a 48 kHz stereo fallback.
 - **Temporary** allows for the source streams that may coexist with a merge or conversion. A direct download that only renames a partial file needs no extra copy. If post-processing can release a download slot early, the calculation allows all conversions to overlap. Otherwise it uses the largest temporary requirements up to the download limit.
