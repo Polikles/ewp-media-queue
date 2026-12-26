@@ -216,6 +216,8 @@
     <ClCompile Include="forms\form_suspend.cpp" />
     <ClCompile Include="engine_update.cpp" />
     <ClCompile Include="gui.cpp" />
+    <ClCompile Include="ui_language.cpp" />
+    <ClInclude Include="ui_language.hpp" />
     <ClCompile Include="gui_bottom.cpp" />
     <ClCompile Include="gui_bottoms.cpp" />
     <ClCompile Include="gui_make.cpp" />
