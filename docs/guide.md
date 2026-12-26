@@ -52,6 +52,18 @@ In the other installation choose **Queue actions → Import queue backup...**. O
 - Use **Start queue** or **Queue actions → Start selected**. **Stop queue** holds work. Unfinished jobs return idle after restart. Retry failed jobs explicitly. Use **Show output** for details.
 - Right-click a finished row and choose **Show in File Explorer**. To remove rows use Delete, **Remove completed items** or **Clear queue**. Leave **Delete files from disk** unchecked to keep files. Opting in requests the Windows Recycle Bin for verified outputs on local fixed drives. Review any retained rows after an error.
 
+### Keep completed jobs and choose a container
+
+After a normal restart, verified downloads remain **done** with their last measured size. **Show in File Explorer** uses the saved local file records. Leave **Settings → Preferences... → Queuing → Automatically remove completed queue entries (always keep files)** off to keep these rows. Earlier versions could omit them on exit. Upgrading does not scan your disk for missing history. A separately imported queue backup contains history without permission to open or remove local files.
+
+**Auto** means yt-dlp chooses the container. A video can end up as WebM even if inspection suggested MP4. To request MP4 for a batch, select the editable videos, choose **Video container → MP4** in the side panel and click **Apply changes**. Review any advanced stream selections or custom format arguments separately. To change a job already waiting for a slot or downloading, stop that item in its context menu, then open **Select formats** again.
+
+### Read the percentage and size
+
+For a two-stream download, **1/2 100%** finishes the first stream, typically video. **2/2 5%** means the second stream, typically audio, is 5% complete. Joining and processing can still take time. A single stream has no stage counter. Custom arguments, external downloaders and section downloads may only show ordinary progress.
+
+A [manifest estimate](https://github.com/yt-dlp/yt-dlp#differences-in-default-behavior) can be far off for a recorded live event. A listed bitrate may be much higher than the average. Where available, the app prefers exact lengths for matching streams. For regular video downloads it revises **~** using stream lengths and fragment estimates reported by yt-dlp during transfer. Merging and extra files can still change the final size. No separate media probe is sent for this correction.
+
 ## Repeat a batch in PowerShell
 
 Open PowerShell in the portable folder. Run `.\ewp-fetch.exe --help` or `.\ewp-fetch.exe -h` for options, examples and exit codes. Save a list as `queue.txt`. Preview it without network access, then run a WAV batch. Use the same command later to skip successful URLs.
@@ -67,6 +79,12 @@ Each result line is JSON. Only pass a `completed` result with a valid `path` to 
 ## Troubleshoot a failed item
 
 **Sign-in required** means the source asks for authentication. **Access denied** can also mean missing permissions. **Unavailable** suggests checking the link. For **Rate limited**, wait before retrying. Use **Show output** for the original reason. In the CLI, look for `error_kind` on failed rows and read stderr separately.
+
+## Why does a download send data?
+
+A download needs outgoing traffic. The client requests metadata and [media fragments](https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/downloader/fragment.py). TCP also sends acknowledgments. For example, receiving 20 MB/s with 1,460 payload bytes per segment and one 40-byte acknowledgment per two segments gives about 274 kB/s in acknowledgments alone. This is an illustration of [TCP behavior](https://www.rfc-editor.org/rfc/rfc5681.html#section-4.2). Actual counts depend on the protocol, packet sizes, aggregate speed, VPN and where you measure them. The adapter total also includes other processes.
+
+To investigate, open Windows Resource Monitor (resmon.exe), choose **Network**, and compare the Send and Receive columns for yt-dlp.exe, the GUI and other processes. Compare an active batch with a quiet period after transfers, inspections and update checks finish. Process counters may omit protocol overhead seen by the adapter. Sustained high sending while idle or unexpected destinations warrant investigation. A rate alone cannot identify the contents or origin of the traffic. Do not share source URLs or unredacted logs.
 
 ## Updates and privacy
 

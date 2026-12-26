@@ -14,6 +14,10 @@ Export and import while idle. Validate the entire document before staging it. As
 
 On confirmation append new links in source order. The existing queue wins on identical URLs. Reinspect unfinished sources, retain failed rows for manual retry and record completed rows as history without permission to manipulate their files. A separate start request is required for transfers. Display measured output bytes after local verification and keep the remaining-space estimate independent.
 
+## Local completion records (0.14)
+
+Keep verified jobs in the local queue by default. Write the measured size, recorded format, file identities and completed state to the job record before the UI handles success. Retain the existing explicit opt-in for removing completed entries. Respect legacy omission markers and previous removals. Never discover historical files by scanning a destination. An imported backup has no local file identities and cannot grant file operations. A local queue can retain sensitive paths and source metadata until the user removes those entries.
+
 ## Consequences
 
 The application can recover its unfinished work from a copied portable folder even if the previous release cannot export an interactive backup. The optional app-only archive leaves the runtime, settings and queue files in that folder intact. Keep the original folder as a rollback copy. A queue backup is independent of the global settings, binaries, actual media and temporary files. Reinspection can contact the source and find different stream availability.

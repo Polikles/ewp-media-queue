@@ -54,6 +54,18 @@ W drugiej instalacji wybierz **Queue actions → Import queue backup...**. Otwó
 - Kliknij **Start queue** lub **Queue actions → Start selected**. **Stop queue** zatrzymuje pracę. Po ponownym otwarciu niezakończone zadania czekają na start. Nieudane pobrania ponawiasz ręcznie. Szczegóły znajdziesz w **Show output**.
 - Kliknij ukończony wiersz prawym przyciskiem i wybierz **Show in File Explorer**. Do usuwania z kolejki służą Delete, **Remove completed items** i **Clear queue**. Domyślnie pliki pozostają na dysku. Zaznaczenie **Delete files from disk** zleca przeniesienie zweryfikowanych plików z lokalnego dysku stałego do Kosza. Po błędzie sprawdź zachowane wiersze.
 
+### Zachowanie historii i wybór kontenera
+
+Po ponownym uruchomieniu programu zweryfikowane pobrania pozostają na liście ze statusem **done** i ostatnim zmierzonym rozmiarem. **Show in File Explorer** korzysta z lokalnego zapisu plików. Aby zachować wiersze, pozostaw wyłączoną opcję **Settings → Preferences... → Queuing → Automatically remove completed queue entries (always keep files)**. Starsze wersje mogły pominąć ukończone pozycje przy zamykaniu. Aktualizacja nie przeszukuje dysku w celu ich odtworzenia. Historia zaimportowana z kopii kolejki nie daje uprawnień do otwierania ani usuwania plików na dysku.
+
+**Auto** oznacza, że o kontenerze decyduje yt-dlp. Nawet gdy podczas sprawdzania linku pojawił się MP4, może powstać WebM. Aby wybrać MP4 dla kilku filmów, zaznacz edytowalne pozycje, w panelu bocznym ustaw **Video container → MP4** i kliknij **Apply changes**. Osobno sprawdź ręcznie wybrane strumienie i własne argumenty formatu. Jeżeli pozycja czeka na wolne miejsce w aktywnej kolejce lub już się pobiera, zatrzymaj ją w menu prawego przycisku i ponownie wybierz **Select formats**.
+
+### Jak czytać postęp i rozmiar
+
+Przy dwóch strumieniach **1/2 100%** oznacza koniec pierwszego, zwykle obrazu. **2/2 5%** to pięć procent drugiego strumienia, zwykle dźwięku. Po pobraniu obu program może jeszcze łączyć i przetwarzać pliki. Pojedynczy strumień nie wymaga numeracji. Przy własnych argumentach, zewnętrznym programie pobierającym lub wycinaniu fragmentów możesz zobaczyć tylko zwykły postęp.
+
+Przy zapisie transmisji na żywo [szacunek na podstawie manifestu](https://github.com/yt-dlp/yt-dlp#differences-in-default-behavior) może znacznie odbiegać od wyniku. Podana przepływność bywa dużo wyższa od średniej. Program w pierwszej kolejności używa dokładnych rozmiarów pasujących strumieni. Przy zwykłym pobieraniu wideo koryguje wartość **~** na podstawie długości strumieni i szacunków z kolejnych fragmentów podawanych przez yt-dlp. Łączenie i dodatkowe pliki mogą jeszcze zmienić wynik. Korekta nie wymaga dodatkowego połączenia ze źródłem.
+
 ## Pojedynczy adres i cykliczna partia w PowerShellu
 
 Otwórz PowerShell w folderze programu. Polecenia `.\ewp-fetch.exe --help` i `.\ewp-fetch.exe -h` wyświetlają listę opcji, przykłady i kody zakończenia. Zapisz listę jako `queue.txt`. Pierwsze polecenie sprawdza listę bez łączenia się z siecią. Drugie pobiera partię WAV. Trzecie pokazuje pobranie dźwięku z jednego adresu.
@@ -71,6 +83,12 @@ Program wypisuje jeden obiekt JSON na pozycję. `planned` oznacza plan, `skipped
 ## Gdy pobieranie się nie uda
 
 **Sign-in required** oznacza, że źródło wymaga logowania. **Access denied** może wynikać z braku uprawnień. Przy **Unavailable** sprawdź adres i dostępność materiału. Przy **Rate limited** odczekaj przed ponowieniem. Szczegóły znajdziesz w **Show output**. W CLI pole `error_kind` podaje kategorię błędu, a oryginalny komunikat trafia na stderr.
+
+## Dlaczego podczas pobierania widać wysyłanie?
+
+Program wysyła żądania metadanych i [fragmentów materiału](https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/downloader/fragment.py). TCP wysyła także potwierdzenia odbioru. Przykładowo przy łącznym pobieraniu 20 MB/s, 1460 bajtach danych w segmencie i jednym potwierdzeniu o długości 40 bajtów na dwa segmenty same potwierdzenia dają około 274 kB/s. To przykład [działania TCP](https://www.rfc-editor.org/rfc/rfc5681.html#section-4.2). Wynik zależy od protokołu, wielkości pakietów, sumarycznej prędkości, VPN i sposobu pomiaru. Licznik karty sieciowej obejmuje też inne programy.
+
+W **Monitorze zasobów** Windows (resmon.exe) otwórz kartę **Sieć**. Porównaj wysyłanie i odbieranie dla yt-dlp.exe, GUI i pozostałych procesów podczas pracy oraz po zakończeniu pobierania, sprawdzania linków i kontroli aktualizacji. Liczniki procesów mogą pomijać część ruchu widocznego na karcie sieciowej. Jeśli wysokie wysyłanie utrzymuje się w spoczynku lub widzisz nieoczekiwane adresy docelowe, warto to sprawdzić. Sama prędkość nie pozwala ustalić źródła ani treści ruchu. Zachowaj dla siebie prywatne adresy i pełne logi.
 
 ## Aktualizacje i prywatność
 
