@@ -387,7 +387,7 @@ void GUI::fm_settings(bool open_updater)
 		hovitem_mark = nana::npos;
 	});
 
-	std::string link_dark {"0xb0c0d0"}, link_light {"0x688878"}, link_hilited_dark {"0xd5e5f5"}, link_hilited_light {"0x436353"};
+	std::string link_dark {"0xb0c0d0"}, link_light {"0x005642"}, link_hilited_dark {"0xd5e5f5"}, link_hilited_light {"0x003125"};
 	bool sblock_hilite {false};
 	l_sblock.events().mouse_move([&](const nana::arg_mouse &arg)
 	{
@@ -1289,13 +1289,15 @@ void GUI::fm_settings(bool open_updater)
 		{
 			if(update_conf) update_conf();
 			const auto w_presets {presets.size().width};
-			change_field_attr(presets.get_place(), "l_pinfo", "weight", l_pinfo.measure(w_presets).height);
+			change_field_attr(presets.get_place(), "l_pinfo", "weight", l_pinfo.measure(w_presets - 12).height);
 			presets.collocate();
 		}
 		else if(name == "gui")
 		{
 			const auto w_gui {gui.size().width};
 			change_field_attr(gui.get_place(), "l_token_info", "weight", l_token_info.measure(w_gui).height, true);
+			gui.get_place().field_display("cb_custom_dark_theme", theme::is_dark());
+			gui.get_place().field_display("cb_custom_light_theme", !theme::is_dark());
 			gui.collocate();
 			nana::api::refresh_window(gui);
 		}
@@ -1312,7 +1314,8 @@ void GUI::fm_settings(bool open_updater)
 		updater_display_version_deno();
 		updater_display_version_ytdlp();
 		updater_display_version_ffmpeg();
-		gui.get_place().field_display(dark ? "cb_custom_dark_theme" : "cb_custom_light_theme", true);
+		gui.get_place().field_display("cb_custom_dark_theme", dark);
+		gui.get_place().field_display("cb_custom_light_theme", !dark);
 		gui.get_place().collocate();
 		return true;
 	});
@@ -1336,10 +1339,15 @@ void GUI::fm_settings_info(nana::window owner, nana::window page, unsigned heigh
 	paint::graphics snapshot;
 	{
 		paint::graphics view;
-		if(API::window_graphics(page, view) && view.width() && view.height() >= height)
+		// Lightweight labels and checkboxes live on the composited root surface.
+		point origin {};
+		const auto width = API::get_widget(page)->size().width;
+		if(API::root_graphics(owner, view) && API::calc_screen_point(page, origin) &&
+			API::calc_window_point(owner, origin) && origin.x >= 0 && origin.y >= 0 &&
+			width && height && origin.x + width <= view.width() && origin.y + height <= view.height())
 		{
-			snapshot.make({view.width(), height});
-			snapshot.bitblt(rectangle {snapshot.size()}, view, {0, 0});
+			snapshot.make({width, height});
+			snapshot.bitblt(rectangle {snapshot.size()}, view, origin);
 		}
 	}
 	themed_form fm {nullptr, owner, {}, appear::decorate{}};

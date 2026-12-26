@@ -665,7 +665,7 @@ void Combox::create(nana::window parent)
 
 void Combox::refresh_theme()
 {
-	bgcolor(theme::is_dark() ? theme::fmbg.blend(nana::colors::white, .08) : theme::fmbg);
+	bgcolor(theme::is_dark() ? theme::fmbg.blend(nana::colors::white, .08) : theme::lbbg);
 	fgcolor(theme::lbfg);
 	scheme().activated = theme::nimbus;
 	scheme().selection = theme::tb_selbg;
@@ -1376,8 +1376,8 @@ void sblock_listbox::refresh_theme()
 {
 	using namespace nana;
 	auto bgparent {nana::API::get_widget(parent())->bgcolor()};
-	fgcolor(theme::is_dark() ? nana::color {"#e5e5e5"} : nana::color {"#404040"});
-	bgcolor(theme::is_dark() ? bgparent.blend(nana::colors::white, .020) : bgparent.blend(nana::colors::black, .020));
+	fgcolor(theme::lbfg);
+	bgcolor(theme::is_dark() ? bgparent.blend(nana::colors::white, .020) : theme::lbbg);
 
 	if(theme::is_dark())
 	{
@@ -1430,7 +1430,7 @@ void Infobox::create(nana::window parent, bool visible)
 void Infobox::refresh_theme()
 {
 	auto bgparent {nana::API::get_widget(parent())->bgcolor()};
-	bgcolor(theme::is_dark() ? bgparent.blend(nana::colors::white, .020) : bgparent.blend(nana::colors::black, .020));
+	bgcolor(theme::is_dark() ? bgparent.blend(nana::colors::white, .020) : theme::lbbg);
 	fgcolor(theme::Label_fg);
 }
 
@@ -1552,7 +1552,7 @@ void thumb_label::create(nana::window parent, std::string_view text, bool visibl
 void thumb_label::refresh_theme()
 {
 	auto bgparent {nana::API::get_widget(parent())->bgcolor()};
-	bgcolor(theme::is_dark() ? bgparent.blend(nana::colors::white, .020) : bgparent.blend(nana::colors::black, .020));
+	bgcolor(theme::is_dark() ? bgparent.blend(nana::colors::white, .020) : theme::lbbg);
 	fgcolor(theme::overlay_fg);
 }
 
