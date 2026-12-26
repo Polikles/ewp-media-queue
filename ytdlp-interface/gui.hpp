@@ -146,7 +146,8 @@ private:
 		bool keep_completed {false}, pending_start {false}, succeeded {false}, released_slot {false};
 		fs::path outpath, outfile;
 		output_files::list outputs, received_outputs;
-		std::uint64_t received_bytes {};
+		std::string received_size, received_format;
+		bool retain_result {};
 		playlists::origin playlist_source;
 		nlohmann::json vidinfo, playlist_info;
 		std::vector<bool> playlist_selection;

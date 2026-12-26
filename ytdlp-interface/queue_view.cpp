@@ -458,10 +458,11 @@ void GUI::rebuild_view(bool force)
 			auto size = item.text(8);
 			if(size == "---" || size == "...") size = "Unknown";
 			auto details = item.text(7);
-			if(job.use_strfmt) details = item.text(5);
+			if(job.keep_completed) { /* Show the extension from the output receipt. */ }
+			else if(job.use_strfmt) details = item.text(5);
 			else if(!job.queue_info_ready && !job.keep_completed && (details.empty() || details == "---")) details = "...";
 			else if(includes_video(job.mode) && job.container) details = containers[job.container];
-			if(has_companion(job.mode) && job.queue_info_ready)
+			if(has_companion(job.mode) && job.queue_info_ready && !job.keep_completed)
 				details = std::string(containers[job.container]) + (job.mode == output_mode::video_wav ?
 					" + WAV" : job.mode == output_mode::video_mp3 ? " + MP3" : " + audio");
 			rows.push_back({url, folder, title, state, format, size, bytes, item.selected(), included,

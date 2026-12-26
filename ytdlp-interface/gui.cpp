@@ -227,6 +227,9 @@ void GUI::start_download(std::wstring url)
 	if(!bottom.started)
 	{
 		bottom.finished = false;
+		bottom.retain_result = !conf.cb_clear_done;
+		bottom.received_format.clear();
+		bottom.received_size.clear();
 		bottom.succeeded = false;
 		bottom.released_slot = false;
 		working = true;
@@ -934,10 +937,33 @@ void GUI::start_download(std::wstring url)
 			}
 			const bool verified = working && res != "failed" && outputs.valid && expected_files > 0 &&
 				outputs.count == static_cast<size_t>(expected_files);
-			bottom.received_bytes = outputs.bytes;
 			bottom.received_outputs = std::move(outputs.files);
-			if(verified && !queue_store().mark_done(nana::to_utf8(url)))
-				queue_write_failed = true;
+			if(verified)
+			{
+				bottom.received_size = outputs.bytes ? util::int_to_filesize(outputs.bytes, false) : "---";
+				if(expected_files == 1 && !bottom.received_outputs.empty())
+				{
+					auto ext = [&](size_t n)
+					{
+						const auto &path = bottom.received_outputs.at(n).path;
+						return path.has_extension() ? nana::to_utf8(path.extension().wstring().substr(1)) : std::string {};
+					};
+					bottom.received_format = ext(0);
+					if(companion && bottom.received_outputs.size() > 1) bottom.received_format += " + " + ext(1);
+				}
+				const auto key = nana::to_utf8(url);
+				if(!bottom.retain_result)
+				{
+					if(!queue_store().mark_done(key)) queue_write_failed = true;
+				}
+				else if(!queue_store().complete(key, bottom.received_outputs, bottom.received_size, bottom.received_format))
+				{
+					// Prefer a missing history entry over automatically offering a
+					// completed URL as unfinished after a storage failure.
+					queue_store().mark_done(key);
+					queue_write_failed = true;
+				}
+			}
 			if(working && res == "failed" && problem.code != diagnostics::unknown.code)
 				tbpipe.append(url, std::string {"\n[GUI] "} + problem.hint + "\n");
 			if(working && res != "failed" && !verified)
@@ -2378,12 +2404,10 @@ void GUI::pump_downloads()
 				if(job.succeeded)
 				{
 					item.text(3, "done");
-					// The receipt covers the movie, companion audio and any saved tracks.
-					item.text(8, job.received_bytes ? util::int_to_filesize(job.received_bytes, false) : "---");
-					if(job.mode == output_mode::original_audio && !job.is_playlist() &&
-						!job.is_ytchan && !job.is_bcchan && !job.is_yttab && !job.outputs.empty() &&
-						job.outputs.front().path.has_extension())
-						item.text(7, nana::to_utf8(job.outputs.front().path.extension().wstring().substr(1)));
+					job.keep_completed = job.retain_result;
+					item.text(4, "---");
+					item.text(8, job.received_size);
+					if(!job.received_format.empty()) item.text(7, job.received_format);
 				}
 				else if(job.working)
 					item.text(3, "error");

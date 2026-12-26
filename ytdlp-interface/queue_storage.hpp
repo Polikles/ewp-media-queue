@@ -86,6 +86,9 @@ namespace queue_storage
 
 	inline bool write_json(const fs::path &path, const json &data, int indent = -1, bool item = false, bool background = false)
 	{
+#ifndef _WIN32
+		(void)background;
+#endif
 		auto temporary = path;
 		temporary += ".tmp";
 		std::error_code ec;
@@ -182,6 +185,25 @@ namespace queue_storage
 		bool save_data(const std::string &url, json data, bool background = false) const
 		{
 			return write(data_path(url), {{"url", url}, {"data", std::move(data)}}, true, background);
+		}
+
+		// Commit the verified outputs before notifying the UI. A normal completion
+		// stays in the queue, while the legacy .done marker requests omission.
+		bool complete(const std::string &url, const json &outputs, const std::string &size,
+			const std::string &extension) const
+		{
+			auto data = read_data(url);
+			if(!data.is_object() || !data.contains("columns") || !data["columns"].is_object())
+				return report(data_path(url), "Missing job metadata at completion");
+			data["outputs"] = outputs;
+			data["keep_completed"] = true;
+			data.erase("pending_inspection");
+			auto &columns = data["columns"];
+			columns["status"] = "done";
+			columns["eta"] = "---";
+			columns["fsize"] = size;
+			if(!extension.empty()) columns["ext"] = extension;
+			return save_data(url, std::move(data), true);
 		}
 
 		bool mark_done(const std::string &url) const { return write(done_path(url), url); }
