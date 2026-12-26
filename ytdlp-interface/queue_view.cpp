@@ -466,11 +466,12 @@ void GUI::draw_table(nana::paint::graphics &g)
 	{
 		if(w > 0 && h > 0) g.rectangle({x,y,static_cast<unsigned>(w),static_cast<unsigned>(h)},solid,c);
 	};
-	auto text = [&](int x, int y, int w, std::wstring value, color c, bool tail = false, bool right = false)
+	auto text = [&](int x, int y, int w, std::wstring value, color c, bool tail = false, bool right = false, bool center = false)
 	{
 		auto t = shorten(g, value, w, tail);
 		auto ext = g.text_extent_size(t);
-		g.string({right ? x + w - static_cast<int>(ext.width) : x, y - static_cast<int>(ext.height / 2)}, t, c);
+		const int space = w - static_cast<int>(ext.width);
+		g.string({x + (center ? space/2 : right ? space : 0), y - static_cast<int>(ext.height / 2)}, t, c);
 	};
 	auto tick = [&](int cy, bool checked, bool partial)
 	{
@@ -506,7 +507,7 @@ void GUI::draw_table(nana::paint::graphics &g)
 	text(title_x,geo.header/2,geo.output-title_x,L"Title",muted);
 	text(geo.output,geo.header/2,geo.folder-geo.output,L"Output",muted);
 	text(geo.folder,geo.header/2,geo.format-geo.folder,L"Destination",muted);
-	if(conf.col_format) text(geo.format,geo.header/2,geo.size-geo.format,L"Format",muted);
+	if(conf.col_format) text(geo.format,geo.header/2,geo.size-geo.format,L"Format",muted,false,false,true);
 	text(geo.size,geo.header/2,geo.end-geo.size,L"Est. size",muted,false,true);
 	if(view_rows.empty())
 	{
@@ -586,7 +587,7 @@ void GUI::draw_table(nana::paint::graphics &g)
 		rect(x,cy-h/2,scale(15),h,muted,false);
 		rect(x,cy-h/2-scale(2),scale(7),scale(2),muted);
 		text(x+scale(22),cy,geo.format-geo.folder-scale(25),r.folder,hover ? field : fg,true);
-		if(conf.col_format) text(geo.format,cy,geo.size-geo.format-scale(5),to_wstring(r.format),fg);
+		if(conf.col_format) text(geo.format,cy,geo.size-geo.format,to_wstring(r.format),fg,false,false,true);
 		text(geo.size,cy,geo.end-geo.size,to_wstring(r.size),fg,false,true);
 	}
 	if(API::focus_window() == table) g.rectangle(false,theme::nimbus);

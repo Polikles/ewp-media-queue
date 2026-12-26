@@ -138,15 +138,11 @@ void GUI::fm_settings(bool open_updater)
 	{
 		using namespace nana;
 		g.rectangle(true, theme::fmbg);
-		paint::graphics g_str {g.size()};
-		g_str.rectangle(true, theme::fmbg);
-		g_str.typeface(paint::font_info {"Candara Bold Italic", 20});
-		g_str.palette(true, theme::title_fg.blend(theme::is_dark() ? colors::black : colors::white, .05));
-		g_str.string({}, "EwP Media Queue");
-		auto tsize {g_str.text_extent_size("EwP Media Queue")};
-		paint::image_process::selector().stretch("proximal interpolation");
-		g_str.stretch(rectangle {{}, tsize}, g, rectangle {{int(g.width()/2 - (tsize.width*2)/2), 0}, {tsize.width*2, tsize.height}});
-		paint::image_process::selector().stretch("bilinear interpolation");
+		g.typeface(paint::font_info {::widgets::queue_font, 17, {600}});
+		const std::string title = "EwP Media Queue";
+		const auto extent = g.text_extent_size(title);
+		g.string({(int(g.width()) - int(extent.width))/2, (int(g.height()) - int(extent.height))/2},
+			title, theme::title_fg);
 	});
 
 	widgets::Label l_res {ytdlp, "Preferred resolution:"}, l_vcodec {ytdlp, "Preferred video codec:"}, l_acodec {ytdlp, "Preferred audio codec:"},
@@ -1446,8 +1442,8 @@ do that. That feature can be useful in certain cases, but yt-dlp does a good job
 void GUI::make_updater_page(themed_form &parent)
 {
 	updater.div(R"(vert
-		<weight=5> <sep1 weight=3> <weight=20>
-		<weight=30 <l_ver weight=115> <weight=10> <l_vertext> <cb_check_engine weight=240>> <weight=25>
+		<weight=16> <sep1 weight=3> <weight=14>
+		<weight=30 <l_ver weight=115> <weight=10> <l_vertext> <cb_check_engine weight=240>> <weight=20>
 		<sep2 weight=3> <weight=20>
 		<weight=25 <l_ytdlp weight=132> <weight=10> <l_ytdlp_path> <weight=10> <btn_copy_engine weight=105>> <weight=20>
 		<weight=25 <l_ffmpeg weight=132> <weight=10> <l_ffmpeg_path> > <weight=20>
