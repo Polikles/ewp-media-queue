@@ -81,7 +81,7 @@ void GUI::make_form()
 		menu.append("Preferences...", [&](menu::item_proxy) { choice = 1; });
 		menu.append(engine_status.available() ? "Updates...  (available)" : "Updates...",
 			[&](menu::item_proxy) { choice = 2; });
-		menu.append("Subtitle languages...", [&](menu::item_proxy) { choice = 4; });
+		menu.append("Filter subtitle list...", [&](menu::item_proxy) { choice = 4; });
 		menu.append_splitter();
 		menu.append("Add desktop shortcut", [&](menu::item_proxy) { choice = 3; });
 		menu.popup_await(btn_settings, 0, btn_settings.size().height);
@@ -100,7 +100,7 @@ void GUI::make_form()
 		}
 		else if(choice == 4)
 		{
-			auto entry = input_box(*this, "Filter other subtitles", "Other languages (pl, en). Blank = all.", conf.subtitle_filter);
+			auto entry = input_box(*this, "Filter subtitle list", "Limit the languages shown under Other subtitles. Use codes like pl,en or pl, en. Leave blank to show all.\nAuthor tracks, the audio language and selected tracks stay visible.", conf.subtitle_filter);
 			if(entry.first)
 			{
 				conf.subtitle_filter = entry.second;

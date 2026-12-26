@@ -61,7 +61,7 @@ namespace subtitle_list
 		std::string token;
 		for(char c : input + ",")
 		{
-			if(c == ',' || c == ' ' || c == ';' || c == '\t')
+			if(c == ',' || c == ' ' || c == ';' || c == '\t' || c == '\r' || c == '\n')
 			{
 				if(!normalize(token).empty()) result.insert(normalize(token));
 				token.clear();

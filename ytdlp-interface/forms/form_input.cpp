@@ -8,18 +8,18 @@ std::pair<bool, std::string> GUI::input_box(nana::window owner, std::string capt
 	std::pair<bool, std::string> ret;
 
 	themed_form fm {nullptr, owner, {}, appear::decorate{}};
-	fm.center(400, 165);
+	const bool long_prompt = prompt.size() > 58;
+	fm.center(long_prompt ? 578 : 400, long_prompt ? 224 : 165);
 	fm.caption(caption);
 	fm.snap(conf.cbsnap);
 
-	fm.div(R"(vert margin=20
-		<l_prompt weight=30> <weight=15>
+	fm.div(std::string("vert margin=20 <l_prompt weight=") + (long_prompt ? "89" : "30") + R"(> <weight=15>
 		<weight=25 <tb>> <weight=20>
 		<<><btn_ok weight=90> <weight=20> <btn_cancel weight=90> <>>
 	)");
 
 	::widgets::Label l_prompt {fm, prompt};
-	l_prompt.text_align(align::center, align_v::center);
+	l_prompt.text_align(long_prompt ? align::left : align::center, align_v::center);
 
 	::widgets::Textbox tb {fm};
 	tb.caption(init_text);
