@@ -90,7 +90,7 @@ namespace transfer_progress
 				for(size_t i = 0; i < streams.size(); ++i)
 				{
 					auto &part = streams[i];
-					if(part.id != id) continue;
+					if(part.id != id.get_ref<const std::string &>()) continue;
 					if(streams.size() > 1)
 						stage = std::to_string(i + 1) + "/" + std::to_string(streams.size()) + "  ";
 					const auto length = number(fields[1]), downloaded = number(fields[3]);
