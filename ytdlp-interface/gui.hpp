@@ -387,7 +387,7 @@ private:
 	void updater_update_ffmpeg(fs::path target);
 	bool updater_check_paths(bool ffmpeg_only);
 	void fm_settings(bool open_updater = false);
-	void fm_settings_info(nana::window owner);
+	void fm_settings_info(nana::window owner, nana::window page, unsigned height);
 	void fm_json(nana::window parent = nullptr, const nlohmann::json *j = nullptr, const std::string key_path_to_expand = "");
 	void fm_sections();
 	void fm_playlist();

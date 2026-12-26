@@ -1,3 +1,4 @@
+#include "../control_marks.hpp"
 #include "../gui.hpp"
 #include <regex>
 #include <nana/gui/filebox.hpp>
@@ -290,75 +291,19 @@ void GUI::fm_settings(bool open_updater)
 		}
 	});
 
+	bool aria_available {};
+	drawing {pic_aria_present}.draw([&](paint::graphics &g)
+	{
+		control_marks::status(g, theme::fmbg, theme::path_link_fg, aria_available);
+	});
 	update_ytdlp_page = [&]
 	{
-		const auto dpi {nana::api::screen_dpi(true)};
 		std::error_code ec;
-		bool aria_in_ytdlp_dir {fs::exists(conf.ytdlp_path.parent_path() / "aria2c.exe")},
-			aria_in_sys_path {false};
-		if(!aria_in_ytdlp_dir)
-			aria_in_sys_path = util::is_file_in_sys_path(L"aria2c.exe");
-		if(aria_in_ytdlp_dir || aria_in_sys_path)
-		{
-			pic_aria_present.stretchable(false);
-			nana::paint::image img;
-			if(dpi >= 216)
-			{
-				ytdlp.get_place().field_display("aria_spacer", true);
-				img.open(arr_checkmark64_png, sizeof arr_checkmark64_png);
-			}
-			else if(dpi >= 192)
-			{
-				ytdlp.get_place().field_display("aria_spacer", false);
-				img.open(arr_checkmark48_png, sizeof arr_checkmark48_png);
-			}
-			else if(dpi >= 168)
-			{
-				ytdlp.get_place().field_display("aria_spacer", true);
-				img.open(arr_checkmark48_png, sizeof arr_checkmark48_png);
-			}
-			else if(dpi >= 144)
-			{
-				ytdlp.get_place().field_display("aria_spacer", false);
-				img.open(arr_checkmark32_png, sizeof arr_checkmark32_png);
-			}
-			else if(dpi > 96)
-			{
-				ytdlp.get_place().field_display("aria_spacer", true);
-				img.open(arr_checkmark32_png, sizeof arr_checkmark32_png);
-			}
-			else 
-			{
-				ytdlp.get_place().field_display("aria_spacer", false);
-				img.open(arr_checkmark22_png, sizeof arr_checkmark22_png);
-			}
-			ytdlp.get_place().collocate();
-			pic_aria_present.load(img);
-			if(aria_in_ytdlp_dir)
-				l_aria_present.caption("aria2c.exe found in the yt-dlp folder");
-			else l_aria_present.caption("aria2c.exe found in the %path% system variable");
-		}
-		else
-		{
-			nana::paint::image img;
-			if(dpi == 120)
-				pic_aria_present.stretchable(true);
-			else pic_aria_present.stretchable(false);
-
-			if(dpi >= 216)
-				img.open(arr_info64_png, sizeof arr_info64_png);
-			else if(dpi >= 192)
-				img.open(arr_info48_png, sizeof arr_info48_png);
-			else if(dpi >= 168)
-				img.open(arr_info48_png, sizeof arr_info48_png);
-			else if(dpi > 96)
-				img.open(arr_info32_png, sizeof arr_info32_png);
-			else img.open(arr_info22_ico, sizeof arr_info22_ico);
-			pic_aria_present.load(img);
-			l_aria_present.caption("aria2c.exe not found in the yt-dlp folder or the %path% system variable");
-			ytdlp.get_place().field_display("aria_spacer", true);
-			ytdlp.get_place().collocate();
-		}
+		const bool local = fs::exists(conf.ytdlp_path.parent_path() / "aria2c.exe", ec);
+		aria_available = local || util::is_file_in_sys_path(L"aria2c.exe");
+		l_aria_present.caption(local ? "aria2c.exe found in the yt-dlp folder" :
+			aria_available ? "aria2c.exe found on PATH" : "aria2c.exe not found in the yt-dlp folder or on PATH");
+		API::refresh_window(pic_aria_present);
 	};
 
 	fm.events().focus([&](const nana::arg_focus &arg)
@@ -882,15 +827,15 @@ void GUI::fm_settings(bool open_updater)
 
 	l_opendlg_origin.text_align(nana::align::left, nana::align_v::center);
 
-	const auto dpi {nana::api::screen_dpi(true)};
-	if(dpi >= 240)
-		btn_info.image(arr_info48a_png, sizeof arr_info48a_png);
-	else if(dpi >= 192)
-		btn_info.image(arr_info32_png, sizeof arr_info32_png);
-	else if(dpi > 96)
-		btn_info.image(arr_info22_ico, sizeof arr_info22_ico);
-	else btn_info.image(arr_info16_ico, sizeof arr_info16_ico);
-	btn_info.events().click([&] {fm_settings_info(fm); });
+	btn_info.tooltip("How yt-dlp chooses a format");
+	drawing {btn_info}.draw([&](paint::graphics &g)
+	{
+		control_marks::status(g, theme::btn_bg, theme::path_link_fg);
+	});
+	btn_info.events().click([&]
+	{
+		fm_settings_info(fm, ytdlp.handle(), com_acodec.pos().y + com_acodec.size().height);
+	});
 	btn_close.events().click([&] {fm.close(); });
 
 	const auto &bottom {bottoms.current()};
@@ -1371,68 +1316,80 @@ void GUI::fm_settings(bool open_updater)
 }
 
 
-void GUI::fm_settings_info(nana::window owner)
+void GUI::fm_settings_info(nana::window owner, nana::window page, unsigned height)
 {
 	using namespace nana;
 	using ::widgets::theme;
-
+	// Copy only the preference rows at 1:1. Never include proxy or cookie fields.
+	paint::graphics snapshot;
+	{
+		paint::graphics view;
+		if(API::window_graphics(page, view) && view.width() && view.height() >= height)
+		{
+			snapshot.make({view.width(), height});
+			snapshot.bitblt({snapshot.size()}, view, {0, 0});
+		}
+	}
 	themed_form fm {nullptr, owner, {}, appear::decorate{}};
-	fm.caption(title + " - format sorting info");
-	fm.bgcolor(theme::fmbg);
+	fm.caption(title + " - Format preferences");
 	fm.snap(conf.cbsnap);
-	fm.center(621 + 40 * (nana::API::screen_dpi(true) >= 144), 680);
-	fm.div("vert margin=20 <weight=284 <> <pic weight=581> <>> <weight=20> <p>");
-
-	paint::image imgdark, imglight;
-	imgdark.open(arr_settings_info_dark_png, sizeof arr_settings_info_dark_png);
-	imglight.open(arr_settings_info_light_png, sizeof arr_settings_info_light_png);
-
-	picture pic {fm};
-	pic.stretchable(true);
-	pic.transparent(true);
-	pic.align(align::center, align_v::center);
-
-	::widgets::Label p {fm, ""};
-
-	p.typeface(paint::font_info {::widgets::queue_font, 10, {500}});
-	p.text_align(align::left, align_v::top);
-	p.format(true);
-
-	std::string ptext {R"(By default (when you don't explicitly request a specific format), yt-dlp downloads the best audio/video
-formats, which it judges according to certain parameters. For example, the main criteria that determine the "best" YouTube video format are quality, resolution, and framerate (prioritized in that order).
-
-The four settings pictured above allow you to change what yt-dlp considers "the best" in each of those categories, at the same time reordering how the categories are prioritised. For example, if you
-select "1080" for the preferred resolution, then yt-dlp will consider 1080p to be the best resolution, instead of the highest available. With the preferences configured like in the above picture, yt-dlp will first identify all the video formats with 1080p resolution, then out of those, all with .mp4 extension, and out of those, all with the highest framerate, and so on until one format is chosen.
-
-Of course, this is all optional – you can select "none" for each of these settings to let yt-dlp use its default priorities. Also, the program only uses these settings when you don't request a specific format
-(like <bold color=0x>-f 303+251</>, or <bold color=0x>-f ba</>).
-
-The program lets you manually select formats from a list, but it should be clear that you don't have to
-do that. That feature can be useful in certain cases, but yt-dlp does a good job of automatically selecting the best formats for whatever you're downloading. The four preferences discussed here
-(which the program communicates to yt-dlp with the <bold color=0x>-S</> argument) should be enough to ensure that in most cases, you can just click the download button without worrying about formats.)"};
-
-	fm["pic"] << pic;
-	fm["p"] << p;
+	const int gap = fm.dpi_scale(22);
+	const int width = (std::max)(fm.dpi_scale(600), int(snapshot.width()));
+	fm.center(width + 2 * gap, snapshot.height() + fm.dpi_scale(356), false);
+	fm.div("vert <><weight=34 <><close weight=120><>><weight=20>");
+	::widgets::Button close {fm, "Close"};
+	fm["close"] << close;
+	close.events().click([&] { fm.close(); });
+	fm.events().key_press([&](const arg_keyboard &arg) { if(arg.key == keyboard::escape) fm.close(); });
 
 	drawing {fm}.draw([&](paint::graphics &g)
 	{
-		if(api::is_window(pic))
-			g.rectangle(rectangle {pic.pos(), pic.size()}.pare_off(-1), false, theme::border);
+		int y = gap;
+		g.typeface(paint::font_info {::widgets::queue_font, 13, {600}});
+		g.string({gap,y}, "How yt-dlp chooses a format", theme::title_fg);
+		y += fm.dpi_scale(38);
+		if(!snapshot.empty())
+		{
+			snapshot.paste(g, gap, y);
+			y += int(snapshot.height()) + gap;
+		}
+		g.typeface(paint::font_info {::widgets::queue_font, 10, {500}});
+		const int leading = int(g.text_extent_size("Ag").height) + fm.dpi_scale(5);
+		auto paragraph = [&](const char *text)
+		{
+			std::vector<std::pair<std::string,int>> line;
+			int used = 0;
+			auto flush = [&](bool last)
+			{
+				int x = gap;
+				const int n = int(line.size()) - 1;
+				for(int i = 0; i <= n; ++i)
+				{
+					g.string({x,y}, line[i].first, theme::Label_fg);
+					x += line[i].second;
+					if(i < n) x += last ? fm.dpi_scale(4) : (width-used)*(i+1)/n - (width-used)*i/n;
+				}
+				y += leading;
+				line.clear();
+				used = 0;
+			};
+			std::istringstream input {text};
+			for(std::string word; input >> word; )
+			{
+				int size = int(g.text_extent_size(word).width);
+				if(!line.empty() && used + int(line.size()) * fm.dpi_scale(4) + size > width) flush(false);
+				line.emplace_back(word,size);
+				used += size;
+			}
+			flush(true);
+			y += fm.dpi_scale(10);
+		};
+		paragraph("The settings above guide automatic selection. Leave a preference at none to use the usual yt-dlp ranking for that property.");
+		paragraph("Best available favors the highest resolution. A 2160p limit still allows a 1080p source. Container, codec and frame rate preferences help rank the available streams.");
+		paragraph("To set the saved file type, use Video container in Select formats. Advanced streams and a custom -f argument can override automatic stream selection.");
 	});
-
-	fm.theme_callback([&](bool dark)
-	{
-		apply_theme(dark);
-		fm.bgcolor(theme::fmbg);
-		pic.load(dark ? imgdark : imglight);
-		p.caption(std::regex_replace(ptext, std::regex {"\\b(0x)"}, theme::is_dark() ? "0xd0c0b0" : "0x708099"));
-		return false;
-	});
-
-	if(conf.cbtheme == 2)
-		fm.system_theme(true);
-	else fm.dark_theme(conf.cbtheme == 0);
-
+	fm.theme_callback([&](bool) { fm.bgcolor(theme::fmbg); fm.refresh_widgets(); return false; });
+	fm.dark_theme(theme::is_dark());
 	fm.collocate();
 	fm.modality();
 }

@@ -14,6 +14,21 @@ namespace control_marks
 		return std::hypot(x - dx*t, y - dy*t);
 	}
 
+	inline void status(nana::paint::graphics &g, nana::color bg, nana::color ink, bool ok = false)
+	{
+		const double unit = (std::min)(g.width(),g.height()) / 24.;
+		for(unsigned j = 0; j < g.height(); ++j)
+			for(unsigned i = 0; i < g.width(); ++i)
+			{
+				const double x = (i+.5-g.width()/2.)/unit, y = (j+.5-g.height()/2.)/unit;
+				const double ring = std::abs(std::hypot(x,y)-8.6)-.76;
+				const double mark = ok ? (std::min)(distance(x+4,y,3,3), distance(x+1,y-3,5,-6))-.94 :
+					(std::min)(std::hypot(x,y+3.7)-1.12, distance(x,y+.6,0,4.7)-.93);
+				const double a = std::clamp(.5 - (std::min)(ring,mark)*unit, 0., 1.);
+				if(a > 0) g.set_pixel(i,j,bg.blend(ink,a));
+			}
+	}
+
 	inline void chevron(nana::paint::graphics &g, const nana::rectangle &r, nana::color bg, nana::color ink, bool up = false)
 	{
 		const double unit = r.width / 16.;
