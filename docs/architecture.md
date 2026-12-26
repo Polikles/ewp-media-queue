@@ -6,7 +6,7 @@ EwP Media Queue has two Windows entry points. Both can run on a standard Windows
 | --- | --- | --- |
 | GUI | [main.cpp](../ytdlp-interface/main.cpp), [queue.cpp](../ytdlp-interface/queue.cpp) | Stage and inspect jobs, edit selected rows, control transfers, restore unfinished work, manage recorded outputs. |
 | Queue view | [Projection](../ytdlp-interface/queue_view.hpp), [Windows UI](../ytdlp-interface/queue_view.cpp) | Present folder groups and apply changes by job key. See [ADR 0004](adr/0004-queue-display.md). |
-| Interchange | [intake.hpp](../ytdlp-interface/intake.hpp), [queue_export.hpp](../ytdlp-interface/queue_export.hpp) | Validate links and preserve ordering. TXT carries URLs only. |
+| Interchange | [intake.hpp](../ytdlp-interface/intake.hpp), [queue_export.hpp](../ytdlp-interface/queue_export.hpp) | Validate links and preserve ordering. TXT carries URLs only. [Queue backups](adr/0006-queue-backup.md) add versioned GUI job options and status. |
 | Playlists | [playlists.hpp](../ytdlp-interface/playlists.hpp) | Identify YouTube contexts, enumerate selectable entries and target the selected video IDs. |
 | Console | [fetch.cpp](../ytdlp-interface/fetch.cpp) | Validate a batch, consult an optional success list, run adjacent yt-dlp and emit per-item outcomes. |
 | Diagnostics | [diagnostics.hpp](../ytdlp-interface/diagnostics.hpp) | Interpret explicit yt-dlp error text for GUI hints and failed CLI rows. Preserve the underlying message. |

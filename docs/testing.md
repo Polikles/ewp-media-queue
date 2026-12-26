@@ -200,3 +200,17 @@ python -B scripts/test-media.py C:\path\to\extracted-package
 The runner uses Python for testing only. It generates short samples in a temporary directory and serves them on loopback. It checks AAC and Opus packet hashes, unsupported audio, a deliberately failed copy, the number of source requests, movie and companion file receipts for original audio, fallback MP3, WAV and explicit MP3, mixed playlist languages, manual overrides, translations, missing metadata, subtitle-only receipts and recorded final media with one or more subtitle files. Repeat after changing the engine or the media extension.
 
 When documenting a new GUI, use approved screens with synthetic names and local media. Exclude real URLs, user paths, logs and account details.
+
+## Queue backup and concurrent downloads
+
+In WSL run the backup schema test alongside the existing disk and view tests.
+
+```bash
+g++ -std=c++20 -Wall -Wextra -Werror -pedantic tests/queue_backup.cpp -o /tmp/ewp-queue-backup
+/tmp/ewp-queue-backup
+```
+
+1. In a disposable portable copy stage 77 synthetic rows across three folders. Keep four ready, including a video with MP3, and hold the others. Make at least one size unknown. Turn off early slot release and select **Parallel: 3**. Start the queue against a throttled loopback server. Compare active transfers at the server with the header. Check the current number, short title and percentage. Verify the fourth transfer waits for a slot.
+2. Compare each completed **Size** with the sum of its actual files. Check that the **Remaining** total excludes completed and skipped rows. Drag the thumb to the last row, page back, use the wheel and verify the Format header and values are centered.
+3. Export the entire queue to a private `.ewpq` file. Reimport it into the same queue and expect only the duplicate notice. Import into a new disposable profile and verify the order, three paths, custom filename, output modes, height, subtitle choices and status of every row. Confirm no download starts. A completed row must still say **done** after restart even without a media cache. It cannot authorize deletion.
+4. Append a backup with a stopped row and a queued row. Confirm both stay idle after inspection and restart, custom arguments remain disabled and invalid files cannot add rows. Check a copied 0.12 portable profile with the app-only archive. Verify installed tool hashes remain the same.
