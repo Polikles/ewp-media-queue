@@ -146,6 +146,7 @@ private:
 		bool keep_completed {false}, pending_start {false}, succeeded {false}, released_slot {false};
 		fs::path outpath, outfile;
 		output_files::list outputs, received_outputs;
+		std::uint64_t received_bytes {};
 		playlists::origin playlist_source;
 		nlohmann::json vidinfo, playlist_info;
 		std::vector<bool> playlist_selection;
@@ -273,7 +274,7 @@ private:
 	nana::panel<false> queue_panel {*this};
 	nana::place plc_queue {queue_panel};
 	widgets::Listbox lbq {queue_panel, &g_exiting};
-	widgets::Label l_queue_size {queue_panel, "Queue size: 0 B"};
+	widgets::Label l_queue_size {queue_panel, "Remaining: 0 B"};
 	widgets::Button btn_qact {queue_panel, "Queue actions", true}, btn_settings {queue_panel, "Settings", true};
 	widgets::Button btn_add_links {queue_panel, "Add links..."}, btn_disk_space {queue_panel, "Disk space..."};
 	widgets::Button btn_start_queue {queue_panel, "Start queue"}, btn_stop_queue {queue_panel, "Stop queue"};

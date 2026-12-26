@@ -934,6 +934,7 @@ void GUI::start_download(std::wstring url)
 			}
 			const bool verified = working && res != "failed" && outputs.valid && expected_files > 0 &&
 				outputs.count == static_cast<size_t>(expected_files);
+			bottom.received_bytes = outputs.bytes;
 			bottom.received_outputs = std::move(outputs.files);
 			if(verified && !queue_store().mark_done(nana::to_utf8(url)))
 				queue_write_failed = true;
@@ -2350,6 +2351,8 @@ void GUI::pump_downloads()
 				if(job.succeeded)
 				{
 					item.text(3, "done");
+					// The receipt covers the movie, companion audio and any saved tracks.
+					item.text(8, job.received_bytes ? util::int_to_filesize(job.received_bytes, false) : "---");
 					if(job.mode == output_mode::original_audio && !job.is_playlist() &&
 						!job.is_ytchan && !job.is_bcchan && !job.is_yttab && !job.outputs.empty() &&
 						job.outputs.front().path.has_extension())

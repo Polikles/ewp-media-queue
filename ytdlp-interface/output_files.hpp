@@ -2,6 +2,7 @@
 
 #include <windows.h>
 #include <filesystem>
+#include <limits>
 #include <string>
 #include <vector>
 #include "json.hpp"
@@ -69,6 +70,7 @@ namespace output_files
 	{
 		list files;
 		size_t count {};
+		std::uint64_t bytes {};
 		bool valid {true};
 
 		void add(const json &name, bool required)
@@ -80,8 +82,9 @@ namespace output_files
 			}
 			std::error_code ec;
 			auto path = fs::absolute(fs::u8path(name.get<std::string>()), ec).lexically_normal();
-			if(ec || path.native().find(L'\0') != std::wstring::npos ||
-				!fs::is_regular_file(path, ec) || !fs::file_size(path, ec) || ec)
+			const auto length = !ec && path.native().find(L'\0') == std::wstring::npos &&
+				fs::is_regular_file(path, ec) ? fs::file_size(path, ec) : 0;
+			if(ec || !length)
 			{
 				// Embedded tracks may no longer exist as separate files.
 				if(required) valid = false;
@@ -93,6 +96,12 @@ namespace output_files
 					if(required) valid = false;
 					return;
 				}
+			if(length > (std::numeric_limits<std::uint64_t>::max)() - bytes)
+			{
+				valid = false;
+				return;
+			}
+			bytes += length;
 			files.push_back({path, identify(path)});
 		}
 

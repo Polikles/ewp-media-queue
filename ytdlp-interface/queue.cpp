@@ -141,7 +141,7 @@ void GUI::update_queue_size()
 				++unknown;
 		}
 
-	std::string caption {"Queue size: "};
+	std::string caption {"Remaining: "};
 	if(total)
 		caption += '~' + util::int_to_filesize(total, false);
 	else if(!unknown)

@@ -563,7 +563,7 @@ void GUI::draw_table(nana::paint::graphics &g)
 	text(geo.output,geo.header/2,geo.folder-geo.output,L"Output",muted);
 	text(geo.folder,geo.header/2,geo.format-geo.folder,L"Destination",muted);
 	if(conf.col_format) text(geo.format,geo.header/2,geo.size-geo.format,L"Format",muted,false,false,true);
-	text(geo.size,geo.header/2,geo.end-geo.size,L"Est. size",muted,false,true);
+	text(geo.size,geo.header/2,geo.end-geo.size,L"Size",muted,false,true);
 	if(view_rows.empty())
 	{
 		const int x = width/2, y = (height+geo.header)/2;
