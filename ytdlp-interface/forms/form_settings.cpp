@@ -371,7 +371,7 @@ void GUI::fm_settings(bool open_updater)
 		<l_sblock weight=25> <weight=18>
 		<weight=25 <cb_mark weight=295> <weight=20> <cb_remove weight=295>> <weight=10>
 		<<lbmark> <weight=20> <lbremove>> <weight=20>
-		<l_info weight=62>
+		<l_info weight=100>
 	)");
 
 	sblock["l_sblock"] << l_sblock;
@@ -383,14 +383,14 @@ void GUI::fm_settings(bool open_updater)
 
 	tb_aria.multi_lines(false);
 	tb_aria.padding(0, 5, 0, 5);
-	tb_aria.typeface(nana::paint::font_info {"Tahoma", 10});
+	tb_aria.typeface(nana::paint::font_info {::widgets::queue_font, 10, {500}});
 	
 	tb_proxy.multi_lines(false);
 	tb_proxy.padding(0, 5, 0, 5);
-	tb_proxy.typeface(nana::paint::font_info {"Tahoma", 10});
+	tb_proxy.typeface(nana::paint::font_info {::widgets::queue_font, 10, {500}});
 
 	tb_cookies.padding(4, 5, 0, 5);
-	tb_cookies.typeface(nana::paint::font_info {"Tahoma", 10});
+	tb_cookies.typeface(nana::paint::font_info {::widgets::queue_font, 10, {500}});
 	tb_cookies.multi_lines(false);
 
 	std::string sblock_text {"<color=0x url=\"https://sponsor.ajay.app\">SponsorBlock</> lets users mark or remove segments in YouTube videos"};
@@ -523,7 +523,7 @@ void GUI::fm_settings(bool open_updater)
 	tb_token.padding(0, 5, 0, 5);
 	tb_token.multi_lines(false);
 	tb_token.mask(L'*');
-	tb_token.typeface(nana::paint::font_info {"Tahoma", 10});
+	tb_token.typeface(nana::paint::font_info {::widgets::queue_font, 10, {500}});
 
 	std::string token_info_text {"Public release checks work without an account. Leave this field blank unless you need a "
 		"<color=0x url=\"https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens\">Personal Access Token</> "
@@ -902,10 +902,10 @@ void GUI::fm_settings(bool open_updater)
 	tb_template.multi_lines(false);
 	tb_template.padding(0, 5, 0, 5);
 	tb_template.caption(output_template);
-	tb_template.typeface(nana::paint::font_info {"Tahoma", 10});
+	tb_template.typeface(nana::paint::font_info {::widgets::queue_font, 10, {500}});
 	tb_playlist.multi_lines(false);
 	tb_playlist.padding(0, 5, 0, 5);
-	tb_playlist.typeface(nana::paint::font_info {"Tahoma", 10});
+	tb_playlist.typeface(nana::paint::font_info {::widgets::queue_font, 10, {500}});
 	if(bctemplate)
 	{
 		l_playlist.enabled(false);
@@ -1394,7 +1394,7 @@ void GUI::fm_settings_info(nana::window owner)
 
 	::widgets::Label p {fm, ""};
 
-	p.typeface(paint::font_info {"Tahoma", 10});
+	p.typeface(paint::font_info {::widgets::queue_font, 10, {500}});
 	p.text_align(align::left, align_v::top);
 	p.format(true);
 

@@ -607,10 +607,10 @@ void GUI::draw_table(nana::paint::graphics &g)
 	const geometry geo(width - (table_scroll.visible() ? scale(15) : 0), conf.col_format);
 	if(!width || !height) return;
 	const auto bg = theme::lbbg, fg = theme::lbfg;
-	const auto muted = fg.blend(bg, .25);
-	const auto rule = bg.blend(fg, .13);
+	const auto muted = fg.blend(bg, theme::is_dark() ? .25 : .16);
+	const auto rule = bg.blend(fg, theme::is_dark() ? .13 : .24);
 	const auto accent = theme::is_dark() ? color {"#65efa6"} : color {"#126343"};
-	const auto picked = bg.blend(accent, .12);
+	const auto picked = theme::is_dark() ? bg.blend(accent, .12) : theme::lbselbg;
 	const auto bar = theme::lb_headerbg;
 	const int pad = scale(14), title_x = scale(46);
 	auto rect = [&](int x, int y, int w, int h, color c, bool solid = true)
@@ -690,7 +690,7 @@ void GUI::draw_table(nana::paint::graphics &g)
 			continue;
 		}
 		const bool hover = static_cast<int>(i - offset) == hover_line;
-		if(r.selected || hover) rect(0,y,width,geo.row,r.selected ? picked : bg.blend(fg,.045));
+		if(r.selected || hover) rect(0,y,width,geo.row,r.selected ? picked : theme::lbhilite);
 		if(r.selected) rect(0,y,scale(3),geo.row,accent);
 		rect(0,y+geo.row-1,width,1,rule);
 		tick(cy,r.selected,false);
@@ -731,7 +731,7 @@ void GUI::draw_table(nana::paint::graphics &g)
 		{
 			const int side = scale(16);
 			control_marks::chevron(g, {geo.folder - scale(20) - side/2, cy - side/2, unsigned(side), unsigned(side)},
-				r.selected ? picked : hover ? bg.blend(fg, .045) : bg, muted);
+				r.selected ? picked : hover ? theme::lbhilite : bg, muted);
 		}
 		const int x = geo.folder, h = scale(10);
 		g.typeface(small);

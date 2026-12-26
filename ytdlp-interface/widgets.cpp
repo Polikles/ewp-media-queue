@@ -298,9 +298,9 @@ bool Button::btn_bg::draw(nana::paint::graphics &g, const nana::color &bg,
 	if(state == nana::element_state::pressed)
 		fill = bg.blend(nana::colors::black, .2);
 	else if(state == nana::element_state::hovered)
-		fill = bg.blend(nana::colors::white, .10);
+		fill = bg.blend(fg, .10);
 	g.rectangle(r, true, fill);
-	g.rectangle(r, false, fill.blend(fg, state == nana::element_state::disabled ? .09 : .18));
+	g.rectangle(r, false, fill.blend(fg, state == nana::element_state::disabled ? .09 : theme::is_dark() ? .18 : .40));
 	return true;
 }
 
@@ -318,9 +318,9 @@ void Button::create(nana::window parent, std::string_view text, bool /*small*/)
 
 void Button::refresh_theme()
 {
-	const bool highlight = accent && enabled() && theme::is_dark();
-	fgcolor(highlight ? nana::color {"#082114"} : theme::btn_fg);
-	bgcolor(highlight ? nana::color {"#65efa6"} : theme::btn_bg);
+	const bool highlight = accent && enabled();
+	fgcolor(highlight ? nana::color {theme::is_dark() ? "#082114" : "#ffffff"} : theme::btn_fg);
+	bgcolor(highlight ? nana::color {theme::is_dark() ? "#65efa6" : "#075d43"} : theme::btn_bg);
 	scheme().activated = theme::nimbus;
 	set_bground(btn_bg {});
 }
@@ -705,7 +705,7 @@ void Textbox::create(nana::window parent, bool visible)
 	events().expose([this] { refresh_theme(); });
 	nana::drawing {*this}.draw([](nana::paint::graphics &g)
 	{
-		g.rectangle(false, nana::color {"#999A9E"});
+		g.rectangle(false, theme::border);
 	});
 }
 
@@ -714,7 +714,7 @@ void Textbox::refresh_theme()
 {
 	scheme().activated = theme::nimbus;
 	auto bgparent {nana::API::get_widget(parent())->bgcolor()};
-	bgcolor(theme::is_dark() ? bgparent.blend(nana::colors::black, .050) : bgparent);
+	bgcolor(theme::is_dark() ? bgparent.blend(nana::colors::black, .050) : theme::lbbg);
 	fgcolor(theme::tbfg);
 	scheme().selection = theme::tb_selbg;
 	scheme().selection_unfocused = theme::tb_selbg_unfocused;
@@ -1285,25 +1285,14 @@ void conf_tree::create(nana::window parent, nana::place *place)
 
 void conf_tree::refresh_theme()
 {
-	bgcolor(theme::fmbg.blend(theme::is_dark() ? nana::colors::white : nana::colors::black, .06));
-	if(theme::is_dark())
-	{
-		scheme().item_bg_selected = theme::tree_selbg;
-		scheme().item_fg_selected = theme::tree_selfg;
-		scheme().item_bg_highlighted = theme::tree_hilitebg;
-		scheme().item_fg_highlighted = theme::tree_hilitefg;
-		scheme().item_bg_selected_and_highlighted = theme::tree_selhilitebg;
-		scheme().item_fg_selected_and_highlighted = theme::tree_selhilitefg;
-	}
-	else
-	{
-		scheme().item_bg_selected = theme::tree_selbg.blend(nana::colors::black, .06);
-		scheme().item_fg_selected = theme::tree_selfg.blend(nana::colors::black, .06);
-		scheme().item_bg_highlighted = theme::tree_hilitebg.blend(nana::colors::black, .06);
-		scheme().item_fg_highlighted = theme::tree_hilitefg.blend(nana::colors::black, .06);
-		scheme().item_bg_selected_and_highlighted = theme::tree_selhilitebg.blend(nana::colors::black, .06);
-		scheme().item_fg_selected_and_highlighted = theme::tree_selhilitefg.blend(nana::colors::black, .06);
-	}
+	bgcolor(theme::tree_bg);
+	fgcolor(theme::Label_fg);
+	scheme().item_bg_selected = theme::tree_selbg;
+	scheme().item_fg_selected = theme::is_dark() ? theme::Label_fg : theme::tree_selfg;
+	scheme().item_bg_highlighted = theme::tree_hilitebg;
+	scheme().item_fg_highlighted = theme::Label_fg;
+	scheme().item_bg_selected_and_highlighted = theme::tree_selhilitebg;
+	scheme().item_fg_selected_and_highlighted = theme::Label_fg;
 }
 
 
@@ -1345,7 +1334,7 @@ void widgets::conf_page::refresh_theme()
 }
 
 
-sblock_listbox::sblock_listbox(nana::window parent, bool high_contrast) : listbox {parent}, hicontrast {hicontrast}
+sblock_listbox::sblock_listbox(nana::window parent, bool high_contrast) : listbox {parent}, hicontrast {high_contrast}
 {
 	refresh_theme();
 	events().expose([this] { refresh_theme(); });
@@ -1443,7 +1432,7 @@ void Infobox::create(nana::window parent, bool visible)
 {
 	label::create(parent, visible);
 	text_align(nana::align::center, nana::align_v::center);
-	typeface(nana::paint::font_info {"Arial", 10, {400, true}});
+	typeface(nana::paint::font_info {queue_font, 10, {500}});
 	refresh_theme();
 	events().expose([this] { refresh_theme(); });
 	nana::drawing {*this}.draw([](nana::paint::graphics &g) { g.rectangle(false, theme::border); });
@@ -1454,7 +1443,7 @@ void Infobox::refresh_theme()
 {
 	auto bgparent {nana::API::get_widget(parent())->bgcolor()};
 	bgcolor(theme::is_dark() ? bgparent.blend(nana::colors::white, .020) : bgparent.blend(nana::colors::black, .020));
-	fgcolor(theme::is_dark() ? nana::color {"#bbb"} : nana::color {"#666"});
+	fgcolor(theme::Label_fg);
 }
 
 

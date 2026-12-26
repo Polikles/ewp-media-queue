@@ -146,45 +146,31 @@ void theme_t::make_default(bool dark)
 	}
 	else
 	{
-		nimbus = color {"#60c8fd"};
-		fmbg_raw = btn_bg_raw = colors::white;
-		tbfg = lbfg = colors::black;
-		Label_fg = color {"#569"};
-		Text_fg = color {"#575"};
-		Text_fg_error = color {"#a55"};
-		cbox_fg = color {"#458"};
-		btn_fg = color {"#67a"};
-		path_fg = color {"#354"};
-		path_link_fg = color {"#789"};
-		sep_bg = color {"#c5c5c5"};
-		expcol_fg = color {"#aaa"};
-		gpfg = "0x81544F";
-		gpfg_clr = color {"#81544F"};
-		lb_headerbg_raw = color {"#f1f2f4"};
-		title_fg = color {"#789"};
-		tbkw = color {"#272"};
-		tbkw_id = color {"#777"};
-		tbkw_special = color {"#722"};
-		tbkw_warning = color {"#B96C00"};
-		tbkw_error = color {"#aa2222"};
-		overlay_fg = color {"#bcc0c3"};
-		border = color {"#9CB6C5"};
-		tb_selbg = color {"#5695D3"};
-		tree_selbg = color {"#eaf0f6"};
-		tree_selfg = color {"#97aeb4"};
-		tree_hilitebg = color {"#e7eef4"};
-		tree_hilitefg = color {"#d7dee4"};
-		tree_parent_node = color {"#909090"};
-		tree_expander = colors::black;
-		tree_expander_hovered = colors::deep_sky_blue;
-		tree_key_fg = color {"#459"};
-		tree_val_fg = color {"#474"};
-		list_check_highlight_fg = color {"#888"};
-		list_check_highlight_bg = color {"#D5D8e0"};
-		msg_label_fg = color {"#457"};
-		lbselfg = color {"#c7dEe4"};
-		lbselbg = color {"#d0e2e8"};
-		lbhilite = color {"#eee"};
+		// Cool neutral surfaces and dark ink keep the queue distinct from its chrome.
+		nimbus = color {"#006345"};
+		fmbg_raw = color {"#e1e9ef"};
+		btn_bg_raw = color {"#c9d8e3"};
+		lb_headerbg_raw = color {"#c2d1df"};
+		tbfg = lbfg = color {"#102438"};
+		Label_fg = btn_fg = cbox_fg = msg_label_fg = color {"#152f45"};
+		Text_fg = path_fg = color {"#16382f"};
+		Text_fg_error = tbkw_error = color {"#971e35"};
+		path_link_fg = title_fg = tbkw = color {"#00583d"};
+		sep_bg = border = color {"#647e90"};
+		expcol_fg = overlay_fg = tbkw_id = color {"#385064"};
+		gpfg = "0x0C4939";
+		gpfg_clr = color {"#0c4939"};
+		tbkw_special = color {"#513693"};
+		tbkw_warning = color {"#864400"};
+		tb_selbg = color {"#155d55"};
+		tree_selbg = lbselbg = color {"#a3dcc9"};
+		tree_selfg = lbselfg = color {"#073d31"};
+		tree_hilitebg = lbhilite = color {"#c4dbe8"};
+		tree_hilitefg = tree_parent_node = tree_expander = color {"#102e46"};
+		tree_expander_hovered = tree_val_fg = color {"#00583d"};
+		tree_key_fg = color {"#173e64"};
+		list_check_highlight_fg = color {"#502c17"};
+		list_check_highlight_bg = color {"#ffddbd"};
 		contrast(shade, false);
 	}
 }
@@ -207,13 +193,16 @@ void theme_t::contrast(double factor, bool dark)
 	}
 	else
 	{
-		fmbg = lbbg = tree_bg = fmbg_raw.blend(colors::light_grey, .3 - shade);
-		btn_bg = btn_bg_raw.blend(colors::light_grey, .3 - shade);
-		gpbg = fmbg.blend(colors::black, .025);
-		lb_headerbg = lb_headerbg_raw.blend(colors::white, shade);
-		tb_selbg_unfocused = tb_selbg.blend(nana::colors::white, .3);
-		tree_selhilitebg = tree_selbg.blend(colors::gray, .1);
-		tree_selhilitefg = tree_selfg.blend(colors::gray, .1);
+		const double strength = shade / .3;
+		const color slate {"#526e85"};
+		fmbg = fmbg_raw.blend(slate, .12 * strength);
+		lbbg = fmbg_raw.blend(colors::white, .42 + .42 * strength);
+		tree_bg = gpbg = fmbg_raw.blend(slate, .08 + .14 * strength);
+		btn_bg = btn_bg_raw.blend(slate, .18 * strength);
+		lb_headerbg = lb_headerbg_raw.blend(slate, .23 * strength);
+		tb_selbg_unfocused = tb_selbg.blend(slate, .45);
+		tree_selhilitebg = tree_selbg.blend(slate, .12);
+		tree_selhilitefg = tree_selfg;
 	}
 }
 
