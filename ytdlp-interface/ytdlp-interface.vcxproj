@@ -238,6 +238,7 @@
     <ClInclude Include="gui.hpp" />
     <ClInclude Include="engine_update.hpp" />
     <ClInclude Include="intake.hpp" />
+    <ClInclude Include="queue_backup.hpp" />
     <ClInclude Include="queue_export.hpp" />
     <ClInclude Include="subtitle_list.hpp" />
     <ClInclude Include="desktop_shortcut.hpp" />
