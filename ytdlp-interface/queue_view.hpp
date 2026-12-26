@@ -106,15 +106,16 @@ namespace queue_view
 	// A missing field keeps each row's own value, including exact stream choices.
 	struct changes
 	{
-		std::optional<unsigned> mode, height;
+		std::optional<unsigned> mode, height, container;
 		std::optional<std::wstring> folder;
-		bool empty() const { return !mode && !height && !folder; }
+		bool empty() const { return !mode && !height && !container && !folder; }
 		template<class Job>
 		void apply(Job &job) const
 		{
 			if(folder) job.outpath = *folder;
 			if(mode) job.mode = static_cast<decltype(job.mode)>(*mode);
 			if(height) job.max_height = *height;
+			if(container) job.container = *container;
 			if(mode || height) job.use_strfmt = false;
 		}
 	};

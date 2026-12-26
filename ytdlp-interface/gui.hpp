@@ -297,9 +297,9 @@ private:
 	widgets::Label queue_title {queue_panel, "Queue: 0"}, queue_status {queue_panel, "Ready"};
 	widgets::Button btn_view {queue_panel, "View", true};
 	widgets::Label edit_title {inspector, "Download options"}, edit_count {inspector, ""},
-		edit_output {inspector, "Output"}, edit_height {inspector, "Max height"},
+		edit_output {inspector, "Output"}, edit_height {inspector, "Max height"}, edit_container {inspector, "Video container"},
 		edit_folder {inspector, "Destination"}, edit_path {inspector, ""}, edit_size {inspector, ""};
-	widgets::Combox batch_mode {inspector}, batch_height {inspector};
+	widgets::Combox batch_mode {inspector}, batch_height {inspector}, batch_container {inspector};
 	widgets::Button batch_browse {inspector, "Browse...", true}, batch_default {inspector, "Default", true},
 		batch_apply {inspector, "Apply changes", true}, batch_cancel {inspector, "Cancel", true};
 	std::vector<queue_view::row> view_rows;

@@ -14,7 +14,7 @@ disk_space::estimate GUI::gui_bottom::storage_estimate(const queue_view::changes
 	const bool embed = cbsubs && includes_video(output);
 	const bool thumbnail = cbthumb && output != output_mode::wav;
 	const bool rewrite = embed || thumbnail || com_chap == 1 || conf.cb_sblock_mark ||
-		(includes_video(output) && ((!exact && container != 0) || conf.pref_video == 3 || (exact && fmt1.empty() && conf.pref_audio == 6)));
+		(includes_video(output) && ((!exact && preview.container.value_or(container) != 0) || conf.pref_video == 3 || (exact && fmt1.empty() && conf.pref_audio == 6)));
 	return disk_space::media(vidinfo, {output, preview.height.value_or(max_height), exact ? nana::to_utf8(strfmt) : "",
 		rewrite, save_subs || embed || thumbnail});
 }

@@ -192,6 +192,7 @@ void GUI::make_queue_view()
 		<title weight=28> <count weight=23> <weight=12>
 		<l_mode weight=22> <mode weight=32> <weight=9>
 		<l_height weight=22> <height_choice weight=32> <weight=9>
+		<l_container weight=22> <container_choice weight=32> <weight=9>
 		<l_folder weight=22> <path weight=26>
 		<weight=31 <browse> <weight=8> <reset>> <weight=14>
 		<size weight=24> <weight=10>
@@ -202,6 +203,8 @@ void GUI::make_queue_view()
 	inspector_layout["mode"] << batch_mode;
 	inspector_layout["l_height"] << edit_height;
 	inspector_layout["height_choice"] << batch_height;
+	inspector_layout["l_container"] << edit_container;
+	inspector_layout["container_choice"] << batch_container;
 	inspector_layout["l_folder"] << edit_folder;
 	inspector_layout["path"] << edit_path;
 	inspector_layout["browse"] << batch_browse;
@@ -215,6 +218,18 @@ void GUI::make_queue_view()
 	for(auto text : mode_names) batch_mode.push_back(text);
 	batch_height.push_back("Keep current limits");
 	for(auto h : heights) batch_height.push_back(height_name(h));
+	batch_container.push_back("Keep current containers");
+	for(auto text : containers) batch_container.push_back(text);
+	batch_container.tooltip("Applies to video presets. Automatic can produce MP4 or WebM. Advanced stream selections stay unchanged.");
+	batch_container.events().selected([this]
+	{
+		if(loading_editor) return;
+		const auto id = batch_container.option();
+		if(id > std::size(containers)) return;
+		draft.container.reset();
+		if(id) draft.container = static_cast<unsigned>(id - 1);
+		refresh_inspector();
+	});
 	batch_mode.events().selected([this]
 	{
 		if(loading_editor) return;
@@ -225,8 +240,10 @@ void GUI::make_queue_view()
 		if(id && !includes_video(static_cast<output_mode>(id - 1)))
 		{
 			draft.height.reset();
+			draft.container.reset();
 			loading_editor = true;
 			batch_height.option(0);
+			batch_container.option(0);
 			loading_editor = false;
 		}
 		refresh_inspector();
@@ -289,7 +306,7 @@ void GUI::style_queue()
 	nana::API::refresh_window(table_scroll);
 	inspector.bgcolor(theme::lb_headerbg);
 	for(auto label : {&queue_title, &queue_status, &l_queue_size, &edit_title, &edit_count, &edit_output,
-		&edit_height, &edit_folder, &edit_path, &edit_size})
+		&edit_height, &edit_container, &edit_folder, &edit_path, &edit_size})
 	{
 		label->text_align(nana::align::left, nana::align_v::center);
 		label->typeface(nana::paint::font_info {widgets::queue_font, 10, {500}});
@@ -300,7 +317,7 @@ void GUI::style_queue()
 	for(auto btn : {&btn_view, &btn_settings, &btn_qact, &btn_add_links, &btn_start_queue,
 		&btn_stop_queue, &btn_parallel, &btn_disk_space, &batch_browse, &batch_default, &batch_apply, &batch_cancel})
 		btn->refresh_theme();
-	for(auto box : {&batch_mode, &batch_height})
+	for(auto box : {&batch_mode, &batch_height, &batch_container})
 		box->typeface(nana::paint::font_info {widgets::queue_font, 10});
 	nana::API::refresh_window(table);
 }
@@ -458,13 +475,17 @@ void GUI::rebuild_view(bool force)
 			auto size = item.text(8);
 			if(size == "---" || size == "...") size = "Unknown";
 			auto details = item.text(7);
-			if(job.keep_completed) { /* Show the extension from the output receipt. */ }
-			else if(job.use_strfmt) details = item.text(5);
-			else if(!job.queue_info_ready && !job.keep_completed && (details.empty() || details == "---")) details = "...";
-			else if(includes_video(job.mode) && job.container) details = containers[job.container];
-			if(has_companion(job.mode) && job.queue_info_ready && !job.keep_completed)
-				details = std::string(containers[job.container]) + (job.mode == output_mode::video_wav ?
-					" + WAV" : job.mode == output_mode::video_mp3 ? " + MP3" : " + audio");
+			if(!job.keep_completed)
+			{
+				if(job.use_strfmt) details = item.text(5);
+				else if(includes_video(job.mode) && !job.using_custom_fmt())
+				{
+					details = job.container ? containers[job.container] : "Auto";
+					if(has_companion(job.mode)) details += job.mode == output_mode::video_wav ?
+						" + WAV" : job.mode == output_mode::video_mp3 ? " + MP3" : " + audio";
+				}
+				else if(!job.queue_info_ready && (details.empty() || details == "---")) details = "...";
+			}
 			rows.push_back({url, folder, title, state, format, size, bytes, item.selected(), included,
 				queue_options_editable(item) && !job.pending_start, details});
 		}
@@ -487,6 +508,7 @@ void GUI::rebuild_view(bool force)
 		loading_editor = true;
 		batch_mode.option(0);
 		batch_height.option(0);
+		batch_container.option(0);
 		loading_editor = false;
 	}
 	if(show != inspector_open)
@@ -541,6 +563,7 @@ void GUI::refresh_inspector()
 	batch_apply.enable(writable && !draft.empty());
 	batch_mode.enabled(writable);
 	batch_height.enabled(writable && (!draft.mode || includes_video(static_cast<output_mode>(*draft.mode))));
+	batch_container.enabled(writable && (!draft.mode || includes_video(static_cast<output_mode>(*draft.mode))));
 	batch_browse.enable(writable);
 	batch_default.enable(writable);
 }
@@ -949,7 +972,12 @@ void GUI::commit_edits(const std::set<std::wstring> &keys, const queue_view::cha
 		auto &job = bottoms.at(key);
 		if(job.pending_start) continue;
 		auto edit = patch;
-		if(!edit.mode && !includes_video(job.mode)) edit.height.reset();
+		if(!edit.mode && !includes_video(job.mode))
+		{
+			edit.height.reset();
+			edit.container.reset();
+		}
+		if((job.use_strfmt && !edit.mode && !edit.height) || job.using_custom_fmt()) edit.container.reset();
 		if(edit.empty()) continue;
 		edit.apply(job);
 		changed = true;

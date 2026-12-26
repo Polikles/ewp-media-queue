@@ -36,7 +36,7 @@ int main()
 	auto plain = project(rows, false, {L"Z"});
 	for(size_t i = 0; i < rows.size(); ++i) assert(!plain[i].heading && plain[i].index == i);
 	assert(rows == original);
-	struct job { unsigned mode, max_height; bool use_strfmt; std::wstring outpath; };
+	struct job { unsigned mode, max_height; bool use_strfmt; std::wstring outpath; unsigned container {0}; };
 	job first {0, 720, true, L"X"}, second {2, 0, false, L"Y"};
 	changes patch;
 	patch.folder = L"Z";
@@ -49,4 +49,12 @@ int main()
 	patch.height = 0;
 	patch.apply(first);
 	assert(!first.use_strfmt && first.max_height == 0 && first.outpath == L"Z");
+	patch = {};
+	patch.container = 1;
+	assert(!patch.empty());
+	patch.apply(first);
+	assert(first.container == 1 && first.max_height == 0 && first.outpath == L"Z");
+	patch.container = 0;
+	patch.apply(first);
+	assert(first.container == 0);
 }

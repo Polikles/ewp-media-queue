@@ -107,7 +107,7 @@ void GUI::fm_add_links(std::wstring text)
 	file.option(source.container);
 	quality.option(source.quality);
 	height.tooltip("A limit never upscales video. Best available ignores the preferred height.");
-	file.tooltip("MP4 and MKV remux the movie without resizing it. Automatic lets yt-dlp choose.");
+	file.tooltip("MP4 and MKV remux the movie without resizing it. Automatic lets yt-dlp choose, including WebM.");
 	mode.tooltip("Video + audio saves a movie with sound and a separate audio file.");
 	for(auto name : mode_names) mode.push_back(name);
 	for(auto h : heights) height.push_back(height_name(h));

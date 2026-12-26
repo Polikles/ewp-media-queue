@@ -80,6 +80,8 @@ void GUI::fm_formats()
 		quality.enabled(chosen == output_mode::mp3 || chosen == output_mode::video_mp3 ||
 			chosen == output_mode::video_original);
 		if(job.using_custom_fmt()) hint.caption("Custom format arguments override this selection. Edit them in advanced settings.");
+		else if(includes_video(chosen) && file.option() == 0)
+			hint.caption("Automatic can produce MP4 or WebM. Choose MP4 for a consistent movie container.");
 		else if(chosen == output_mode::video_original) hint.caption("Keep the movie with sound. Save its audio separately, using MP3 only if copying fails.");
 		else if(has_companion(chosen)) hint.caption("Save a movie with sound and a separate audio file from the same download.");
 		else if(includes_video(chosen)) hint.caption("Video includes sound. A height limit picks the best available version at or below it.");
@@ -88,6 +90,7 @@ void GUI::fm_formats()
 		else hint.caption("Save only the audio track.");
 	};
 	mode.events().selected(update);
+	file.events().selected(update);
 	update();
 	detail.enable(manual);
 	detail.events().click([&] { streams = true; fm.close(); });
