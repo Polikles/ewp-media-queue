@@ -1,4 +1,5 @@
 #include "../gui.hpp"
+#include "../control_marks.hpp"
 #include "../subtitle_list.hpp"
 
 
@@ -18,7 +19,7 @@ void GUI::fm_subs()
 	fm.snap(conf.cbsnap);
 	fm.div(R"(
 		vert margin=20
-		<help_row weight=22 <pic_help weight=22> <weight=3> <l_help>> <help_spacer weight=10>
+		<help_row weight=22 <pic_help weight=22> <weight=8> <l_help>> <help_spacer weight=10>
 		<msg_row weight=30 <l_message>> <msg_spacer weight=15>
 		<lb_lang>
 		<spacer1 weight=20>
@@ -36,22 +37,23 @@ void GUI::fm_subs()
 	::widgets::Button btn_ok {fm, "OK"}, btn_cancel {fm, l10n::tr("Cancel")}, btn_clear {fm};
 	nana::picture pic_help {fm};
 
-	nana::paint::image img_help;	
 	const auto dpi {nana::api::screen_dpi(true)};
-	if(dpi >= 240)
-		img_help.open(arr_info48a_png, sizeof arr_info48a_png);
-	else if(dpi >= 144)
-		img_help.open(arr_info32_png, sizeof arr_info32_png);
-	else if(dpi > 96)
-		img_help.open(arr_info22_ico, sizeof arr_info22_ico);
-	else img_help.open(arr_info16_ico, sizeof arr_info16_ico);
-	pic_help.load(img_help);
 	pic_help.transparent(true);
-	pic_help.align(align::center, align_v::center);
+	nana::drawing {pic_help}.draw([](nana::paint::graphics &g)
+	{
+		control_marks::status(g, theme::fmbg, theme::path_link_fg);
+	});
 
-	if(!conf.subtitle_filter.empty()) l_help.caption(l10n::tr("Other languages: ") + conf.subtitle_filter + l10n::tr(". Uncheck all to match audio."));
 	l_help.format(false);
-	l_help.typeface(nana::paint::font_info {"Segoe UI", 10});
+	l_help.typeface(nana::paint::font_info {::widgets::queue_font, 10, {500}});
+	if(!conf.subtitle_filter.empty())
+	{
+		const auto filter = l10n::tr("Other languages: ") + conf.subtitle_filter;
+		l_help.tooltip(filter);
+		l_help.caption(filter + l10n::tr(". Uncheck all to match audio."));
+		if(l_help.measure(0).width > util::scale(475))
+			l_help.caption(l10n::tr("Filter active. Uncheck all to match audio."));
+	}
 
 	::widgets::Listbox lb_lang {fm};
 	lb_lang.sortable(false);

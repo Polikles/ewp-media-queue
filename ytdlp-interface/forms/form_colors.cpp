@@ -1,4 +1,5 @@
 #include "form_colors.hpp"
+#include "../control_marks.hpp"
 #include <nana/gui/filebox.hpp>
 #include <iostream>
 
@@ -82,21 +83,12 @@ void GUI::fm_colors(themed_form &parent)
 	fm["pnl_picker"] << pnl_picker;
 	picker.bgcolor(theme::fmbg.blend(theme::is_dark() ? colors::white : colors::black, .15));
 
-	paint::image img_info;
-	const auto dpi {nana::api::screen_dpi(true)};
-	if(dpi >= 240)
-		img_info.open(arr_info64_png, sizeof arr_info64_png);
-	else if(dpi >= 192)
-		img_info.open(arr_info48a_png, sizeof arr_info48a_png);
-	else if(dpi >= 144)
-		img_info.open(arr_info32_png, sizeof arr_info32_png);
-	else if(dpi >= 96)
-		img_info.open(arr_info22_ico, sizeof arr_info22_ico);
-
 	picture pic_info {fm};
-	pic_info.load(img_info);
 	pic_info.transparent(true);
-	pic_info.align(align::center, align_v::center);
+	nana::drawing {pic_info}.draw([&](nana::paint::graphics &g)
+	{
+		control_marks::status(g, fm.bgcolor(), theme::path_link_fg);
+	});
 
 	container c_fmbg {fm}, c_label {fm}, c_itext {fm}, c_tbfg {fm}, c_tbsel {fm}, c_tbsel_unfocused {fm},
 		c_nimbus {fm}, c_sep {fm}, c_btnbg {fm}, c_title {fm}, c_url {fm}, c_path {fm}, c_itext_error {fm}, c_lbskip {fm},
