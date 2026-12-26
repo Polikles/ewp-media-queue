@@ -300,7 +300,8 @@ void GUI::update_queue_size()
 bool GUI::queue_options_editable(nana::listbox::item_proxy item)
 {
 	const auto &url {item.value<lbqval_t>().url};
-	return item.text(3) != "done" && bottoms.contains(url) && !bottoms.at(url).started;
+	return item.text(3) != "done" && bottoms.contains(url) && !bottoms.at(url).started &&
+		!bottoms.at(url).pending_start;
 }
 
 
@@ -687,7 +688,7 @@ void GUI::queue_pop_menu(int x, int y)
 				}
 			});
 
-			if(!bottom.started && !bottom.is_ytplaylist && !bottom.is_bcplaylist && !bottom.is_ytchan && 
+			if(queue_options_editable(item) && !bottom.is_ytplaylist && !bottom.is_bcplaylist && !bottom.is_ytchan &&
 				!bottom.is_yttab && !bottom.is_bcchan)
 			{
 				m.append("Set file name of " + item_name, [&](menu::item_proxy)
@@ -696,7 +697,7 @@ void GUI::queue_pop_menu(int x, int y)
 				});
 			}
 
-			if(!bottom.outfile.empty())
+			if(!bottom.outfile.empty() && queue_options_editable(item))
 			{
 				m.append("Clear custom filename", [&](menu::item_proxy)
 				{
@@ -755,7 +756,7 @@ void GUI::queue_pop_menu(int x, int y)
 				{
 					m.append("Download sections", [this](menu::item_proxy)
 					{
-						fm_sections();
+						if(!warn_locked(qurl)) fm_sections();
 					});
 				}
 
@@ -764,13 +765,13 @@ void GUI::queue_pop_menu(int x, int y)
 					m.append("Select formats", [this](menu::item_proxy) { fm_formats(); }).enabled(false);
 					m.append("Select subtitles", [this](menu::item_proxy) { fm_subs(); }).enabled(false);
 				}
-				else if(bottom.queue_info_ready && !bottom.started && !bottom.pending_start)
+				else if(bottom.queue_info_ready && item.text(3) != "done")
 				{
 					m.append("Select formats", [this](menu::item_proxy)
 					{
 						fm_formats();
 					});
-					m.append("Select subtitles", [this](menu::item_proxy) { fm_subs(); });
+					m.append("Select subtitles", [this](menu::item_proxy) { fm_subs(); }).enabled(queue_options_editable(item));
 				}
 
 				auto jitem = m.append("View JSON data", [this](menu::item_proxy)
@@ -782,7 +783,7 @@ void GUI::queue_pop_menu(int x, int y)
 					vidsel_item = {&m, vidsel_item.pos};				
 			}
 
-			if(item.text(2) != "..." && !bottom.started)
+			if(item.text(2) != "..." && !bottom.started && !bottom.pending_start)
 			{
 				m.append("Refresh (reacquire data)", [&, url](menu::item_proxy ip)
 				{

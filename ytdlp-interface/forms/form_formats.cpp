@@ -1,13 +1,25 @@
 #include "../gui.hpp"
 
 
+bool GUI::warn_locked(const std::wstring &key)
+{
+	if(!bottoms.contains(key)) return false;
+	const auto &job = bottoms.at(key);
+	if(!job.pending_start && !job.started) return false;
+	::widgets::msgbox message {*this, "Download options locked"};
+	message.icon(MB_ICONINFORMATION) << "This item is waiting for a download slot or is already running.\n\n"
+		"Stop this item first, then choose Select formats again. Other downloads can continue.";
+	message();
+	return true;
+}
+
 void GUI::fm_formats()
 {
 	using namespace nana;
 	using ::widgets::theme;
 	if(!bottoms.contains(qurl) || loading_cached_items) return;
 	auto &job = bottoms.at(qurl);
-	if(job.started || job.pending_start) return;
+	if(warn_locked(qurl)) return;
 	const auto item = lbq.item_from_value(qurl);
 	if(item == lbq.empty_item || !queue_options_editable(item)) return;
 	const bool manual = job.queue_info_ready && ((job.vidinfo.contains("formats") &&
@@ -83,7 +95,7 @@ void GUI::fm_formats()
 	apply.primary(true);
 	apply.events().click([&]
 	{
-		if(job.started || job.pending_start) return;
+		if(warn_locked(qurl)) return;
 		const auto selected = static_cast<output_mode>(mode.option());
 		auto set = [&](auto field, auto value)
 		{

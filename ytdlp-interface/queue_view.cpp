@@ -798,6 +798,7 @@ void GUI::table_click(const nana::arg_mouse &arg)
 	if(!arg.ctrl && !arg.shift && pos.x >= geo.output && pos.x < geo.format)
 	{
 		if(row.editable) quick_edit(row.key, pos.x >= geo.folder, pos);
+		else warn_locked(row.key);
 		return;
 	}
 	if(arg.shift && !range_anchor.empty())

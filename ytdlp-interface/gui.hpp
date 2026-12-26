@@ -390,6 +390,7 @@ private:
 	void fm_json(nana::window parent = nullptr, const nlohmann::json *j = nullptr, const std::string key_path_to_expand = "");
 	void fm_sections();
 	void fm_playlist();
+	bool warn_locked(const std::wstring &key);
 	void fm_formats();
 	void fm_streams();
 	void fm_subs();
