@@ -61,6 +61,49 @@ void GUI::make_queue_view()
 	plc_queue["editor"] << inspector;
 	plc_queue["queue_title"] << queue_title;
 	plc_queue["queue_status"] << queue_status;
+	plc_queue["activity"] << activity;
+	plc_queue.field_display("activity", false);
+	plc_queue["parallel"] << btn_parallel;
+	conf.max_concurrent_downloads = std::clamp(conf.max_concurrent_downloads, 1u, 10u);
+	btn_parallel.tooltip("Maximum simultaneous downloads. A lower limit applies as current transfers finish.");
+	btn_parallel.events().click([this]
+	{
+		::widgets::Menu menu;
+		menu.item_pixels(27);
+		unsigned choice {};
+		for(unsigned i = 1; i <= 10; ++i)
+			menu.append(std::to_string(i) + (i == 1 ? " download" : " downloads"),
+				[&, i](menu::item_proxy) { choice = i; }).checked(i == conf.max_concurrent_downloads);
+		menu.popup_await(btn_parallel, 0, btn_parallel.size().height);
+		if(!choice || choice == conf.max_concurrent_downloads) return;
+		conf.max_concurrent_downloads = choice;
+		save_queue = true;
+		pump_downloads();
+	});
+	const auto module = GetModuleHandleW(nullptr);
+	if(auto resource = FindResourceW(module, MAKEINTRESOURCEW(219), RT_RCDATA))
+		if(auto data = LoadResource(module, resource))
+			activity_gear.open(LockResource(data), SizeofResource(module, resource));
+	activity_timer.interval(std::chrono::milliseconds {50});
+	activity_timer.elapse([this] { if(!g_exiting) API::refresh_window(activity); });
+	drawing {activity}.draw([this](paint::graphics &g)
+	{
+		using ::widgets::theme;
+		g.rectangle(true, theme::fmbg);
+		if(activity_title.empty()) return;
+		const int side = scale(28), x = side + scale(10), cy = int(g.height())/2;
+		const int frame = activity_timer.started() ? int(GetTickCount64()/50 % 72) : 0;
+		if(!activity_gear.empty())
+			activity_gear.stretch({frame % 9 * 96, frame / 9 * 96, 96, 96}, g,
+				{0, cy - side/2, unsigned(side), unsigned(side)});
+		const int space = std::max(0, int(g.width()) - x);
+		g.typeface(paint::font_info {::widgets::queue_font, 10, {600}});
+		g.string({x, cy-scale(20)}, shorten(g, activity_title, space, false), theme::Label_fg);
+		g.typeface(paint::font_info {::widgets::queue_font, 9, {500}});
+		const int remaining = space - int(g.text_extent_size(activity_percent).width) - scale(5);
+		g.string({x, cy+scale(1)}, shorten(g, activity_item, remaining, false) + activity_percent,
+			theme::is_dark() ? color {"#65efa6"} : color {"#126343"});
+	});
 	plc_queue["btn_view"] << btn_view;
 	plc_queue.field_display("editor", false);
 	plc_queue.field_display("url_line", false);
@@ -255,11 +298,40 @@ void GUI::style_queue()
 	queue_title.typeface(nana::paint::font_info {widgets::queue_font, 18, {700}});
 	edit_title.typeface(nana::paint::font_info {widgets::queue_font, 12, {700}});
 	for(auto btn : {&btn_view, &btn_settings, &btn_qact, &btn_add_links, &btn_start_queue,
-		&btn_stop_queue, &btn_disk_space, &batch_browse, &batch_default, &batch_apply, &batch_cancel})
+		&btn_stop_queue, &btn_parallel, &btn_disk_space, &batch_browse, &batch_default, &batch_apply, &batch_cancel})
 		btn->refresh_theme();
 	for(auto box : {&batch_mode, &batch_height})
 		box->typeface(nana::paint::font_info {widgets::queue_font, 10});
 	nana::API::refresh_window(table);
+}
+
+void GUI::show_activity(size_t running, size_t waiting, std::wstring name, std::wstring progress)
+{
+	const bool busy = running || waiting;
+	const bool was_busy = !activity_title.empty();
+	if(busy)
+	{
+		activity_title = L"In progress " + std::to_wstring(processed) + L"/" +
+			std::to_wstring(processed + running + waiting) + L"   ·   " + std::to_wstring(running) + L" active";
+		activity_item = running ? std::move(name) : L"Waiting for a slot";
+		activity_percent = progress.empty() ? L"" : L"   " + progress;
+	}
+	else
+	{
+		processed = 0;
+		activity_title.clear();
+	}
+	if(busy != was_busy)
+	{
+		plc_queue.field_display("queue_status", !busy);
+		plc_queue.field_display("activity", busy);
+		plc_queue.collocate();
+		BOOL animate = TRUE;
+		SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &animate, 0);
+		if(busy && animate) activity_timer.start();
+		else activity_timer.stop();
+	}
+	if(busy) nana::API::refresh_window(activity);
 }
 
 void GUI::show_stop_button(bool active)

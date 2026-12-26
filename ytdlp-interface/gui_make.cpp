@@ -33,11 +33,11 @@ void GUI::make_form()
 		vert
 		<weight=34 <queue_title> <btn_view weight=82> <weight=8> <btn_settings weight=128> <weight=8> <btn_qact weight=142>>
 		<weight=18>
-		<weight=38 <queue_status> <btn_add_links weight=138> <weight=10> <btn_start_queue weight=150> <btn_stop_queue weight=150>>
+		<weight=42 <queue_status> <activity> <weight=8> <btn_add_links weight=138> <weight=10> <btn_start_queue weight=150> <btn_stop_queue weight=150>>
 		<weight=14>
 		<workspace <table> <lbq> <editor weight=282>>
 		<weight=12>
-		<weight=32 <l_queue_size> <weight=12> <btn_disk_space weight=139>>
+		<weight=32 <l_queue_size> <weight=8> <parallel weight=134> <weight=12> <btn_disk_space weight=139>>
 		<url_line vert weight=34 <weight=8> <l_url>>
 	)");
 	make_queue_view();

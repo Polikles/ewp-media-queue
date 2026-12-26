@@ -284,7 +284,13 @@ private:
 	nana::panel<true> table_scroll;
 	queue_view::scrollbar scroll;
 	void scroll_to(size_t first);
-	nana::timer slide_editor;
+	nana::timer slide_editor, activity_timer;
+	nana::panel<true> activity {queue_panel.handle()};
+	nana::paint::image activity_gear;
+	std::wstring activity_title, activity_item, activity_percent;
+	size_t processed {};
+	void show_activity(size_t running, size_t waiting, std::wstring name, std::wstring progress);
+	widgets::Button btn_parallel {queue_panel, "Parallel: 1", true};
 	int slide_step {};
 	nana::place inspector_layout {inspector};
 	widgets::Label queue_title {queue_panel, "Queue: 0"}, queue_status {queue_panel, "Ready"};

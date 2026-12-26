@@ -1117,9 +1117,8 @@ void GUI::fm_settings(bool open_updater)
 	const auto res_tip {"Best available prioritizes the highest resolution without a fixed target.\n"
 		"Choose none to let yt-dlp use its usual ranking. A queue item's explicit height overrides this preference."},
 
-		maxdl_tip {"When a queue item finishes, the program automatically starts the next one.\nThis setting lets you make it "
-		"start the next two or more items (up to 10).\n\nDoes not limit the number of manually started queue items "
-		"(you can have\nmore than 10 concurrent downloads if you want, but you have to start\nthe ones after the 10th manually)."},
+		maxdl_tip {"Limit active downloads to 1-10. Start queue runs all ready items. Start selected runs only the selection.\\n"
+			"Lowering the limit lets active transfers finish before starting more."},
 
 		template_tip {"The output template tells yt-dlp how to name the downloaded files.\nIt's a powerful way to compose the output "
 		"file name, allowing many \ncharacteristics of the downloaded media to be incorporated \ninto the name. To learn how to use it, "

@@ -2267,6 +2267,10 @@ void GUI::update_download_controls()
 		return;
 	bool selected_active {false}, selected_ready {false}, selected_failed {false};
 	bool active {false}, ready {false};
+	size_t running {}, waiting {}, index {};
+	std::wstring name, progress;
+	const auto parallel = "Parallel: " + std::to_string(conf.max_concurrent_downloads);
+	if(btn_parallel.caption() != parallel) btn_parallel.caption(parallel);
 	const bool multiple {lbq.selected().size() > 1};
 	for(size_t cat {0}; cat < lbq.size_categ(); ++cat)
 		for(auto item : lbq.at(cat))
@@ -2279,6 +2283,17 @@ void GUI::update_download_controls()
 			const bool busy {job.started || job.pending_start};
 			const bool eligible {!busy && job.queue_info_ready && !item.checked() &&
 				(status == "queued" || status.starts_with("stopped"))};
+			++index;
+			if(job.pending_start) ++waiting;
+			if(job.started)
+			{
+				++running;
+				if(name.empty() || url == qurl)
+				{
+					name = L"#" + std::to_wstring(index) + L"  " + nana::to_wstring(item.text(2));
+					progress = status == "queued" || status == "started" ? L"Starting..." : nana::to_wstring(status);
+				}
+			}
 			active |= busy;
 			ready |= eligible;
 			if(item.selected())
@@ -2288,6 +2303,7 @@ void GUI::update_download_controls()
 				selected_failed |= !busy && status == "error";
 			}
 		}
+	show_activity(running, waiting, std::move(name), std::move(progress));
 	const bool tracks_ready = !loading_cached_items && bottoms.contains(qurl) && !qurl.empty() &&
 		bottoms.at(qurl).queue_info_ready && !bottoms.at(qurl).started;
 	if(btn_tracks.enabled() != tracks_ready)
@@ -2340,6 +2356,7 @@ void GUI::pump_downloads()
 		if(job.finished)
 		{
 			job.dl_thread.join();
+			if(job.working || job.succeeded) ++processed;
 			if(!job.received_outputs.empty()) job.outputs = std::move(job.received_outputs);
 			if(job.timer_proc.started())
 				job.timer_proc.stop();
