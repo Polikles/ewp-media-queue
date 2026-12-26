@@ -292,7 +292,7 @@ void GUI::fm_settings(bool open_updater)
 	});
 
 	bool aria_available {};
-	drawing {pic_aria_present}.draw([&](paint::graphics &g)
+	nana::drawing {pic_aria_present}.draw([&](nana::paint::graphics &g)
 	{
 		control_marks::status(g, theme::fmbg, theme::path_link_fg, aria_available);
 	});
@@ -303,7 +303,7 @@ void GUI::fm_settings(bool open_updater)
 		aria_available = local || util::is_file_in_sys_path(L"aria2c.exe");
 		l_aria_present.caption(local ? "aria2c.exe found in the yt-dlp folder" :
 			aria_available ? "aria2c.exe found on PATH" : "aria2c.exe not found in the yt-dlp folder or on PATH");
-		API::refresh_window(pic_aria_present);
+		nana::API::refresh_window(pic_aria_present);
 	};
 
 	fm.events().focus([&](const nana::arg_focus &arg)
@@ -828,7 +828,7 @@ void GUI::fm_settings(bool open_updater)
 	l_opendlg_origin.text_align(nana::align::left, nana::align_v::center);
 
 	btn_info.tooltip("How yt-dlp chooses a format");
-	drawing {btn_info}.draw([&](paint::graphics &g)
+	nana::drawing {btn_info}.draw([&](nana::paint::graphics &g)
 	{
 		control_marks::status(g, theme::btn_bg, theme::path_link_fg);
 	});
@@ -1327,7 +1327,7 @@ void GUI::fm_settings_info(nana::window owner, nana::window page, unsigned heigh
 		if(API::window_graphics(page, view) && view.width() && view.height() >= height)
 		{
 			snapshot.make({view.width(), height});
-			snapshot.bitblt({snapshot.size()}, view, {0, 0});
+			snapshot.bitblt(rectangle {snapshot.size()}, view, {0, 0});
 		}
 	}
 	themed_form fm {nullptr, owner, {}, appear::decorate{}};
