@@ -1282,7 +1282,7 @@ bool GUI::queue_save()
 
 void GUI::queue_save_item(gui_bottom &bottom, const qline_t &columns, bool include_output)
 {
-	const bool pending = bottom.vidinfo.empty() && bottom.playlist_info.empty() && columns[2] != "error";
+	const bool pending = !bottom.keep_completed && bottom.vidinfo.empty() && bottom.playlist_info.empty() && columns[2] != "error";
 
 	try
 	{

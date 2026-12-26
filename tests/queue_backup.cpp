@@ -31,7 +31,10 @@ int main()
 	assert(copy["items"][0]["options"]["output_mode"] == "video_mp3");
 	validate(copy, valid);
 	auto &rows = copy.at("items");
-	assert(recovery(rows[0]).at("history_only") == true);
+	auto history = recovery(rows[0]);
+	assert(history.at("history_only") == true && history.at("keep_completed") == true);
+	assert(history["columns"]["status"] == "done" && history["columns"]["fsize"] == "1 GB");
+	assert(!history.contains("pending_inspection") && !history.contains("outputs") && !history.contains("vidinfo"));
 	assert(!recovery(rows[1]).contains("pending_inspection"));
 	assert(recovery(rows[2])["columns"]["status"] == "skip");
 	auto last = recovery(rows[76]);

@@ -1758,7 +1758,9 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 					}
 				}
 			}
-			if(!g_exiting && bottom.working_info && !bottom.queue_info_ready)
+			// Restored history and held failures intentionally have no media cache.
+			// Only a fresh inspection can turn a row into a new failure.
+			if(!restored && !g_exiting && bottom.working_info && !bottom.queue_info_ready)
 			{
 				lbq.set_line_text(url, {"", "", "error", "---", "", "", "", "---"}, false);
 				auto item {lbq.item_from_value(url)};
