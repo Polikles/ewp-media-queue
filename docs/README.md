@@ -16,6 +16,7 @@
 - [ADR 0005](adr/0005-video-and-audio.md) explains how one GUI job saves video and separate audio.
 - [ADR 0006](adr/0006-queue-backup.md) covers private queue backups, status recovery and portable upgrades.
 - [Build and packaging](build.md) and [acceptance procedures](testing.md) cover WSL and Windows respectively.
+- [0.14.0-dev verification report](reports/0.14.0-dev.md) covers local history, blocked edits, stream stages, size correction and TCP observations.
 - [0.13.0-dev verification report](reports/0.13.0-dev.md) covers 77-row queues, overlapping transfers, measured sizes, upgrades, held jobs and Windows cache locks.
 - [0.12.0-dev verification report](reports/0.12.0-dev.md) covers Windows link drops, playlist loading, queue counts, resolution settings and portable checks.
 - [0.11.0-dev verification report](reports/0.11.0-dev.md) covers inspection, file pairs, a 2160p cap on 1080p media, subtitle grouping and portable checks.

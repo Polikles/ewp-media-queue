@@ -4,7 +4,7 @@ EwP Media Queue has two Windows entry points. Both can run on a standard Windows
 
 | Boundary | Code | Responsibility |
 | --- | --- | --- |
-| GUI | [main.cpp](../ytdlp-interface/main.cpp), [queue.cpp](../ytdlp-interface/queue.cpp) | Stage and inspect jobs, edit selected rows, control transfers, restore unfinished work, manage recorded outputs. |
+| GUI | [main.cpp](../ytdlp-interface/main.cpp), [queue.cpp](../ytdlp-interface/queue.cpp) | Stage and inspect jobs, edit selected rows, control transfers, restore unfinished work and completed history, manage recorded outputs. |
 | Queue view | [Projection](../ytdlp-interface/queue_view.hpp), [Windows UI](../ytdlp-interface/queue_view.cpp) | Present folder groups and apply changes by job key. See [ADR 0004](adr/0004-queue-display.md). |
 | Interchange | [intake.hpp](../ytdlp-interface/intake.hpp), [queue_export.hpp](../ytdlp-interface/queue_export.hpp) | Validate links and preserve ordering. TXT carries URLs only. [Queue backups](adr/0006-queue-backup.md) add versioned GUI job options and status. |
 | Playlists | [playlists.hpp](../ytdlp-interface/playlists.hpp) | Identify YouTube contexts, enumerate selectable entries and target the selected video IDs. |
@@ -16,7 +16,7 @@ EwP Media Queue has two Windows entry points. Both can run on a standard Windows
 
 ## State and privacy
 
-Portable settings live in `ewp-media-queue.json`. A read-only installation can use the Windows roaming application data folder. The unfinished queue uses the `unfinished_qitems` directory and the order recorded in settings. Keep these files together. Inspecting a link can contact the source and retrieve metadata before a download starts. Release checks contact upstream services. The CLI plan only reads local input.
+Portable settings live in `ewp-media-queue.json`. A read-only installation can use the Windows roaming application data folder. Both pending jobs and retained completed records use the `unfinished_qitems` directory and the order recorded in settings. Keep these files together. Inspecting a link can contact the source and retrieve metadata before a download starts. Release checks contact upstream services. The CLI plan only reads local input.
 
 Queue icons are bundled resources. The format viewer can retrieve a thumbnail URL from metadata. Optional SponsorBlock settings and engine configuration can introduce other requests. The FFmpeg and Deno update token, when provided, lives in the GUI for one session. Legacy token fields are ignored. See [ADR 0003](adr/0003-network-and-diagnostics.md).
 

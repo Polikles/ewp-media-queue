@@ -214,3 +214,19 @@ g++ -std=c++20 -Wall -Wextra -Werror -pedantic tests/queue_backup.cpp -o /tmp/ew
 2. Compare each completed **Size** with the sum of its actual files. Check that the **Remaining** total excludes completed and skipped rows. Drag the thumb to the last row, page back, use the wheel and verify the Format header and values are centered.
 3. Export the entire queue to a private `.ewpq` file. Reimport it into the same queue and expect only the duplicate notice. Import into a new disposable profile and verify the order, three paths, custom filename, output modes, height, subtitle choices and status of every row. Confirm no download starts. A completed row must still say **done** after restart even without a media cache. It cannot authorize deletion.
 4. Append a backup with a stopped row and a queued row. Confirm both stay idle after inspection and restart, custom arguments remain disabled and invalid files cannot add rows. Check a copied 0.12 portable profile with the app-only archive. Verify installed tool hashes remain the same.
+
+## Completed jobs and stream stages
+
+Run the new regression programs in WSL alongside the existing storage and view tests.
+
+```bash
+for name in queue_history transfer_progress disk_space queue_view; do
+  g++ -std=c++20 -Wall -Wextra -Werror -pedantic "tests/$name.cpp" -o "/tmp/ewp-$name" || exit 1
+  "/tmp/ewp-$name" || exit 1
+done
+```
+
+1. In a disposable portable folder, turn off startup checks and automatic removal. Serve a synthetic split video and audio pair on loopback with Content-Length and throttling. Use a test-only extractor with two formats, video-only ID 137 with an inflated filesize_approx and audio-only ID 140. Keep the fixture outside release packages.
+2. Stage two URLs and apply Automatic to both. Check **Auto**. With **Parallel** set to 1, start the queue. Open **Select formats** on the waiting item. Check the message, then stop only that item and verify the editor opens. Confirm the first continues.
+3. Observe **1/2** then **2/2** in the header and row. Compare the estimate before transfer, during transfer and after merge. Restart. Check that the finished item retains the recorded files and the other stays idle. Repeat with five simultaneous transfers. Compare sampled TCP connections from the application tree against the fixture port and check again while idle.
+4. With a fresh test profile, enable automatic removal and download a direct MP4. Expect no artificial stream counter. Confirm the item disappears and its file remains. Check the result after restart.
