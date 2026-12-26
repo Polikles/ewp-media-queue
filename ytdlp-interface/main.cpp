@@ -162,6 +162,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 
 	jconf.clear();
 
+	l10n::polish = GUI::conf.polish_ui;
 	GUI gui;
 	gui.confpath = confpath;
 	gui.infopath = fs::path{confpath}.replace_filename("unfinished_qitems_data.json");

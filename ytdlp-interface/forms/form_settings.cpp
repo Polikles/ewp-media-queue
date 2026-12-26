@@ -439,6 +439,7 @@ void GUI::fm_settings(bool open_updater)
 	queuing["cb_display_custom_filenames"] << cb_display_custom_filenames;
 
 	gui.div(R"(vert		
+		<weight=28 <language_title weight=116> <language weight=144> <weight=16> <language_hint>> <weight=17>
 		<weight=25 <l_theme weight=100> <weight=20> <cbtheme_dark weight=76> <weight=20>
 			<cbtheme_light weight=76> <weight=20> <cbtheme_system weight=178> > <weight=20>
 		<weight=25 <l_contrast weight=70> <weight=20> <slider> >
@@ -455,6 +456,17 @@ void GUI::fm_settings(bool open_updater)
 		<gui_sep1 weight=3> <weight=20>
 		<l_token_info weight=90> <weight=20> <tb_token weight=34>
 	)");
+
+	widgets::Label language_title {gui, l10n::polish ? "Język aplikacji" : "Language"};
+	widgets::Label language_hint {gui, l10n::polish ? "Zmiana po ponownym uruchomieniu" : "Applies after you restart the app"};
+	widgets::Combox language {gui};
+	language.push_back("English");
+	language.push_back("Polski");
+	language.option(conf.polish_ui ? 1 : 0);
+	language.events().selected([&] { conf.polish_ui = language.option() == 1; });
+	gui["language_title"] << language_title;
+	gui["language"] << language;
+	gui["language_hint"] << language_hint;
 
 	widgets::cbox cb_custom_dark_theme {gui, "Use custom dark color theme"},
 		cb_custom_light_theme {gui, "Use custom light color theme"};

@@ -681,6 +681,7 @@ void settings_t::to_json(nlohmann::json &j) const
 	j["aria_options"] = aria_options;
 	j["sub_format"] = sub_format;
 	j["sub_langs"] = sub_langs;
+	j["ui_language"] = polish_ui ? "pl" : "en";
 	j["subtitle_filter"] = subtitle_filter;
 
 	for(auto i : sblock_mark)
@@ -819,6 +820,7 @@ void settings_t::from_json(const nlohmann::json &j)
 	{
 		json_hide_null = j["json_hide_null"];
 	}
+	polish_ui = j.contains("ui_language") && j["ui_language"] == "pl";
 	subtitle_filter = j.value("subtitle_filter", std::string{});
 	check_yt_dlp_on_startup = j.value("check_yt_dlp_on_startup", true);
 	if(j.contains("ytdlp_nightly")) // v2.3

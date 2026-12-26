@@ -10,6 +10,7 @@
 #include <nana/gui/timer.hpp>
 #include <optional>
 
+#include "ui_language.hpp"
 #include "widgets.hpp"
 #include "themed_form.hpp"
 #include "types.hpp"
