@@ -32,7 +32,8 @@ int main()
 	feed("[ewp-transfer]\"muxed\"\t4567890\tNA\t1024\tdownloading\t0%\n");
 	assert(transfer.prefix().empty() && transfer.total() == 4567890);
 	feed("[ewp-plan][]\n");
-	assert(!transfer.total() && feed("[ewp-transfer]bad\n").empty());
+	std::string invalid {"[ewp-transfer]bad\n"};
+	assert(!transfer.total() && !transfer.update(invalid) && invalid.empty());
 	std::string normal {"[download] Destination: file.mp4\n"};
 	assert(!transfer.update(normal));
 }
