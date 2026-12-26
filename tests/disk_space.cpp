@@ -65,6 +65,26 @@ void test_media()
 	opt.mode = output_mode::subtitles;
 	value = media(full, opt);
 	assert(!value.output && value.temporary == 0);
+	json lesson = {{"duration", 7200}, {"formats", json::array({
+		{{"format_id","a"}, {"acodec","opus"}, {"vcodec","none"}, {"abr",128}},
+		{{"format_id","v"}, {"vcodec","avc"}, {"acodec","none"}, {"vbr",1152}, {"height",1080}}
+	})}};
+	const auto expected = 1152000000u;
+	assert(media(lesson, {}).output == expected);
+	lesson["format_id"] = "v+a";
+	assert(media(lesson, {}).output == expected);
+	lesson["requested_formats"] = json::array({{{"format_id","v"}}, {{"format_id","a"}}});
+	assert(media(lesson, {}).output == expected);
+	lesson["formats"][1]["filesize"] = 1000000000;
+	assert(media(lesson, {}).output == 1115200000);
+	lesson["formats"][1].erase("filesize");
+	lesson["formats"][1].erase("vbr");
+	lesson["tbr"] = 128;
+	assert(!media(lesson, {}).output);
+	assert(!media_bytes({{"duration",10}, {"abr",128}, {"vcodec","avc"}}));
+	assert(media_bytes({{"duration",10}, {"tbr",800}}) == 1000000);
+	assert(media_bytes({{"duration",10}, {"tbr",800}, {"filesize_approx", 501}}) == 501);
+	assert(!media_bytes({{"duration",1e100}, {"tbr",1e100}}));
 	assert(!media_bytes({{"filesize",-1}, {"filesize_approx", nullptr}}));
 }
 

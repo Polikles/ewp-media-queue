@@ -39,7 +39,13 @@ namespace disk_space
 		return {};
 	}
 
-	inline amount media_bytes(const json &media)
+	inline double positive_number(const json &record, const char *key)
+	{
+		auto field = record.find(key);
+		return field != record.end() && field->is_number() && *field > 0 ? field->get<double>() : 0.;
+	}
+
+	inline amount media_bytes(const json &media, double duration = 0)
 	{
 		for(const auto *key : {"filesize", "filesize_approx"})
 		{
@@ -48,7 +54,19 @@ namespace disk_space
 			if(it->is_number_unsigned() && it->get<bytes>()) return it->get<bytes>();
 			if(auto value = positive_bytes(it->get<double>())) return value;
 		}
-		return {};
+		// yt-dlp reports rates in decimal kilobits per second. Never use
+		// just the audio rate as a size for an entire movie.
+		if(const double own = positive_number(media, "duration")) duration = own;
+		double rate = positive_number(media, "tbr");
+		if(!rate)
+		{
+			const bool audio = !media.contains("acodec") || media["acodec"] != "none";
+			const bool video = !media.contains("vcodec") || media["vcodec"] != "none";
+			const auto abr = positive_number(media, "abr"), vbr = positive_number(media, "vbr");
+			if((audio && !abr) || (video && !vbr)) return {};
+			rate = (audio ? abr : 0) + (video ? vbr : 0);
+		}
+		return positive_bytes(rate * duration * 125.);
 	}
 
 	struct options
@@ -84,6 +102,19 @@ namespace disk_space
 
 		const auto formats = info.find("formats");
 		const bool have_formats = formats != info.end() && formats->is_array() && !formats->empty();
+		const double duration = positive_number(info, "duration");
+		auto stream_size = [&](const json &format) -> amount
+		{
+			// A requested stream can be just a summary of a full format record.
+			if(have_formats && format.contains("format_id") && &format != &info &&
+				!format.contains("filesize") && !format.contains("filesize_approx"))
+			{
+				for(const auto &candidate : *formats)
+					if(candidate.contains("format_id") && candidate["format_id"] == format["format_id"])
+						if(auto size = media_bytes(candidate, duration)) return size;
+			}
+			return media_bytes(format, duration);
+		};
 		const bool audio_only = opt.mode != output_mode::video;
 		auto video = [&](amount size, bool merge) -> estimate
 		{
@@ -114,7 +145,7 @@ namespace disk_space
 			if(audio_only)
 			{
 				const auto *source = audio ? audio : combined;
-				auto input = source ? media_bytes(*source) : (have_formats ? amount{} : media_bytes(info));
+				auto input = source ? media_bytes(*source, duration) : (have_formats ? amount{} : media_bytes(info));
 				amount output;
 				if(opt.mode == output_mode::original_audio && audio)
 					output = input;
@@ -134,8 +165,8 @@ namespace disk_space
 				return {output, input, opt.extras};
 			}
 			if(!picture || !audio || picture == combined)
-				return video(combined ? media_bytes(*combined) : amount{}, false);
-			auto v = media_bytes(*picture), a = media_bytes(*audio);
+				return video(combined ? media_bytes(*combined, duration) : amount{}, false);
+			auto v = media_bytes(*picture, duration), a = media_bytes(*audio, duration);
 			return video(v && a && add(*v, *a) ? v : amount{}, true);
 		}
 
@@ -144,16 +175,35 @@ namespace disk_space
 		auto include = [&](const json &format)
 		{
 			++streams;
-			const auto size = media_bytes(format);
+			const auto size = stream_size(format);
 			return size && add(total, *size);
 		};
 		if(opt.selector.empty())
 		{
 			const auto requested = info.find("requested_formats");
 			if(requested == info.end() || !requested->is_array() || requested->empty())
-				return video(media_bytes(info), false);
+			{
+				if(auto size = media_bytes(info)) return video(size, false);
+				if(!have_formats) return video({}, false);
+				if(info.contains("format_id") && info["format_id"].is_string())
+				{
+					auto selected = opt;
+					selected.selector = info["format_id"].get<std::string>();
+					if(!selected.selector.empty()) return media(info, selected);
+				}
+				// No explicit selection. Use the same ranked streams as bv*+ba/b.
+				auto ranked = opt;
+				ranked.height = best_available;
+				return media(info, ranked);
+			}
 			for(const auto &format : *requested)
-				if(!include(format)) return video(media_bytes(info), requested->size() > 1);
+				if(!include(format))
+				{
+					// A merged record can report only the known component's
+					// bitrate. Do not silently turn a partial sum into a total.
+					if(requested->size() == 1) return video(media_bytes(info), false);
+					return video(positive_bytes(positive_number(info, "filesize")), true);
+				}
 		}
 		else
 		{
