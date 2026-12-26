@@ -4,6 +4,16 @@
 int main()
 {
 	using namespace queue_view;
+	scrollbar bar;
+	bar.layout(77, 7, 420, 32);
+	assert(bar.last == 70 && bar.top() == 0 && bar.thumb == 38);
+	assert(bar.at(-1) == 0 && bar.at(191) == 35 && bar.at(500) == 70);
+	bar.offset = 70;
+	assert(bar.top() == 382);
+	bar.layout(2, 7, 420, 32);
+	assert(!bar.offset && !bar.last && !bar.at(13));
+	bar.layout(10000, 5, 400, 32);
+	assert(bar.thumb == 32 && bar.at(368) == 9995);
 	std::vector<row> rows(5);
 	for(size_t i = 0; i < rows.size(); ++i)
 	{

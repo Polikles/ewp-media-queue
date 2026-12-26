@@ -280,7 +280,9 @@ private:
 	std::wstring qurl;
 	// Keep lbq as the canonical job list for worker messages, export and scheduling.
 	nana::panel<true> table {queue_panel.handle()}, inspector {queue_panel.handle()};
-	nana::scroll<true> table_scroll;
+	nana::panel<true> table_scroll;
+	queue_view::scrollbar scroll;
+	void scroll_to(size_t first);
 	nana::timer slide_editor;
 	int slide_step {};
 	nana::place inspector_layout {inspector};

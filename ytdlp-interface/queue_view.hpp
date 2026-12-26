@@ -12,6 +12,33 @@
 // A projection only. Never sort the scheduler, playlist or export rows for display.
 namespace queue_view
 {
+	// Row offsets stay independent of display pixels and DPI.
+	struct scrollbar
+	{
+		size_t offset {}, last {}, page {1};
+		int length {}, thumb {}, grip {-1};
+		bool hover {};
+
+		void layout(size_t count, size_t visible, int pixels, int minimum)
+		{
+			page = std::max<size_t>(1, visible);
+			last = count > page ? count - page : 0;
+			offset = std::min(offset, last);
+			length = std::max(1, pixels);
+			thumb = last ? std::min(length, std::max(minimum, int(length * page / count))) : length;
+		}
+		int top() const
+		{
+			return last ? int(((length - thumb) * offset + last/2) / last) : 0;
+		}
+		size_t at(int pixel) const
+		{
+			const int travel = length - thumb;
+			if(!travel) return offset;
+			return (std::clamp(pixel, 0, travel) * last + travel/2) / travel;
+		}
+	};
+
 	struct row
 	{
 		std::wstring key, folder;

@@ -82,8 +82,50 @@ void GUI::make_queue_view()
 	API::tabstop(table, true);
 	drawing {table}.draw([this](paint::graphics &g) { draw_table(g); });
 	table.events().resized([this] { arrange_table(); });
-	table.events().mouse_wheel([this](const arg_wheel &a) { table_scroll.make_step(!a.upwards, 2); });
-	table_scroll.events().value_changed([this] { API::refresh_window(table); });
+	auto wheel = [this](const arg_wheel &a)
+	{
+		scroll_to(a.upwards ? scroll.offset - std::min<size_t>(2, scroll.offset) : scroll.offset + 2);
+	};
+	table.events().mouse_wheel(wheel);
+	table_scroll.events().mouse_wheel(wheel);
+	drawing {table_scroll}.draw([this](paint::graphics &g)
+	{
+		using ::widgets::theme;
+		g.rectangle(true, theme::lbbg);
+		if(!scroll.last) return;
+		const auto accent = theme::is_dark() ? color {"#65efa6"} : color {"#126343"};
+		const auto tint = scroll.grip >= 0 ? accent : theme::lbbg.blend(accent, scroll.hover ? .78 : .49);
+		const int w = scale(scroll.hover || scroll.grip >= 0 ? 9 : 7);
+		const int x = (int(g.width()) - w)/2;
+		g.rectangle({int(g.width()/2)-1, 0, 2, g.height()}, true, theme::lbbg.blend(theme::lbfg, .13));
+		g.round_rectangle({x, scroll.top(), unsigned(w), unsigned(scroll.thumb)}, w, w, tint, true, tint);
+	});
+	table_scroll.events().mouse_down([this](const arg_mouse &a)
+	{
+		if(!a.is_left_button()) return;
+		const int y = a.pos.y - scroll.top();
+		if(y < 0) scroll_to(scroll.offset - std::min(scroll.page, scroll.offset));
+		else if(y >= scroll.thumb) scroll_to(scroll.offset + scroll.page);
+		else
+		{
+			scroll.grip = y;
+			table_scroll.set_capture(true);
+			API::refresh_window(table_scroll);
+		}
+	});
+	table_scroll.events().mouse_move([this](const arg_mouse &a)
+	{
+		if(scroll.grip >= 0 && a.is_left_button()) scroll_to(scroll.at(a.pos.y - scroll.grip));
+		if(!scroll.hover) { scroll.hover = true; API::refresh_window(table_scroll); }
+	});
+	table_scroll.events().mouse_up([this]
+	{
+		if(scroll.grip < 0) return;
+		scroll.grip = -1;
+		table_scroll.release_capture();
+		API::refresh_window(table_scroll);
+	});
+	table_scroll.events().mouse_leave([this] { scroll.hover = false; API::refresh_window(table_scroll); });
 	table.events().mouse_up([this](const arg_mouse &a) { table_click(a); });
 	table.events().focus([this] { API::refresh_window(table); });
 	table.events().mouse_move([this](const arg_mouse &arg)
@@ -200,6 +242,8 @@ void GUI::style_queue()
 
 	queue_panel.bgcolor(theme::fmbg);
 	table.bgcolor(theme::lbbg);
+	table_scroll.bgcolor(theme::lbbg);
+	nana::API::refresh_window(table_scroll);
 	inspector.bgcolor(theme::lb_headerbg);
 	for(auto label : {&queue_title, &queue_status, &l_queue_size, &edit_title, &edit_count, &edit_output,
 		&edit_height, &edit_folder, &edit_path, &edit_size})
@@ -248,7 +292,7 @@ void GUI::show_view_menu()
 		conf.group_by_folder = !conf.group_by_folder;
 		detailed = false;
 		folded.clear();
-		table_scroll.value(0);
+		scroll_to(0);
 	}
 	if(choice == 2)
 	{
@@ -437,16 +481,27 @@ void GUI::arrange_table()
 	const auto amount = view_lines.size();
 	const auto width = static_cast<unsigned>(scale(15));
 	table_scroll.move(nana::rectangle {static_cast<int>(table.size().width - width), geo.header, width, static_cast<unsigned>(height)});
-	table_scroll.amount(std::max(page, amount));
-	table_scroll.range(page);
-	if(amount <= page) { table_scroll.value(0); table_scroll.hide(); }
-	else
+	scroll.layout(amount, page, height, scale(28));
+	if(!scroll.last)
 	{
-		if(table_scroll.value() > amount - page) table_scroll.value(amount - page);
-		table_scroll.show();
+		if(scroll.grip >= 0) table_scroll.release_capture();
+		scroll.grip = -1;
+		table_scroll.hide();
 	}
+	else table_scroll.show();
+	nana::API::refresh_window(table_scroll);
 	nana::API::refresh_window(table);
 }
+
+void GUI::scroll_to(size_t first)
+{
+	first = std::min(first, scroll.last);
+	if(first == scroll.offset) return;
+	scroll.offset = first;
+	nana::API::refresh_window(table_scroll);
+	nana::API::refresh_window(table);
+}
+
 
 void GUI::draw_table(nana::paint::graphics &g)
 {
@@ -519,7 +574,7 @@ void GUI::draw_table(nana::paint::graphics &g)
 		label = L"Add a video, a playlist or a TXT list to get started.";
 		g.string({x-static_cast<int>(g.text_extent_size(label).width/2),y+scale(7)},label,muted);
 	}
-	const size_t offset = table_scroll.value();
+	const size_t offset = scroll.offset;
 	for(size_t i = offset; i < view_lines.size(); ++i)
 	{
 		int y = geo.header + static_cast<int>(i - offset)*geo.row, cy = y + geo.row/2;
@@ -636,7 +691,7 @@ void GUI::table_click(const nana::arg_mouse &arg)
 		}
 		return;
 	}
-	const size_t n = table_scroll.value() + (pos.y - geo.header) / geo.row;
+	const size_t n = scroll.offset + (pos.y - geo.header) / geo.row;
 	if(n >= view_lines.size()) return;
 	const auto line = view_lines[n];
 	const auto row = view_rows[line.index];
@@ -723,8 +778,8 @@ bool GUI::table_key(WPARAM key)
 			range_anchor = view_rows[view_lines[j].index].key;
 			keys.insert(range_anchor);
 			select_view(keys);
-			if(j < table_scroll.value()) table_scroll.value(j);
-			else if(j >= table_scroll.value()+table_scroll.range()) table_scroll.value(j+1-table_scroll.range());
+			if(j < scroll.offset) scroll_to(j);
+			else if(j >= scroll.offset+scroll.page) scroll_to(j+1-scroll.page);
 			nana::API::refresh_window(table);
 			break;
 		}
