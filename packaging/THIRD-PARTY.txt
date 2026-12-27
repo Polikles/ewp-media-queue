@@ -49,6 +49,9 @@ Portable tools, where included
   https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12
   The project's own code is under the Unlicense. The bundled build includes
   other software. See licenses/yt-dlp and licenses/GPL-3.0.txt.
+  The bundle inventory covers outer PyInstaller members. Additional texts
+  include CPython, curl_cffi and websockets. Their source archives are
+  included in the local source materials.
 * FFmpeg and FFprobe N-130957-gd1fe912794-20261226 | GPL 3 or later
   https://github.com/yt-dlp/FFmpeg-Builds/releases/tag/autobuild-2026-12-26-18-48
   Static Windows x64 GPL build. See licenses/ffmpeg and licenses/GPL-3.0.txt.
@@ -56,6 +59,9 @@ Portable tools, where included
 * Deno 2.9.10 | MIT for Deno, additional terms for its dependencies
   https://github.com/denoland/deno/releases/tag/v2.9.10
   See licenses/deno for Deno, V8, TypeScript and related notices.
+  registry.json maps Cargo.lock packages to registry-notices.txt by SHA-256.
+  Repository candidates need separate review. This cross-platform inventory
+  includes optional dependencies and does not establish Windows linkage.
 
 The GPL and LGPL tools and libraries are supplied without warranty to the
 extent permitted by their licenses. No EwP brand condition restricts rights

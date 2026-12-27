@@ -4,6 +4,7 @@ Entries describe changes since the [ErrorFlynn baseline](https://github.com/Erro
 
 ## 0.20.0-dev (unreleased)
 
+- Inventory the embedded Windows Python runtime, include three matching source releases and collect Deno dependency notices. Track the FFmpeg source cache separately.
 - Improve the EN/PL guide tables, link labels and paragraph layout across screen sizes.
 - Clarify sign-in requirements and how to handle queue files. Link to the Polish Transcripts site from the Polish page.
 

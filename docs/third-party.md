@@ -1,6 +1,6 @@
 # Portable dependencies and distribution review
 
-This inventory covers **EwP Media Queue 0.18.0-dev for Windows x64**. It describes the five runtime files selected for the initial full ZIP and the libraries used in the WSL build. Replacing tools later does not rewrite the inventory of the original ZIP.
+This inventory covers **EwP Media Queue 0.20.0-dev for Windows x64**. It describes the five runtime files selected for the initial full ZIP and the libraries used in the WSL build. Replacing tools later does not rewrite the inventory of the original ZIP.
 
 ## What to inspect
 
@@ -18,6 +18,32 @@ Open `dependency-review.json` in the source materials ZIP to trace an upstream d
 - `deno` records versions and registry checksums from the release Cargo.lock. Registry links point to the named crate version. Check the Windows target and enabled features before drawing conclusions about linkage.
 
 The index includes possible development and platform dependencies. It cannot establish the exact linked set or fulfill source distribution obligations on its own.
+
+## Evidence from the selected files
+
+### Windows Python executable
+
+The packager reads the pinned yt-dlp PyInstaller table without running its code. The full ZIP contains `licenses/yt-dlp/bundle.json` with 154 outer records, sizes and SHA-256 digests of the unpacked members. It checks the bundled aggregate notice against the upstream text after normalizing CRLF. Two additional license files are copied verbatim from the executable. The source archive includes the same inventory and notices.
+
+The source materials contain [CPython 3.14.11](https://www.python.org/downloads/release/python-31411/), [curl_cffi 0.17.0](https://pypi.org/project/curl-cffi/0.17.0/) and [websockets 17.4](https://pypi.org/project/websockets/17.4/). These versions match the Python DLL resource and two distribution metadata records. This does not establish an exact build of the interpreter, native modules or curl-impersonate. The outer inventory also identifies OpenSSL 3.5.10, SQLite 3.50.4.0, Microsoft runtime files and a certificate bundle. Inspect nested Python modules, native libraries and the bootloader before distribution.
+
+### Deno registry notices
+
+`licenses/deno/registry.json` links each Cargo.lock registry package to an exact download, checksum, manifest declaration and any matched files. Look up their SHA-256 values in `registry-notices.txt`. The two files also appear in the source materials. The build reads regular files in verified crate archives and runs no third-party install scripts. Texts are deduplicated by content. The package scope includes other targets and development dependencies.
+
+Of 1,046 registry packages, 939 contain at least one matched notice, license, author or copyright file. Another 58 have **candidate** repository texts pinned at their published Cargo VCS revision. The remaining 49 lack both kinds of evidence, including deno_native_certs and fqdn. An author file alone does not establish license coverage. Confirm the Windows feature set, applicable terms, missing texts, V8 components and the 81 workspace records separately. Recheck `packaging/crate-repositories.json` when updating Deno.
+
+### FFmpeg build cache
+
+The [scheduled workflow](https://github.com/yt-dlp/FFmpeg-Builds/actions/runs/51989269404) matches the recipe commit for the dated release. The [download-cache artifact](https://github.com/yt-dlp/FFmpeg-Builds/actions/runs/51989269404/artifacts/17927949358) is a lead for locating original dependency snapshots. Its recorded expiry is 26 March 2027 at 18:23 UTC. The artifact has **not** been retrieved or included. Do not rely on an expiring Actions link for ongoing source access.
+
+The source materials include `ffmpeg-cache.json` with the original metadata and digest. From the checkout, run `python3 -B scripts/verify-ffmpeg-cache.py /path/to/download-cache.zip` in WSL. It checks the recorded length, SHA-256 and recipe before reading the inner tar stream without extraction. Compare the resulting list against the enabled codecs, library patches and build scripts. Preserve the required source separately with any release.
+
+### Windows and inherited artwork
+
+The new GUI and CLI use the static MSVC runtime. An import-table check found no direct VCRUNTIME, MSVCP or UCRTBASE import in them. The third-party yt-dlp payload separately bundles two VCRUNTIME 14.51.36247.0 DLLs and ucrtbase 10.0.26100.1742. Check those upstream redistribution paths separately from the local [Visual Studio 2022 terms](https://visualstudio.microsoft.com/license-terms/vs2022-ga-community/) and [redistributable list](https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution). No compiler or SDK installer ships in the application ZIPs.
+
+All 37 remaining image arrays in `icons.hpp` and `msgbox_icons.hpp` match the [fork baseline](https://github.com/ErrorFlynn/ytdlp-interface/tree/35cf9a45333207ea0590119546f74557a305f24c/ytdlp-interface) byte for byte. Of these, 31 were found as whole byte sequences in the GUI executable. These inherited icons are separate from the EwP artwork. The upstream MIT notice is retained. The PNG software field alone cannot identify the original rights holders. Reconcile any separate icon terms before release.
 
 ## Runtime origins
 
