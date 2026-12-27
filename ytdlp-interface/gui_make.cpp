@@ -824,10 +824,10 @@ void GUI::make_message_handlers()
 			switch(pcds->dwData)
 			{
 			case YTDLP_POSTPROCESS:
-				if(bottoms.at(url).started)
-					item.text(3, "processing");
-				else return true;
-				if(conf.cb_lengthyproc && bottoms.contains(url) && !bottoms.at(url).is_playlist())
+				if(!bottoms.contains(url) || !bottoms.at(url).started) return true;
+				item.text(3, "processing");
+				// A channel or playlist can still have more downloads after this file.
+				if(conf.cb_lengthyproc && !bottoms.at(url).is_collection())
 				{
 					auto &bottom {bottoms.at(url)};
 					if(!bottom.received_procmsg)

@@ -5,6 +5,23 @@
 
 namespace playlists
 {
+	enum class tab_kind { channel, section, recordings };
+
+	// Only called for URLs that have already been classified as YouTube channels.
+	inline tab_kind channel_tab(std::wstring_view url)
+	{
+		url = url.substr(0, url.find_first_of(L"?#"));
+		while(url.ends_with(L'/')) url.remove_suffix(1);
+		const auto slash = url.rfind(L'/');
+		if(slash == url.npos) return tab_kind::channel;
+		const auto suffix = url.substr(slash + 1);
+		for(auto name : {L"videos", L"shorts", L"streams", L"podcasts", L"releases"})
+			if(suffix == name) return tab_kind::recordings;
+		for(auto name : {L"featured", L"playlists", L"community"})
+			if(suffix == name) return tab_kind::section;
+		return tab_kind::channel;
+	}
+
 	struct origin
 	{
 		std::wstring url;

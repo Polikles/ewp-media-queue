@@ -178,6 +178,7 @@ private:
 		void from_json(const nlohmann::json &j);
 		void to_json(nlohmann::json &j, bool include_output = true);
 		bool is_playlist() const noexcept { return is_gen_playlist || is_ytplaylist || is_bcplaylist || is_scplaylist; }
+		bool is_collection() const noexcept { return is_playlist() || is_ytchan || is_yttab || is_bcchan; }
 		bool is_unknown() const noexcept { return !is_playlist() && !is_ytlink && !is_ytchan && !is_bclink && !is_yttab; }
 	};
 

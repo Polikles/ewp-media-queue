@@ -665,8 +665,7 @@ void GUI::start_download(std::wstring url)
 				cmd += L"--print-to-file \"after_video:%(requested_subtitles.:.filepath)j\" ";
 			cmd += L"\"" + tempfile.wstring() + L"\" ";
 		}
-		const bool collection = bottom.is_ytplaylist || bottom.is_ytchan || bottom.is_bcplaylist ||
-			bottom.is_scplaylist || bottom.is_gen_playlist || bottom.is_bcchan || bottom.is_yttab;
+		const bool collection = bottom.is_collection();
 		const auto expected_files = collection ? bottom.playlist_selected() : 1;
 
 		std::wstring cmd2;
@@ -1447,16 +1446,12 @@ void GUI::add_url(std::wstring url, bool refresh, bool saveq, const size_t cat, 
 						if(!bottom.playlist_info.empty())
 						{
 							std::string tab {bottom.is_bcchan ? "[user page] " : "[whole channel] "};
-							std::vector<std::string> tabs {"videos", "featured", "playlists", "shorts", "streams", "community", "podcasts"};
 							if(bottom.is_ytchan)
-								for(const auto &t : tabs)
-									if(url.rfind(L"/" + to_wstring(t)) == url.size() - t.size() - 1)
-									{
-										tab = "[channel tab] ";
-										if(t == "videos" || t == "shorts" || t == "streams" || t == "podcasts")
-											bottom.is_yttab = true;
-										break;
-									}
+							{
+								const auto kind = playlists::channel_tab(url);
+								if(kind != playlists::tab_kind::channel) tab = "[channel tab] ";
+								bottom.is_yttab = kind == playlists::tab_kind::recordings;
+							}
 							auto media_title {bottom.playlist_info["title"].get<std::string>()};
 							bottom.media_title = media_title;
 

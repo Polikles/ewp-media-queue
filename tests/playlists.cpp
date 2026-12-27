@@ -4,6 +4,12 @@
 int main()
 {
 	using namespace playlists;
+	assert(channel_tab(L"https://youtube.com/@course") == tab_kind::channel);
+	assert(channel_tab(L"https://youtube.com/@course?ref=/videos") == tab_kind::channel);
+	assert(channel_tab(L"https://youtube.com/@course/playlists") == tab_kind::section);
+	assert(channel_tab(L"https://youtube.com/@course/releases/?view=0") == tab_kind::recordings);
+	assert(channel_tab(L"https://youtube.com/@course/streams#recent") == tab_kind::recordings);
+	assert(channel_tab(L"https://youtube.com/@course/videos") == tab_kind::recordings);
 	for(auto url : {
 		L"https://www.youtube.com/watch?v=Lesson_A-01&list=PLabc&index=2",
 		L"https://m.youtube.com/watch?list=PLabc&v=Lesson_A-01",
