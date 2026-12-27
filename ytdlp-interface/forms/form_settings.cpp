@@ -1,6 +1,7 @@
 #include "../control_marks.hpp"
 #include "../gui.hpp"
 #include <regex>
+#include <map>
 #include <nana/gui/filebox.hpp>
 #include <nana/system/platform.hpp>
 #include <nana/paint/image_process_selector.hpp>
@@ -1198,7 +1199,7 @@ void GUI::fm_settings(bool open_updater)
 
 	fm.events().unload([&](const nana::arg_unload &arg)
 	{
-		if(engine_install.valid())
+		if(engine_install.valid() || tool_install.valid())
 		{
 			arg.cancel = true;
 			prog_updater_misc.caption(l10n::tr("Cancel the update or wait for it to finish."));
@@ -1208,11 +1209,6 @@ void GUI::fm_settings(bool open_updater)
 		start_page = tree.selected_page();
 		update_conf();
 
-		updater_working = false;
-		if(thr_updater.joinable())
-			thr_updater.join();
-		if(thr_updater_deno.joinable())
-			thr_updater_deno.join();
 		if(thr_releases_ffmpeg.joinable())
 			thr_releases_ffmpeg.detach();
 		if(thr_versions.joinable())
@@ -1883,6 +1879,7 @@ void GUI::install_engine()
 
 void GUI::poll_engine()
 {
+	poll_tool_update();
 	using namespace std::chrono;
 	if(g_exiting) return;
 	bool changed = false;
@@ -2008,165 +2005,140 @@ void GUI::updater_display_version_deno()
 }
 
 
-void GUI::updater_update_deno(themed_form &parent)
+namespace
 {
-	if(btn_update_deno.caption() != l10n::tr("Cancel"))
+	// Use a new directory on the destination volume. Only move expected files
+	// after verification, so a failed copy cannot delete an existing tool.
+	bool install_tool(const fs::path &target, const engine::release &asset, unsigned ffmpeg, engine::progress &work)
 	{
-		btn_update_deno.caption(l10n::tr("Cancel"));
-		updater_working_deno = true;
-		thr_updater_deno = std::thread {[this]
+		auto dir = target / (L".ewp-update-" + std::to_wstring(GetCurrentProcessId()) +
+			L"-" + std::to_wstring(GetTickCount64()));
+		if(!CreateDirectoryW(dir.c_str(), nullptr)) return false;
+		struct cleanup
 		{
-			auto arc_path {fs::temp_directory_path() / url_latest_deno.substr(url_latest_deno.rfind('/') + 1)};
-			unsigned progval {0};
-			prog_updater_deno.amount(size_latest_deno);
-			prog_updater_deno.value(0);
-			auto cb_progress = [&](unsigned prog_chunk)
+			const fs::path &dir;
+			~cleanup() { std::error_code ec; fs::remove_all(dir, ec); }
+		} staging {dir};
+		const auto archive = dir / (ffmpeg ? L"ffmpeg.zip" : L"deno-windows.zip");
+		if(!engine::stage_archive(asset, archive, [&](unsigned bytes)
 			{
-				progval += prog_chunk;
-				auto total {util::int_to_filesize(size_latest_deno, false)},
-					pct {std::to_string(progval / (size_latest_deno / 100)) + '%'};
-				prog_updater_deno.caption(arc_path.filename().string() + "  :  " + pct + (l10n::polish ? " z " : " of ") + total);
-				prog_updater_deno.value(progval);
-			};
+				work.bytes += bytes;
+				return !work.cancel;
+			}) || work.cancel) return false;
+		if(!util::extract_7z(archive, dir, ffmpeg).empty() || work.cancel) return false;
 
-			auto download_result {util::dl_inet_res(url_latest_deno, arc_path, &updater_working_deno, cb_progress)};
-
-			if(updater_working_deno)
-			{
-				if(download_result.empty())
-				{
-					const fs::path tempdir {fs::temp_directory_path()};
-					std::error_code ec;
-					prog_updater_deno.caption(l10n::tr("Unpacking archive to temporary folder..."));
-					if(fs::exists(tempdir / "deno.exe"))
-						fs::remove(tempdir / "deno.exe", ec);
-					auto error {util::extract_7z(arc_path, tempdir)};
-					if(error.empty())
-					{
-						prog_updater_deno.caption(l10n::tr("Copying deno.exe to yt-dlp folder..."));
-						fs::path denopath;
-						if(conf.ytdlp_path.empty())
-							denopath = appdir / "deno.exe";
-						else denopath = conf.ytdlp_path.parent_path() / "deno.exe";
-						if(fs::exists(denopath))
-							fs::remove(denopath);
-						//fs::rename(tempdir / "deno.exe", denopath, ec);
-						fs::copy_file(tempdir / "deno.exe", denopath, ec);
-						if(!ec)
-						{
-							ver_deno = ver_deno_latest;
-							prog_updater_deno.caption(l10n::tr("Deno update complete"));
-							l_deno_text.caption(ver_deno_latest.string() + l10n::tr("  (current)  [click to see changelog]"));
-							l_deno_text.error_mode(false);
-							btn_update_deno.tooltip("");
-							btn_update_deno.enabled(false);
-						}
-						else prog_updater_deno.caption(l10n::tr("File copy error: ") + ec.message());
-						fs::remove(tempdir / "deno.exe", ec);
-					}
-					else prog_updater_deno.caption(error);
-					fs::remove(arc_path, ec);
-				}
-				else prog_updater_deno.caption(download_result);
-				updater_working_deno = false;
-				btn_update_deno.caption(l10n::tr("Update deno"));
-				thr_updater_deno.detach();
-			}
-		}};
+		std::map<fs::path, fs::path> expected;
+		if(ffmpeg)
+		{
+			expected[L"ffmpeg.exe"] = fs::path{};
+			expected[L"ffprobe.exe"] = fs::path{};
+			if(ffmpeg > 1) expected[L"ffplay.exe"] = fs::path{};
+		}
+		else expected[L"deno.exe"] = fs::path{};
+		for(const auto &item : fs::recursive_directory_iterator(dir))
+		{
+			if(GetFileAttributesW(item.path().c_str()) & FILE_ATTRIBUTE_REPARSE_POINT) return false;
+			if(item.is_directory() || item.path() == archive) continue;
+			auto it = expected.find(item.path().filename());
+			if(it == expected.end() || !it->second.empty() || !item.is_regular_file() || !item.file_size()) return false;
+			it->second = item.path();
+		}
+		for(const auto &[name, file] : expected)
+			if(file.empty()) return false;
+		if(work.cancel) return false;
+		for(const auto &[name, file] : expected)
+			if(!MoveFileExW(file.c_str(), (target / name).c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+				return false;
+		return true;
 	}
 }
 
+void GUI::updater_update_deno(themed_form &)
+{
+	start_tool_update(conf.ytdlp_path.empty() ? appdir : conf.ytdlp_path.parent_path(), 0);
+}
 
 void GUI::updater_update_ffmpeg(fs::path target)
 {
-	static fs::path arc_path;
-	arc_path = fs::temp_directory_path() / url_latest_ffmpeg.substr(url_latest_ffmpeg.rfind('/') + 1);
+	start_tool_update(target, cb_ffplay.checked() ? 2 : 1);
+}
 
-	auto &btn = btn_update_ffmpeg;
-	if(btn.caption() != l10n::tr("Cancel"))
+void GUI::start_tool_update(fs::path target, unsigned ffmpeg)
+{
+	if(tool_install.valid())
 	{
-		btn.caption(l10n::tr("Cancel"));
-		updater_working = true;
-		thr_updater = std::thread {[target, this]
+		if(bool(ffmpeg) == updater_working) tool_work.cancel = true;
+		return;
+	}
+	if(engine_install.valid() || engine_in_use())
+	{
+		prog_updater_misc.caption(l10n::tr("Wait for inspections, downloads and other updates to finish."));
+		return;
+	}
+	auto asset = ffmpeg ? ffmpeg_asset : deno_asset;
+	if(!asset.bytes) return;
+	if(target.empty()) target = appdir;
+	tool_target = target;
+	tool_work.cancel = false;
+	tool_work.bytes = 0;
+	tool_total = asset.bytes;
+	tool_install = std::async(std::launch::async, [target, asset, ffmpeg, this]
+	{
+		return install_tool(target, asset, ffmpeg, tool_work);
+	});
+	updater_working = ffmpeg != 0;
+	updater_working_deno = !ffmpeg;
+	(ffmpeg ? btn_update_ffmpeg : btn_update_deno).caption(l10n::tr("Cancel"));
+	(ffmpeg ? prog_updater_misc : prog_updater_deno).amount(tool_total);
+	poll_tool_update();
+}
+
+void GUI::poll_tool_update()
+{
+	if(!tool_install.valid()) return;
+	const bool ffmpeg = updater_working;
+	auto &progress = ffmpeg ? prog_updater_misc : prog_updater_deno;
+	auto &button = ffmpeg ? btn_update_ffmpeg : btn_update_deno;
+	if(tool_install.wait_for(std::chrono::milliseconds(0)) != std::future_status::ready)
+	{
+		const auto bytes = tool_work.bytes.load();
+		progress.value(bytes);
+		if(tool_work.cancel) progress.caption(l10n::tr("Cancelling update..."));
+		else if(bytes == tool_total) progress.caption(l10n::tr("Verifying and unpacking..."));
+		else progress.caption(std::string(ffmpeg ? "FFmpeg  " : "Deno  ") +
+			std::to_string(100ULL * bytes / tool_total) + "%  /  " + util::int_to_filesize(tool_total, false));
+		return;
+	}
+	bool ok = false;
+	try { ok = tool_install.get(); }
+	catch(const std::exception &) {}
+	updater_working = false;
+	updater_working_deno = false;
+	button.caption(l10n::tr(ffmpeg ? "Update FFmpeg" : "Update deno"));
+	progress.value(ok ? tool_total : 0);
+	if(ok)
+	{
+		button.enabled(false);
+		button.tooltip("");
+		if(ffmpeg)
 		{
-			unsigned progval {0};
-			const auto arc_size {size_latest_ffmpeg};
-			const auto arc_url {url_latest_ffmpeg};
-			prog_updater_misc.amount(arc_size);
-			prog_updater_misc.value(0);
-			auto cb_progress = [&](unsigned prog_chunk)
-			{
-				progval += prog_chunk;
-				auto total {util::int_to_filesize(arc_size, false)},
-					pct {std::to_string(progval / (arc_size / 100)) + '%'};
-				prog_updater_misc.caption(arc_path.filename().string() + "  :  " + pct + (l10n::polish ? " z " : " of ") + total);
-				prog_updater_misc.value(progval);
-			};
-			const auto download_result = util::dl_inet_res(arc_url, arc_path, &updater_working, cb_progress);
-			if(updater_working)
-			{
-				if(download_result.empty())
-				{
-					fs::path tempdir {fs::temp_directory_path() / std::tmpnam(nullptr)};
-					std::error_code ec;
-					fs::create_directory(tempdir, ec);
-					if(fs::exists(tempdir))
-					{
-						prog_updater_misc.caption(l10n::tr("Extracting files to temporary folder..."));
-						auto error {util::extract_7z(arc_path, tempdir, cb_ffplay.checked() + 1)};
-						if(error.empty())
-						{
-							prog_updater_misc.caption(std::string {l10n::tr("Copying files to ")} + (target == appdir ?
-																				   l10n::tr("program folder...") : l10n::tr("FFmpeg folder...")));
-							for(auto const &dir_entry : fs::recursive_directory_iterator {tempdir})
-							{
-								if(dir_entry.is_regular_file())
-								{
-									auto target_path {target / dir_entry.path().filename()};
-									if(fs::exists(target_path))
-										fs::remove(target_path, ec); // remove existing, otherwise copy operation fails
-									fs::copy_file(dir_entry, target_path, ec);
-									if(ec)
-									{
-										prog_updater_misc.caption(l10n::tr("Copy error: ") + ec.message());
-										break;
-									}
-								}
-							}
-							if(!ec)
-							{
-								conf.ffmpeg_path = target;
-								ver_ffmpeg = ver_ffmpeg_latest;
-								btn_update_ffmpeg.enabled(false);
-								prog_updater_misc.caption(l10n::tr("FFmpeg update complete"));
-								l_ffmpeg_text.caption(ver_ffmpeg_latest.string() + l10n::tr("  (current)"));
-								btn_update_ffmpeg.tooltip("");
-								updater_check_paths(true);
-							}
-						}
-						else prog_updater_misc.caption(l10n::tr("Error: ") + error);
-					}
-					else prog_updater_misc.caption(l10n::tr("!!! FAILED TO CREATE TEMPORARY DIRECTORY !!!"));
-
-					fs::remove(arc_path, ec);
-					fs::remove_all(tempdir, ec);
-				}
-				else prog_updater_misc.caption(download_result);
-
-				btn_update_ffmpeg.caption(l10n::tr("Update FFmpeg"));
-				updater_working = false;
-				thr_updater.detach();
-			}
-		}};
+			conf.ffmpeg_path = tool_target;
+			ver_ffmpeg = ver_ffmpeg_latest;
+			l_ffmpeg_text.caption(ver_ffmpeg.string() + l10n::tr("  (current)"));
+			updater_check_paths(true);
+		}
+		else
+		{
+			ver_deno = ver_deno_latest;
+			l_deno_text.caption(ver_deno.string() + l10n::tr("  (current)  [click to see changelog]"));
+			l_deno_text.error_mode(false);
+		}
 	}
-	else
-	{
-		updater_working = false;
-		btn_update_ffmpeg.caption(l10n::tr("Update FFmpeg"));
-		thr_updater.detach();
-	}
-};
-
+	const auto message = ok ? l10n::tr(ffmpeg ? "FFmpeg update complete" : "Deno update complete") :
+		l10n::tr(tool_work.cancel ? "Update cancelled." : "Update failed. Verify the archive and folder access.");
+	if(ffmpeg) engine_message = message;
+	progress.caption(message);
+}
 
 void GUI::updater_init_page(nana::window parent_for_msgbox)
 {

@@ -498,6 +498,8 @@ namespace l10n
 			{"Unable to check yt-dlp.", "Błąd sprawdzania yt-dlp."},
 			{"Verifying SHA-256 and executable version...", "Weryfikacja SHA-256 i wersji pliku..."},
 			{"Downloading yt-dlp  ", "Pobieranie yt-dlp  "},
+			{"Verifying and unpacking...", "Weryfikacja i rozpakowywanie..."},
+			{"Update failed. Verify the archive and folder access.", "Aktualizacja nieudana. Sprawdź archiwum i dostęp do folderu."},
 			{"Update failed. Check the engine folder.", "Aktualizacja nieudana. Sprawdź folder programu."},
 			{"yt-dlp updated to ", "Zaktualizowano yt-dlp do "},
 			{"Settings  *", "Ustawienia  *"},

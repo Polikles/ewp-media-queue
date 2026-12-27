@@ -179,8 +179,11 @@ void GUI::make_form()
 		conf.zoomed = is_zoomed(true);
 		if(conf.zoomed || is_zoomed(false)) restore();
 		conf.winrect = nana::rectangle {pos(), size()};
-		if(thr_updater.joinable())
-			thr_updater.join();
+		if(tool_install.valid())
+		{
+			tool_work.cancel = true;
+			tool_install.wait();
+		}
 		if(thr_releases_ffmpeg.joinable())
 			thr_releases_ffmpeg.detach();
 		updater_t2.stop();

@@ -2002,13 +2002,16 @@ void GUI::get_latest_ffmpeg(nana::window parent_for_msgbox)
 				url_latest_ffmpeg.clear();
 				for(auto &el : json_ffmpeg["assets"])
 				{
-					std::string url {el["browser_download_url"]};
+					const auto asset = engine::tool_asset(el, win7 ? "kusaanko/FFmpeg-Auto-Build" : "yt-dlp/FFmpeg-Builds");
+					if(!asset) continue;
+					std::string url = "https://github.com" + asset->path;
 					if(win7 && url.contains(X64 ? "/win64_win64_" : "/win32_win32_") || 
 						url.contains(X64 ? "ffmpeg-master-latest-win64-gpl.zip" : "ffmpeg-master-latest-win32-gpl.zip") ||
 						url.contains(X64 ? "win64-gpl.zip" : "win32-gpl.zip"))
 					{
 						url_latest_ffmpeg = url;
-						size_latest_ffmpeg = el["size"];
+						ffmpeg_asset = *asset;
+						size_latest_ffmpeg = asset->bytes;
 						std::string date {json_ffmpeg["published_at"]};
 						ver_ffmpeg_latest.year = stoi(date.substr(0, 4));
 						ver_ffmpeg_latest.month = stoi(date.substr(5, 2));
@@ -2053,11 +2056,14 @@ void GUI::get_latest_deno(nana::window parent_for_msgbox)
 				url_latest_deno.clear();				
 				for(auto &el : jrel["assets"])
 				{
-					std::string url {el["browser_download_url"]};
+					const auto asset = engine::tool_asset(el, "denoland/deno");
+					if(!asset) continue;
+					std::string url = "https://github.com" + asset->path;
 					if(url.contains("deno-x86_64-pc-windows-msvc.zip"))
 					{
 						url_latest_deno = url;
-						size_latest_deno = el["size"];
+						deno_asset = *asset;
+						size_latest_deno = asset->bytes;
 						url_latest_deno_relnotes = jrel["html_url"];
 						if(jrel.contains("tag_name") && jrel["tag_name"].is_string())
 							ver_deno_latest = semver_t {jrel["tag_name"].get<std::string>()};

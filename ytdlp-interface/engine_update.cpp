@@ -3,6 +3,7 @@
 #include <winhttp.h>
 #include <bcrypt.h>
 #include <memory>
+#include <fstream>
 #include <stdexcept>
 
 #pragma comment(lib, "bcrypt.lib")
@@ -14,7 +15,8 @@ namespace engine
 		using internet = std::unique_ptr<void, decltype(&WinHttpCloseHandle)>;
 		using handle = std::unique_ptr<void, decltype(&CloseHandle)>;
 
-		std::string fetch(const wchar_t *host, const std::string &path, unsigned maximum, progress *work = nullptr)
+		std::string fetch(const wchar_t *host, const std::string &path, unsigned maximum, progress *work = nullptr,
+			const std::function<bool(unsigned)> &received = {})
 		{
 			internet session {WinHttpOpen(L"EwP-Media-Queue", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
 				WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0), WinHttpCloseHandle};
@@ -44,6 +46,7 @@ namespace engine
 					throw std::runtime_error("GitHub transfer interrupted.");
 				if(!count) return body;
 				if(body.size() + count > maximum) throw std::runtime_error("Unexpected download size.");
+				if(received && !received(count)) throw std::runtime_error("Update cancelled.");
 				body.append(buffer, count);
 				if(work) work->bytes = static_cast<unsigned>(body.size());
 			}
@@ -116,6 +119,23 @@ namespace engine
 				RemoveDirectoryW(directory.c_str());
 			}
 		};
+	}
+
+	bool stage_archive(const release &asset, const fs::path &path, const std::function<bool(unsigned)> &received)
+	{
+		try
+		{
+			auto data = fetch(L"github.com", asset.path, asset.bytes, nullptr, received);
+			if(data.size() != asset.bytes) return false;
+			std::ofstream out(path, std::ios::binary);
+			out.write(data.data(), data.size());
+			out.close();
+			if(!out) return false;
+			std::ifstream in(path, std::ios::binary);
+			return in.read(data.data(), asset.bytes) && in.peek() == std::char_traits<char>::eof() &&
+				!in.bad() && matches(data, asset);
+		}
+		catch(const std::exception &) { return false; }
 	}
 
 	status check(fs::path target, bool nightly, bool online)

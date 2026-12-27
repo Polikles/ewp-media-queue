@@ -5,6 +5,18 @@ int main()
 {
 	using namespace engine;
 	using json = nlohmann::json;
+	const std::string url = "https://github.com/denoland/deno/releases/download/v2.0.1/deno-x86_64-pc-windows-msvc.zip";
+	json tool = {{"browser_download_url", url}, {"size", 1048576u}, {"digest", "sha256:" + std::string(64, 'b')}};
+	const auto checked = tool_asset(tool, "denoland/deno");
+	assert(checked && checked->bytes == 1048576 && "https://github.com" + checked->path == url);
+	assert(!tool_asset(tool, "yt-dlp/FFmpeg-Builds"));
+	for(const json &invalid : std::vector<json>{{{"size", 0u}}, {{"size", 4000000000u}}, {{"digest", nullptr}},
+		{{"digest", "sha256:abc"}}, {{"browser_download_url", url + ".txt"}}})
+	{
+		auto bad = tool;
+		bad.update(invalid);
+		assert(!tool_asset(bad, "denoland/deno"));
+	}
 	assert(parse("2024.02.29"));
 	assert(parse("2026.12.18.003030") > parse("2026.12.18.2"));
 	assert(parse("2026.12.18.232715") < parse("2026.12.19"));

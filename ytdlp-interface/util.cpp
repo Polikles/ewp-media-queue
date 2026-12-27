@@ -506,7 +506,8 @@ std::string util::get_inet_res(std::string res_url, std::string *error, bool tru
 	auto hinet {InternetOpenA(agent, INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0)};
 	if(hinet)
 	{
-		auto hfile {InternetOpenUrlA(hinet, res_url.data(), headers.empty() ? NULL : headers.data(), -1L, 0, 0)};
+		auto hfile {InternetOpenUrlA(hinet, res_url.data(), headers.empty() ? NULL : headers.data(), -1L,
+			headers.empty() ? 0 : INTERNET_FLAG_NO_AUTO_REDIRECT | INTERNET_FLAG_NO_COOKIES | INTERNET_FLAG_NO_CACHE_WRITE, 0)};
 		if(hfile)
 		{
 			DWORD read {1};
@@ -532,67 +533,6 @@ std::string util::get_inet_res(std::string res_url, std::string *error, bool tru
 		InternetCloseHandle(hinet);
 	}
 	else if(error) *error = get_last_error_str(true);
-	return ret;
-}
-
-
-std::string util::dl_inet_res(std::string res, fs::path fname, bool *working, std::function<void(unsigned)> cb)
-{
-	std::string ret;
-	std::ofstream f {fname, std::ios::binary};
-	if(!f.good())
-		return "Failed to open file for writing: " + fname.string();
-
-	auto hinet {InternetOpenA("EwP-Media-Queue", INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0)};
-	if(hinet)
-	{
-		auto hfile {InternetOpenUrlA(hinet, res.data(), NULL, 0, 0, 0)};
-		if(hfile)
-		{
-			DWORD read {1};
-
-			while(read)
-			{
-				if(working && !*working)
-				{
-					f.close();
-					fs::remove(fname);
-					break;
-				}
-				std::string buf(65535, '\0');
-				if(InternetReadFile(hfile, &buf.front(), buf.size(), &read))
-				{
-					if(read < buf.size())
-						buf.resize(read);
-					f.write(buf.data(), buf.size());
-					if(!f.good())
-					{
-						ret = "Failed writing to file: " + fname.string();
-						break;
-					}
-					if(cb)
-					{
-						if(working)
-						{
-							if(*working)
-								cb(buf.size());
-						}
-						else cb(buf.size());
-					}
-				}
-				else
-				{
-					ret = get_last_error_str(true);
-					break;
-				}
-			}
-			InternetCloseHandle(hfile);
-		}
-		else ret = get_last_error_str(true);
-		InternetCloseHandle(hinet);
-	}
-	else ret = get_last_error_str(true);
-
 	return ret;
 }
 
@@ -630,7 +570,7 @@ std::string util::extract_7z(fs::path arc_path, fs::path out_path, unsigned ffmp
 		else if(arc_path.string().contains("deno-"))
 		{
 			BitExtractor ex {lib, BitFormat::Zip};
-			ex.extract(arc_path, out_path);
+			ex.extractMatching(arc_path, L"deno.exe", out_path);
 		}
 		else extractor.extract(arc_path, out_path);
 		return "";

@@ -6,6 +6,7 @@
 #include <charconv>
 #include <chrono>
 #include <filesystem>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -83,6 +84,26 @@ namespace engine
 		if(!result.bytes) return {};
 		return result;
 	}
+
+	// Only release asset metadata from the selected project is eligible.
+	inline std::optional<release> tool_asset(const nlohmann::json &entry, const std::string &project)
+	{
+		if(!entry.is_object() || !entry.contains("size") || !entry["size"].is_number_unsigned() ||
+			!entry.contains("browser_download_url") || !entry["browser_download_url"].is_string() ||
+			!entry.contains("digest") || !entry["digest"].is_string()) return {};
+		const auto size = entry["size"].get<std::uint64_t>();
+		const auto digest = entry["digest"].get<std::string>();
+		const auto url = entry["browser_download_url"].get<std::string>();
+		const std::string root = "https://github.com/" + project + "/releases/download/";
+		if(!size || size > 384ULL * 1024 * 1024 || digest.size() != 71 ||
+			!digest.starts_with("sha256:") || digest.find_first_not_of("0123456789abcdef", 7) != digest.npos ||
+			!url.starts_with(root) || !url.ends_with(".zip") || url.find("..") != url.npos ||
+			url.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._/+", root.size()) != url.npos)
+			return {};
+		return release {{}, url.substr(std::string_view{"https://github.com"}.size()), digest.substr(7), static_cast<unsigned>(size)};
+	}
+
+	bool stage_archive(const release &, const fs::path &, const std::function<bool(unsigned)> &);
 
 	struct status
 	{

@@ -53,6 +53,7 @@ private:
 	std::thread::id main_thread_id;
 	// Optional for public FFmpeg and Deno metadata. Never part of saved settings.
 	std::string session_github_token;
+	engine::release deno_asset, ffmpeg_asset;
 	std::string inet_error, url_latest_ffmpeg, url_latest_deno, url_latest_deno_relnotes;
 	std::wstring drag_links, split_source;
 	std::atomic_int active_info_threads {0}, total_info_threads {0}, loading_cached_items {0};
@@ -65,8 +66,8 @@ private:
 		lbq_can_drag {false},
 		pwr_can_shutdown {false}, pwr_shutdown {false}, pwr_hibernate {false}, pwr_sleep {false}, start_suspend_fm {false}, 
 		close_when_finished {false}, bot_showing {false};
-	std::thread thr_updater, thr_versions, thr_ver_ffmpeg, thr_thumb, thr_releases_ffmpeg,
-		thr_ver_deno, thr_releases_deno, thr_updater_deno;
+	std::thread thr_versions, thr_ver_ffmpeg, thr_thumb, thr_releases_ffmpeg,
+		thr_ver_deno, thr_releases_deno;
 	CComPtr<ITaskbarList3> i_taskbar;
 	UINT WM_TASKBAR_BUTTON_CREATED {0};
 	const std::string ver_tag {"v" YTDLP_INTERFACE_VERSION}, title {"EwP Media Queue " + ver_tag};
@@ -389,6 +390,12 @@ private:
 	void check_engine(bool online);
 	void install_engine();
 	void poll_engine();
+	engine::progress tool_work;
+	std::future<bool> tool_install;
+	fs::path tool_target;
+	unsigned tool_total {};
+	void start_tool_update(fs::path, unsigned);
+	void poll_tool_update();
 	void updater_display_version_deno();
 	void updater_update_deno(themed_form &parent);
 	void updater_update_ffmpeg(fs::path target);
