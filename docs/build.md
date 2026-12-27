@@ -46,6 +46,21 @@ The cache lives under `$XDG_CACHE_HOME/ytdlp-interface-wsl` or `~/.cache/ytdlp-i
 
 All three application ZIPs carry the GUI, CLI, guides, example screenshots, [media extension](../queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py), application license, library notices, font and brand terms. Each includes its own runtime inventory. The full ZIP uses standard Deflate level 9 via Linux 7-Zip. The other archives use Python Deflate. Leave room for temporary staging. The packager reads back the member list and bytes before replacing the output. File timestamps can change the archive digest. Run the [Windows checks](testing.md#companion-tools-and-public-artifacts) against an isolated extraction. Public distribution is a separate decision.
 
+## Supplemental source review
+
+This optional WSL step works independently of the four standard artifacts. Use Python 3.12 with SQLite support and the verified release inputs. Obtain the [matching cache](third-party.md#ffmpeg-build-cache) separately. Keep it in a persistent directory outside Git. Set `cache` to that directory.
+
+```bash
+set -e
+python3 -B scripts/test-ffmpeg-cache.py
+python3 -B scripts/verify-ffmpeg-cache.py "$cache/download-cache.zip" > "$cache/review.tmp"
+mv "$cache/review.tmp" "$cache/review.json"
+python3 -B scripts/package-portable.py --evidence "$cache/review.json"
+python3 -B scripts/test-evidence.py
+```
+
+The cache verifier reads the upstream archive as data, recreates download keys and checks the selected source revisions and binaries. The first evidence build also downloads comparison inputs from [the review lock](../packaging/python-review.json). It requires the same Rust cache as the full ZIP. Set `EWP_OFFLINE=1` for subsequent builds. The separate `-source-evidence.zip` contains source archives, inventories and reports. Keep it local. It excludes the Actions cache, comparison executables, installers and wheels. It has no effect on application startup, updates or portable ZIP contents.
+
 ## Windows artwork
 
 The regular build reads the committed resources. Only maintainers changing the artwork need `gdk-pixbuf-thumbnailer` and the librsvg loader in WSL. To regenerate the resources from the fork root run

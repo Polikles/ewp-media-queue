@@ -1,6 +1,6 @@
 # Portable dependencies and distribution review
 
-This inventory covers **EwP Media Queue 0.20.0-dev for Windows x64**. It describes the five runtime files selected for the initial full ZIP and the libraries used in the WSL build. Replacing tools later does not rewrite the inventory of the original ZIP.
+This inventory covers **EwP Media Queue 0.21.0-dev for Windows x64**. It describes the five runtime files selected for the initial full ZIP and the libraries used in the WSL build. Replacing tools later does not rewrite the inventory of the original ZIP.
 
 ## What to inspect
 
@@ -25,7 +25,11 @@ The index includes possible development and platform dependencies. It cannot est
 
 The packager reads the pinned yt-dlp PyInstaller table without running its code. The full ZIP contains `licenses/yt-dlp/bundle.json` with 154 outer records, sizes and SHA-256 digests of the unpacked members. It checks the bundled aggregate notice against the upstream text after normalizing CRLF. Two additional license files are copied verbatim from the executable. The source archive includes the same inventory and notices.
 
-The source materials contain [CPython 3.14.11](https://www.python.org/downloads/release/python-31411/), [curl_cffi 0.17.0](https://pypi.org/project/curl-cffi/0.17.0/) and [websockets 17.4](https://pypi.org/project/websockets/17.4/). These versions match the Python DLL resource and two distribution metadata records. This does not establish an exact build of the interpreter, native modules or curl-impersonate. The outer inventory also identifies OpenSSL 3.5.10, SQLite 3.50.4.0, Microsoft runtime files and a certificate bundle. Inspect nested Python modules, native libraries and the bootloader before distribution.
+The source materials contain [CPython 3.14.11](https://www.python.org/downloads/release/python-31411/), [curl_cffi 0.17.0](https://pypi.org/project/curl-cffi/0.17.0/) and [websockets 17.4](https://pypi.org/project/websockets/17.4/). These versions match the Python DLL resource and two distribution metadata records. This does not establish an exact build of the interpreter, native modules or curl-impersonate. The outer inventory also identifies OpenSSL 3.5.10, SQLite 3.50.4.0, Microsoft runtime files and a certificate bundle. The following comparison narrows that work.
+
+The separate evidence ZIP ties the [Windows build workflow](https://github.com/yt-dlp/yt-dlp/blob/0a046790f7f0bbf3b8e8e5d518ed3e1d4f7beb2e/.github/workflows/build.yml) to the build revision recorded inside the source tarball. The later tag commit is tracked independently. It includes the [x64 PyInstaller requirements](https://github.com/yt-dlp/yt-dlp/blob/0a046790f7f0bbf3b8e8e5d518ed3e1d4f7beb2e/bundle/requirements/win-x64-pyinstaller.txt), [runtime requirements](https://github.com/yt-dlp/yt-dlp/blob/0a046790f7f0bbf3b8e8e5d518ed3e1d4f7beb2e/bundle/requirements/curl-cffi.txt), the [CPython SPDX record](https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip.spdx.json) and 23 source archives. These cover 13 Python packages, the [custom PyInstaller build](https://github.com/yt-dlp/Pyinstaller-Builds/releases/tag/2026.11.16.221544) and nine CPython dependencies. Comparison wheels and installers stay outside both source archives.
+
+Of the 154 outer members, 91 have exact byte matches using case-insensitive paths. The official embedded CPython package matches 26 files, including both VCRUNTIME DLLs. The Windows installer from [actions/python-versions](https://github.com/actions/python-versions/releases/tag/3.14.11-48195171397) supplies the matching SQLite DLL, which differs from the one in the embeddable ZIP. Verified wheels match 64 more files. The PyInstaller loader sections match except for resources. The remaining 43 native members consist of 42 Windows API-set DLLs and ucrtbase. Inspect the nested Python archive, statically included native code and Windows runtime terms separately.
 
 ### Deno registry notices
 
@@ -33,11 +37,24 @@ The source materials contain [CPython 3.14.11](https://www.python.org/downloads/
 
 Of 1,046 registry packages, 939 contain at least one matched notice, license, author or copyright file. Another 58 have **candidate** repository texts pinned at their published Cargo VCS revision. The remaining 49 lack both kinds of evidence, including deno_native_certs and fqdn. An author file alone does not establish license coverage. Confirm the Windows feature set, applicable terms, missing texts, V8 components and the 81 workspace records separately. Recheck `packaging/crate-repositories.json` when updating Deno.
 
+The supplementary comparison found literal Cargo paths for 376 distinct locked packages in the verified Windows executable. Of these, 338 have archive notices, 19 have repository candidates and 19 still lack either. Source headers provide attribution leads for four of the last group. The report lists all 107 packages without archive notices, even when no path was found. It discards build-machine paths and leaves 113 abbreviated path occurrences unresolved. Missing path strings cannot rule out inclusion. Confirm the results with the actual Windows build features before deciding which notices apply.
+
 ### FFmpeg build cache
 
-The [scheduled workflow](https://github.com/yt-dlp/FFmpeg-Builds/actions/runs/51989269404) matches the recipe commit for the dated release. The [download-cache artifact](https://github.com/yt-dlp/FFmpeg-Builds/actions/runs/51989269404/artifacts/17927949358) is a lead for locating original dependency snapshots. Its recorded expiry is 26 March 2027 at 18:23 UTC. The artifact has **not** been retrieved or included. Do not rely on an expiring Actions link for ongoing source access.
+The [scheduled workflow](https://github.com/yt-dlp/FFmpeg-Builds/actions/runs/51989269404) matches the [pinned recipe](https://github.com/yt-dlp/FFmpeg-Builds/tree/d3f4736d0d6d4b6cb18681c5df810befa32b5aff). We verified the [download-cache artifact](https://github.com/yt-dlp/FFmpeg-Builds/actions/runs/51989269404/artifacts/17927949358) and retained it separately from Git and the runtime ZIPs. Its 2,287,622,699 bytes match SHA-256 `a50575f5d52d72968e39b5917b1c07de9440508c185323c7cc77b03ad271c629`. The upstream link expires on 26 March 2027 at 18:23 UTC.
 
-The source materials include `ffmpeg-cache.json` with the original metadata and digest. From the checkout, run `python3 -B scripts/verify-ffmpeg-cache.py /path/to/download-cache.zip` in WSL. It checks the recorded length, SHA-256 and recipe before reading the inner tar stream without extraction. Compare the resulting list against the enabled codecs, library patches and build scripts. Preserve the required source separately with any release.
+The [verifier](../scripts/verify-ffmpeg-cache.py) validates 129 sibling aliases without following or creating them. Every one maps to a distinct XZ archive. Each archive has its own content digest. The hex suffix in an upstream filename hashes the download instructions, which the verifier reconstructs as plain text without executing the recipe. All 127 current download keys match. Two additional stages, `45-vulkan` and `60-libplacebo`, have no matching current recipe. The check uses `45-vulkan-loader` and `50-libplacebo` for the relevant flags.
+
+| Primary source check | Stages | Evidence |
+| --- | ---: | --- |
+| Direct Git revision | 120 | Recorded checkout HEAD equals the revision in the recipe. |
+| Git tag resolved to a commit | 4 | OpenSSL, Vulkan Headers, Mbed TLS and VapourSynth. See [pinned commits](../packaging/ffmpeg-cache.json). |
+| Subversion working copy | 2 | LAME 7175 and Xvid 2204. Minimum and maximum base revisions agree in each database. |
+| AMF source tree | 1 | All 578 regular files match [the upstream tree](https://github.com/GPUOpen-LibrariesAndSDKs/AMF/tree/57ee0cfb0e1a08d9041f77435653794c1b012be0) by path and Git blob ID after the recipe removes Git metadata and Thirdparty. |
+
+The configure string matches both locked executables. Of 75 enabled options, 72 map to 70 download stages. Two select the GPL variant and version 3. Schannel uses Windows. The source recipe retains one AOM and three aribb24 patch files plus inline build steps. The cache includes other targets. Matching checkout metadata does not verify every file or prove which optional code was linked. This check did not rebuild the upstream binaries.
+
+The [supplemental archive](build.md#supplemental-source-review) contains the reproducible inventory. It omits the large cache and is for engineering review only. The original 0.20 source materials predate this audit. Preserve the source snapshots separately and provide stable access to required sources and scripts alongside any future binary release. An expiring Actions link and this report alone cannot serve that purpose.
 
 ### Windows and inherited artwork
 
@@ -66,7 +83,7 @@ The WSL build uses [unmodified bit7z 4.1.0](https://github.com/rikyoz/bit7z/tree
 
 ## What remains before public distribution
 
-1. Reconcile all statically bundled components with their actual source and notice sets. In particular, the FFmpeg build recipe records dependency revisions for many platforms. The recipe and FFmpeg core alone do not prove availability of every linked codec source, modification, build tool and script needed to reproduce this build. Check the [FFmpeg checklist](https://www.ffmpeg.org/legal.html) and the [GPL distribution terms](https://spdx.org/licenses/GPL-3.0-or-later.html). Retain the required source with the binary distribution.
+1. Reconcile all statically bundled components with their actual source and notice sets. In particular, the FFmpeg build recipe records dependency revisions for many platforms. The retained cache and recorded recipe cover the primary downloads. Check secondary inputs and any project-specific build steps, then arrange durable access to the required materials. Check the [FFmpeg checklist](https://www.ffmpeg.org/legal.html) and the [GPL distribution terms](https://spdx.org/licenses/GPL-3.0-or-later.html). Retain the required source with the binary distribution.
 2. Confirm the full component and source set for the yt-dlp PyInstaller build. The release tarball and third-party notices do not include all interpreter and library sources. Review the selected Deno binary against its Rust and V8 dependency notices. Cargo.lock records available packages, not necessarily every component of this Windows binary.
 3. Review the MSVC runtime, Windows SDK redistribution terms and any third-party resources embedded in the inherited GUI. Retain the approved name-only credit for the Settings gear. Check whether the older image library versions in the inherited snapshot should be upgraded before publication.
 4. Repeat the checks against the final artifacts. Provide the required texts, source access, license exceptions and any necessary relinking information for the exact distribution. A release manifest is not a substitute for missing sources. Keep publication on hold until the review is complete. These are engineering findings, not legal clearance.
