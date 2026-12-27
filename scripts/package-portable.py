@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import zipfile
 
+from portable_evidence import evidence
 from portable_release import archiver, prepare, sources
 from portable_sources import LOCK, ROOT, sha, verify
 
@@ -78,8 +79,12 @@ def main():
                       help='Update the app and 7z.dll, keeping the other four tools')
     mode.add_argument('--sources', dest='mode', action='store_const', const='source-materials',
                       help='Collect upstream source materials for redistribution review')
+    mode.add_argument('--evidence', type=Path, metavar='FFMPEG_REPORT',
+                      help='Assemble supplemental source evidence using a verified FFmpeg report')
     parser.set_defaults(mode='full')
     args = parser.parse_args()
+    if args.evidence:
+        args.mode = 'source-evidence'
     if args.mode != 'full' and args.runtime:
         parser.error('A runtime directory is only supported for the full ZIP')
     version = re.search(r'^#define YTDLP_INTERFACE_VERSION "([0-9A-Za-z.-]+)"$',
@@ -95,6 +100,8 @@ def main():
             work = Path(temp)
             if args.mode == 'source-materials':
                 files = sources(work)
+            elif args.mode == 'source-evidence':
+                files = evidence(work, args.evidence)
             else:
                 files = app_files(dist, version[1])
                 files.update(prepare(work, args.mode, args.runtime))
