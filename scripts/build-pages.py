@@ -27,16 +27,23 @@ def template(name, values):
 REPOSITORY = 'https://github.com/Polikles/ytdlp-interface'
 
 
-def paired(key, current, other):
+def bind_short_words(text, lang):
+    # A final space in a text token can precede a link, strong text or inline code.
+    letters = 'aAiIoOuUwWzZ' if lang == 'pl' else 'aAI'
+    return re.sub(rf'(?<![\w./-])([{letters}]) +', lambda m: m[1] + '\u00a0', text)
+
+
+def paired(key, current, other, lang, alt):
     """Both translations size one CSS grid cell. Only the active one is exposed."""
     def label(value, active):
-        value = html.escape(value)
+        value = html.escape(bind_short_words(value, lang if active else alt))
         if key == 'open':
             exe = '01 - Start EwP Media Queue.exe'
             return value.replace(exe, f'<strong>{exe}</strong>')
         if active and key in ('pipeline', 'upstream'):
             title, url = {
-                'pipeline': ('EwP Transcripts', 'https://polikles.github.io/ewp-transcripts/'),
+                'pipeline': ('EwP Transcripts', 'https://polikles.github.io/ewp-transcripts/'
+                             + ('pl/' if lang == 'pl' else '')),
                 'upstream': ('ErrorFlynn/ytdlp-interface', 'https://github.com/ErrorFlynn/ytdlp-interface'),
             }[key]
             if title not in value:
@@ -45,7 +52,7 @@ def paired(key, current, other):
         return value
 
     return (f'<span class="fit"><span>{label(current, True)}</span>'
-            f'<span aria-hidden="true">{label(other, False)}</span></span>')
+            f'<span lang="{alt}" aria-hidden="true">{label(other, False)}</span></span>')
 
 
 def guide(source, package, copy):
@@ -57,11 +64,14 @@ def guide(source, package, copy):
             raise ValueError(f'Missing download step in {source}')
     md = MarkdownIt('commonmark', {'html': False}).enable('table')
     tokens = md.parse(text)
+    lang = 'pl' if source.startswith('pl/') else 'en'
     for i, token in enumerate(tokens):
         if token.type == 'heading_open':
             label = tokens[i + 1].content.strip().lower()
             token.attrSet('id', re.sub(r'[^\w -]', '', label).replace(' ', '-'))
         for child in token.children or ():
+            if child.type == 'text':
+                child.content = bind_short_words(child.content, lang)
             if child.type not in ('image', 'link_open'):
                 continue
             key = 'src' if child.type == 'image' else 'href'
@@ -75,7 +85,8 @@ def guide(source, package, copy):
             target, _, anchor = link.partition('#')
             path = ((ROOT / 'docs' / source).parent / target).resolve().relative_to(ROOT / 'docs').as_posix()
             child.attrSet(key, GUIDES.get(path, path) + ('#' + anchor if anchor else ''))
-    return '<article class="wrap prose">' + md.renderer.render(tokens, md.options, {}) + '</article>'
+    kind = 'cli' if source == 'cli.md' else 'guide'
+    return f'<article class="wrap prose {kind}">' + md.renderer.render(tokens, md.options, {}) + '</article>'
 
 
 def render(folder, package=None):
@@ -99,7 +110,9 @@ def render(folder, package=None):
         alt = 'pl' if lang == 'en' else 'en'
         copy = translations[lang]
         values = {k: html.escape(v) for k, v in copy.items()}
-        values.update({'fit_' + k: paired(k, v, translations[alt][k]) for k, v in copy.items()})
+        values.update({'fit_' + k: paired(k, v, translations[alt][k], lang, alt) for k, v in copy.items()})
+        for label in ('brand', 'art', 'credits'):
+            values['alt_' + label] = html.escape(translations[alt][label])
         values['repository'] = REPOSITORY
         values.update(lang=lang, home=home, altlang=alt, other=HOMES[alt], version=VERSION,
                       guide='guide.html' if lang == 'en' else 'guide-pl.html', code=alt.upper(),

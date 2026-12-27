@@ -67,7 +67,7 @@ h1, h2, h3 { line-height: 1.1; text-wrap: balance }
 h1 { font-size: clamp(2.15rem, 4vw, 3.48rem); font-weight: 730; letter-spacing: -.06em; margin: 1.45rem 0 }
 /* Let the longer translation size each box, including navigation and buttons. */
 .fit { display: inline-grid; grid-template-columns: minmax(0, 1fr); vertical-align: top; max-width: 100% }
-.fit > span { grid-area: 1 / 1; min-width: 0 }
+.fit > :is(span, a) { grid-area: 1 / 1; min-width: 0 }
 a:not(.primary):not(.secondary) > .fit > span:first-child { text-decoration: inherit }
 .fit > [aria-hidden] { visibility: hidden; user-select: none; pointer-events: none }
 :is(h1,h2,h3,p) > .fit { display: grid }
@@ -129,10 +129,19 @@ footer .wrap { padding-block: 2.25rem; justify-content: space-between; flex-wrap
 .prose h2 { font-size: 1.8rem }
 .prose h1 { font-size: clamp(1.85rem,4vw,3rem) }
 .prose p, .prose li { margin-block: 1em }
-.prose :is(p, li, td:not(:first-child)) { text-align: justify; hyphens: auto }
+main p:not(.tag), .prose :is(li, td:not(:first-child)) { text-align: justify; hyphens: auto }
+main p .fit > span { text-align: inherit }
+footer .fit a { justify-self: center }
+footer a { text-decoration-line: underline; text-decoration-skip-ink: none; text-underline-offset: .2em }
+footer .wrap > div:last-child a { white-space: nowrap }
 .prose :is(pre, code) { text-align: left; hyphens: none }
 .prose table { border-collapse: collapse; width: 100% }
-.prose :is(th,td):first-child { width: 1%; min-width: 12.5rem; white-space: nowrap; overflow-wrap: normal }
+.guide table { table-layout: fixed }
+.guide th:first-child { width: 27% }
+.guide th:nth-child(2):not(:last-child) { width: 34% }
+.guide td { hyphens: auto; overflow-wrap: break-word }
+.guide td:nth-child(2):not(:last-child) { text-align: left }
+.cli :is(th,td):first-child { width: 1%; min-width: 12.5rem; white-space: nowrap; overflow-wrap: normal }
 .prose td:first-child code { white-space: nowrap; overflow-wrap: normal }
 th, td { padding: .7rem; border: 1px solid var(--line); text-align: left; vertical-align: top }
 th { background: var(--panel) }
@@ -160,7 +169,7 @@ th { background: var(--panel) }
   .prose ul, .prose ol { padding-left: 1.3rem }
   .prose table, .prose tbody, .prose tr, .prose td { display: block }
   .prose thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
-  .prose td:first-child { width: 100%; background: var(--panel); font-weight: 650; white-space: normal }
+  .prose tr td:first-child { width: 100%; background: var(--panel); font-weight: 650; white-space: normal }
   .prose td + td { border-top: 0 }
   .prose tr + tr { margin-top: .8rem }
   .prose pre, .terminal pre { padding: .8rem }

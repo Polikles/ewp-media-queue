@@ -8,7 +8,7 @@
 2. Extract the entire archive to a writable folder of your choice.
 3. Open **01 - Start EwP Media Queue.exe**.
 
-Only download material you have permission to access. This is especially important for unlisted recordings. Restricted material may require an account.
+Only download material you have permission to access. This is especially important for unlisted recordings. Restricted material may require signing in (TBD).
 
 - **Already using a portable copy?** Stop transfers and close the app. Follow [Move a queue between versions](#move-a-queue-between-versions) before replacing any files.
 - **Language.** New profiles start in English with a dark theme. Open **Settings → Preferences... → Interface**. Select **Polski** under **Language** and reopen the app. To switch back, choose **Ustawienia → Preferencje... → Interfejs → Język aplikacji → English** and restart.

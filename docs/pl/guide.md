@@ -8,7 +8,7 @@
 2. Rozpakuj całe archiwum do wybranego folderu z prawem zapisu.
 3. Uruchom **01 - Start EwP Media Queue.exe**.
 
-Pobieraj tylko materiały, do których masz prawo dostępu. To szczególnie ważne w przypadku materiałów niepublicznych. Dostęp do materiałów z ograniczeniami może wymagać konta.
+Pobieraj tylko materiały, do których masz prawo dostępu. To szczególnie ważne w przypadku materiałów niepublicznych. Dostęp do materiałów z ograniczeniami może wymagać logowania (tbd).
 
 - **Masz starszą wersję?** Zatrzymaj pobieranie i zamknij program. Przed podmianą plików sprawdź, [jak przenieść kolejkę](#przenoszenie-kolejki-między-wersjami).
 - **Język.** Przy pierwszym uruchomieniu zobaczysz angielski interfejs i ciemny motyw. Wybierz **Settings → Preferences... → Interface → Language → Polski**. Zamknij i ponownie uruchom program. Aby wrócić do angielskiego, wybierz **Ustawienia → Preferencje... → Interfejs → Język aplikacji → English** i uruchom program ponownie.
@@ -142,4 +142,4 @@ FFmpeg i Deno aktualizujesz niezależnie od yt-dlp oraz samej aplikacji. Użyj p
 
 Zmiana języka nie wpływa na CLI, surowe komunikaty yt-dlp ani dane opisowe ze źródła. Niedokończona inspekcja może ponownie połączyć się ze źródłem. Po otwarciu karty **Aktualizacje** aplikacja może sprawdzić wersje FFmpeg i Deno w GitHubie, nawet gdy wyłączysz sprawdzanie yt-dlp przy starcie. Pole tokenu możesz pozostawić puste. Jeżeli go wpiszesz, aplikacja użyje go wyłącznie w bieżącej sesji do sprawdzania FFmpeg i Deno. Wcześniejsze pliki ustawień i kopie zapasowe mogą nadal zawierać stary token. Program ignoruje dawne pole tokenu i zachowuje oryginalny plik z poprzedniej wersji.
 
-Chroń listy TXT, ustawienia, kolejkę, logi i wyniki JSON. Adresy mogą zapewniać dostęp do materiałów niepublicznych, których nie masz prawa dalej udostępniać.
+Chroń listy TXT, ustawienia, kolejkę, logi i wyniki JSON. Adresy mogą zapewniać dostęp do materiałów niepublicznych, których możesz nie mieć prawa dalej udostępniać.
