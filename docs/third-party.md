@@ -1,6 +1,6 @@
 # Portable dependencies and distribution review
 
-This inventory covers **EwP Media Queue 0.21.0-dev for Windows x64**. It describes the five runtime files selected for the initial full ZIP and the libraries used in the WSL build. Replacing tools later does not rewrite the inventory of the original ZIP.
+The **EwP Media Queue 0.22.0-dev Windows x64** build retains the 0.21 runtime inventory. It describes the five runtime files selected for the initial full ZIP and the libraries used in the WSL build. Replacing tools later does not rewrite the inventory of the original ZIP.
 
 ## What to inspect
 
@@ -56,11 +56,11 @@ The configure string matches both locked executables. Of 75 enabled options, 72 
 
 The [supplemental archive](build.md#supplemental-source-review) contains the reproducible inventory. It omits the large cache and is for engineering review only. The original 0.20 source materials predate this audit. Preserve the source snapshots separately and provide stable access to required sources and scripts alongside any future binary release. An expiring Actions link and this report alone cannot serve that purpose.
 
-### Windows and inherited artwork
+### Windows and interface artwork
 
 The new GUI and CLI use the static MSVC runtime. An import-table check found no direct VCRUNTIME, MSVCP or UCRTBASE import in them. The third-party yt-dlp payload separately bundles two VCRUNTIME 14.51.36247.0 DLLs and ucrtbase 10.0.26100.1742. Check those upstream redistribution paths separately from the local [Visual Studio 2022 terms](https://visualstudio.microsoft.com/license-terms/vs2022-ga-community/) and [redistributable list](https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution). No compiler or SDK installer ships in the application ZIPs.
 
-All 37 remaining image arrays in `icons.hpp` and `msgbox_icons.hpp` match the [fork baseline](https://github.com/ErrorFlynn/ytdlp-interface/tree/35cf9a45333207ea0590119546f74557a305f24c/ytdlp-interface) byte for byte. Of these, 31 were found as whole byte sequences in the GUI executable. These inherited icons are separate from the EwP artwork. The upstream MIT notice is retained. The PNG software field alone cannot identify the original rights holders. Reconcile any separate icon terms before release.
+The [0.22 artwork verification](reports/0.22.0-dev.md) covers the replacement of the inherited interface graphics. The current source tree uses [14 EwP drawings](../ytdlp-interface/brand/ui) for buttons, links, metadata and dialogs. The [credits](../ytdlp-interface/brand/CREDITS.txt) and [asset terms](../ytdlp-interface/brand/LICENSE-ASSETS.txt) accompany the program. The upstream MIT notice remains. Historical commits still contain the former graphics. Review the history separately before publishing source.
 
 ## Runtime origins
 
@@ -85,7 +85,7 @@ The WSL build uses [unmodified bit7z 4.1.0](https://github.com/rikyoz/bit7z/tree
 
 1. Reconcile all statically bundled components with their actual source and notice sets. In particular, the FFmpeg build recipe records dependency revisions for many platforms. The retained cache and recorded recipe cover the primary downloads. Check secondary inputs and any project-specific build steps, then arrange durable access to the required materials. Check the [FFmpeg checklist](https://www.ffmpeg.org/legal.html) and the [GPL distribution terms](https://spdx.org/licenses/GPL-3.0-or-later.html). Retain the required source with the binary distribution.
 2. Confirm the full component and source set for the yt-dlp PyInstaller build. The release tarball and third-party notices do not include all interpreter and library sources. Review the selected Deno binary against its Rust and V8 dependency notices. Cargo.lock records available packages, not necessarily every component of this Windows binary.
-3. Review the MSVC runtime, Windows SDK redistribution terms and any third-party resources embedded in the inherited GUI. Retain the approved name-only credit for the Settings gear. Check whether the older image library versions in the inherited snapshot should be upgraded before publication.
+3. Review the MSVC runtime, Windows SDK redistribution terms and the assets in the final source and binary distributions. Retain the approved name-only credit for the Settings gear. Check whether the older image library versions in the inherited snapshot should be upgraded before publication.
 4. Repeat the checks against the final artifacts. Provide the required texts, source access, license exceptions and any necessary relinking information for the exact distribution. A release manifest is not a substitute for missing sources. Keep publication on hold until the review is complete. These are engineering findings, not legal clearance.
 
 ## Refreshing an input

@@ -171,6 +171,6 @@ See [build instructions](docs/build.md), [Windows checks](docs/testing.md), the 
 
 The software is available under the [MIT license](LICENSE). Preserve the upstream copyright and license notice.
 
-**Damian Szczęch / Etyka w Pętli owns the EwP Media Queue name, EwP brand and the supplied EwP visual assets**, including the launcher icon and gear artwork. The gear was created by Cyryl. See the [credits](ytdlp-interface/brand/CREDITS.txt) and [asset terms](ytdlp-interface/brand/LICENSE-ASSETS.txt).
+**Damian Szczęch / Etyka w Pętli owns the EwP Media Queue name, EwP brand and the supplied EwP visual assets**, including the launcher icon, gear artwork and [Kontur and Dwuton interface icons](ytdlp-interface/brand/ui). The gear was created by Cyryl. See the [credits](ytdlp-interface/brand/CREDITS.txt) and [asset terms](ytdlp-interface/brand/LICENSE-ASSETS.txt).
 
 Permission to modify the software does not grant permission to modify the EwP artwork or branding. Redistribute the supplied assets unchanged with the program and retain their credits, or replace them with your own name and artwork. Third-party components and fonts retain their own licenses.

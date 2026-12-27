@@ -2,6 +2,11 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.22.0-dev (unreleased)
+
+- Replace inherited interface artwork with Kontur for controls, links and JSON types and Dwuton for message dialogs. Render both themes and disabled controls at nine scales.
+- Correct the JSON viewer's handling of scalar values and scale the tree chevron and icon spacing.
+
 ## 0.21.0-dev (unreleased)
 
 - Verify the official FFmpeg source cache against the dated build recipe and both Windows executables.
