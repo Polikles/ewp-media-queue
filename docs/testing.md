@@ -11,7 +11,7 @@ Use a disposable portable directory, a writable destination, three small videos 
 
 ## Language, menu and theme checks
 
-For the seven-scale test matrix, the restore regression, package comparison and limits see [the 0.17 report](reports/0.17.0-dev.md). Repeat with a real mixed-DPI setup when available.
+For the seven-scale test matrix, the restore regression, package comparison and limits see [the 0.17 report](reports/0.17.0-dev.md). The tests cover seven DPI settings from 100% to 250%. Testing on different physical monitors or moving a window between them is outside the project scope.
 
 Recorded results include [language selection and help in 0.15](reports/0.15.0-dev.md) and [menus, the upgrade and packaged guides in 0.16](reports/0.16.0-dev.md).
 

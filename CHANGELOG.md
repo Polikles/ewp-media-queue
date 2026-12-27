@@ -2,6 +2,12 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.19.0-dev (unreleased)
+
+- Keep channel jobs in their download slot between recordings. Recognize the YouTube Releases tab.
+- Add optional `--skip-duplicates` to the CLI. Keep strict validation by default and report skipped rows in input order.
+- Align both guides, the local website and the approved creator credit in preparation for the first public version, 1.0.0.
+
 ## 0.18.0-dev (unreleased)
 
 - Pin the full portable runtime to reviewed Windows assets. Include 7-Zip 26.06, yt-dlp Stable 2026.12.12, Deno 2.9.10 and the dated 26 December FFmpeg and FFprobe builds.
