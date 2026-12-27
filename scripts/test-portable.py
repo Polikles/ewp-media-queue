@@ -73,6 +73,14 @@ def main():
             common = {k: v for k, v in hashes.items() if k != record}
 
     material = inspect(dist / (stem + '-source-materials.zip'))
+    with zipfile.ZipFile(dist / (stem + '-source-materials.zip')) as archive:
+        index = json.loads(archive.read('dependency-review.json'))
+        for key, digest in index['inputs'].items():
+            assert digest == LOCK['inputs'][key]['sha256']
+        assert any(p['name'] == 'Python' and p['license'] == 'PSF-2.0' for p in index['yt-dlp'])
+        assert any(p['name'] == 'v8' and len(p['sha256']) == 64 for p in index['deno'])
+        assert 'libx264' in index['ffmpeg']['enabled']
+        assert any(p['script'].endswith('-x264.sh') and p['revision'] for p in index['ffmpeg']['recipes'])
     assert material['upstream/' + DEPS.name] == LOCK['source_archive_sha256']
     assert material['inputs.json'] == sha(ROOT / 'packaging/inputs.json')
     for key in ('7zip-source', 'bit7z', 'ffmpeg-source', 'ffmpeg-build', 'deno-source', 'yt-dlp-source'):

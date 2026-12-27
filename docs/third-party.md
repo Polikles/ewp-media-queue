@@ -9,6 +9,16 @@ This inventory covers **EwP Media Queue 0.18.0-dev for Windows x64**. It describ
 - `SHA256SUMS` covers every entry except itself. Compare it immediately after extraction. Keep the original ZIP when applying an overlay. A digest distributed inside the same archive checks contents, not publisher identity.
 - The companion `-source-materials.zip` contains the unmodified upstream release or source archives, the FFmpeg recipe and configuration, the original development archive, GUI patches, selected notices and the complete lock. It is an engineering collection for this revision. It is **not a certification of complete corresponding source**.
 
+## Dependency index
+
+Open `dependency-review.json` in the source materials ZIP to trace an upstream declaration. The index is generated from verified source inputs without running the build recipes.
+
+- `yt-dlp` preserves the project name, license label, source URL and platform note from each entry in the bundled executable notices. Respect the platform notes when checking Windows.
+- `ffmpeg.enabled` lists the actual configure switches from the executable. `ffmpeg.recipes` lists the repositories and revisions declared in the recipe snapshot, including other platforms. Check tags against immutable revisions and inspect the supplied scripts and patches.
+- `deno` records versions and registry checksums from the release Cargo.lock. Registry links point to the named crate version. Check the Windows target and enabled features before drawing conclusions about linkage.
+
+The index includes possible development and platform dependencies. It cannot establish the exact linked set or fulfill source distribution obligations on its own.
+
 ## Runtime origins
 
 | File | Selected upstream input | License and source evidence |

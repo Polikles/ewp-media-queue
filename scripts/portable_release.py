@@ -10,6 +10,7 @@ import tempfile
 import tarfile
 import zipfile
 
+from portable_inventory import review_index
 from portable_sources import CACHE, DEPS, LOCK, MANIFEST, ROOT, obtain, sha, unpack_build_inputs, verify
 
 
@@ -148,9 +149,12 @@ def prepare(work, mode, supplied=None):
     return files
 
 
-def sources():
+def sources(work):
     files = {'inputs.json': MANIFEST, 'ffmpeg-build.txt': ROOT / 'packaging/ffmpeg-build.txt', 'THIRD-PARTY.txt': ROOT / 'packaging/THIRD-PARTY.txt',
              'SCOPE.md': ROOT / 'docs/third-party.md'}
+    files['dependency-review.json'] = review_index(work)
+    for script in ('build-wsl.py', 'portable_sources.py', 'portable_inventory.py'):
+        files['build/' + script] = ROOT / 'scripts' / script
     for key in ('bit7z', '7zip-source', 'yt-dlp-source', 'yt-dlp-notices', 'deno-source', 'ffmpeg-source',
                 'ffmpeg-build', 'ffmpeg-checksums', 'deno-checksums', 'yt-dlp-checksums'):
         p = obtain(key)

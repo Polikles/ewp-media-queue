@@ -12,7 +12,7 @@ from portable_release import archiver, prepare, sources
 from portable_sources import LOCK, ROOT, sha, verify
 
 
-def app_files(dist):
+def app_files(dist, version):
     plugin = 'queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py'
     files = {'01 - Start EwP Media Queue.exe': dist / '01 - Start EwP Media Queue.exe',
              'LICENSE': ROOT / 'LICENSE', 'ewp-fetch.exe': dist / 'ewp-fetch.exe',
@@ -26,6 +26,9 @@ def app_files(dist):
         for view in ('add', 'batch', 'format'):
             picture = f'docs/images/{language}-{view}.png'
             files[picture] = ROOT / picture
+    for name in ('01 - Start EwP Media Queue.exe', 'ewp-fetch.exe'):
+        if version.encode('utf-16le') not in files[name].read_bytes():
+            raise ValueError(f'Unexpected version in {name}. Run build-wsl.py first.')
     if files[plugin].read_bytes() != (ROOT / plugin).read_bytes():
         raise ValueError('Media plugin changed since the last build. Run build-wsl.py first.')
     return files
@@ -91,9 +94,9 @@ def main():
         with tempfile.TemporaryDirectory(dir=dist) as temp:
             work = Path(temp)
             if args.mode == 'source-materials':
-                files = sources()
+                files = sources(work)
             else:
-                files = app_files(dist)
+                files = app_files(dist, version[1])
                 files.update(prepare(work, args.mode, args.runtime))
             assemble(work, files, args.mode, target)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
