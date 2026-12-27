@@ -1,0 +1,10 @@
+{
+  "scope": "Upstream build cache candidate. Not included. Verify source coverage against the selected Windows build.",
+  "recipe": "d3f4736d0d6d4b6cb18681c5df810befa32b5aff",
+  "run": "https://github.com/yt-dlp/FFmpeg-Builds/actions/runs/51989269404",
+  "url": "https://github.com/yt-dlp/FFmpeg-Builds/actions/runs/51989269404/artifacts/17927949358",
+  "name": "download-cache",
+  "expires": "2027-03-26T18:23:06Z",
+  "bytes": 2287622699,
+  "sha256": "a50575f5d52d72968e39b5917b1c07de9440508c185323c7cc77b03ad271c629"
+}

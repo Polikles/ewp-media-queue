@@ -107,6 +107,9 @@ def main():
     material = inspect(dist / (stem + '-source-materials.zip'))
     with zipfile.ZipFile(dist / (stem + '-source-materials.zip')) as archive:
         index = json.loads(archive.read('dependency-review.json'))
+        cache = json.loads(archive.read('ffmpeg-cache.json'))
+        assert cache['recipe'] == LOCK['inputs']['ffmpeg-build']['version']
+        assert material['ffmpeg-cache.json'] == sha(ROOT / 'packaging/ffmpeg-cache.json')
         for key, digest in index['inputs'].items():
             assert digest == LOCK['inputs'][key]['sha256']
         assert any(p['name'] == 'Python' and p['license'] == 'PSF-2.0' for p in index['yt-dlp'])
