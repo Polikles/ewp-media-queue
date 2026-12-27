@@ -146,28 +146,28 @@ void theme_t::make_default(bool dark)
 	}
 	else
 	{
-		// Cool neutral surfaces and dark ink keep the queue distinct from its chrome.
+		// Warm workstation grey, dark ink and green selection on a paper-like list.
 		nimbus = color {"#006345"};
-		fmbg_raw = color {"#e1e9ef"};
-		btn_bg_raw = color {"#c9d8e3"};
-		lb_headerbg_raw = color {"#c2d1df"};
-		tbfg = lbfg = color {"#102438"};
-		Label_fg = btn_fg = cbox_fg = msg_label_fg = color {"#152f45"};
-		Text_fg = path_fg = color {"#16382f"};
+		fmbg_raw = color {"#dddcd2"};
+		btn_bg_raw = color {"#e9e9df"};
+		lb_headerbg_raw = color {"#cccec2"};
+		tbfg = lbfg = color {"#101d23"};
+		Label_fg = btn_fg = cbox_fg = msg_label_fg = color {"#132329"};
+		Text_fg = path_fg = color {"#143425"};
 		Text_fg_error = tbkw_error = color {"#971e35"};
-		path_link_fg = title_fg = tbkw = color {"#00583d"};
-		sep_bg = border = color {"#647e90"};
-		expcol_fg = overlay_fg = tbkw_id = color {"#385064"};
+		path_link_fg = title_fg = tbkw = color {"#004c32"};
+		sep_bg = border = color {"#54635e"};
+		expcol_fg = overlay_fg = tbkw_id = color {"#354c48"};
 		gpfg = "0x0C4939";
 		gpfg_clr = color {"#0c4939"};
 		tbkw_special = color {"#513693"};
 		tbkw_warning = color {"#864400"};
-		tb_selbg = color {"#155d55"};
-		tree_selbg = lbselbg = color {"#a3dcc9"};
-		tree_selfg = lbselfg = color {"#073d31"};
-		tree_hilitebg = lbhilite = color {"#c4dbe8"};
-		tree_hilitefg = tree_parent_node = tree_expander = color {"#102e46"};
-		tree_expander_hovered = tree_val_fg = color {"#00583d"};
+		tb_selbg = color {"#00593b"};
+		tree_selbg = lbselbg = color {"#abe1b5"};
+		tree_selfg = lbselfg = color {"#003e29"};
+		tree_hilitebg = lbhilite = color {"#d7e5d0"};
+		tree_hilitefg = tree_parent_node = tree_expander = color {"#132a28"};
+		tree_expander_hovered = tree_val_fg = color {"#004c32"};
 		tree_key_fg = color {"#173e64"};
 		list_check_highlight_fg = color {"#502c17"};
 		list_check_highlight_bg = color {"#ffddbd"};
@@ -194,9 +194,9 @@ void theme_t::contrast(double factor, bool dark)
 	else
 	{
 		const double strength = shade / .3;
-		const color slate {"#526e85"};
+		const color slate {"#3e504b"};
 		fmbg = fmbg_raw.blend(slate, .12 * strength);
-		lbbg = fmbg_raw.blend(colors::white, .42 + .42 * strength);
+		lbbg = fmbg_raw.blend(colors::white, .42 + .33 * strength);
 		tree_bg = gpbg = fmbg_raw.blend(slate, .08 + .14 * strength);
 		btn_bg = btn_bg_raw.blend(slate, .18 * strength);
 		lb_headerbg = lb_headerbg_raw.blend(slate, .23 * strength);

@@ -53,7 +53,7 @@ void widgets::theme::import(const theme_t &src)
 	tree_hilitebg = src.tree_hilitebg;
 	tree_hilitefg = src.tree_hilitefg;
 	tree_selhilitebg = src.tree_selhilitebg;
-	tree_selhilitefg = src.tree_selfg;
+	tree_selhilitefg = src.tree_selhilitefg;
 	tree_parent_node = src.tree_parent_node;
 	tree_expander = src.tree_expander;
 	tree_expander_hovered = src.tree_expander_hovered;
@@ -104,11 +104,11 @@ void theme::copy(theme_t &dest)
 	dest.tree_hilitebg = tree_hilitebg;
 	dest.tree_hilitefg = tree_hilitefg;
 	dest.tree_selhilitebg = tree_selhilitebg;
-	dest.tree_selfg = tree_selhilitefg;
+	dest.tree_selhilitefg = tree_selhilitefg;
 	dest.tree_parent_node = tree_parent_node;
 	dest.tree_expander = tree_expander;
 	dest.tree_expander_hovered = tree_expander_hovered;
-	dest.fmbg = tree_bg;
+	dest.tree_bg = tree_bg;
 	dest.tree_key_fg = tree_key_fg;
 	dest.tree_val_fg = tree_val_fg;
 	dest.list_check_highlight_fg = list_check_highlight_fg;
@@ -302,7 +302,19 @@ bool Button::btn_bg::draw(nana::paint::graphics &g, const nana::color &bg,
 	else if(state == nana::element_state::hovered)
 		fill = bg.blend(fg, .10);
 	g.rectangle(r, true, fill);
-	g.rectangle(r, false, fill.blend(fg, state == nana::element_state::disabled ? .09 : theme::is_dark() ? .18 : .40));
+	g.rectangle(r, false, fill.blend(fg, state == nana::element_state::disabled ? .09 : theme::is_dark() ? .18 : .64));
+	if(!theme::is_dark() && state != nana::element_state::disabled && r.width > 4 && r.height > 4)
+	{
+		// Inset the lit edge when pressed, leaving the label area flat.
+		const auto hi = fill.blend(nana::colors::white, .62);
+		const auto lo = fill.blend(nana::colors::black, .32);
+		const bool down = state == nana::element_state::pressed;
+		const int l = r.x + 1, t = r.y + 1, right = r.x + int(r.width) - 2, b = r.y + int(r.height) - 2;
+		g.line({l,t}, {right,t}, down ? lo : hi);
+		g.line({l,t}, {l,b}, down ? lo : hi);
+		g.line({right,t}, {right,b}, down ? hi : lo);
+		g.line({l,b}, {right,b}, down ? hi : lo);
+	}
 	return true;
 }
 
@@ -322,7 +334,7 @@ void Button::refresh_theme()
 {
 	const bool highlight = accent && enabled();
 	fgcolor(highlight ? nana::color {theme::is_dark() ? "#082114" : "#ffffff"} : theme::btn_fg);
-	bgcolor(highlight ? nana::color {theme::is_dark() ? "#65efa6" : "#075d43"} : theme::btn_bg);
+	bgcolor(highlight ? nana::color {theme::is_dark() ? "#65efa6" : "#005638"} : theme::btn_bg);
 	scheme().activated = theme::nimbus;
 	set_bground(btn_bg {});
 }
@@ -565,7 +577,7 @@ void Progress::refresh_theme()
 {
 	const bool dark = theme::is_dark();
 	scheme().background = theme::lb_headerbg;
-	scheme().foreground = dark ? nana::color {"#18533f"} : nana::color {"#a3dcc9"};
+	scheme().foreground = dark ? nana::color {"#18533f"} : nana::color {"#8ed29b"};
 	outline_color(dark ? nana::color {"#65efa6"} : nana::color {"#006345"});
 	text_contrast(false);
 	text_color(theme::Label_fg);
@@ -758,21 +770,10 @@ Slider::Slider(nana::window parent) : slider {parent}
 
 void Slider::refresh_theme()
 {
-	if(theme::is_dark())
-	{
-		scheme().color_adorn = scheme().color_slider = nana::color {"#a8967a"};
-		scheme().color_slider_highlighted = nana::colors::dark_goldenrod;
-		scheme().color_vernier_text = nana::colors::white;
-		scheme().color_vernier = nana::colors::brown;
-	}
-	else
-	{
-		scheme().color_adorn = nana::color {"#3da3ce"};
-		scheme().color_slider = nana::color {"#287DA2"};
-		scheme().color_slider_highlighted = nana::color {"#287DA2"};
-		scheme().color_vernier_text = nana::colors::white;
-		scheme().color_vernier = nana::colors::dark_green;
-	}
+	scheme().color_adorn = scheme().color_slider = theme::path_link_fg;
+	scheme().color_slider_highlighted = theme::path_link_fg.blend(theme::Label_fg, .3);
+	scheme().color_vernier_text = theme::Label_fg;
+	scheme().color_vernier = theme::lb_headerbg;
 }
 
 

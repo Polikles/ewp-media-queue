@@ -616,6 +616,9 @@ void GUI::draw_table(nana::paint::graphics &g)
 	const auto accent = theme::is_dark() ? color {"#65efa6"} : color {"#126343"};
 	const auto picked = theme::is_dark() ? bg.blend(accent, .12) : theme::lbselbg;
 	const auto bar = theme::lb_headerbg;
+	const bool classic = !theme::is_dark() && !conf.cb_custom_light_theme;
+	const auto header = classic ? color {"#132e30"} : bar;
+	const auto heading = classic ? color {"#f1fff0"} : muted;
 	const int pad = scale(14), title_x = scale(46);
 	auto rect = [&](int x, int y, int w, int h, color c, bool solid = true)
 	{
@@ -628,42 +631,34 @@ void GUI::draw_table(nana::paint::graphics &g)
 		const int space = w - static_cast<int>(ext.width);
 		g.string({x + (center ? space/2 : right ? space : 0), y - static_cast<int>(ext.height / 2)}, t, c);
 	};
-	auto tick = [&](int cy, bool checked, bool partial)
+	auto tick = [&](int cy, bool checked, bool partial, color surface, color ink)
 	{
 		const int side = scale(16), y = cy - side / 2;
 		if(partial)
 		{
-			rect(pad, y, side, side, accent, true);
-			rect(pad+scale(3), cy-1, side-scale(6), scale(2), bg);
+			rect(pad, y, side, side, classic && cy == geo.header/2 ? color {"#65efa6"} : accent);
+			rect(pad+scale(3), cy-1, side-scale(6), scale(2), surface);
 		}
-		else control_marks::choice(g, {pad, y, unsigned(side), unsigned(side)}, bg, muted, checked, false, true, false);
+		else control_marks::choice(g, {pad, y, unsigned(side), unsigned(side)}, surface, ink, checked, false, true, false);
 	};
 	auto chevron = [&](int x, int y, bool closed)
 	{
-		auto d = scale(4);
-		if(closed)
-		{
-			g.line({x,y-d},{x+d,y},muted);
-			g.line({x+d,y},{x,y+d},muted);
-		}
-		else
-		{
-			g.line({x-d,y-d/2},{x,y+d/2},muted);
-			g.line({x,y+d/2},{x+d,y-d/2},muted);
-		}
+		const int side = scale(16);
+		control_marks::chevron(g, {x-side/2, y-side/2, unsigned(side), unsigned(side)}, bar, muted, false, closed);
 	};
 	const paint::font small {::widgets::queue_font, 9, {500}};
 	const paint::font normal {::widgets::queue_font, 10, {500}};
 	const paint::font strong {::widgets::queue_font, 10.5, {600}};
 	g.rectangle(true, bg);
-	rect(0,0,width,geo.header,bar);
-	g.typeface(small);
-	tick(geo.header/2, !view_rows.empty() && editing.size() == view_rows.size(), !editing.empty() && editing.size() != view_rows.size());
-	text(title_x,geo.header/2,geo.output-title_x,l10n::tr(L"Title"),muted);
-	text(geo.output,geo.header/2,geo.folder-geo.output,l10n::tr(L"Output"),muted);
-	text(geo.folder,geo.header/2,geo.format-geo.folder,l10n::tr(L"Destination"),muted);
-	if(conf.col_format) text(geo.format,geo.header/2,geo.size-geo.format,L"Format",muted,false,false,true);
-	text(geo.size,geo.header/2,geo.end-geo.size,l10n::tr(L"Size"),muted,false,true);
+	rect(0,0,width,geo.header,header);
+	if(classic) rect(0,geo.header-scale(2),width,scale(2),color {"#11a762"});
+	g.typeface(paint::font_info {::widgets::queue_font, 9.5, {600}});
+	tick(geo.header/2, !view_rows.empty() && editing.size() == view_rows.size(), !editing.empty() && editing.size() != view_rows.size(),header,heading);
+	text(title_x,geo.header/2,geo.output-title_x,l10n::tr(L"Title"),heading);
+	text(geo.output,geo.header/2,geo.folder-geo.output,l10n::tr(L"Output"),heading);
+	text(geo.folder,geo.header/2,geo.format-geo.folder,l10n::tr(L"Destination"),heading);
+	if(conf.col_format) text(geo.format,geo.header/2,geo.size-geo.format,L"Format",heading,false,false,true);
+	text(geo.size,geo.header/2,geo.end-geo.size,l10n::tr(L"Size"),heading,false,true);
 	if(view_rows.empty())
 	{
 		const int x = width/2, y = (height+geo.header)/2;
@@ -684,7 +679,7 @@ void GUI::draw_table(nana::paint::graphics &g)
 		if(line.heading)
 		{
 			rect(0,y,width,geo.row,bar);
-			tick(cy,line.selected == line.count,line.selected && line.selected != line.count);
+			tick(cy,line.selected == line.count,line.selected && line.selected != line.count,bar,muted);
 			chevron(title_x,cy,folded.contains(r.folder));
 			g.typeface(strong);
 			const int w = scale(194);
@@ -694,10 +689,12 @@ void GUI::draw_table(nana::paint::graphics &g)
 			continue;
 		}
 		const bool hover = static_cast<int>(i - offset) == hover_line;
-		if(r.selected || hover) rect(0,y,width,geo.row,r.selected ? picked : theme::lbhilite);
+		const auto surface = r.selected ? picked : hover ? theme::lbhilite :
+			classic && (line.index & 1) ? bg.blend(fg, .045) : bg;
+		rect(0,y,width,geo.row,surface);
 		if(r.selected) rect(0,y,scale(3),geo.row,accent);
 		rect(0,y+geo.row-1,width,1,rule);
-		tick(cy,r.selected,false);
+		tick(cy,r.selected,false,surface,muted);
 		const int title_w = geo.output-title_x-pad;
 		g.typeface(strong);
 		text(title_x,cy-scale(10),title_w,to_wstring(r.title),fg);
@@ -735,7 +732,7 @@ void GUI::draw_table(nana::paint::graphics &g)
 		{
 			const int side = scale(16);
 			control_marks::chevron(g, {geo.folder - scale(20) - side/2, cy - side/2, unsigned(side), unsigned(side)},
-				r.selected ? picked : hover ? theme::lbhilite : bg, muted);
+				surface, muted);
 		}
 		const int x = geo.folder, h = scale(10);
 		g.typeface(small);
