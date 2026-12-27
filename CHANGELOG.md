@@ -2,6 +2,11 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.20.0-dev (unreleased)
+
+- Improve the EN/PL guide tables, link labels and paragraph layout across screen sizes.
+- Clarify sign-in requirements and how to handle queue files. Link to the Polish Transcripts site from the Polish page.
+
 ## 0.19.0-dev (unreleased)
 
 - Keep channel jobs in their download slot between recordings. Recognize the YouTube Releases tab.
