@@ -4,18 +4,22 @@
 
 ## Uruchomienie i język
 
-Rozpakuj pełną paczkę Windows x64 do folderu z prawem zapisu. Uruchom **01 - Start EwP Media Queue.exe**. Zachowaj razem oba programy EwP, folder `queue-tools`, yt-dlp, FFmpeg, FFprobe, Deno i 7z.dll. Wersja portable działa bez WSL i osobnej instalacji Pythona. Pobieraj materiały, do których masz uprawnienia. Jeśli niepubliczny film otwiera się w przeglądarce bez logowania, zwykle wystarczy jego adres. Dostęp do materiałów z ograniczeniami może wymagać konta.
+1. [Pobierz pełny ZIP dla Windows x64 z zakładki Releases](https://github.com/Polikles/ytdlp-interface/releases). Pierwsze publiczne wydanie 1.0.0 jest w przygotowaniu.
+2. Rozpakuj całe archiwum do wybranego folderu z prawem zapisu.
+3. Uruchom **01 - Start EwP Media Queue.exe**.
+
+Pobieraj tylko materiały, do których masz prawo dostępu. To szczególnie ważne w przypadku materiałów niepublicznych. Dostęp do materiałów z ograniczeniami może wymagać konta.
 
 - **Masz starszą wersję?** Zatrzymaj pobieranie i zamknij program. Przed podmianą plików sprawdź, [jak przenieść kolejkę](#przenoszenie-kolejki-między-wersjami).
 - **Język.** Przy pierwszym uruchomieniu zobaczysz angielski interfejs i ciemny motyw. Wybierz **Settings → Preferences... → Interface → Language → Polski**. Zamknij i ponownie uruchom program. Aby wrócić do angielskiego, wybierz **Ustawienia → Preferencje... → Interfejs → Język aplikacji → English** i uruchom program ponownie.
-- **Wygląd.** W zakładce **Interfejs** możesz od razu wypróbować motyw ciemny, jasny lub zgodny z ustawieniami systemu. Jeśli korzystasz z własnego motywu, wyłącz go, żeby zobaczyć domyślne kolory.
+- **Wygląd.** W zakładce **Interfejs** możesz od razu wypróbować motyw ciemny lub jasny. Jeśli korzystasz z własnego motywu, wyłącz go, żeby zobaczyć domyślne kolory.
 - **Skrót.** Umieść folder programu w docelowym miejscu i wybierz **Ustawienia → Dodaj skrót na pulpicie**. Po przeniesieniu folderu zmień nazwę starego skrótu lub usuń go przed utworzeniem nowego.
 
 ## Przygotowanie kolejki
 
-1. Kliknij **Dodaj linki**, wklej adres przez Ctrl+V albo przeciągnij link z przeglądarki. W oknie dodawania wklej po jednym adresie HTTP(S) w wierszu, rozdziel je przecinkiem ze spacją lub kliknij **Importuj TXT...** i wskaż plik UTF-8. Sprawdź liczbę adresów, błędy i duplikaty.
+1. Kliknij **Dodaj linki**, wklej adres przez Ctrl+V albo przeciągnij link z przeglądarki. W oknie dodawania wklej po jednym adresie HTTP(S) w wierszu, rozdziel je przecinkiem ze spacją lub kliknij **Importuj TXT...** i wskaż plik TXT.
 2. Wybierz **Zapisz jako** i **Folder** dla całej dodawanej partii. Przycisk **Przeglądaj...** zmienia folder. Program zapamiętuje ostatni wybór. Przycisk **Domyślny** wskazuje systemowy folder Pobrane.
-3. Dla playlisty YouTube wybierz **Sprawdź playlisty...**. Odczyt długiej listy może potrwać. Przycisk **Wstecz** przerywa sprawdzanie. Dla linku do filmu z playlisty możesz wybrać **Tylko ten film**. Możesz też wybrać **Cała playlista** lub zaznaczyć interesujące Cię filmy i kliknąć **Zaznaczone**. Każdy film otrzyma osobny wiersz.
+3. Dla playlisty YouTube wybierz **Sprawdź playlisty...**. Odczyt długiej listy może potrwać dłużej. Przycisk **Wstecz** przerywa sprawdzanie. Dla linku do filmu z playlisty możesz wybrać **Tylko ten film**. Możesz też wybrać **Cała playlista** lub zaznaczyć interesujące Cię filmy i kliknąć **Zaznaczone**. Każdy film trafi do osobnego wiersza w kolejce.
 4. Wybierz **Dodaj do kolejki**. Program łączy się ze źródłem, żeby ustalić tytuły, formaty i dostępne rozmiary. Zaczekaj na wyniki. Pobieranie uruchomisz osobno.
 
 ![Okno dodawania dwóch przykładowych adresów z wyborem folderu, wideo i napisów](../images/pl-add.png)
@@ -34,7 +38,7 @@ Zastąp przykładowe adresy własnymi linkami. Program pomija puste wiersze i ko
 
 ## Edycja pojedynczych nagrań i całych grup
 
-Kliknij **Zapisz jako** w wierszu, aby zmienić format, albo **Folder docelowy**, aby skierować nagranie do innego katalogu. W wąskim widoku ta kolumna ma podpis **Folder**. Więcej opcji znajdziesz po kliknięciu wiersza prawym przyciskiem i wybraniu **Wybierz format**. Jeśli pozycja czeka na wolne miejsce w aktywnej kolejce lub już się pobiera, zatrzymaj najpierw tę pozycję. Pozostałe mogą nadal się pobierać.
+Kliknij **Zapisz jako** w wierszu, aby zmienić format, albo **Folder docelowy**, aby skierować nagranie do innego katalogu. W wąskim widoku ta kolumna ma podpis **Folder**. Więcej opcji znajdziesz po kliknięciu wiersza prawym przyciskiem i wybraniu **Wybierz format**. Jeśli pozycja czeka w aktywnej kolejce lub już się pobiera, zatrzymaj najpierw tę pozycję, aby móc wprowadzić zmiany.
 
 Zaznacz co najmniej dwa wiersze polami wyboru lub kliknięciami z Ctrl albo Shift. W panelu bocznym ustaw tylko pola do zmiany i kliknij **Zastosuj zmiany**. Przykładowo, zmiana samego folderu zachowa format każdego nagrania. **Anuluj** czyści zaznaczenie. Jeśli edycja pojedynczych wierszy jest niedostępna, włącz **Ustawienia → Preferencje... → Kolejka → Osobne opcje pobierania dla każdej pozycji**.
 
@@ -69,8 +73,8 @@ Włącz **Zapisz pliki napisów**, aby zapisać je obok nagrania, lub wybierz **
 
 ## Pobieranie i sprawdzanie wyników
 
-- **Równolegle** ustala limit od 1 do 10 pobrań, domyślnie 1. Przy większej partii wypróbuj dwa lub trzy. Zmniejszenie limitu pozwala trwającym transferom się zakończyć. W zakładce **Kolejka** możesz włączyć **Pobieraj w trakcie obróbki**. Limit sprawdzania linków działa osobno.
-- Przed startem sprawdź **Pozostało** i **Miejsce na dysku...**. Suma pomija pozycje ukończone i pominięte. Program osobno podaje liczbę nieznanych rozmiarów. Łączenie i konwersja mogą wymagać dodatkowego miejsca.
+- **Równolegle** ustala limit od 1 do 10 pobrań, domyślnie 1. Przy większej partii wypróbuj dwa lub trzy. Zmniejszenie limitu nie zatrzyma trwających pobierań. W zakładce **Kolejka** możesz włączyć **Pobieraj w trakcie obróbki**. Limit sprawdzania linków działa osobno.
+- Przed startem sprawdź **Pozostało** i **Miejsce na dysku...**. Suma pomija pozycje ukończone i pominięte. Program osobno podaje liczbę plików o nieznanym rozmiarze. Łączenie i konwersja mogą wymagać dodatkowego miejsca.
 - Wybierz **Uruchom kolejkę** lub **Opcje kolejki → Uruchom zaznaczone**. Nagłówek pokazuje postęp bieżącej partii i liczbę aktywnych zadań. Drugi wiersz pokazuje zaznaczone aktywne nagranie lub pierwsze z pobieranych.
 - **Zatrzymaj kolejkę** wstrzymuje pracę. Po restarcie kliknij **Uruchom kolejkę**, aby kontynuować. Zachowaj częściowo pobrane pliki i tę samą ścieżkę, jeśli chcesz wznowić pobieranie. Zadania z błędem wymagają ręcznego ponowienia. Szczegóły znajdziesz w **Widok → Pokaż dziennik**.
 
@@ -124,18 +128,18 @@ Program wypisuje jeden obiekt JSON na pozycję. `planned` oznacza plan, `skipped
 
 ## Dlaczego podczas pobierania widać wysyłanie?
 
-Program wysyła żądania metadanych i [fragmentów materiału](https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/downloader/fragment.py). TCP wysyła także potwierdzenia odbioru. Przykładowo przy łącznym pobieraniu 20 MB/s, 1460 bajtach danych w segmencie i jednym potwierdzeniu o długości 40 bajtów na dwa segmenty same potwierdzenia dają około 274 kB/s. To przykład [działania TCP](https://www.rfc-editor.org/rfc/rfc5681.html#section-4.2). Wynik zależy od protokołu, wielkości pakietów, sumarycznej prędkości, VPN i sposobu pomiaru. Licznik karty sieciowej obejmuje też inne programy.
+Program wysyła żądania metadanych i [fragmentów materiału](https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/downloader/fragment.py). TCP wysyła także potwierdzenia odbioru. Przykładowo przy łącznym pobieraniu 20 MB/s, 1460 bajtach danych w segmencie i jednym potwierdzeniu o długości 40 bajtów na dwa segmenty same potwierdzenia dają około 274 kB/s. Podczas testów programu obserwowaliśmy wysyłanie rzędu kilkuset kB/s. To przykład [działania TCP](https://www.rfc-editor.org/rfc/rfc5681.html#section-4.2). Wynik zależy od protokołu, wielkości pakietów, sumarycznej prędkości, VPN i sposobu pomiaru. Licznik karty sieciowej obejmuje też inne programy.
 
 W **Monitorze zasobów** Windows (resmon.exe) otwórz kartę **Sieć**. Porównaj wysyłanie i odbieranie dla yt-dlp.exe, GUI i pozostałych procesów podczas pracy oraz po zakończeniu pobierania, sprawdzania linków i kontroli aktualizacji. Liczniki procesów mogą pomijać część ruchu widocznego na karcie sieciowej. Jeśli wysokie wysyłanie utrzymuje się w spoczynku lub widzisz nieoczekiwane adresy docelowe, warto to sprawdzić. Sama prędkość nie pozwala ustalić źródła ani treści ruchu. Zachowaj dla siebie prywatne adresy i pełne logi.
 
 ## Aktualizacje i prywatność
 
-Przejdź do **Ustawienia → Aktualizacje...**. Opcja **Sprawdzaj przy starcie** jest domyślnie włączona. Możesz ją wyłączyć. Gwiazdka przy przycisku ustawień wskazuje dostępną aktualizację yt-dlp. **Aktualizuj yt-dlp** instaluje nowszą wersję po kliknięciu, gdy aplikacja nie sprawdza ani nie pobiera materiałów. Wcześniej zakończ zadania CLI. Program konsolowy korzysta z sąsiedniego `yt-dlp.exe`. Upewnij się, że GUI wskazuje ten sam plik. Samą aplikację aktualizujesz ręcznie.
+Przejdź do **Ustawienia → Aktualizacje...**. Opcja **Sprawdzaj przy starcie** jest domyślnie włączona. Możesz ją wyłączyć. Gwiazdka przy przycisku ustawień wskazuje dostępną aktualizację yt-dlp. Przycisk **Aktualizuj yt-dlp** instaluje nowszą wersję po kliknięciu **tylko wtedy, gdy program nie sprawdza linków ani nie pobiera materiałów z kolejki**. Przed aktualizacją zakończ zadania CLI. Program konsolowy korzysta z lokalnej kopii `yt-dlp.exe`. Upewnij się, że GUI wskazuje ten sam plik. Samą aplikację Media Queue aktualizuje się ręcznie.
 
 Pakiet `-app-7zip.zip` aktualizuje GUI, CLI, wtyczkę, dokumentację i plik 7z.dll. Pozostawia obecne wersje yt-dlp, Deno, FFmpeg i FFprobe. Pakiet `-app-only.zip` pozostawia również dotychczasowy plik 7z.dll. Obie aktualizacje wymagają pełnej wersji programu. Zakończ zadania, zamknij aplikację i rozpakuj aktualizację do kopii dotychczasowego folderu. Archiwum `-source-materials.zip` zawiera materiały dla programistów. Listę dołączonych narzędzi znajdziesz w `THIRD-PARTY.txt` i odpowiednim pliku `licenses/PROVENANCE-*.json` w archiwum.
 
-Aktualizację FFmpeg lub Deno uruchamiasz przyciskiem po zakończeniu sprawdzania linków i pobierania. Program wymaga właściwego archiwum z rozmiarem i sumą SHA-256 opublikowanymi w GitHubie. Jeżeli weryfikacja się nie powiedzie, zachowaj bieżącą wersję i spróbuj później. Warto mieć kopię folderu narzędzi. Program najpierw sprawdza blokady plików. W razie późniejszego błędu wymiany próbuje przywrócić poprzedni zestaw. Jeśli pojawi się komunikat o nieudanym przywróceniu, zamknij narzędzia i sprawdź kopie w podfolderze `.ewp-update-*/previous` w katalogu narzędzi. Przed kolejną próbą sprawdź wersje FFmpeg i FFprobe.
+FFmpeg i Deno aktualizujesz niezależnie od yt-dlp oraz samej aplikacji. Użyj przycisków w ustawieniach **dopiero po zakończeniu sprawdzania linków i pobierania**. Program porównuje rozmiar i sumę SHA-256 pobranego archiwum z danymi opublikowanymi na GitHubie. Jeżeli weryfikacja się nie powiedzie, zachowaj bieżącą wersję i spróbuj później. Program najpierw sprawdza blokady plików, a w razie późniejszego błędu wymiany próbuje przywrócić poprzedni zestaw. Jeśli pojawi się komunikat o nieudanym przywróceniu, zamknij narzędzia i sprawdź kopie w podfolderze `.ewp-update-*/previous` w katalogu narzędzi. Przed kolejną próbą sprawdź wersje FFmpeg i FFprobe.
 
-Zmiana języka nie zmienia CLI, surowych komunikatów yt-dlp ani danych opisowych ze źródła. Ikony kolejki są lokalne. Przywracanie sprawdzonych zadań nie pobiera ikon. Niedokończona inspekcja może ponownie połączyć się ze źródłem. Po otwarciu karty **Aktualizacje** aplikacja może sprawdzić wersje FFmpeg i Deno w GitHubie, nawet gdy wyłączysz sprawdzanie yt-dlp przy starcie. Pole tokenu możesz pozostawić puste. Jeżeli go wpiszesz, aplikacja użyje go wyłącznie w bieżącej sesji do sprawdzania FFmpeg i Deno. Wcześniejsze pliki ustawień i kopie zapasowe mogą nadal zawierać stary token. Program ignoruje dawne pole tokenu i zachowuje oryginalny plik z poprzedniej wersji.
+Zmiana języka nie wpływa na CLI, surowe komunikaty yt-dlp ani dane opisowe ze źródła. Niedokończona inspekcja może ponownie połączyć się ze źródłem. Po otwarciu karty **Aktualizacje** aplikacja może sprawdzić wersje FFmpeg i Deno w GitHubie, nawet gdy wyłączysz sprawdzanie yt-dlp przy starcie. Pole tokenu możesz pozostawić puste. Jeżeli go wpiszesz, aplikacja użyje go wyłącznie w bieżącej sesji do sprawdzania FFmpeg i Deno. Wcześniejsze pliki ustawień i kopie zapasowe mogą nadal zawierać stary token. Program ignoruje dawne pole tokenu i zachowuje oryginalny plik z poprzedniej wersji.
 
-Chroń listy TXT, ustawienia, kolejkę, logi i wyniki JSON. Adresy mogą zapewniać dostęp do materiałów niepublicznych. Za transkrypcję i dalsze przetwarzanie odpowiada osobny program.
+Chroń listy TXT, ustawienia, kolejkę, logi i wyniki JSON. Adresy mogą zapewniać dostęp do materiałów niepublicznych, których nie masz prawa dalej udostępniać.

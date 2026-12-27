@@ -1,10 +1,14 @@
 # EwP Media Queue
 
-Prepare a batch of videos, audio files and source subtitles from YouTube and other yt-dlp sites. Inspect links, change settings for a selection, group items by destination and start when ready. Use the same portable tools for scheduled downloads from the command line.
+**EwP Media Queue** is a portable Windows app for downloading video, audio and subtitles from YouTube and other sites supported by yt-dlp. It helps you organize recordings from courses, playlists and other sources before you download them. You can edit several jobs together, group them by folder or run recurring batches from the command line with `ewp-fetch`.
 
 [English guide](docs/guide.md) · [Polska instrukcja](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Changelog](CHANGELOG.md) · [Engineering notes](docs/README.md)
 
-**Windows x64 · Portable · 0.18.0-dev · English and Polish**
+**Windows x64 · Portable · 0.19.0-dev · English and Polish**
+
+## Get the app
+
+The first public release, **1.0.0**, is in preparation. The [Releases page](https://github.com/Polikles/ytdlp-interface/releases) will list the Windows x64 downloads.
 
 Extract the **full portable ZIP** to a writable folder and open `01 - Start EwP Media Queue.exe`. The archive is self-contained for normal GUI and CLI use. It includes `ewp-fetch.exe`, yt-dlp, FFmpeg, FFprobe, Deno, `7z.dll` and the `queue-tools` plugin folder. No installer, Python, WSL or separate tool setup is required on Windows. Online sources and updates require network access. Optional aria2c and downstream transcription tools are separate.
 
@@ -28,7 +32,7 @@ I tried a number of downloaders for training recordings, including unlisted vide
 
 [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) already covered much of the work. Its MIT license let me fork it and build the missing parts. **EwP Media Queue is an independent fork** with its own releases and version numbers.
 
-The thin CLI wrapper, `ewp-fetch.exe`, handles a single URL or a TXT batch and reports each result separately. I use this design for KnowledgeDB, a work in progress that brings together data from different sources and formats. Media Queue stops at downloading media and available subtitles. A separate pipeline can pass the files to [EwP Transcripts](https://github.com/Polikles/ewp-transcripts) for speech recognition.
+The thin CLI wrapper, `ewp-fetch.exe`, handles a single URL or a TXT batch and reports each result separately. I use this design for KnowledgeDB, a work in progress that brings together data from different sources and formats. Media Queue stops at downloading media and available subtitles. A separate part of the pipeline can pass the downloaded files to [EwP Transcripts](https://github.com/Polikles/ewp-transcripts) for speech recognition.
 
 ## What changed in this fork
 
