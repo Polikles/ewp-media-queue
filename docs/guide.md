@@ -129,6 +129,8 @@ To investigate, open Windows Resource Monitor (resmon.exe), choose **Network**, 
 
 Open **Settings → Updates...** to check versions. The default **Check yt-dlp at startup** checks for releases. Turn it off to skip that request. An asterisk on Settings signals an available update. **Update yt-dlp** installs a newer version after you click while jobs are idle. Close independent CLI jobs first. The CLI uses the adjacent `yt-dlp.exe`. Check the GUI points to the same file. Install EwP Media Queue updates manually.
 
+The FFmpeg and Deno buttons install tools only on request. Wait for inspections and transfers to finish. Both checks require a matching GitHub release archive with a size and SHA-256 digest. If verification fails, keep your current copy and try again later. Keep a backup of the tool folder. A locked file can interrupt a multi-file FFmpeg update. Check both FFmpeg and FFprobe before retrying.
+
 The language setting leaves the CLI, raw engine logs and source metadata unchanged. Queue icons are local. Restoring inspected jobs does not fetch icons. An unfinished inspection may still need the source. Opening **Updater** can check FFmpeg and Deno on GitHub even with the yt-dlp startup check off. Leave the optional token blank for public checks. If entered, it applies only to FFmpeg and Deno for this session. Earlier settings and backups may contain an old token. The app ignores that field and leaves original migration files untouched.
 
 Keep TXT lists, settings, job records, logs and JSON results private. Links can grant access to unlisted materials. A separate application handles transcription and further processing.

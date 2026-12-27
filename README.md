@@ -4,7 +4,7 @@ Prepare a batch of videos, audio files and source subtitles from YouTube and oth
 
 [English guide](docs/guide.md) · [Polska instrukcja](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Changelog](CHANGELOG.md) · [Engineering notes](docs/README.md)
 
-**Windows x64 · Portable · 0.16.0-dev · English and Polish**
+**Windows x64 · Portable · 0.17.0-dev · English and Polish**
 
 Extract the **full portable ZIP** to a writable folder and open `01 - Start EwP Media Queue.exe`. The archive is self-contained for normal GUI and CLI use. It includes `ewp-fetch.exe`, yt-dlp, FFmpeg, FFprobe, Deno, `7z.dll` and the `queue-tools` plugin folder. No installer, Python, WSL or separate tool setup is required on Windows. Online sources and updates require network access. Optional aria2c and downstream transcription tools are separate.
 
@@ -18,7 +18,7 @@ The app starts in English with the dark theme. Open **Settings → Preferences..
 | --- | --- |
 | [![Dark queue showing six training recordings and their destinations](docs/images/queue-dark.png)](docs/images/queue-dark.png) | [![Light queue with the same recordings, formats and size estimates](docs/images/queue-light.png)](docs/images/queue-light.png) |
 
-Select several rows to edit only the fields they have in common. Use **View → Group by folder** to check where the files will land.
+Select several rows to change a folder or output without overwriting the remaining options. Use **View → Group by folder** to check where the files will land.
 
 ![English interface with the selection editor open](docs/images/en-batch.png)
 
@@ -147,13 +147,15 @@ Choose **Settings → Updates...** to open the Updater page. An asterisk on Sett
 - The updater checks the exact Windows asset from the official [Stable](https://github.com/yt-dlp/yt-dlp/releases) or [Nightly](https://github.com/yt-dlp/yt-dlp-nightly-builds/releases) repository over HTTPS. It verifies the staged file against the size and SHA-256 digest in the [GitHub release metadata](https://docs.github.com/en/rest/releases/releases#get-the-latest-release), then checks its reported version before replacing the target in place. The hash and executable come from the same provider. There is no independent signature verification.
 - If a check fails, the file is locked or the download is cancelled, review the status in **Updater** and retry when ready. Custom builds with other executable names require manual updates. The engine check needs no account or private repository token.
 
+The FFmpeg and Deno controls use the same release metadata for size and SHA-256 checks on their respective ZIP files. Keep a backup before updating a multi-file tool. Replacement is per file.
+
 ## Maintenance and privacy
 
 Install application updates manually. Close both programs and back up your settings and pending queue. Keep both executables and the matching `queue-tools` folder together. Follow the [migration guide](docs/guide.md#start-and-upgrade) to copy settings from the previous portable version. This fork does not install GUI releases from ErrorFlynn. The portable `yt-dlp.exe` also works from the command line.
 
 The startup option controls the yt-dlp check only. Opening **Updater** can also query FFmpeg and Deno release information.
 
-The website column uses a local icon. Restoring inspected jobs does not fetch remote icons. A pending inspection may still contact a source. The optional GitHub token for FFmpeg and Deno lasts for the current session only. Older settings and backups may contain an earlier token. See the [network and privacy report](docs/reports/0.8.0-dev.md) for what was checked.
+The website column uses a local icon. Restoring inspected jobs does not fetch remote icons. A pending inspection may still contact a source. The optional GitHub token for FFmpeg and Deno lasts for the current session only. Older settings and backups may contain an earlier token. See the [initial network and privacy report](docs/reports/0.8.0-dev.md) for what was checked.
 
 See [outgoing traffic during downloads](docs/guide.md#why-does-a-download-send-data) for the role of requests, acknowledgments and adapter counters.
 

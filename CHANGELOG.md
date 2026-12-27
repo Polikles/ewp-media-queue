@@ -2,6 +2,15 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.17.0-dev (unreleased)
+
+- Correct restored window dimensions and placement when the display scale changes.
+- Read transfer stage events from the yt-dlp output pipe. Remove the old status helper and startup cleanup of an adjacent DLL.
+- Report incomplete settings before saving or migrating a profile.
+- Check FFmpeg and Deno archive origins, lengths and SHA-256 digests before extraction. Stage files in a new directory and replace only the requested tools.
+- Compress the full portable ZIP more tightly while retaining standard Deflate and all five runtime files. Check each packed file against its source.
+- Show the approved dark and light interfaces in the fork overview.
+
 ## 0.16.0-dev (unreleased)
 
 - Align labels in the toolbar, row, format and parallelism menus. Reuse the queue check mark and put it on the right, with a matching chevron for submenus.
