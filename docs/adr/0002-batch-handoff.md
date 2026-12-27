@@ -12,6 +12,8 @@ Share a UTF-8 URL parser and plain-text interchange. Keep playlist selection and
 
 Provide an offline plan, a JSON Lines result stream and an optional TXT list of exact successful URLs. Use a URL-derived key in filenames to distinguish sources with the same basename. Append success only after yt-dlp exits successfully and the final path exists. Keep the scheduling and downstream acknowledgement logic outside this program.
 
+Strict validation rejects duplicate URLs by default. From 0.19 a caller may use `--skip-duplicates` to process just the first occurrence. Every later occurrence gets an indexed skipped result even after a failure. The persistent success list remains a separate opt-in check.
+
 ## Consequences
 
 A successful URL can be skipped on later runs without querying its host. The list is readable by either front end and can be edited. A changed URL counts as new. Separate success lists are needed for different modes and destinations. Use a single writer. A list can contain sensitive URLs and cannot establish downstream success.
