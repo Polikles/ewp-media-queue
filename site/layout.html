@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="{{description}}">
+  <title>{{title}}</title>
+  <link rel="icon" href="media-queue.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">{{skip}}</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="{{home}}"><img src="media-queue.svg" width="44" height="44" alt="">EwP Media Queue</a>
+      <nav aria-label="{{navigation}}">
+        <a href="{{home}}#workflow">{{workflow}}</a>
+        <a href="{{home}}#privacy">{{privacy}}</a>
+        <a href="{{guide}}">{{manual}}</a>
+        <a href="cli.html">CLI</a>
+      </nav>
+      <div class="switches">
+        <a href="{{other}}" hreflang="{{altlang}}" lang="{{altlang}}" aria-label="{{langname}}">{{code}}</a>
+        <button id="theme" type="button" aria-label="{{light}}" title="{{light}}" data-dark="{{dark}}" data-light="{{light}}" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="content">{{content}}</main>
+  <footer>
+    <div class="wrap">
+      <div><strong>EwP Media Queue</strong> · <a href="{{owner}}">Damian Szczęch / {{brand}}</a></div>
+      <div><a href="https://github.com/Polikles/ytdlp-interface">GitHub</a> · <a href="LICENSE.txt">MIT</a> · <a href="LICENSE-ASSETS.txt">{{art}}</a> · <a href="CREDITS.txt">{{credits}}</a> · <a href="OFL.txt">Montserrat</a></div>
+    </div>
+  </footer>
+</body>
+</html>
