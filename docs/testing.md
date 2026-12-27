@@ -23,6 +23,15 @@ Recorded results include [language selection and help in 0.15](reports/0.15.0-de
 
 Run `tests/ui_language.cpp` in WSL using the same flags as the subtitle test. See [ADR 0007](adr/0007-interface-language.md) for what should remain untranslated.
 
+## Interface icon checks
+
+After a full GUI build run `python3 -B scripts/test-ui-icons.py` in the same WSL environment. It renders a fresh set of frames in a temporary directory and checks for the resource names and PNG bytes in the GUI. A different rasterizer version can change the bytes. Check the [Windows artwork instructions](build.md#windows-artwork) before accepting changes.
+
+1. In the detailed queue, toggle **Website column** between link only, text only and both. Confirm that the link stays centered and the source text has room.
+2. Check argument label and clear controls with a saved set and after removing it. Check the clear buttons for subtitle defaults and the color editor.
+3. View metadata with a string, number, Boolean, null, array and object. Show nulls, expand a nonempty container and verify empty containers retain their type. A scalar must never repeat as a child of itself.
+4. Check information, confirmation, warning and error dialogs. Verify that changing the theme preserves the intended symbol. Repeat dark → light → dark at 100%, 125%, 150%, 175%, 200%, 225%, 250%, 275% and 300%. Record whether each test used physical or simulated DPI.
+
 ## Queue and format checks
 
 1. Delay one extractor response by two seconds. Paste three URLs in Add links. Confirm the table immediately shows three inspecting rows with unknown sizes. Wait for the titles and ready count. Toggle **Extra columns → Format**, open a multi-selection and restart. Confirm the column persists and no media starts.
