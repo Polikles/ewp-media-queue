@@ -1,4 +1,5 @@
 ﻿#include "widgets.hpp"
+#include "control_marks.hpp"
 #include "ui_language.hpp"
 #include "util.hpp"
 #include <codecvt>
@@ -606,17 +607,25 @@ void Group::refresh_theme()
 }
 
 
+namespace
+{
+	nana::color popup_surface(bool active)
+	{
+		if(!theme::is_dark()) return active ? theme::lbselbg : theme::lbbg;
+		return active ? nana::color {"#21463d"} : theme::fmbg.blend(nana::colors::white, .08);
+	}
+}
+
 void Combox::my_renderer::item(widget_reference wdg, graph_reference g, const nana::rectangle &r, const item_interface *ii, state_t state)
 {
 	using namespace nana;
 	const int margin = util::scale(7);
 	const auto &img = ii->image();
-	const bool active = state == StateHighlighted, dark = theme::is_dark();
-	const auto normal = dark ? theme::fmbg.blend(colors::white, .08) : theme::fmbg;
-	const color fg_normal = active ? color {dark ? "#f5fff9" : "#10281f"} : theme::lbfg;
-	g.rectangle(r, true, active ? color {dark ? "#21463d" : "#cceee0"} : normal);
+	const bool active = state == StateHighlighted;
+	const auto fg_normal = theme::lbfg;
+	g.rectangle(r, true, popup_surface(active));
 	if(active)
-		g.rectangle({r.x, r.y, unsigned(util::scale(2)), r.height}, true, color {dark ? "#65efa6" : "#097452"});
+		g.rectangle({r.x, r.y, unsigned(util::scale(2)), r.height}, true, theme::path_link_fg);
 	auto size {g.text_extent_size(ii->text())};
 	auto pos {r.position()};
 	pos.x += margin;
@@ -785,80 +794,45 @@ void Overlay::create(nana::window parent, nana::widget *outbox, std::string_view
 }
 
 
-void Menu::menu_renderer::background(graph_reference graph, nana::window wd)
+void Menu::menu_renderer::background(graph_reference graph, nana::window)
 {
-	using namespace nana;
-	const nana::color
-		bg_normal {theme::is_dark() ? theme::fmbg.blend(colors::white, .08) : theme::fmbg},
-		clr_border {theme::is_dark() ? "#A3A2A1" : "#666"},
-		bg_icon_area {theme::is_dark() ? theme::fmbg.blend(colors::white, .18) : theme::fmbg.blend(colors::black, .03)};
-	graph.rectangle(true, bg_normal); // entire area
-	graph.rectangle({1,1,unsigned(util::scale(28)),graph.height() - 2}, true, bg_icon_area); // icon area
-	graph.rectangle(false, clr_border); // border
+	graph.rectangle(true, popup_surface(false));
+	graph.rectangle(false, theme::border);
 }
 
 
 void Menu::menu_renderer::item(graph_reference g, const nana::rectangle &r, const attr &attr)
 {
-	if(!attr.enabled) return;
-	using namespace nana;
-	using util::scale;
-	const auto fg_normal = theme::lbfg;
-	const auto bg_normal = theme::is_dark() ? theme::fmbg.blend(colors::white, .08) : theme::fmbg;
-	const auto bg_icon_area = bg_normal.blend(theme::is_dark() ? colors::white : colors::black, .05);
-	g.rectangle(r, true, bg_normal);
-	if(attr.item_state == state::active)
-	{
-		g.rectangle(r, true, color {theme::is_dark() ? "#21463d" : "#cceee0"});
-		g.rectangle({r.x, r.y, unsigned(scale(2)), r.height}, true, color {theme::is_dark() ? "#65efa6" : "#097452"});
-	}
-	else g.rectangle({1,r.y,unsigned(scale(28)),r.height}, true, bg_icon_area);
-
+	const bool active = attr.enabled && attr.item_state == state::active;
+	const auto fill = popup_surface(active);
+	g.rectangle(r, true, fill);
+	if(active)
+		g.rectangle({r.x, r.y, unsigned(util::scale(2)), r.height}, true, theme::path_link_fg);
 	if(attr.checked)
 	{
-		int sx {(scale(28) - scale(8)) / 2},
-			sy {r.y + (static_cast<int>(r.height) - scale(4)) / 2};
-
-		g.palette(false, fg_normal);
-
-		for(int i {0}; i < scale(3); i++)
-		{
-			sx++;
-			sy++;
-			g.line({sx, sy}, {sx, sy + scale(2)});
-		}
-
-		for(int i {0}; i < scale(5); i++)
-		{
-			sx++;
-			sy--;
-			g.line({sx, sy}, {sx, sy + scale(2)});
-		}
+		const auto side = unsigned(util::scale(15));
+		control_marks::choice(g, {r.x + int(r.width) - util::scale(22), r.y + int(r.height - side)/2, side, side},
+			fill, theme::lbfg, true, false, attr.enabled, false);
 	}
 }
 
 
 void Menu::menu_renderer::item_text(graph_reference g, const nana::point &pos, const std::string &text, unsigned pixels, const attr &attr)
 {
-	auto size {g.text_extent_size(text)};
-	g.typeface(nana::paint::font_info {"Segoe UI", 9});
-	if(theme::is_dark())
-		g.string(pos, text, attr.enabled ? nana::colors::white : nana::color {"#aaa"});
-	else g.string(pos, text, attr.enabled ? nana::colors::black : nana::colors::gray_border);
+	const auto ink = attr.enabled ? theme::lbfg : theme::lbfg.blend(popup_surface(false), .48);
+	g.palette(true, ink);
+	nana::paint::text_renderer renderer(g);
+	const auto label = nana::to_wstring(text);
+	renderer.render(pos, {label.c_str(), label.length()}, pixels, nana::paint::text_renderer::mode::truncate_with_ellipsis);
 }
 
 
-void Menu::menu_renderer::sub_arrow(graph_reference graph, const nana::point &pos, unsigned pixels, const attr &atr)
+void Menu::menu_renderer::sub_arrow(graph_reference g, const nana::point &pos, unsigned pixels, const attr &atr)
 {
-	using namespace nana;
-	using util::scale;
-	int w {scale(5)}, h {scale(9)};
-	if(h%2 == 0) h++;
-	int l {(h - 1) / 2}, x {pos.x}, y {pos.y + (static_cast<int>(pixels) / 2 - scale(9) / 2)};
-	graph.palette(false, theme::is_dark() ? colors::light_grey : colors::black);
-	graph.line({x, y}, {x, y + h-1});
-	graph.line({x+1, y+1}, {x+l, y+l});
-	graph.line({x+1, y+h-2}, {x+l, y+l});
+	const auto fill = popup_surface(atr.enabled && atr.item_state == state::active);
+	const auto ink = atr.enabled ? theme::lbfg : theme::lbfg.blend(fill, .48);
+	const auto side = unsigned(util::scale(16));
+	control_marks::chevron(g, {pos.x - util::scale(4), pos.y + int(pixels - side)/2, side, side}, fill, ink, false, true);
 }
 
 

@@ -263,6 +263,7 @@
     <ClInclude Include="themed_form.hpp" />
     <ClInclude Include="types.hpp" />
     <ClInclude Include="util.hpp" />
+    <ClInclude Include="queue_font.hpp" />
     <ClInclude Include="widgets.hpp" />
   </ItemGroup>
   <ItemGroup>

@@ -193,11 +193,12 @@ def build(args):
         deps = work / 'deps'
         shutil.copytree(REPO / 'ytdlp-interface', project)
         subprocess.run([extract, 'x', '-y', f'-o{deps}', REPO / 'ytdlp-interface dependencies.7z'], check=True)
-        for header in ('control_marks.hpp', 'ui_language.hpp'):
+        for header in ('control_marks.hpp', 'ui_language.hpp', 'queue_font.hpp'):
             shutil.copyfile(project / header, deps / 'nana/source/gui/widgets' / header)
         for name, file in [('spinbox', 'gui/widgets/spinbox.cpp'),
                            ('combox', 'gui/widgets/combox.cpp'), ('checkbox', 'gui/widgets/checkbox.cpp'),
-                           ('listbox', 'gui/widgets/listbox.cpp'), ('clang', 'gui/timer.cpp'), ('buttons', 'gui/widgets/button.cpp'),
+                           ('menu', 'gui/widgets/menu.cpp'), ('listbox', 'gui/widgets/listbox.cpp'),
+                           ('clang', 'gui/timer.cpp'), ('buttons', 'gui/widgets/button.cpp'),
                            ('font', 'detail/platform_abstraction.cpp')]:
             source = deps / 'nana/source' / file
             source.write_bytes(source.read_bytes().replace(b'\r\n', b'\n'))

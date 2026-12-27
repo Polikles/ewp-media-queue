@@ -29,7 +29,7 @@ namespace control_marks
 			}
 	}
 
-	inline void chevron(nana::paint::graphics &g, const nana::rectangle &r, nana::color bg, nana::color ink, bool up = false)
+	inline void chevron(nana::paint::graphics &g, const nana::rectangle &r, nana::color bg, nana::color ink, bool up = false, bool right = false)
 	{
 		const double unit = r.width / 16.;
 		const int cy = r.y + r.height / 2;
@@ -39,7 +39,9 @@ namespace control_marks
 				double x = std::abs((i + .5)/unit - 8), y = (up ? -1 : 1)*(j + .5)/unit;
 				double d = distance(x, y - 2, 4.1, -4.1);
 				double a = std::clamp(.5 + (.72 - d)*unit, 0., 1.);
-				if(a > 0) g.set_pixel(r.x + i, cy + j, bg.blend(ink, a));
+				if(a <= 0) continue;
+				if(right) g.set_pixel(r.x + r.width/2 + j, cy - int(r.width/2) + i, bg.blend(ink, a));
+				else g.set_pixel(r.x + i, cy + j, bg.blend(ink, a));
 			}
 	}
 

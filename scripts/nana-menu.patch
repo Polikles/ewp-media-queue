@@ -1,0 +1,28 @@
+--- a/nana/source/gui/widgets/menu.cpp
++++ b/nana/source/gui/widgets/menu.cpp
+@@ -23,0 +24 @@
++#include "queue_font.hpp"
+@@ -393,0 +395 @@
++				graph.typeface(paint::font_info {::widgets::queue_font, 9.5, {500}});
+@@ -436 +438,3 @@
+-				unsigned strpixels = item_r.width - platform_abstraction::dpi_scale(widget_->handle(), 60u);
++				const auto inset = platform_abstraction::dpi_scale(widget_->handle(), padding_left);
++				const auto reserved = platform_abstraction::dpi_scale(widget_->handle(), padding_left + padding_right);
++				const auto strpixels = item_r.width > reserved ? item_r.width - reserved : 0u;
+@@ -447 +451 @@
+-						graph_->line({ item_r.x + platform_abstraction::dpi_scale(widget_->handle(), 40), item_r.y }, { static_cast<int>(graph.width()) - 1, item_r.y }, colors::gray_border);
++						graph_->line({ item_r.x + inset, item_r.y }, { static_cast<int>(graph.width()) - inset - item_r.x, item_r.y }, color {"#72847d"});
+@@ -465 +469 @@
+-					renderer->item_text(graph, nana::point(item_r.x + platform_abstraction::dpi_scale(widget_->handle(), 40), item_r.y + text_top_off), text, strpixels, attr);
++					renderer->item_text(graph, nana::point(item_r.x + inset, item_r.y + text_top_off), text, strpixels, attr);
+@@ -469 +473 @@
+-						api::dev::draw_shortkey_underline(*graph_, text, hotkey, hotkey_pos, { item_r.x + platform_abstraction::dpi_scale(widget_->handle(), 40), item_r.y + text_top_off }, colors::black);
++						api::dev::draw_shortkey_underline(*graph_, text, hotkey, hotkey_pos, { item_r.x + inset, item_r.y + text_top_off }, colors::black);
+@@ -705,0 +710,4 @@
++			// EwP popup labels start at the left. Checks and submenu arrows share the trailing slot.
++			static constexpr int padding_left = 8;
++			static constexpr unsigned padding_right = 30;
++
+@@ -724 +732 @@
+-					size.width += platform_abstraction::dpi_scale(widget_->handle(), 35u + 40u);
++					size.width += platform_abstraction::dpi_scale(widget_->handle(), padding_left + padding_right);

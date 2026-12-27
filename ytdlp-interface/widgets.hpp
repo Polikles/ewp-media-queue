@@ -22,6 +22,7 @@
 #include <Windows.h>
 
 #include "progress_ex.hpp"
+#include "queue_font.hpp"
 #include "icons.hpp"
 #include "types.hpp"
 
@@ -178,8 +179,6 @@ namespace widgets
 		void refresh_theme();
 	};
 
-
-	inline const char *queue_font = "Segoe UI";
 
 	class Button : public nana::button
 	{
@@ -404,10 +403,7 @@ namespace widgets
 		{
 
 		public:
-			menu_renderer(const nana::pat::cloneable<renderer_interface> &rd) : reuse_ {rd}, crook_ {"menu_crook"}
-			{
-				crook_.check(nana::facade<nana::element::crook>::state::checked);
-			}
+			menu_renderer(const nana::pat::cloneable<renderer_interface> &rd) : reuse_ {rd} {}
 
 		private:
 			void background(graph_reference graph, nana::window wd) override;
@@ -422,15 +418,13 @@ namespace widgets
 
 			void item_text(graph_reference graph, const nana::point &pos, std::u8string_view text, unsigned pixels, const attr &atr) override
 			{
-				reuse_->item_text(graph, pos, text, pixels, atr);
+				item_text(graph, pos, std::string(reinterpret_cast<const char *>(text.data()), text.size()), pixels, atr);
 			}
 
 			void sub_arrow(graph_reference graph, const nana::point &pos, unsigned pixels, const attr &atr) override;
 
 		private:
 			nana::pat::cloneable<renderer_interface> reuse_;
-			nana::facade<nana::element::crook> crook_;
-			HWND hwnd {nullptr};
 		};
 
 	public:
