@@ -2,82 +2,90 @@
   <div class="wrap split">
     <div>
       <div class="tag"><i></i> Windows x64 <b>/</b> Portable <b>/</b> {{version}}</div>
-      <h1>{{headline}}<br><em>{{accent}}</em></h1>
-      <p class="lead">{{intro}}</p>
+      <h1>{{fit_headline}}<em>{{fit_accent}}</em></h1>
+      <p class="lead">{{fit_intro}}</p>
       <div class="actions">
-        <a class="primary" href="#portable">{{start}} <span aria-hidden="true">↓</span></a>
-        <a class="secondary" href="{{guide}}">{{manual}}</a>
+        <a class="primary" href="#portable">{{fit_start}} <span aria-hidden="true">↓</span></a>
+        <a class="secondary" href="{{guide}}">{{fit_manual}}</a>
       </div>
     </div>
     <figure>
       <a href="images/queue-dark.png" id="preview">
         <img src="images/queue-dark.png" width="1522" height="1111" alt="{{alt}}">
       </a>
-      <figcaption>{{zoom}} <span><a href="images/queue-dark.png">{{darkname}}</a> · <a href="images/queue-light.png">{{lightname}}</a></span></figcaption>
+      <figcaption>{{fit_zoom}} <span><a href="images/queue-dark.png">{{fit_darkname}}</a> · <a href="images/queue-light.png">{{fit_lightname}}</a></span></figcaption>
     </figure>
   </div>
 </section>
 <section class="wrap block" id="workflow">
-  <h2>{{workflow}}</h2>
+  <h2>{{fit_workflow}}</h2>
   <ol class="steps">
-    <li><h3>{{add}}</h3><p>{{addtext}}</p></li>
-    <li><h3>{{edit}}</h3><p>{{edittext}}</p></li>
-    <li><h3>{{download}}</h3><p>{{downloadtext}}</p></li>
+    <li><h3>{{fit_add}}</h3><p>{{fit_addtext}}</p></li>
+    <li><h3>{{fit_edit}}</h3><p>{{fit_edittext}}</p></li>
+    <li><h3>{{fit_download}}</h3><p>{{fit_downloadtext}}</p></li>
   </ol>
 </section>
-<section class="stripe">
+<section class="stripe" id="modes">
   <div class="wrap block">
-    <h2>{{mode}}</h2>
+    <h2>{{fit_mode}}</h2>
     <div class="modes">
       <article>
-        <h3>{{desktop}}</h3>
-        <p>{{desktoptext}}</p>
-        <a href="images/{{lang}}-batch.png"><img loading="lazy" src="images/{{lang}}-batch.png" alt="{{batchalt}}"></a>
+        <h3>{{fit_desktop}}</h3>
+        <p>{{fit_desktoptext}}</p>
+        <a href="images/{{lang}}-batch.png"><img loading="lazy" src="images/{{lang}}-batch.png" width="1872" height="1111" alt="{{batchalt}}"></a>
       </article>
       <article>
-        <h3>{{command}}</h3>
-        <p>{{commandtext}}</p>
+        <h3>{{fit_command}}</h3>
+        <p>{{fit_commandtext}}</p>
         <div class="terminal">
           <div>PowerShell</div>
           <pre><code><span># {{help}}</span>
 .\ewp-fetch.exe --help
 
 <span># {{plan}}</span>
-.\ewp-fetch.exe --batch-file queue.txt --plan
+.\ewp-fetch.exe --batch-file queue.txt `
+  --plan --skip-duplicates
 
 <span># {{run}}</span>
 .\ewp-fetch.exe --batch-file queue.txt `
   --mode wav --output-dir .\audio `
-  --completed-file .\done.txt</code></pre>
+  --skip-duplicates --completed-file done.txt</code></pre>
         </div>
-        <p><a href="cli.html">{{clilink}} →</a></p>
+        <p><a href="cli.html">{{fit_clilink}}</a></p>
       </article>
     </div>
   </div>
 </section>
-<section class="wrap block pair">
-  <h2>{{why}}</h2>
+<section class="wrap block pair" id="portable">
   <div>
-    <p>{{story}}</p>
-    <p>{{fork}} <a href="https://github.com/ErrorFlynn/ytdlp-interface">ErrorFlynn/ytdlp-interface</a> {{upstream}}</p>
-    <p>{{pipeline}}</p>
+    <h2>{{fit_start}}</h2>
+    <p class="tag">Windows x64 / {{version}}</p>
+    <a href="{{repository}}">{{fit_repo}}</a>
+  </div>
+  <div>
+    <p class="notice">{{fit_state}}</p>
+    <p>{{fit_portable}}</p>
+    <p>{{fit_open}}</p>
+    <h3>{{fit_upgradeTitle}}</h3>
+    <p>{{fit_upgrade}}</p>
+    <p class="note">{{fit_footnote}}</p>
+    <a href="{{guide}}">{{fit_readguide}}</a>
   </div>
 </section>
-<section class="wrap block pair" id="privacy">
-  <h2>{{privacyheading}}</h2>
+<section class="wrap block pair" id="why">
+  <h2>{{fit_why}}</h2>
   <div>
-    <p>{{local}}</p>
-    <p>{{online}}</p>
+    <p>{{fit_story}}</p>
+    <p>{{fit_upstream}}</p>
+    <p>{{fit_pipeline}}</p>
   </div>
 </section>
-<section class="stripe" id="portable">
+<section class="stripe" id="privacy">
   <div class="wrap block pair">
-    <div><h2>{{start}}</h2><p class="tag">Windows x64 / {{version}}</p></div>
+    <h2>{{fit_privacyheading}}</h2>
     <div>
-      <p><strong>{{state}}</strong></p>
-      <p>{{portable}}</p>
-      <p>{{open}} <code>01 - Start EwP Media Queue.exe</code>. {{upgrade}}</p>
-      <a href="{{guide}}">{{readguide}} →</a>
+      <p>{{fit_local}}</p>
+      <p>{{fit_online}}</p>
     </div>
   </div>
 </section>

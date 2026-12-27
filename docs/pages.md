@@ -10,12 +10,14 @@ Use Python 3 and `markdown-it-py` in the WSL environment. From the fork root run
 python3 scripts/build-pages.py
 ```
 
-Open `dist/pages/index.html` for English or `dist/pages/pl.html` for Polish. Open the two guides and English CLI reference from the navigation. All five pages work locally without a web server. The selector switches the screenshot and the page palette together. Theme choice uses browser session storage when available. The source of the version string is `version.h`. The two JSON dictionaries contain the public copy. Changes to the user guides or images require a rebuild.
+Open `dist/pages/index.html` for English or `dist/pages/pl.html` for Polish. Open the two guides and English CLI reference from the navigation. All five pages work locally without a web server. The selector switches the screenshot and the page palette together. Theme choice and the reading position for a language switch use tab-local session storage when available. The homepage sizes each translated block against both languages. The two guides use matching chapter order and the CLI page remains English. The source of the version string is `version.h`. The two JSON dictionaries contain the public copy. Changes to the user guides or images require a rebuild.
 
 The builder stages a fresh directory and validates local links and fragments before replacing its previous output. It includes the logo, font, notices and eight approved illustrations by name. Do not put other files in that generated directory. The source repository and the rest of `dist` may contain material unsuitable for a public website.
+
+For a local test with an existing full ZIP, run `python3 -B scripts/build-pages.py --local-package`. It links the first step of both guides to the adjacent versioned archive in `dist`. The ZIP stays outside the site. Never deploy a preview generated with this flag. The default build links the guides to Releases.
 
 ## Publication boundary
 
 Only the contents of `dist/pages` are intended for a future [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) artifact. Relative links work under a repository subpath. No workflow runs, publishes or uploads that directory. The preview carries no public ZIP link.
 
-Before publication, confirm the repository URL, creator credit, final notices, visibility and release decision. If a binary is approved, replace the development notice in both languages with the real release link, version and verified digest. Recheck responsive layouts, keyboard navigation, both themes, site links and the English and Polish guides. A source push does not authorize distribution of the portable runtime.
+The approved target repository is `Polikles/ewp-media-queue`. Keep the working repository links until it is renamed. Confirm the new URL, name-only Cyryl credit and notices. After the binary release, update the README, both guides and the setup section with the actual ZIP link, version and verified digest. Run a fresh default build and complete the final Pages review before deciding whether to deploy. Recheck responsive layouts, keyboard navigation, both themes, site links and the English and Polish guides. A source push does not authorize distribution of the portable runtime.

@@ -1,4 +1,5 @@
 """Build the public EN/PL site locally. Never publish or copy the checkout."""
+import argparse
 import html
 import json
 from pathlib import Path
@@ -23,8 +24,37 @@ def template(name, values):
     return re.sub(r'{{(\w+)}}', lambda m: values[m[1]], (SITE / name).read_text())
 
 
-def guide(source):
+REPOSITORY = 'https://github.com/Polikles/ytdlp-interface'
+
+
+def paired(key, current, other):
+    """Both translations size one CSS grid cell. Only the active one is exposed."""
+    def label(value, active):
+        value = html.escape(value)
+        if key == 'open':
+            exe = '01 - Start EwP Media Queue.exe'
+            return value.replace(exe, f'<strong>{exe}</strong>')
+        if active and key in ('pipeline', 'upstream'):
+            title, url = {
+                'pipeline': ('EwP Transcripts', 'https://polikles.github.io/ewp-transcripts/'),
+                'upstream': ('ErrorFlynn/ytdlp-interface', 'https://github.com/ErrorFlynn/ytdlp-interface'),
+            }[key]
+            if title not in value:
+                raise ValueError(f'Missing project name in {key}')
+            value = value.replace(title, f'<a href="{url}">{title}</a>')
+        return value
+
+    return (f'<span class="fit"><span>{label(current, True)}</span>'
+            f'<span aria-hidden="true">{label(other, False)}</span></span>')
+
+
+def guide(source, package, copy):
     text = (ROOT / 'docs' / source).read_text()
+    if package and source != 'cli.md':
+        text, changes = re.subn(r'(?m)^1\. \[[^\]]+\]\(' + re.escape(REPOSITORY) + r'/releases\)',
+                                f"1. [{copy['localZip']}]({REPOSITORY}/releases)", text, count=1)
+        if not changes:
+            raise ValueError(f'Missing download step in {source}')
     md = MarkdownIt('commonmark', {'html': False}).enable('table')
     tokens = md.parse(text)
     for i, token in enumerate(tokens):
@@ -36,6 +66,10 @@ def guide(source):
                 continue
             key = 'src' if child.type == 'image' else 'href'
             link = child.attrGet(key)
+            if package and link == REPOSITORY + '/releases':
+                child.attrSet('href', '../' + package.name)
+                child.attrSet('download', package.name)
+                continue
             if link.startswith(('#', 'https://')):
                 continue
             target, _, anchor = link.partition('#')
@@ -44,7 +78,7 @@ def guide(source):
     return '<article class="wrap prose">' + md.renderer.render(tokens, md.options, {}) + '</article>'
 
 
-def render(folder):
+def render(folder, package=None):
     for source in [SITE / 'theme.js', SITE / 'style.css', APP / 'brand/media-queue.svg',
                    APP / 'brand/CREDITS.txt', APP / 'brand/LICENSE-ASSETS.txt',
                    APP / 'fonts/Montserrat-Variable.ttf', APP / 'fonts/OFL.txt']:
@@ -58,9 +92,15 @@ def render(folder):
         name = f'{image}.png'
         shutil.copyfile(ROOT / 'docs/images' / name, folder / 'images' / name)
 
+    translations = {lang: json.loads((SITE / f'{lang}.json').read_text()) for lang in HOMES}
+    if translations['pl'].keys() != translations['en'].keys():
+        raise ValueError('Translation keys do not match')
     for lang, home in HOMES.items():
         alt = 'pl' if lang == 'en' else 'en'
-        values = {k: html.escape(v) for k, v in json.loads((SITE / f'{lang}.json').read_text()).items()}
+        copy = translations[lang]
+        values = {k: html.escape(v) for k, v in copy.items()}
+        values.update({'fit_' + k: paired(k, v, translations[alt][k]) for k, v in copy.items()})
+        values['repository'] = REPOSITORY
         values.update(lang=lang, home=home, altlang=alt, other=HOMES[alt], version=VERSION,
                       guide='guide.html' if lang == 'en' else 'guide-pl.html', code=alt.upper(),
                       langname='Polski' if alt == 'pl' else 'English')
@@ -69,7 +109,7 @@ def render(folder):
         for source, output in GUIDES.items():
             if source.startswith('pl/') != (lang == 'pl'):
                 continue
-            doc = dict(values, content=guide(source), title=('CLI' if source == 'cli.md' else values['manual'])
+            doc = dict(values, content=guide(source, package, copy), title=('CLI' if source == 'cli.md' else values['manual'])
                        + ' · EwP Media Queue')
             if source != 'cli.md':
                 doc['other'] = 'guide-pl.html' if lang == 'en' else 'guide.html'
@@ -81,6 +121,8 @@ def render(folder):
             raise ValueError(f'Unresolved template in {path.name}')
         for link in re.findall(r'(?:href|src)="([^"]+)"', page):
             parsed = urlsplit(link)
+            if package and path.name in ('guide.html', 'guide-pl.html') and link == '../' + package.name:
+                continue
             if parsed.scheme == 'https':
                 continue
             target = (folder / parsed.path).resolve() if parsed.path else path
@@ -91,11 +133,18 @@ def render(folder):
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--local-package', action='store_true',
+                        help='Link the two guides to the adjacent local test ZIP. Never deploy this preview.')
+    local = parser.parse_args().local_package
+    package = OUTPUT.parent / f'ewp-media-queue-{VERSION}-win64.zip' if local else None
+    if package and (package.is_symlink() or not package.is_file()):
+        parser.error(f'Build the portable ZIP first: {package.name}')
     OUTPUT.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=OUTPUT.parent) as temp:
         staging = Path(temp).resolve() / 'pages'
         staging.mkdir()
-        render(staging)
+        render(staging, package)
         if OUTPUT.exists():
             if OUTPUT.is_symlink() or not (OUTPUT / '.nojekyll').is_file():
                 raise ValueError('Refusing to overwrite an unrecognized output directory')

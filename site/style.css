@@ -65,7 +65,21 @@ nav { gap: clamp(1rem, 2.4vw, 2.4rem) }
 h1, h2, h3, figure, p { margin: 0 }
 h1, h2, h3 { line-height: 1.1; text-wrap: balance }
 h1 { font-size: clamp(2.15rem, 4vw, 3.48rem); font-weight: 730; letter-spacing: -.06em; margin: 1.45rem 0 }
-html[lang=pl] h1 { font-size: clamp(2.3rem, 4.65vw, 4rem) }
+/* Let the longer translation size each box, including navigation and buttons. */
+.fit { display: inline-grid; grid-template-columns: minmax(0, 1fr); vertical-align: top; max-width: 100% }
+.fit > span { grid-area: 1 / 1; min-width: 0 }
+a:not(.primary):not(.secondary) > .fit > span:first-child { text-decoration: inherit }
+.fit > [aria-hidden] { visibility: hidden; user-select: none; pointer-events: none }
+:is(h1,h2,h3,p) > .fit { display: grid }
+.hero h1 em { display: block }
+.hero h1 { font-size: clamp(2rem, 4vw, 3.48rem) }
+.hero h1 .fit { overflow-wrap: anywhere }
+#portable h3 { margin-top: 1.65rem }
+#portable .notice { color: var(--green); font-weight: 630 }
+#portable .note { font-size: .9rem; padding-left: 1rem; border-left: 2px solid var(--line) }
+.pair, .steps { overflow-wrap: break-word }
+.terminal pre { white-space: pre; overflow-x: auto }
+.terminal pre, .terminal code { font-size: clamp(.85rem, 1.45vw, .95rem) }
 h1 em { font-style: normal; color: var(--green) }
 h2 { font-size: clamp(1.75rem, 3.1vw, 2.65rem); letter-spacing: -.045em }
 h3 { font-size: 1.22rem; letter-spacing: -.025em; margin-bottom: .85rem }
@@ -78,9 +92,9 @@ p:last-child { margin-bottom: 0 }
 .tag i { width: .62rem; height: .62rem; background: var(--green); box-shadow: 0 0 0 4px var(--tint); margin: 0 .32rem }
 .tag b { color: var(--green) }
 .actions { margin-top: 2rem; flex-wrap: wrap; gap: .75rem }
-.actions a { font-size: .91rem; padding: .8rem 1.12rem; border-radius: 4px; font-weight: 660; text-decoration: none }
+.actions a { text-align: center; font-size: .91rem; padding: .8rem 1.12rem; border-radius: 4px; font-weight: 660; text-decoration: none }
 .primary { background: var(--green); color: var(--strong); border: 1px solid var(--green) }
-.primary span { margin-left: .3em }
+.primary > [aria-hidden] { margin-left: .3em }
 .secondary { background: var(--panel); border: 1px solid var(--line); color: var(--ink) }
 .actions a:hover { box-shadow: 0 3px var(--line); transform: translateY(-2px) }
 figure img, article img, .prose img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 6px }
@@ -113,9 +127,13 @@ footer .wrap { padding-block: 2.25rem; justify-content: space-between; flex-wrap
 .prose { max-width: 860px; padding-block: 3rem; overflow-wrap: anywhere }
 .prose h2, .prose h3 { margin: 2em 0 .8em; scroll-margin-top: 2rem }
 .prose h2 { font-size: 1.8rem }
-.prose h1 { font-size: clamp(2rem,4vw,3rem) }
+.prose h1 { font-size: clamp(1.85rem,4vw,3rem) }
 .prose p, .prose li { margin-block: 1em }
-.prose table { border-collapse: collapse; display: block; overflow: auto }
+.prose :is(p, li, td:not(:first-child)) { text-align: justify; hyphens: auto }
+.prose :is(pre, code) { text-align: left; hyphens: none }
+.prose table { border-collapse: collapse; width: 100% }
+.prose :is(th,td):first-child { width: 1%; min-width: 12.5rem; white-space: nowrap; overflow-wrap: normal }
+.prose td:first-child code { white-space: nowrap; overflow-wrap: normal }
 th, td { padding: .7rem; border: 1px solid var(--line); text-align: left; vertical-align: top }
 th { background: var(--panel) }
 @media (max-width: 970px) {
@@ -124,7 +142,7 @@ th { background: var(--panel) }
   .split { grid-template-columns: 1fr; gap: 2.5rem }
   .split > * { width: min(100%, 710px); margin-inline: auto }
   .lead { max-width: 57ch }
-  h1, html[lang=pl] h1 { font-size: clamp(2rem, 7.6vw, 3.65rem) }
+  .hero h1 { font-size: clamp(1.75rem, 8.8vw, 3.48rem) }
   .modes, .pair { grid-template-columns: 1fr }
   .modes article { max-width: 710px }
   .hero { background: var(--bg) }
@@ -138,6 +156,18 @@ th { background: var(--panel) }
   .switches > * { width: 37px; height: 37px }
   nav { font-size: .8rem; justify-content: space-between; gap: .55rem }
   .tag { font-size: .78rem }
-  .actions a { font-size: .86rem; padding: .72rem .8rem }
+  .actions a { text-align: center; font-size: .86rem; padding: .72rem .8rem }
   .prose ul, .prose ol { padding-left: 1.3rem }
+  .prose table, .prose tbody, .prose tr, .prose td { display: block }
+  .prose thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+  .prose td:first-child { width: 100%; background: var(--panel); font-weight: 650; white-space: normal }
+  .prose td + td { border-top: 0 }
+  .prose tr + tr { margin-top: .8rem }
+  .prose pre, .terminal pre { padding: .8rem }
+}
+@media (max-width: 390px) {
+  nav { font-size: .73rem; gap: .28rem }
+  .actions { display: grid }
+  .bar .brand { font-size: .82rem }
+  .tag { gap: .4em; font-size: .73rem }
 }
