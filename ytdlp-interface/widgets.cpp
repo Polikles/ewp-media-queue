@@ -941,18 +941,9 @@ void JSON_Tree::jtree_renderer::expander(graph_reference graph, const compset_in
 	comp_attribute_t attr;
 	if(compset->comp_attribute(component::expander, attr))
 	{
-		facade<element::arrow> arrow("solid_triangle");
-		arrow.direction(direction::southeast);
-		if(!compset->item_attribute().expended)
-		{
-			arrow.switch_to("hollow_triangle");
-			arrow.direction(direction::east);
-		}
-		auto r = attr.area;
-		r.y += (attr.area.height - 16) / 2;
-		r.width = r.height = 16;
-		auto clr {attr.mouse_pointed ? theme::tree_expander_hovered : theme::tree_expander};
-		arrow.draw(graph, api::bgcolor(htree_), clr, r, element_state::normal);
+		const auto ink = attr.mouse_pointed ? theme::tree_expander_hovered : theme::tree_expander;
+		control_marks::chevron(graph, attr.area, api::bgcolor(htree_), ink,
+			false, !compset->item_attribute().expended);
 	}
 }
 
@@ -1014,9 +1005,10 @@ void JSON_Tree::create(nana::window parent, const json &data, bool hide_null)
 	no_nulls = hide_null;
 	treebox::create(parent);
 	use_entire_line(true);
-	scheme().text_offset = 5;
+	scheme().text_offset = util::scale_uint(5);
 	scheme().icon_size = icon_size;
-	scheme().indent_displacement = 33;
+	scheme().item_offset = icon_size;
+	scheme().indent_displacement = util::scale_uint(22);
 	typeface(nana::paint::font_info {::widgets::queue_font, 10.5, {500}});
 	placer(jtree_placer {placer()});
 	renderer(jtree_renderer {renderer()});
@@ -1384,7 +1376,7 @@ void inline_widget::resize(const nana::size &sz)
 	pic.move({x, int(sz.height - picsz) / 2, picsz, picsz});
 	if(conf > 1)
 	{
-		const unsigned offset = std::min(sz.width, conf == 2 ? 4u : picsz + 6u);
+		const unsigned offset = std::min(sz.width, conf == 2 ? util::scale_uint(4) : picsz + util::scale_uint(6));
 		text.move({int(offset), 0, sz.width - offset, sz.height});
 	}
 }
