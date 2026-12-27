@@ -14,6 +14,10 @@ EwP Media Queue has two Windows entry points. Both can run on a standard Windows
 | Maintenance | [engine_update.cpp](../ytdlp-interface/engine_update.cpp) | Check public releases, verify staged files and replace the configured engine after a click. |
 | Storage | [queue_storage.hpp](../ytdlp-interface/queue_storage.hpp), [output_files.hpp](../ytdlp-interface/output_files.hpp) | Save queue state and identify recorded files before Explorer selection or recycling. |
 
+## Language and appearance
+
+The [interface catalog](../ytdlp-interface/ui_language.cpp) translates menus, settings, statuses and dialogs. The GUI reads the saved language before creating windows. English and the dark theme are the defaults. The selected language takes effect on restart. A theme change takes effect immediately. See [ADR 0007](adr/0007-interface-language.md) and [the Windows guide](guide.md).
+
 ## State and privacy
 
 Portable settings live in `ewp-media-queue.json`. A read-only installation can use the Windows roaming application data folder. Both pending jobs and retained completed records use the `unfinished_qitems` directory and the order recorded in settings. Keep these files together. Inspecting a link can contact the source and retrieve metadata before a download starts. Release checks contact upstream services. The CLI plan only reads local input.

@@ -9,12 +9,22 @@ Use a disposable portable directory, a writable destination, three small videos 
 5. Inspect a captioned source. Save a single language as SRT using **Subtitles only**. Check the file contents and verify there is no media file for that job. Try original audio with a separate VTT file. Verify that a missing subtitle track leaves a subtitle-only job in error. Retry after choosing an available output.
 6. Inspect a permitted unlisted source without signing in. Check that the format and subtitle menus show the discovered options. Compare known sizes plus unknown counts before and after restart. Record site rate limits separately from local conversion results.
 
+## Language, menu and theme checks
+
+1. Start a disposable portable copy without a saved preference. Expect English and dark. Prepare a mixed queue without starting it. In **Settings → Preferences... → Interface**, select **Polski** and reopen the app. Check the same titles, formats, job order, destinations and statuses. Switch back to English using **Ustawienia → Preferencje... → Interfejs**.
+2. Repeat in light and dark at 100%, 150% and 200% when available. Check the contrast slider at both ends. Test a saved custom palette separately. Look for clipped captions, low contrast, accidental italics and text running under controls.
+3. Open **View**, **Settings**, **Queue actions**, the row context menu, **Parallel** and a nested column menu. Use arrows, Enter and Escape. Check for aligned labels, trailing checks, disabled actions and the longest Polish label. Fold and expand a group with an unknown subtotal. Check the compact and detailed tables.
+4. Open format help and compare the pictured controls to the current settings. Check the aria2 indicator and SponsorBlock descriptions. Check both `pl,en` and `pl, en` in the subtitle filter.
+5. Extract each portable archive separately. Inspect the English and Polish guides offline. All example pictures must resolve inside the extracted folder. Check for private titles, source links, account names, tokens and machine-specific paths.
+
+Run `tests/ui_language.cpp` in WSL using the same flags as the subtitle test. See [ADR 0007](adr/0007-interface-language.md) for what should remain untranslated.
+
 ## Queue and format checks
 
 1. Delay one extractor response by two seconds. Paste three URLs in Add links. Confirm the table immediately shows three inspecting rows with unknown sizes. Wait for the titles and ready count. Toggle **Extra columns → Format**, open a multi-selection and restart. Confirm the column persists and no media starts.
 2. Offer two combined H.264/AAC streams, 360p and 1080p. Set a 2160p maximum. Open and dismiss **Advanced streams...**. Verify the 1080p stream with FFprobe. Check **Best available** independently of a lower saved preference.
 3. Save MP4 with original audio, MKV with WAV and MP4 with Medium MP3 in different rows. Restart before starting. Check each output pair, the server request count and the two paths in a removal preview. Cancel without deleting files. Repeat with an existing companion filename and verify the old file remains unchanged.
-4. Use authored German and French tracks, English audio with an original automatic track, and four other languages. In **Settings → Subtitle languages...** enter `pl, es`. Expect three priority tracks and two other languages. Clear the filter. Select tracks in both sections, save and reopen the picker.
+4. Use authored German and French tracks, English audio with an original automatic track, and four other languages. In **Settings → Filter subtitle list...** enter `pl, es`. Expect three priority tracks and two other languages. Clear the filter. Select tracks in both sections, save and reopen the picker.
 
 Run the portable subtitle grouping test in WSL.
 
