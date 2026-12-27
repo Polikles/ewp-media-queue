@@ -95,7 +95,7 @@ void GUI::fm_settings(bool open_updater)
 	widgets::Label l_nana {about, "Nana C++ GUI library"}, l_jpeg {about, "libjpeg-turbo"}, l_bit7z {about, "bit7z"},
 		l_png {about, "libpng"}, l_json {about, "JSON for Modern C++"}, l_ctrls {about, "Ctrl+S"}, l_ctrlc {about, "Ctrl+C"}, l_ctrlf {about, "Ctrl+F"},
 		l_ctrltab {about, "Ctrl+Tab"}, l_f2 {about, "F2"}, l_del {about, "Delete"}, l_esc {about, "Esc"}, l_ctrlnum0 {about, "Ctrl+Num0"};
-	widgets::Text l_nana_ver {about, l10n::tr("v1.8 (custom)")}, l_jpeg_ver {about, "v3.1.2"}, l_bit7z_ver {about, "v3.1.3"},
+	widgets::Text l_nana_ver {about, l10n::tr("v1.8 (custom)")}, l_jpeg_ver {about, "v3.1.2"}, l_bit7z_ver {about, "v4.1.0"},
 		l_png_ver {about, "v1.6.37"}, l_json_ver {about, "v3.12.0"}, l_settings {about, l10n::tr("Settings")}, l_formats {about, l10n::tr("Formats")},
 		l_view {about, l10n::tr("Switch view (queue/output)")}, l_fname {about, l10n::tr("Set file name of queue item")}, l_copy {about, l10n::tr("Copy selected URL(s)")},
 		l_delitem {about, l10n::tr("Delete queue item(s)")}, l_close {about, l10n::tr("Close window")}, l_winpos {about, l10n::tr("Reset window size and position")};

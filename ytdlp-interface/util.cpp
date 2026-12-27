@@ -1,8 +1,9 @@
 #include "util.hpp"
 #include "queue_access.hpp"
 #include "log.hpp"
-#include "bitextractor.hpp"
-#include "bitexception.hpp"
+#include <bit7z/bitfileextractor.hpp>
+#include <bit7z/bit7zlibrary.hpp>
+#include <bit7z/bitexception.hpp>
 
 #include <Netlistmgr.h>
 #include <WinInet.h>
@@ -548,8 +549,8 @@ std::string util::extract_7z(fs::path arc_path, fs::path out_path, unsigned ffmp
 
 	try
 	{
-		Bit7zLibrary lib {lib_path};
-		BitExtractor extractor {lib, ffmpeg ? BitFormat::Zip : BitFormat::SevenZip};
+		Bit7zLibrary lib {lib_path.wstring()};
+		BitFileExtractor extractor {lib, BitFormat::Zip};
 		if(ffmpeg)
 		{
 			if(is_win7())
@@ -567,12 +568,7 @@ std::string util::extract_7z(fs::path arc_path, fs::path out_path, unsigned ffmp
 					extractor.extractMatching(arc_path, L"*\\bin\\ffplay.exe", out_path);
 			}
 		}
-		else if(arc_path.string().contains("deno-"))
-		{
-			BitExtractor ex {lib, BitFormat::Zip};
-			ex.extractMatching(arc_path, L"deno.exe", out_path);
-		}
-		else extractor.extract(arc_path, out_path);
+		else extractor.extractMatching(arc_path, L"deno.exe", out_path);
 		return "";
 	}
 	catch(const BitException& ex)

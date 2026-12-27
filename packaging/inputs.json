@@ -1,0 +1,225 @@
+{
+  "schema": 1,
+  "platform": "windows-x86_64",
+  "inputs": {
+    "bit7z": {
+      "filename": "bit7z-4.1.0.tar.gz",
+      "version": "4.1.0",
+      "url": "https://codeload.github.com/rikyoz/bit7z/tar.gz/c81c6c1cbf44e148cd4b06f4bb69d7ea1e299742",
+      "bytes": 319443,
+      "sha256": "4a4a28e9dcf3bd5b53df884660b602588d7a7502347fb9dd52b0573cf99b4bd7",
+      "commit": "c81c6c1cbf44e148cd4b06f4bb69d7ea1e299742"
+    },
+    "7zip-source": {
+      "filename": "7z2606-src.tar.xz",
+      "version": "26.06",
+      "release": "https://github.com/ip7z/7zip/releases/tag/26.06",
+      "asset_id": 720544146,
+      "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-src.tar.xz",
+      "bytes": 1567328,
+      "sha256": "a4e374c8f864f51df48c2cfd0e1413ec3b2ea030deae852d6a655402ebb61ac4",
+      "commit": "d3296e39e1f1f92c7b41c0c3848e65640428d42d"
+    },
+    "7zip": {
+      "filename": "7z2606-x64.exe",
+      "version": "26.06",
+      "release": "https://github.com/ip7z/7zip/releases/tag/26.06",
+      "asset_id": 720544254,
+      "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe",
+      "bytes": 1659704,
+      "sha256": "9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec"
+    },
+    "yt-dlp": {
+      "filename": "yt-dlp.exe",
+      "version": "2026.12.12",
+      "release": "https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12",
+      "asset_id": 872332768,
+      "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp.exe",
+      "bytes": 23676803,
+      "sha256": "4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6"
+    },
+    "yt-dlp-source": {
+      "filename": "yt-dlp.tar.gz",
+      "version": "2026.12.12",
+      "release": "https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12",
+      "asset_id": 872332774,
+      "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp.tar.gz",
+      "bytes": 6048678,
+      "sha256": "8376e3b29d340851a8e17fe1d061dc78c9e9ff137f0e3bc21581105039acec25",
+      "commit": "86991dfea6bcfd83eb25c29579026f60460aed13"
+    },
+    "yt-dlp-checksums": {
+      "filename": "SHA2-256SUMS",
+      "version": "2026.12.12",
+      "release": "https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12",
+      "asset_id": 872332738,
+      "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/SHA2-256SUMS",
+      "bytes": 1595,
+      "sha256": "5c7f6f4e4a3be743b9e3bbf13f46a281e8441b8d921a4c4a55d639c0849b4949"
+    },
+    "deno": {
+      "filename": "deno-x86_64-pc-windows-msvc.zip",
+      "version": "v2.9.10",
+      "release": "https://github.com/denoland/deno/releases/tag/v2.9.10",
+      "asset_id": 921740181,
+      "url": "https://github.com/denoland/deno/releases/download/v2.9.10/deno-x86_64-pc-windows-msvc.zip",
+      "bytes": 44231544,
+      "sha256": "a450f28de01bcad49005eb4a1963883e871c19a0a1f642292882e5d079f3482d"
+    },
+    "deno-source": {
+      "filename": "deno_src.tar.gz",
+      "version": "v2.9.10",
+      "release": "https://github.com/denoland/deno/releases/tag/v2.9.10",
+      "asset_id": 921885769,
+      "url": "https://github.com/denoland/deno/releases/download/v2.9.10/deno_src.tar.gz",
+      "bytes": 36986715,
+      "sha256": "f8ab66f54dd4f559e97223da758146e2a6223adc69cefa340f2345db7d345110",
+      "commit": "1765cc7e12d0fc7a8a6c4f13196ac36cacf86d9c"
+    },
+    "deno-checksums": {
+      "filename": "deno-x86_64-pc-windows-msvc.zip.sha256sum",
+      "version": "v2.9.10",
+      "release": "https://github.com/denoland/deno/releases/tag/v2.9.10",
+      "asset_id": 921740187,
+      "url": "https://github.com/denoland/deno/releases/download/v2.9.10/deno-x86_64-pc-windows-msvc.zip.sha256sum",
+      "bytes": 177,
+      "sha256": "fef0dd64ae2e3b28386e38e0c44016e02d629a677695b384b3d56745477a9d84"
+    },
+    "ffmpeg": {
+      "filename": "ffmpeg-N-130957-gd1fe912794-win64-gpl.zip",
+      "version": "autobuild-2026-12-26-18-48",
+      "release": "https://github.com/yt-dlp/FFmpeg-Builds/releases/tag/autobuild-2026-12-26-18-48",
+      "asset_id": 948059582,
+      "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-12-26-18-48/ffmpeg-N-130957-gd1fe912794-win64-gpl.zip",
+      "bytes": 207921234,
+      "sha256": "cba997828124a607c599ef5875135edb2ffd072a46694aeefdb5fb5ab072d492"
+    },
+    "ffmpeg-checksums": {
+      "filename": "checksums.sha256",
+      "version": "autobuild-2026-12-26-18-48",
+      "release": "https://github.com/yt-dlp/FFmpeg-Builds/releases/tag/autobuild-2026-12-26-18-48",
+      "asset_id": 948060667,
+      "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-12-26-18-48/checksums.sha256",
+      "bytes": 904,
+      "sha256": "30349fec91e92f16d63f2feda447ddde980cff78c4cbce4d0864b5e96a0e174a"
+    },
+    "ffmpeg-source": {
+      "filename": "ffmpeg-d1fe9127943b.tar.gz",
+      "version": "d1fe9127943b4556c4b08a9da66933394a913e57",
+      "url": "https://codeload.github.com/FFmpeg/FFmpeg/tar.gz/d1fe9127943b4556c4b08a9da66933394a913e57",
+      "bytes": 18964955,
+      "sha256": "6cd197f53806c602163209a62d9b873bab5877fdc2a2044c7f5a6d60dc9613b7"
+    },
+    "ffmpeg-build": {
+      "filename": "ff-build-d3f4736d0d6d.tar.gz",
+      "version": "d3f4736d0d6d4b6cb18681c5df810befa32b5aff",
+      "url": "https://codeload.github.com/yt-dlp/FFmpeg-Builds/tar.gz/d3f4736d0d6d4b6cb18681c5df810befa32b5aff",
+      "bytes": 130002,
+      "sha256": "555ccd747d24962a57fd82f2e53bcd699f4d041f406ce52d8df9389b2b0913d8"
+    },
+    "json-license": {
+      "filename": "nlohmann-json-MIT.txt",
+      "version": "3.12.0",
+      "url": "https://raw.githubusercontent.com/nlohmann/json/v3.12.0/LICENSE.MIT",
+      "bytes": 1076,
+      "sha256": "46a65cffd1ea955132d95a8dd921640714a8d6b537d2e4e482d31145ae95b603"
+    },
+    "yt-dlp-notices": {
+      "filename": "yt-dlp-third-party.txt",
+      "version": "2026.12.12",
+      "url": "https://raw.githubusercontent.com/yt-dlp/yt-dlp/2026.12.12/THIRD_PARTY_LICENSES.txt",
+      "bytes": 245018,
+      "sha256": "510233b06ab5222b087d3384ac82ee3f369fde9991fb71e08175d88b72383584"
+    },
+    "lgpl": {
+      "filename": "LGPL-2.1.txt",
+      "version": "2.1",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.27.0/text/LGPL-2.1-only.txt",
+      "bytes": 26001,
+      "sha256": "5749785c8bdefafcb5d798270ed0a967036fe2ca63dcedade1627565dfef81d2"
+    },
+    "v8": {
+      "filename": "v8-license.txt",
+      "version": "15.8.62.23",
+      "url": "https://raw.githubusercontent.com/v8/v8/15.8.62.23/LICENSE",
+      "bytes": 3093,
+      "sha256": "6ab33af8774a0f396ee3aeeb761e3229057682d6f9fa7f572e390c2cb3a6e509"
+    },
+    "v8-fdlibm": {
+      "filename": "v8-fdlibm.txt",
+      "version": "15.8.62.23",
+      "url": "https://raw.githubusercontent.com/v8/v8/15.8.62.23/LICENSE.fdlibm",
+      "bytes": 250,
+      "sha256": "e7115e18444dae09d17f361ddc365fb1d342640fe500796209c63f7c80dfae10"
+    },
+    "v8-strongtalk": {
+      "filename": "v8-strongtalk.txt",
+      "version": "15.8.62.23",
+      "url": "https://raw.githubusercontent.com/v8/v8/15.8.62.23/LICENSE.strongtalk",
+      "bytes": 1482,
+      "sha256": "6a585a9f466654abc8fc0829d56b1bc987e3a073d31faa03bba37d33640a23cd"
+    },
+    "v8-main": {
+      "filename": "v8-v8.txt",
+      "version": "15.8.62.23",
+      "url": "https://raw.githubusercontent.com/v8/v8/15.8.62.23/LICENSE.v8",
+      "bytes": 1527,
+      "sha256": "4af93c12062c58058378de2397dc1c92bbff9ddfb1d583a01c84127557ce97ca"
+    },
+    "typescript": {
+      "filename": "ts-license.txt",
+      "version": "v6.0.3",
+      "url": "https://raw.githubusercontent.com/microsoft/TypeScript/v6.0.3/LICENSE.txt",
+      "bytes": 9197,
+      "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
+    },
+    "typescript-notices": {
+      "filename": "ts-notice.txt",
+      "version": "v6.0.3",
+      "url": "https://raw.githubusercontent.com/microsoft/TypeScript/v6.0.3/ThirdPartyNoticeText.txt",
+      "bytes": 37824,
+      "sha256": "1af3c68039c57e539422da82a4faada506ce6d0ea6f90e0b699d02dbcdb7a90c"
+    },
+    "rusty-v8": {
+      "filename": "v8-rusty.txt",
+      "version": "v158.0.0",
+      "url": "https://raw.githubusercontent.com/denoland/rusty_v8/v158.0.0/LICENSE",
+      "bytes": 1078,
+      "sha256": "1c6356fb751d45f0c53093ebf8a7f5e580e802f51999178e19d60f3ec39e147d"
+    }
+  },
+  "files": {
+    "7z.dll": {
+      "input": "7zip",
+      "member": "7z.dll",
+      "license": "LGPL-2.1-or-later with the additional unRAR restriction on certain code, BSD-2-Clause, BSD-3-Clause",
+      "sha256": "500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e"
+    },
+    "yt-dlp.exe": {
+      "input": "yt-dlp",
+      "member": null,
+      "license": "GPL-3.0-or-later (standalone build)",
+      "sha256": "4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6"
+    },
+    "deno.exe": {
+      "input": "deno",
+      "member": "deno.exe",
+      "license": "MIT (Deno project, bundled dependencies have their own terms)",
+      "sha256": "428008ea031e5de664a50d321e1f628bde45d6d40d333e861868b1af412340b2"
+    },
+    "ffmpeg.exe": {
+      "input": "ffmpeg",
+      "member": "ffmpeg-N-130957-gd1fe912794-win64-gpl/bin/ffmpeg.exe",
+      "license": "GPL-3.0-or-later (static GPL build)",
+      "sha256": "c33561915f2ed2817992219bd3f842a6854e7352fa69dc78a85da909d910d6e2"
+    },
+    "ffprobe.exe": {
+      "input": "ffmpeg",
+      "member": "ffmpeg-N-130957-gd1fe912794-win64-gpl/bin/ffprobe.exe",
+      "license": "GPL-3.0-or-later (static GPL build)",
+      "sha256": "bdef3fdd9550b123525ba2a5979890232a4c747b696b79fb018a5ef549d30a44"
+    }
+  },
+  "source_archive_sha256": "6d50d1f74978cfab8e40439487d67ef21a4b43e31cfb00ee95d23aedfc791bae",
+  "json_header_sha256": "aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63"
+}

@@ -15,6 +15,8 @@ import tempfile
 from urllib.request import urlopen
 from xml.etree import ElementTree
 
+from portable_sources import unpack_build_inputs
+
 
 REPO = Path(__file__).resolve().parents[1]
 TOOLS = {
@@ -112,17 +114,17 @@ def project_sources(project):
 
 def compile_sources(work, clang, project, deps, jobs):
     nana = deps / 'nana'
-    bit7z = deps / 'bit7z'
+    bit7z = deps / 'bit7z-4.1.0'
     png = deps / 'libpng/packages/libpng.static.1.6.37/build/native/png'
     zlib = deps / 'libpng/packages/zlib.static.1.2.5/build/native'
     groups = [
-        ('app', project_sources(project / 'ytdlp-interface.vcxproj'), ['/D_CONSOLE'],
+        ('app', project_sources(project / 'ytdlp-interface.vcxproj'), ['/D_CONSOLE', '/DBIT7Z_USE_NATIVE_STRING'],
          [nana / 'include', bit7z / 'include']),
         ('nana', project_sources(nana / 'build/vc2022/nana.vcxproj'), ['/D_LIB'],
          [nana / 'include', nana / 'extrlib', png, zlib / 'include']),
-        ('bit7z', project_sources(bit7z / 'bit7z.vcxproj'),
-         ['/D_WINDOWS', '/DWIN32', '/DWIN64', '/D_7Z_VOL', '/DBIT7Z_AUTO_FORMAT'],
-         [bit7z, bit7z / 'include', bit7z / 'lib/7zSDK/CPP']),
+        ('bit7z', sorted((bit7z / 'src').rglob('*.cpp')),
+         ['/D_WINDOWS', '/DWIN32_LEAN_AND_MEAN', '/DNOMINMAX', '/DBIT7Z_USE_NATIVE_STRING'],
+         [bit7z / 'include', bit7z / 'include/bit7z', bit7z / 'src', deps / '7zip/CPP']),
         ('png', sorted(png.glob('*.c')), [], [png, zlib / 'include']),
         ('zlib', sorted((zlib / 'src').glob('*.c')), [], [zlib / 'include', zlib / 'src']),
     ]
@@ -192,7 +194,7 @@ def build(args):
         project = work / 'ytdlp-interface'
         deps = work / 'deps'
         shutil.copytree(REPO / 'ytdlp-interface', project)
-        subprocess.run([extract, 'x', '-y', f'-o{deps}', REPO / 'ytdlp-interface dependencies.7z'], check=True)
+        unpack_build_inputs(extract, deps)
         for header in ('control_marks.hpp', 'ui_language.hpp', 'queue_font.hpp'):
             shutil.copyfile(project / header, deps / 'nana/source/gui/widgets' / header)
         for name, file in [('spinbox', 'gui/widgets/spinbox.cpp'),
