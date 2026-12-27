@@ -2,6 +2,19 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.16.0-dev (unreleased)
+
+- Align labels in the toolbar, row, format and parallelism menus. Reuse the queue check mark and put it on the right, with a matching chevron for submenus.
+- Give the built-in light theme warm grey controls, a dark header with a green rule and alternating queue rows. Keep dark as the initial theme and retain saved choices.
+- Match list highlights, slider accents, folder arrows and secondary window typography. Measure folder totals and protect the output label when the selection panel is open.
+- Ship revised [English](docs/guide.md) and [Polish](docs/pl/guide.md) guides with three dark-theme examples in each language.
+
+## 0.15.0-dev (unreleased)
+
+- Add English and Polish UI selection under Preferences → Interface. Apply the saved language on restart. Keep engine options, job keys and CLI results stable. See [ADR 0007](docs/adr/0007-interface-language.md).
+- Explain the subtitle list filter. Accept comma-separated language codes with optional spaces. Preserve authored, matching and checked tracks.
+- Replace legacy format help artwork with a native-scale view of the current controls. Refresh information icons, light-theme contrast, SponsorBlock descriptions and progress rendering for tool updates.
+
 ## 0.14.0-dev (unreleased)
 
 - Retain verified downloads and their file records after restart by default. Honor the explicit automatic removal preference.
