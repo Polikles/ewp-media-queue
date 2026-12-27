@@ -15,7 +15,8 @@ def main():
         raise RuntimeError('Assertions required')
     version = re.search(r'YTDLP_INTERFACE_VERSION "([^"]+)"', (ROOT / 'ytdlp-interface/version.h').read_text())[1]
     path = ROOT / 'dist' / f'ewp-media-queue-{version}-win64-source-evidence.zip'
-    hashes = runpy.run_path(str(Path(__file__).with_name('test-portable.py')))['inspect'](path)
+    checks = runpy.run_path(str(Path(__file__).with_name('test-portable.py')))
+    hashes = checks['inspect'](path)
     assert not any(name.lower().endswith(('.exe', '.dll', '.zip', '.whl')) for name in hashes)
     assert hashes['SCOPE.md'] == sha(ROOT / 'docs/third-party.md')
     assert hashes['python-review.json'] == sha(ROOT / 'packaging/python-review.json')
@@ -34,6 +35,24 @@ def main():
         assert {k for k, v in ff['files'].items() if 'checked_by' not in v} == set(ff['unreferenced_stages'])
         for name in ('ffmpeg.exe', 'ffprobe.exe'):
             assert ff['binaries'][name] == LOCK['files'][name]['sha256']
+        pin = read('ffmpeg-cache')
+        assert hashes['ffmpeg-cache.json'] == sha(ROOT / 'packaging/ffmpeg-cache.json')
+        for name, value in pin['supplement'].items():
+            assert hashes[name] == value
+        supplement = read('ffmpeg-secondary')
+        assert supplement['cache_sha256'] == pin['sha256']
+        assert supplement['inventory_sha256'] == pin['report_sha256']
+        stages = supplement['stages']
+        assert set(stages) == ff['files'].keys() - set(pin['unreferenced_stages'])
+        for name, stage in stages.items():
+            assert stage['archive_sha256'] == ff['files'][name]['sha256'] and stage['notices']
+        assert len(stages['50-ffnvcodec']['notices']) == 16
+        assert stages['99-librsvg']['verified_vendor_files'] == 18678
+        assert len(stages['99-librsvg']['cargo_packages']) == 350
+        assert len(stages['50-rav1e']['cargo_packages']) == 273
+        assert sum(len(s['module_heads']) for s in stages.values()) == 47
+        notices = [dict(files=r['notices'], repository_candidate=None) for r in stages.values()]
+        checks['check_notices'](notices, z.read('ffmpeg-notices.txt'))
         python = read('yt-dlp-comparison')
         assert python['executable'] == LOCK['files']['yt-dlp.exe']['sha256']
         assert python['matching_members']['sqlite3.dll'] == 'actions-python'

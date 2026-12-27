@@ -161,6 +161,7 @@ def sources(work):
     files['dependency-review.json'] = review_index(work)
     files['ffmpeg-cache.json'] = ROOT / 'packaging/ffmpeg-cache.json'
     files['build/verify-ffmpeg-cache.py'] = ROOT / 'scripts/verify-ffmpeg-cache.py'
+    files['build/ffmpeg_secondary.py'] = ROOT / 'scripts/ffmpeg_secondary.py'
     files['crate-repositories.json'] = ROOT / 'packaging/crate-repositories.json'
     for name, body in (bundle_notices() | crate_notices()).items():
         target = work / 'notices' / name

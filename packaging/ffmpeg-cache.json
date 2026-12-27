@@ -7,6 +7,10 @@
   "expires": "2027-03-26T18:23:06Z",
   "bytes": 2287622699,
   "sha256": "a50575f5d52d72968e39b5917b1c07de9440508c185323c7cc77b03ad271c629",
+  "supplement": {
+    "ffmpeg-secondary.json": "f2e4e0fa380ed069954a8f764accb23a775091ca8a9b88d001d96ca0ce3bf613",
+    "ffmpeg-notices.txt": "3181241433ed224bd8d2db23b755f6947a8274d7cd5c779facdb9a193192c3f7"
+  },
   "tags": {
     "25-openssl": {
       "ref": "openssl-3.6.5",

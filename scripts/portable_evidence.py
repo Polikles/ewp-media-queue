@@ -13,7 +13,7 @@ from portable_crates import acquire, crate_notices
 from portable_python import members
 from portable_nested import compare_nested
 from portable_release import archiver
-from portable_sources import LOCK, ROOT, obtain, obtain_item, verify
+from portable_sources import CACHE, LOCK, ROOT, obtain, obtain_item, verify
 
 
 def digest(body):
@@ -153,13 +153,19 @@ def review_deno():
 def evidence(work, ffmpeg_report):
     lock = ROOT / 'packaging/python-review.json'
     ffmpeg_lock = ROOT / 'packaging/ffmpeg-cache.json'
-    verify(ffmpeg_report, json.loads(ffmpeg_lock.read_text())['report_sha256'])
+    pin = json.loads(ffmpeg_lock.read_text())
+    verify(ffmpeg_report, pin['report_sha256'])
+    supplement = CACHE / 'ffmpeg-inputs' / pin['sha256'] / 'review'
+    for name in ('ffmpeg-secondary.json', 'ffmpeg-notices.txt'):
+        verify(supplement / name, pin['supplement'][name])
     for name, value in json.loads(ffmpeg_report.read_text())['binaries'].items():
         if LOCK['files'][name]['sha256'] != value:
             raise ValueError('FFmpeg binaries changed since review')
     refs = json.loads(lock.read_text())
     paths = {key: obtain_item(key, entry) for key, entry in refs.items()}
-    files = {'python-review.json': lock, 'ffmpeg-cache.json': ffmpeg_lock, 'ffmpeg-inventory.json': ffmpeg_report,
+    files = {'ffmpeg-secondary.json': supplement / 'ffmpeg-secondary.json',
+             'ffmpeg-notices.txt': supplement / 'ffmpeg-notices.txt',
+             'python-review.json': lock, 'ffmpeg-cache.json': ffmpeg_lock, 'ffmpeg-inventory.json': ffmpeg_report,
              'SCOPE.md': ROOT / 'docs/third-party.md', 'inputs.json': ROOT / 'packaging/inputs.json'}
     for key, path in paths.items():
         if key.endswith('-wheel') or key in ('cpython-windows', 'actions-python'):
