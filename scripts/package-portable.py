@@ -38,6 +38,10 @@ def main():
         files[f'licenses/ewp/{name}'] = REPO / 'ytdlp-interface/brand' / name
     for guide in ('docs/guide.md', 'docs/pl/guide.md', 'docs/cli.md'):
         files[guide] = REPO / guide
+    for language in ('en', 'pl'):
+        for view in ('add', 'batch', 'format'):
+            picture = f'docs/images/{language}-{view}.png'
+            files[picture] = REPO / picture
     for path in files.values():
         if not path.is_file() or not path.stat().st_size:
             parser.error(f'Missing or empty input {path}')
