@@ -2,6 +2,8 @@
 
 Status: Accepted for local builds. Extends [ADR 0001](0001-portable-fork.md) and [ADR 0003](0003-network-and-diagnostics.md).
 
+The 0.18 build extends the original decision with [input verification and recovery](0009-verified-distribution.md).
+
 ## Context
 
 The full ZIP was about 211 MB. The two FFmpeg tools accounted for about 140 MB compressed. The GUI and CLI must work from an extracted folder on Windows x64, including on machines without WSL, Python or an installed media toolkit. An operating system account can also run the CLI unattended. Replacing a tool in a shared location must be an explicit operation.

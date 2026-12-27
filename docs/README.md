@@ -17,6 +17,9 @@
 - [ADR 0006](adr/0006-queue-backup.md) covers private queue backups, status recovery and portable upgrades.
 - [ADR 0007](adr/0007-interface-language.md) covers startup localization and translated controls.
 - [ADR 0008](adr/0008-portable-tools.md) covers the portable ZIP and companion tool updates.
+- [ADR 0009](adr/0009-verified-distribution.md) covers verified inputs, overlays and tool recovery.
+- [Third-party review](third-party.md) maps binaries to sources, license texts and unresolved distribution checks.
+- [0.18.0-dev verification report](reports/0.18.0-dev.md) records real release installations, file locks, recovery and package hashes.
 - [Local website preview](pages.md) explains how to build and check the English and Polish pages without publishing.
 - [Build and packaging](build.md) and [acceptance procedures](testing.md) cover WSL and Windows respectively.
 - [0.17.0-dev verification report](reports/0.17.0-dev.md) covers scaling, compression, tests and documentation.
