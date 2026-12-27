@@ -2,6 +2,11 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.21.0-dev (unreleased)
+
+- Verify the official FFmpeg source cache against the dated build recipe and both Windows executables.
+- Add a separate source evidence archive for dependency review, including the Python build inputs, file comparisons and Deno attribution leads. Keep the application packages independent of this archive.
+
 ## 0.20.0-dev (unreleased)
 
 - Inventory the embedded Windows Python runtime, include three matching source releases and collect Deno dependency notices. Track the FFmpeg source cache separately.

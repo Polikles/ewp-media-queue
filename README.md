@@ -4,7 +4,7 @@
 
 [English guide](docs/guide.md) · [Polska instrukcja](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Changelog](CHANGELOG.md) · [Engineering notes](docs/README.md)
 
-**Windows x64 · Portable · 0.20.0-dev · English and Polish**
+**Windows x64 · Portable · 0.21.0-dev · English and Polish**
 
 ## Get the app
 
