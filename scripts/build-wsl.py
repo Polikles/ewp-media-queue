@@ -16,6 +16,7 @@ from urllib.request import urlopen
 from xml.etree import ElementTree
 
 from portable_sources import unpack_build_inputs
+from ui_icons import render_icons
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -238,6 +239,7 @@ def build(args):
         if args.cli_only:
             return
 
+        render_icons(project)
         objects = compile_sources(work, clang, project, deps, args.jobs)
         jpeg = compile_jpeg(work, cmake, clang, llvm, deps, args.jobs)
         resource_script = work / 'ytdlp-interface.rc'

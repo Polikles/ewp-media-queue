@@ -10,3 +10,11 @@ Launcher icon, application name and brand
 Rights holder: Damian Szczęch / Etyka w Pętli (https://etykawpetli.pl/).
 The EwP Media Queue launcher artwork is supplied as media-queue.svg,
 media-queue-small.svg and media-queue.ico.
+
+Interface icons
+Rights holder: Damian Szczęch / Etyka w Pętli (https://etykawpetli.pl/).
+Original artwork prepared for EwP Media Queue in brand/ui.
+Kontur: argument labels, clear buttons, queue links and JSON types.
+Dwuton: information, question, warning and error messages.
+The light, dark and disabled variants are rendered from the same masters.
+See LICENSE-ASSETS.txt.

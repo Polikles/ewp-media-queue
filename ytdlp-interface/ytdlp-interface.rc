@@ -54,6 +54,7 @@ END
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
 #ifndef EWP_CLI
+#include "ui-frames.rc"
 210 RCDATA "fonts/Montserrat-Variable.ttf"
 219 RCDATA "brand/wait-gear.png"
 220 RCDATA "brand/settings-20.png"

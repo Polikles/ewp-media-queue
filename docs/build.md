@@ -63,7 +63,9 @@ The cache verifier reads the upstream archive as data, recreates download keys a
 
 ## Windows artwork
 
-The regular build reads the committed resources. Only maintainers changing the artwork need `gdk-pixbuf-thumbnailer` and the librsvg loader in WSL. To regenerate the resources from the fork root run
+The WSL GUI build requires `gdk-pixbuf-thumbnailer` and the librsvg loader. On Ubuntu these are provided by `libgdk-pixbuf2.0-bin` and `librsvg2-common`. [The renderer](../scripts/ui_icons.py) reads [the 14 interface SVGs](../ytdlp-interface/brand/ui) in the temporary build tree. It renders PNGs for both palettes from 100% through 300% in 25-point steps, including muted label and clear buttons. The GUI embeds the frames as named Windows resources. Windows needs no separate SVG software or icon files. The CLI skips this step.
+
+The regular build uses the committed launcher and gear resources. To regenerate these from the fork root run
 
 ```bash
 bash scripts/render-gear.sh
