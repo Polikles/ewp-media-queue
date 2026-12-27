@@ -20,7 +20,7 @@ namespace
 			format = size - (show_format ? scale(compact ? 82 : 114) : 0);
 			folder = format - (compact ? scale(show_format ? 107 : 132) :
 				std::clamp(width / (show_format ? 5 : 4), scale(155), scale(330)));
-			output = folder - (compact ? scale(120) : scale(144));
+			output = folder - scale(width < scale(610) ? 120 : 146);
 		}
 	};
 
@@ -656,7 +656,10 @@ void GUI::draw_table(nana::paint::graphics &g)
 	tick(geo.header/2, !view_rows.empty() && editing.size() == view_rows.size(), !editing.empty() && editing.size() != view_rows.size(),header,heading);
 	text(title_x,geo.header/2,geo.output-title_x,l10n::tr(L"Title"),heading);
 	text(geo.output,geo.header/2,geo.folder-geo.output,l10n::tr(L"Output"),heading);
-	text(geo.folder,geo.header/2,geo.format-geo.folder,l10n::tr(L"Destination"),heading);
+	const auto destination = l10n::tr(L"Destination");
+	const int folder_width = geo.format - geo.folder;
+	text(geo.folder,geo.header/2,folder_width,
+		int(g.text_extent_size(destination).width) + scale(6) > folder_width ? L"Folder" : destination,heading);
 	if(conf.col_format) text(geo.format,geo.header/2,geo.size-geo.format,L"Format",heading,false,false,true);
 	text(geo.size,geo.header/2,geo.end-geo.size,l10n::tr(L"Size"),heading,false,true);
 	if(view_rows.empty())
@@ -728,7 +731,7 @@ void GUI::draw_table(nana::paint::graphics &g)
 				for(int j = 0; j < scale(5); ++j)
 					rect(icon+scale(6)+j,cy-(scale(5)-j)/2,1,scale(5)-j,tone);
 		}
-		text(geo.output+scale(21),cy,geo.folder-geo.output-scale(39),to_wstring(r.output),fg);
+		text(geo.output+scale(21),cy,geo.folder-geo.output-scale(50),to_wstring(r.output),fg);
 		if(r.editable && !conf.common_dl_options)
 		{
 			const int side = scale(16);
