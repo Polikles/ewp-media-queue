@@ -11,9 +11,11 @@ Use a disposable portable directory, a writable destination, three small videos 
 
 ## Language, menu and theme checks
 
+Recorded results include [language selection and help in 0.15](reports/0.15.0-dev.md) and [menus, the upgrade and packaged guides in 0.16](reports/0.16.0-dev.md).
+
 1. Start a disposable portable copy without a saved preference. Expect English and dark. Prepare a mixed queue without starting it. In **Settings → Preferences... → Interface**, select **Polski** and reopen the app. Check the same titles, formats, job order, destinations and statuses. Switch back to English using **Ustawienia → Preferencje... → Interfejs**.
 2. Repeat in light and dark at 100%, 150% and 200% when available. Check the contrast slider at both ends. Test a saved custom palette separately. Look for clipped captions, low contrast, accidental italics and text running under controls.
-3. Open **View**, **Settings**, **Queue actions**, the row context menu, **Parallel** and a nested column menu. Use arrows, Enter and Escape. Check for aligned labels, trailing checks, disabled actions and the longest Polish label. Fold and expand a group with an unknown subtotal. Check the compact and detailed tables.
+3. Open **View**, **Settings**, **Queue actions**, the row context menu, **Parallel** and a nested column menu. Use arrows, Enter and Escape. Check for aligned labels, trailing checks, disabled actions and the longest Polish label. Dismiss the format dialog several times and verify the main window stays responsive. Fold and expand a group with an unknown subtotal. Check the compact and detailed tables.
 4. Open format help and compare the pictured controls to the current settings. Check the aria2 indicator and SponsorBlock descriptions. Check both `pl,en` and `pl, en` in the subtitle filter.
 5. Extract each portable archive separately. Inspect the English and Polish guides offline. All example pictures must resolve inside the extracted folder. Check for private titles, source links, account names, tokens and machine-specific paths.
 
