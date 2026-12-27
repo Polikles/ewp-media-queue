@@ -18,6 +18,7 @@
 - [ADR 0007](adr/0007-interface-language.md) covers startup localization and translated controls.
 - [ADR 0008](adr/0008-portable-tools.md) covers the portable ZIP and companion tool updates.
 - [ADR 0009](adr/0009-verified-distribution.md) covers verified inputs, overlays and tool recovery.
+- [ADR 0010](adr/0010-source-evidence.md) explains why review archives remain separate from the portable download.
 - [Third-party review](third-party.md) maps binaries to sources, license texts and unresolved distribution checks.
 - [0.20.0-dev verification report](reports/0.20.0-dev.md) records the local site review, dependency evidence, upgrade tests, privacy checks and package hashes.
 - [0.19.0-dev verification report](reports/0.19.0-dev.md) covers the four upstream commits, repeat handling, website checks and package hashes.
