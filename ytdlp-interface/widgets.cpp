@@ -224,8 +224,8 @@ void path_label::create(nana::window parent, const variant var)
 	v = var;
 	is_path = std::holds_alternative<fs::path*>(v);
 	refresh_theme();
-	if(is_path) typeface(nana::paint::font_info {"Tahoma", 10});
-	else typeface(nana::paint::font_info {"Segoe UI", 11, {700}});
+	if(is_path) typeface(nana::paint::font_info {::widgets::queue_font, 9.5, {500}});
+	else typeface(nana::paint::font_info {::widgets::queue_font, 10, {500}});
 	text_align(nana::align::center, nana::align_v::center);
 	nana::API::effects_bground(*this, nana::effects::bground_transparent(0), 0);
 	nana::API::effects_edge_nimbus(*this, nana::effects::edge_nimbus::over);
@@ -497,32 +497,16 @@ void Listbox::refresh_theme()
 	using namespace nana;
 	bgcolor(theme::lbbg);
 	fgcolor(theme::lbfg);
+	dw.clear();
 	dw.draw([](paint::graphics &g) { g.rectangle(false, theme::border); });
 
-	if(theme::is_dark())
-	{
-		borderless(true);
-		scheme().header_bgcolor = theme::lb_headerbg;
-		scheme().header_fgcolor = colors::white;
-		scheme().cat_fgcolor = theme::nimbus;
-		scheme().item_selected = theme::lbselbg;
-		scheme().item_selected_border = theme::lbselfg.blend(colors::black, .15);
-		if(hicontrast)
-			scheme().item_highlighted = theme::lbhilite.blend(colors::light_grey, .15 - theme::contrast() / 2);
-		else scheme().item_highlighted = theme::lbhilite;
-	}
-	else
-	{
-		borderless(false);
-		scheme().header_bgcolor = theme::lb_headerbg;
-		scheme().header_fgcolor = colors::black;
-		scheme().cat_fgcolor = color {"#039"};
-		auto c {theme::contrast()};
-		scheme().item_selected = theme::lbselbg.blend(colors::grey, .1 - c);
-		scheme().item_selected_border = theme::lbselfg.blend(colors::grey, .1 - c);
-		scheme().item_highlighted = theme::lbhilite.blend(colors::dark_grey, .25 - c / 2);
-		dw.clear();
-	}
+	borderless(true);
+	scheme().header_bgcolor = theme::lb_headerbg;
+	scheme().header_fgcolor = theme::Label_fg;
+	scheme().cat_fgcolor = theme::path_link_fg;
+	scheme().item_selected = theme::lbselbg;
+	scheme().item_selected_border = theme::lbselfg;
+	scheme().item_highlighted = hicontrast ? theme::lbhilite.blend(theme::lbfg, .06) : theme::lbhilite;
 	auto_draw(false);
 	for(size_t cat {0}; cat < size_categ(); cat++)
 	{
@@ -784,7 +768,7 @@ void Overlay::create(nana::window parent, nana::widget *outbox, std::string_view
 	label::create(parent, visible);
 	fgcolor(theme::overlay_fg);
 	text_align(nana::align::center, nana::align_v::center);
-	typeface(nana::paint::font_info {"Segoe UI", 15, {700}});
+	typeface(nana::paint::font_info {::widgets::queue_font, 13, {600}});
 	nana::API::effects_bground(*this, nana::effects::bground_transparent(0), 0);
 	events().expose([this] { fgcolor(theme::overlay_fg); });
 	nana::drawing {*this}.draw([](nana::paint::graphics &g) { g.rectangle(false, theme::border); });
@@ -1008,7 +992,7 @@ void JSON_Tree::create(nana::window parent, const json &data, bool hide_null)
 	scheme().text_offset = 5;
 	scheme().icon_size = icon_size;
 	scheme().indent_displacement = 33;
-	typeface(nana::paint::font_info {"Segoe UI", 12});
+	typeface(nana::paint::font_info {::widgets::queue_font, 10.5, {500}});
 	placer(jtree_placer {placer()});
 	renderer(jtree_renderer {renderer()});
 	icon("json_light").normal.open(arr_json_light_ico, sizeof arr_json_light_ico);
@@ -1228,7 +1212,7 @@ void conf_tree::create(nana::window parent, nana::place *place)
 	treebox::create(parent);
 	use_entire_line(true);
 	scheme().text_offset = util::scale(5);
-	typeface(nana::paint::font_info {"Segoe UI", 12});
+	typeface(nana::paint::font_info {::widgets::queue_font, 10.5, {500}});
 	placer(ctree_placer {placer()});
 	renderer(ctree_renderer {renderer()});
 	events().expose([this] { refresh_theme(); });
@@ -1299,6 +1283,7 @@ void widgets::conf_page::refresh_theme()
 
 sblock_listbox::sblock_listbox(nana::window parent, bool high_contrast) : listbox {parent}, hicontrast {high_contrast}
 {
+	nana::drawing {*this}.draw([](paint::graphics &g) { g.rectangle(false, theme::border); });
 	refresh_theme();
 	events().expose([this] { refresh_theme(); });
 	checkable(true);
@@ -1354,31 +1339,13 @@ void sblock_listbox::refresh_theme()
 	fgcolor(theme::lbfg);
 	bgcolor(theme::is_dark() ? bgparent.blend(nana::colors::white, .020) : theme::lbbg);
 
-	if(theme::is_dark())
-	{
-		borderless(true);
-		scheme().header_bgcolor = theme::lb_headerbg;
-		scheme().header_fgcolor = colors::white;
-		scheme().cat_fgcolor = theme::nimbus;
-		scheme().item_selected = color {"#AC4F44"};
-		scheme().item_selected_border = color {"#B05348"}.blend(colors::black, .15);
-		if(hicontrast)
-			scheme().item_highlighted = theme::lbhilite.blend(colors::light_grey, .15 - theme::contrast() / 2);
-		else scheme().item_highlighted = theme::lbhilite;
-	}
-	else
-	{
-		borderless(false);
-		scheme().header_bgcolor = color {"#f1f2f4"};
-		scheme().header_fgcolor = colors::black;
-		scheme().cat_fgcolor = color {"#039"};
-		auto c {theme::contrast()};
-		scheme().item_selected = color {"#c7dEe4"}.blend(colors::grey, .1 - c);
-		scheme().item_selected_border = color {"#a7cEd4"}.blend(colors::grey, .1 - c);
-		scheme().item_highlighted = bgcolor().blend(nana::colors::black, .07);
-	}
-	if(borderless())
-		nana::drawing {*this}.draw([](paint::graphics &g) { g.rectangle(false, theme::border); });
+	borderless(true);
+	scheme().header_bgcolor = theme::lb_headerbg;
+	scheme().header_fgcolor = theme::Label_fg;
+	scheme().cat_fgcolor = theme::path_link_fg;
+	scheme().item_selected = theme::lbselbg;
+	scheme().item_selected_border = theme::lbselfg;
+	scheme().item_highlighted = hicontrast ? theme::lbhilite.blend(theme::lbfg, .06) : theme::lbhilite;
 	if(hilite_checked)
 	{
 		auto chk {checked()};
@@ -1518,7 +1485,7 @@ void thumb_label::create(nana::window parent, std::string_view text, bool visibl
 {
 	label::create(parent, visible);
 	text_align(nana::align::center, nana::align_v::center);
-	typeface(nana::paint::font_info {"Segoe UI", 14, {700}});
+	typeface(nana::paint::font_info {::widgets::queue_font, 12, {600}});
 	events().expose([this] { refresh_theme(); });
 	nana::drawing {*this}.draw([](nana::paint::graphics &g) { g.rectangle(false, theme::border); });
 }
@@ -1536,7 +1503,7 @@ void widgets::Title::create(nana::window parent, std::string_view text)
 	label::create(parent);
 	caption(text);
 	fgcolor(theme::title_fg);
-	typeface(nana::paint::font_info {"Arial", 15/* - (double)(nana::API::screen_dpi(true) > 96) * 3*/, {800}});
+	typeface(nana::paint::font_info {::widgets::queue_font, 13, {600}});
 	text_align(nana::align::center, nana::align_v::top);
 	nana::API::effects_bground(*this, nana::effects::bground_transparent(0), 0);
 	events().expose([this] { refresh_theme(); });

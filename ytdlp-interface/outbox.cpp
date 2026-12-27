@@ -16,7 +16,7 @@ void GUI::Outbox::create(GUI *parent, bool visible)
 	enable_border_focused(false);
 	highlight(pgui->conf.kwhilite);
 	scheme().mouse_wheel.lines = 3;
-	typeface(paint::font_info {"Arial", 10});
+	typeface(paint::font_info {::widgets::queue_font, 9.5, {500}});
 	api::effects_edge_nimbus(*this, effects::edge_nimbus::none);
 
 	t_selcopy_flash.interval(std::chrono::milliseconds {20});

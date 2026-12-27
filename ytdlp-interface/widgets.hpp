@@ -229,7 +229,7 @@ namespace widgets
 			main_thread_id = std::this_thread::get_id();
 			hwnd_parent = reinterpret_cast<HWND>(reinterpret_cast<nana::form*>(nana::api::get_widget(parent))->native_handle());
 			refresh_theme();
-			typeface(nana::paint::font_info {"Segoe UI", 9});
+			typeface(nana::paint::font_info {::widgets::queue_font, 9, {500}});
 			events().expose([this] { refresh_theme(); });
 			dw.draw([](nana::paint::graphics &g) { g.rectangle(false, theme::border); });
 		}

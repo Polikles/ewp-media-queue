@@ -30,7 +30,7 @@ void GUI::fm_sections()
 		{
 			multi_lines(false);
 			text_align(align::center);
-			typeface(paint::font_info {"Segoe UI", 11});
+			typeface(paint::font_info {::widgets::queue_font, 10, {500}});
 			caption("0");
 			set_accept([this](char c)
 			{
@@ -87,7 +87,7 @@ void GUI::fm_sections()
 	lbs.scheme().item_height_ex = 8;
 	tbfirst.focus();
 
-	l_help.typeface(paint::font_info {"Tahoma", 10});
+	l_help.typeface(paint::font_info {::widgets::queue_font, 9.5, {500}});
 	l_help.text_align(align::left, align_v::top);
 	l_help.format(true);
 	std::string helptext {l10n::tr("Here you can tell yt-dlp to download only a section (or multiple sections) of the media. "

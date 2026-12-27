@@ -787,7 +787,7 @@ my_tbox::my_tbox(nana::window parent, nana::hsl_picker &picker, nana::color *pcl
 
 	caption(picker.rgbstr(pclr));
 	text_align(align::center);
-	typeface(paint::font_info {"Segoe UI", 11});
+	typeface(paint::font_info {::widgets::queue_font, 10, {500}});
 	focus_behavior(textbox::text_focus_behavior::select_if_tabstop_or_click);
 	api::effects_edge_nimbus(*this, effects::edge_nimbus::none);
 

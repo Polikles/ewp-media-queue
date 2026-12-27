@@ -66,14 +66,14 @@ void GUI::fm_playlist()
 	sllast.events().click([&] { tblast.caption(std::to_string(sllast.value() + 1)); });
 	sllast.value(sllast.maximum());
 
-	l_title.typeface(paint::font_info {"Arial", 14, {800}});
+	l_title.typeface(paint::font_info {::widgets::queue_font, 13, {600}});
 	l_title.text_align(align::left, align_v::center);
 	tbfirst.caption("1");
 	tbfirst.text_align(align::center);
-	tbfirst.typeface(nana::paint::font_info {"Segoe UI", 11});
+	tbfirst.typeface(nana::paint::font_info {::widgets::queue_font, 10, {500}});
 	tblast.caption(std::to_string(max));
 	tblast.text_align(align::center);
-	tblast.typeface(nana::paint::font_info {"Segoe UI", 11});
+	tblast.typeface(nana::paint::font_info {::widgets::queue_font, 10, {500}});
 
 
 	lbv.sortable(false);

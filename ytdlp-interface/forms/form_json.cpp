@@ -37,7 +37,7 @@ void GUI::fm_json(nana::window parent, const nlohmann::json *j, const std::strin
 		}
 	}
 
-	lcmd.typeface(paint::font_info {"Tahoma", 10});
+	lcmd.typeface(paint::font_info {::widgets::queue_font, 9.5, {500}});
 	lcmd.text_align(align::left, align_v::top);
 	lcmd.format(true);
 

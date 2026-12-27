@@ -555,7 +555,7 @@ void GUI::fm_settings(bool open_updater)
 
 	l_pinfo.text_align(nana::align::left, nana::align_v::top);
 	l_pinfo.format(true);
-	lb_presets.typeface(nana::paint::font_info {"Segoe UI", 15});
+	lb_presets.typeface(nana::paint::font_info {::widgets::queue_font, 13, {600}});
 	lb_presets.enable_single(true, false);
 	lb_presets.show_header(false);
 	lb_presets.append_header("", 300);

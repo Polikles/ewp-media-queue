@@ -22,7 +22,7 @@ namespace widgets
 				fgcolor(theme::msg_label_fg);
 				nana::API::effects_bground(*this, nana::effects::bground_transparent(0), 0);
 				format(true);
-				typeface(nana::paint::font_info {"Segoe UI", 12});
+				typeface(nana::paint::font_info {::widgets::queue_font, 10.5, {500}});
 				text_align(nana::align::left, nana::align_v::top);
 				events().expose([this] { fgcolor(theme::msg_label_fg); });
 			}
