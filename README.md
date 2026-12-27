@@ -1,16 +1,34 @@
 # EwP Media Queue
 
-[English user guide](docs/guide.md) · [Polska instrukcja użytkownika](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Engineering documentation](docs/README.md)
+Prepare a batch of videos, audio files and source subtitles from YouTube and other yt-dlp sites. Inspect links, change settings for a selection, group items by destination and start when ready. Use the same portable tools for scheduled downloads from the command line.
 
-This independent fork of [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) helps you prepare batches of training videos, audio files and source subtitles for local use. It runs on Windows x64. The current development version is **0.14.0-dev**.
+[English guide](docs/guide.md) · [Polska instrukcja](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Changelog](CHANGELOG.md) · [Engineering notes](docs/README.md)
 
-## Why this fork exists
+**Windows x64 · Portable · 0.16.0-dev · English and Polish**
 
-I needed to collect material from YouTube and other yt-dlp sources for KnowledgeDB and my other projects. Existing downloaders lacked parts of that workflow. I wanted to inspect an entire batch, change individual destinations and formats after adding links, then run a repeatable download step from a script. Training videos shared through unlisted links are a common input.
+Extract the **full portable ZIP** to a writable folder and open `01 - Start EwP Media Queue.exe`. The archive is self-contained for normal GUI and CLI use. It includes `ewp-fetch.exe`, yt-dlp, FFmpeg, FFprobe, Deno, `7z.dll` and the `queue-tools` plugin folder. No installer, Python, WSL or separate tool setup is required on Windows. Online sources and updates require network access. Optional aria2c and downstream transcription tools are separate.
 
-EwP Media Queue started from [ErrorFlynn's project at 35cf9a4](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). It has its own version numbers and [changelog](CHANGELOG.md).
+Keep the folder together. The smaller `-app-only` archive is for updating an existing copy. GitHub's source ZIP contains the project files. See [how to move a queue between versions](docs/guide.md#move-a-queue-between-versions).
 
-Use `01 - Start EwP Media Queue.exe` to prepare an editable queue. Use `ewp-fetch.exe` for one URL or a recurring TXT batch with per-item JSON results. Both work with the bundled Windows tools. The application stops at media and source subtitles. A separate pipeline wrapper can consume the files and call [EwP Transcripts](https://github.com/Polikles/ewp-transcripts).
+## Two views of the same queue
+
+The app starts in English with the dark theme. Open **Settings → Preferences... → Interface** to change the theme or language. The examples below use Polish and a fictional training batch. Click either screenshot to enlarge it.
+
+| Dark (default) | Light |
+| --- | --- |
+| [![Dark queue showing six training recordings and their destinations](docs/images/queue-dark.png)](docs/images/queue-dark.png) | [![Light queue with the same recordings, formats and size estimates](docs/images/queue-light.png)](docs/images/queue-light.png) |
+
+Select several rows to edit only the fields they have in common. Use **View → Group by folder** to check where the files will land.
+
+![English interface with the selection editor open](docs/images/en-batch.png)
+
+## Why I made this fork
+
+I tried a number of downloaders for training recordings, including unlisted videos shared with me by link. Each was missing something I needed. I wanted to change destinations after adding a batch, group jobs by folder and run repeatable downloads from scripts.
+
+[ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface) already covered much of the work. Its MIT license let me fork it and build the missing parts. **EwP Media Queue is an independent fork** with its own releases and version numbers.
+
+The thin CLI wrapper, `ewp-fetch.exe`, handles a single URL or a TXT batch and reports each result separately. I use this design for KnowledgeDB, a work in progress that brings together data from different sources and formats. Media Queue stops at downloading media and available subtitles. A separate pipeline can pass the files to [EwP Transcripts](https://github.com/Polikles/ewp-transcripts) for speech recognition.
 
 ## What changed in this fork
 
@@ -21,7 +39,7 @@ Use `01 - Start EwP Media Queue.exe` to prepare an editable queue. Use `ewp-fetc
 | Edit queued jobs | Edit one job or share settings across the queue | Change one option or folder on a selection, including non-adjacent rows |
 | Choose outputs | Manual streams, an MP3 checkbox and custom arguments | Choose quality and container presets, best available resolution, original audio, WAV, MP3, paired movie and audio files, or subtitles only |
 | Choose subtitle languages | Manual track selection | Prioritize authored and audio-language tracks. Filter other languages and preserve manual selections |
-| Review storage | Individual file estimates | Output estimates and a per-volume space check including temporary files |
+| Review storage | Individual file estimates | Totals by destination, actual sizes for recorded files, output estimates and a per-volume space check including temporary files |
 | Run a batch | Optional automatic starts | Explicit start and stop for the queue or selection, manual retry after failures |
 | Find and remove files | Open a single inferred output or folder and remove queue entries | Select recorded media and subtitles in Explorer, confirm queue changes and optionally move files to the Recycle Bin |
 | Reuse the queue | GUI queue records | Import and export TXT lists or [back up the queue](docs/guide.md#move-a-queue-between-versions) with per-row choices and destinations |
@@ -29,11 +47,11 @@ Use `01 - Start EwP Media Queue.exe` to prepare an editable queue. Use `ewp-fetc
 | Install updates | GUI releases from the original project | Manual GUI updates, an optional yt-dlp startup check and a verified installation after you click. Separate FFmpeg and Deno controls |
 | Build | Visual Studio projects | A repeatable Windows x64 build and local packaging from WSL |
 
-The comparison uses the [upstream revision this fork started from](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). See the [fork changelog](CHANGELOG.md) for release notes.
+The comparison uses the [upstream revision this fork started from](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a45333207ea0590119546f74557a305f24c). See the [fork changelog](CHANGELOG.md) for release notes.
 
 ## Get started
 
-1. Extract the portable test ZIP to a new writable folder. Keep the executable, companion tools and `queue-tools` folder together. Launch `01 - Start EwP Media Queue.exe` directly on Windows. Optionally select **Settings → Add desktop shortcut** once the folder is in its final location. WSL is only needed for [building and packaging](docs/build.md).
+1. Extract the full portable ZIP to a new writable folder. Keep the executable, companion tools and `queue-tools` folder together. Launch `01 - Start EwP Media Queue.exe` directly on Windows. Optionally select **Settings → Add desktop shortcut** once the folder is in its final location. WSL is only needed for [building and packaging](docs/build.md).
 2. Choose **Add links** or press Ctrl+V in the main window. Type or paste HTTP(S) links on separate lines or separate them with a comma and space. **Import TXT...** appends a UTF-8 list to the editor. Blank lines and lines starting with `#` after optional spaces or tabs are ignored. Review duplicates and malformed entries, choose the output and folder, then select **Add to queue** or [**Review playlists...**](#youtube-playlists).
 3. Select rows with Ctrl-click or Shift-click. Keep **Each queue item has its own download options** enabled for independent editing. Click **Output** or **Destination** in a row to edit it. For several items use the checkboxes, edit just the fields you need in the side panel and choose **Apply changes**.
 4. Choose **Parallel** to set the number of simultaneous transfers (1–10). Use **Queue actions → Start selected** for a subset or **Start queue** for all ready items. Items added later wait for a new start request.
@@ -62,7 +80,7 @@ The chooser applies to YouTube playlist links, including links passed to the exe
 - **Video** normally includes sound. In **Select formats**, choose MP4 (the fresh default), MKV or Automatic. Automatic displays **Auto** until the download finishes and can result in WebM. To request MP4 for multiple editable videos, use **Video container** in the selection panel. Stop a running or waiting job before changing its format. Choose **Preferences**, **Best available** or a maximum height. A 2160p cap accepts a 1080p source without upscaling. **Advanced streams...** opens exact source formats on supported entries. Changing the output mode or height clears manual stream selection.
 - **Video + original audio**, **Video + WAV** and **Video + MP3** keep the movie and save a separate audio file from the same download in the GUI. Original tries to copy the first audio stream, with MP3 fallback. Use High, Medium or Low for MP3 encoding. Right-click a row and enable **Extra columns → Format** to see its output in the queue.
 - `Audio (original first)` prefers an audio-only stream and can also extract audio from video. It keeps the encoded audio when possible. If the codec lacks an output mapping or the copy fails, it encodes MP3 from the same download. **Audio (WAV)** and **Audio (MP3)** use FFmpeg. Feed the resulting file to your downstream tools independently.
-- **Subtitles only** downloads tracks supplied by the site. **Select subtitles** groups authored tracks and the audio language first. Limit other languages under **Settings → Subtitle languages...** with codes such as `pl, en`. Clear the field to see all available tracks. Choose Auto, VTT or SRT. With no tracks checked, each item follows its audio language. Authored subtitles take priority over automatic captions. Select tracks explicitly to override that choice for all selected rows. Use **Save subtitle files** for separate files alongside media, or **Embed subtitles** for compatible video formats.
+- **Subtitles only** downloads tracks supplied by the site. **Select subtitles** groups authored tracks and the audio language first. Limit other languages under **Settings → Filter subtitle list...** with codes such as `pl, en`. Clear the field to see all available tracks. Choose Auto, VTT or SRT. With no tracks checked, each item follows its audio language. Authored subtitles take priority over automatic captions. Select tracks explicitly to override that choice for all selected rows. Use **Save subtitle files** for separate files alongside media, or **Embed subtitles** for compatible video formats.
 
 When the audio language is unknown or a matching track is missing, the media can still download. A subtitle-only job stays in the queue with an error so you can select a track manually. Look in **Show output** for the selected language or reason.
 
