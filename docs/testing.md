@@ -11,6 +11,8 @@ Use a disposable portable directory, a writable destination, three small videos 
 
 ## Language, menu and theme checks
 
+For the seven-scale test matrix, the restore regression, package comparison and limits see [the 0.17 report](reports/0.17.0-dev.md). Repeat with a real mixed-DPI setup when available.
+
 Recorded results include [language selection and help in 0.15](reports/0.15.0-dev.md) and [menus, the upgrade and packaged guides in 0.16](reports/0.16.0-dev.md).
 
 1. Start a disposable portable copy without a saved preference. Expect English and dark. Prepare a mixed queue without starting it. In **Settings → Preferences... → Interface**, select **Polski** and reopen the app. Check the same titles, formats, job order, destinations and statuses. Switch back to English using **Ustawienia → Preferencje... → Interfejs**.
@@ -242,3 +244,10 @@ done
 2. Stage two URLs and apply Automatic to both. Check **Auto**. With **Parallel** set to 1, start the queue. Open **Select formats** on the waiting item. Check the message, then stop only that item and verify the editor opens. Confirm the first continues.
 3. Observe **1/2** then **2/2** in the header and row. Compare the estimate before transfer, during transfer and after merge. Restart. Check that the finished item retains the recorded files and the other stays idle. Repeat with five simultaneous transfers. Compare sampled TCP connections from the application tree against the fixture port and check again while idle.
 4. With a fresh test profile, enable automatic removal and download a direct MP4. Expect no artificial stream counter. Confirm the item disappears and its file remains. Check the result after restart.
+
+## Companion tools and public artifacts
+
+1. Use a disposable folder and a known-good copy of each tool. Record file digests and versions. Close independent CLI tasks. Check that opening Updates leaves every executable unchanged.
+2. Use test metadata for the matching repository, asset name, file length and SHA-256. Withhold a digest, then test a mismatch. Neither case should replace installed files. Test cancellation before extraction. Verify unrelated files and other installations remain unchanged.
+3. Repeat with matching test archives containing Deno at the root and FFmpeg and FFprobe under the release bin directory. Confirm the selected names, byte contents, file identities and staging cleanup. Check ffplay separately when enabled. Simulate a file lock in a disposable copy and verify the error is visible. Check every version after a partial update.
+4. Repeat on the chosen real release channel before distribution. Document the source and build of each binary. Check the [release findings](reports/security-0.17.md#open-release-checks), regenerate both ZIPs and rebuild the [website](pages.md) independently.

@@ -15,7 +15,15 @@
 - [ADR 0004](adr/0004-queue-display.md) covers the queue display, folder grouping and staged edits.
 - [ADR 0005](adr/0005-video-and-audio.md) explains how one GUI job saves video and separate audio.
 - [ADR 0006](adr/0006-queue-backup.md) covers private queue backups, status recovery and portable upgrades.
+- [ADR 0007](adr/0007-interface-language.md) covers startup localization and translated controls.
+- [ADR 0008](adr/0008-portable-tools.md) covers the portable ZIP and companion tool updates.
+- [Local website preview](pages.md) explains how to build and check the English and Polish pages without publishing.
 - [Build and packaging](build.md) and [acceptance procedures](testing.md) cover WSL and Windows respectively.
+- [0.17.0-dev verification report](reports/0.17.0-dev.md) covers scaling, compression, tests and documentation.
+- [Privacy review](reports/privacy-0.17.md) maps network triggers, sensitive local files and history checks.
+- [Security review](reports/security-0.17.md) records changes, retests and open distribution checks.
+- [0.16.0-dev verification report](reports/0.16.0-dev.md) covers menus, portable upgrades and packaged guides.
+- [0.15.0-dev verification report](reports/0.15.0-dev.md) covers interface translation and settings help.
 - [0.14.0-dev verification report](reports/0.14.0-dev.md) covers local history, blocked edits, stream stages, size correction and TCP observations.
 - [0.13.0-dev verification report](reports/0.13.0-dev.md) covers 77-row queues, overlapping transfers, measured sizes, upgrades, held jobs and Windows cache locks.
 - [0.12.0-dev verification report](reports/0.12.0-dev.md) covers Windows link drops, playlist loading, queue counts, resolution settings and portable checks.

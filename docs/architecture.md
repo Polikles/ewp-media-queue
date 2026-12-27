@@ -11,7 +11,7 @@ EwP Media Queue has two Windows entry points. Both can run on a standard Windows
 | Console | [fetch.cpp](../ytdlp-interface/fetch.cpp) | Validate a batch, consult an optional success list, run adjacent yt-dlp and emit per-item outcomes. |
 | Diagnostics | [diagnostics.hpp](../ytdlp-interface/diagnostics.hpp) | Interpret explicit yt-dlp error text for GUI hints and failed CLI rows. Preserve the underlying message. |
 | Processing | [Media plugin](../queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py) | Extract original audio with MP3 fallback, save a [separate audio file](adr/0005-video-and-audio.md) alongside a movie and match source subtitles to the audio language. FFmpeg and FFprobe handle media. |
-| Maintenance | [engine_update.cpp](../ytdlp-interface/engine_update.cpp) | Check public releases, verify staged files and replace the configured engine after a click. |
+| Maintenance | [engine_update.cpp](../ytdlp-interface/engine_update.cpp) | Check public releases, verify staged files and replace the configured engine after a click. The [companion tool updater](adr/0008-portable-tools.md) stages verified archives for FFmpeg and Deno. |
 | Storage | [queue_storage.hpp](../ytdlp-interface/queue_storage.hpp), [output_files.hpp](../ytdlp-interface/output_files.hpp) | Save queue state and identify recorded files before Explorer selection or recycling. |
 
 ## Language and appearance

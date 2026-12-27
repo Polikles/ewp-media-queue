@@ -155,13 +155,13 @@ Install application updates manually. Close both programs and back up your setti
 
 The startup option controls the yt-dlp check only. Opening **Updater** can also query FFmpeg and Deno release information.
 
-The website column uses a local icon. Restoring inspected jobs does not fetch remote icons. A pending inspection may still contact a source. The optional GitHub token for FFmpeg and Deno lasts for the current session only. Older settings and backups may contain an earlier token. See the [initial network and privacy report](docs/reports/0.8.0-dev.md) for what was checked.
+The website column uses a local icon. Restoring inspected jobs does not fetch remote icons. A pending inspection may still contact a source. The optional GitHub token for FFmpeg and Deno lasts for the current session only. Older settings and backups may contain an earlier token. See the [privacy review](docs/reports/privacy-0.17.md) for network triggers and sensitive local files.
 
 See [outgoing traffic during downloads](docs/guide.md#why-does-a-download-send-data) for the role of requests, acknowledgments and adapter counters.
 
 Treat settings, output logs and the `unfinished_qitems` folder as private. They can contain source URLs and inspection metadata. Keep them out of commits, test packages and screenshots.
 
-See [build instructions](docs/build.md) and [Windows checks](docs/testing.md).
+See [build instructions](docs/build.md), [Windows checks](docs/testing.md), the [local website preview](docs/pages.md) and the [security review](docs/reports/security-0.17.md). The development package is for local evaluation. Runtime provenance and third-party distribution checks remain open.
 
 ## Code, artwork and brand
 
