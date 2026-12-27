@@ -1,4 +1,4 @@
-"""Cross-compile the Windows Shell link and OLE drop checks in WSL."""
+"""Cross-compile the Windows Shell link, OLE drop and tool replacement checks in WSL."""
 
 import os
 from pathlib import Path
@@ -33,3 +33,4 @@ def build_test(name, source):
 if __name__ == '__main__':
     build_test('shortcut-test.exe', 'desktop_shortcut.cpp')
     build_test('drop-test.exe', 'browser_drop.cpp')
+    build_test('replacement-test.exe', 'tool_replacement.cpp')

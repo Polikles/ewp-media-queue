@@ -1,5 +1,6 @@
 #include "../control_marks.hpp"
 #include "../gui.hpp"
+#include "../tool_replacement.hpp"
 #include <regex>
 #include <map>
 #include <nana/gui/filebox.hpp>
@@ -2017,7 +2018,8 @@ namespace
 		struct cleanup
 		{
 			const fs::path &dir;
-			~cleanup() { std::error_code ec; fs::remove_all(dir, ec); }
+			bool keep {};
+			~cleanup() { std::error_code ec; if(!keep) fs::remove_all(dir, ec); }
 		} staging {dir};
 		const auto archive = dir / (ffmpeg ? L"ffmpeg.zip" : L"deno-windows.zip");
 		if(!engine::stage_archive(asset, archive, [&](unsigned bytes)
@@ -2043,13 +2045,7 @@ namespace
 			if(it == expected.end() || !it->second.empty() || !item.is_regular_file() || !item.file_size()) return false;
 			it->second = item.path();
 		}
-		for(const auto &[name, file] : expected)
-			if(file.empty()) return false;
-		if(work.cancel) return false;
-		for(const auto &[name, file] : expected)
-			if(!MoveFileExW(file.c_str(), (target / name).c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
-				return false;
-		return true;
+		return tool_replacement::install(expected, target, dir, work.cancel, staging.keep);
 	}
 }
 
@@ -2109,8 +2105,9 @@ void GUI::poll_tool_update()
 			std::to_string(100ULL * bytes / tool_total) + "%  /  " + util::int_to_filesize(tool_total, false));
 		return;
 	}
-	bool ok = false;
+	bool ok = false, recovery = false;
 	try { ok = tool_install.get(); }
+	catch(const tool_replacement::recovery_needed &) { recovery = true; }
 	catch(const std::exception &) {}
 	updater_working = false;
 	updater_working_deno = false;
@@ -2134,7 +2131,8 @@ void GUI::poll_tool_update()
 			l_deno_text.error_mode(false);
 		}
 	}
-	const auto message = ok ? l10n::tr(ffmpeg ? "FFmpeg update complete" : "Deno update complete") :
+	const auto message = recovery ? l10n::tr("Rollback failed. Check .ewp-update-*/previous in the tool folder.") :
+		ok ? l10n::tr(ffmpeg ? "FFmpeg update complete" : "Deno update complete") :
 		l10n::tr(tool_work.cancel ? "Update cancelled." : "Update failed. Verify the archive and folder access.");
 	if(ffmpeg) engine_message = message;
 	progress.caption(message);
