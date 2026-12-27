@@ -55,11 +55,13 @@ set -e
 python3 -B scripts/test-ffmpeg-cache.py
 python3 -B scripts/verify-ffmpeg-cache.py "$cache/download-cache.zip" > "$cache/review.tmp"
 mv "$cache/review.tmp" "$cache/review.json"
+python3 -B scripts/ffmpeg_secondary.py "$cache/download-cache.zip" "$cache/review.json"
+python3 -B scripts/test-nested.py
 python3 -B scripts/package-portable.py --evidence "$cache/review.json"
 python3 -B scripts/test-evidence.py
 ```
 
-The cache verifier reads the upstream archive as data, recreates download keys and checks the selected source revisions and binaries. The first evidence build also downloads comparison inputs from [the review lock](../packaging/python-review.json). It requires the same Rust cache as the full ZIP. Set `EWP_OFFLINE=1` for subsequent builds. The separate `-source-evidence.zip` contains source archives, inventories and reports. Keep it local. It excludes the Actions cache, comparison executables, installers and wheels. It has no effect on application startup, updates or portable ZIP contents.
+The cache verifier reads the upstream archive as data, recreates download keys and checks the selected source revisions and binaries. The secondary pass keeps about 2.2 GiB of verified compressed sources under the WSL cache in `ytdlp-interface-wsl/ffmpeg-inputs/<cache-sha256>/`. Run with space for both the original download and this copy. A second run verifies and reuses the saved inputs. It does not execute build recipes. The evidence packager checks both generated files under `review/` against [the pinned digests](../packaging/ffmpeg-cache.json). Recheck the underlying inputs if they change. The first evidence build also downloads comparison inputs from [the review lock](../packaging/python-review.json). It requires the same Rust cache as the full ZIP. Set `EWP_OFFLINE=1` for subsequent builds. The separate `-source-evidence.zip` contains source archives, inventories and reports. Keep it local. It excludes the Actions cache, comparison executables, installers and wheels. It has no effect on application startup, updates or portable ZIP contents.
 
 ## Windows artwork
 
