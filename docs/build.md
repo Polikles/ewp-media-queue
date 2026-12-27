@@ -19,6 +19,7 @@ The script detects a recent Visual Studio installation and Windows SDK on the Wi
 Run the full build first. From the repository root in WSL, create and check the following local artifacts.
 
 ```bash
+python3 -B scripts/portable_crates.py --fetch
 python3 -B scripts/package-portable.py
 python3 -B scripts/package-portable.py --app-7zip
 python3 -B scripts/package-portable.py --app-only
@@ -38,6 +39,8 @@ All filenames start with `dist/ewp-media-queue-<version>-win64`. The version com
 Use a copy of the previous portable installation for either small upgrade. Back up the entire folder and queue before overwriting files. The [guides](guide.md#move-a-queue-between-versions) cover migration. Keep the original ZIPs. Each archive's `SHA256SUMS` applies only to its own files at creation time.
 
 The first run obtains public files from [the reviewed list](../packaging/inputs.json). The builder checks the inherited archive before using selected libraries, then obtains the selected bit7z and 7-Zip sources. The full packager verifies the published yt-dlp, FFmpeg and Deno checksum files and the extracted Windows files. It reads `7z.dll` and the original license from the official installer as archive members without executing it. An optional runtime directory argument to the full command must provide all five exact binaries. It cannot change the approved versions. Archive and license inputs are still required.
+
+The first command populates and checks the Rust license cache for the full ZIP and source materials. It reads the pinned Deno Cargo.lock, downloads registry archives from static.crates.io and obtains additional pinned repository texts. It never builds these crates. The two overlays do not require Rust inputs. Omit the fetch step on a prepared offline machine.
 
 The cache lives under `$XDG_CACHE_HOME/ytdlp-interface-wsl` or `~/.cache/ytdlp-interface-wsl`. After populating it, use `EWP_OFFLINE=1` for repeated packaging. This switch makes missing locked source inputs fail immediately. The separate compiler and Linux archiver bootstrap needs its own populated cache. Review a new upstream file before changing the lock. See the [inventory and outstanding checks](third-party.md).
 

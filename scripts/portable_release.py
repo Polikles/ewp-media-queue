@@ -12,6 +12,7 @@ import zipfile
 
 from portable_inventory import review_index
 from portable_python import bundle_notices
+from portable_crates import crate_notices
 from portable_sources import CACHE, DEPS, LOCK, MANIFEST, ROOT, obtain, sha, unpack_build_inputs, verify
 
 
@@ -80,6 +81,7 @@ def runtime_notices():
     notices = read_tar(obtain('yt-dlp-source'), {'yt-dlp/LICENSE': 'yt-dlp/UNLICENSE.txt'})
     notices['yt-dlp/THIRD_PARTY_LICENSES.txt'] = obtain('yt-dlp-notices').read_bytes()
     notices.update(bundle_notices())
+    notices.update(crate_notices())
     notices.update(read_tar(obtain('cpython'), {'Python-' + LOCK['inputs']['cpython']['version'] + '/LICENSE':
                                                'yt-dlp/CPython-LICENSE.txt'}))
     notices.update(read_tar(obtain('deno-source'), {
@@ -157,12 +159,13 @@ def sources(work):
     files = {'inputs.json': MANIFEST, 'ffmpeg-build.txt': ROOT / 'packaging/ffmpeg-build.txt', 'THIRD-PARTY.txt': ROOT / 'packaging/THIRD-PARTY.txt',
              'SCOPE.md': ROOT / 'docs/third-party.md'}
     files['dependency-review.json'] = review_index(work)
-    for name, body in bundle_notices().items():
+    files['crate-repositories.json'] = ROOT / 'packaging/crate-repositories.json'
+    for name, body in (bundle_notices() | crate_notices()).items():
         target = work / 'notices' / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(body)
         files['notices/' + name] = target
-    for script in ('build-wsl.py', 'portable_sources.py', 'portable_inventory.py', 'portable_python.py'):
+    for script in ('build-wsl.py', 'portable_sources.py', 'portable_inventory.py', 'portable_python.py', 'portable_crates.py'):
         files['build/' + script] = ROOT / 'scripts' / script
     for key in ('bit7z', '7zip-source', 'cpython', 'websockets', 'curl-cffi', 'yt-dlp-source', 'yt-dlp-notices', 'deno-source', 'ffmpeg-source',
                 'ffmpeg-build', 'ffmpeg-checksums', 'deno-checksums', 'yt-dlp-checksums'):

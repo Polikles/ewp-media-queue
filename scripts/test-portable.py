@@ -29,6 +29,23 @@ def inspect(path):
         return expected
 
 
+def check_notices(packages, data):
+    expected = {value for row in packages for value in row['files'].values()}
+    expected.update(row['repository_candidate']['sha256'] for row in packages if row['repository_candidate'])
+    seen = set()
+    offset = data.index(b'\n') + 1
+    while offset < len(data):
+        match = re.compile(rb'\n===== SHA-256 ([0-9a-f]{64}) \(([0-9]+) bytes\) =====\n').match(data, offset)
+        assert match
+        digest = match[1].decode()
+        end = match.end() + int(match[2])
+        assert hashlib.sha256(data[match.end():end]).hexdigest() == digest
+        assert data[end:end + 1] == b'\n' and digest not in seen
+        seen.add(digest)
+        offset = end + 1
+    assert seen == expected and seen
+
+
 def main():
     if not __debug__:
         raise RuntimeError('Assertions required')
@@ -45,7 +62,7 @@ def main():
         record = f'licenses/PROVENANCE-{mode}.json'
         records = {record}
         if mode == 'full':
-            records.add('licenses/yt-dlp/bundle.json')
+            records.update({'licenses/yt-dlp/bundle.json', 'licenses/deno/registry.json'})
         assert {k for k in hashes if k.endswith('.json')} == records
         with zipfile.ZipFile(path) as archive:
             inventory = json.loads(archive.read(record))
@@ -71,6 +88,9 @@ def main():
                 assert b'GENERAL PUBLIC LICENSE' in archive.read('licenses/GPL-3.0.txt')
                 assert b'Python | PSF' in archive.read('licenses/yt-dlp/THIRD_PARTY_LICENSES.txt')
                 assert b'MIT License' in archive.read('licenses/deno/LICENSE.md')
+                rust = json.loads(archive.read('licenses/deno/registry.json'))
+                assert rust['deno_source'] == LOCK['inputs']['deno-source']['sha256']
+                check_notices(rust['packages'], archive.read('licenses/deno/registry-notices.txt'))
                 assert b'--enable-gpl' in archive.read('licenses/ffmpeg/build.txt')
         for tool in tools:
             assert hashes[tool] == LOCK['files'][tool]['sha256']
@@ -91,6 +111,10 @@ def main():
             assert digest == LOCK['inputs'][key]['sha256']
         assert any(p['name'] == 'Python' and p['license'] == 'PSF-2.0' for p in index['yt-dlp'])
         assert any(p['name'] == 'v8' and len(p['sha256']) == 64 for p in index['deno'])
+        assert sorted((p['name'], p['version'], p['sha256']) for p in index['deno'] if 'url' in p) == sorted(
+            (p['name'], p['version'], p['sha256']) for p in rust['packages'])
+        for name in ('registry.json', 'registry-notices.txt'):
+            assert material['notices/deno/' + name] == hashes['licenses/deno/' + name]
         assert 'libx264' in index['ffmpeg']['enabled']
         assert any(p['script'].endswith('-x264.sh') and p['revision'] for p in index['ffmpeg']['recipes'])
     assert material['notices/yt-dlp/bundle.json'] == hashes['licenses/yt-dlp/bundle.json']

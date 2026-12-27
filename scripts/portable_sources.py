@@ -27,7 +27,10 @@ def verify(path, expected):
 
 
 def obtain(name):
-    item = LOCK['inputs'][name]
+    return obtain_item(name, LOCK['inputs'][name])
+
+
+def obtain_item(name, item):
     dest = CACHE / 'sources' / item['sha256'] / item['filename']
     if dest.exists():
         verify(dest, item['sha256'])
