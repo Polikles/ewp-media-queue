@@ -123,6 +123,8 @@ def main():
     assert material['notices/yt-dlp/bundle.json'] == hashes['licenses/yt-dlp/bundle.json']
     assert material['upstream/' + DEPS.name] == LOCK['source_archive_sha256']
     assert material['inputs.json'] == sha(ROOT / 'packaging/inputs.json')
+    for script in ('ui_icons.py', 'build-wsl.py', 'portable_sources.py'):
+        assert material['build/' + script] == sha(ROOT / 'scripts' / script)
     for key in ('7zip-source', 'bit7z', 'cpython', 'curl-cffi', 'websockets', 'ffmpeg-source', 'ffmpeg-build', 'deno-source', 'yt-dlp-source'):
         item = LOCK['inputs'][key]
         assert material[key + '/' + item['filename']] == item['sha256']

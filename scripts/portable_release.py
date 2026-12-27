@@ -167,7 +167,7 @@ def sources(work):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(body)
         files['notices/' + name] = target
-    for script in ('build-wsl.py', 'portable_sources.py', 'portable_inventory.py', 'portable_python.py', 'portable_crates.py'):
+    for script in ('build-wsl.py', 'ui_icons.py', 'portable_sources.py', 'portable_inventory.py', 'portable_python.py', 'portable_crates.py'):
         files['build/' + script] = ROOT / 'scripts' / script
     for key in ('bit7z', '7zip-source', 'cpython', 'websockets', 'curl-cffi', 'yt-dlp-source', 'yt-dlp-notices', 'deno-source', 'ffmpeg-source',
                 'ffmpeg-build', 'ffmpeg-checksums', 'deno-checksums', 'yt-dlp-checksums'):
