@@ -2,6 +2,14 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.18.0-dev (unreleased)
+
+- Pin the full portable runtime to reviewed Windows assets. Include 7-Zip 26.06, yt-dlp Stable 2026.12.12, Deno 2.9.10 and the dated 26 December FFmpeg and FFprobe builds.
+- Use bit7z 4.1.0 with matching 7-Zip headers in the WSL build. Exclude the earlier bit7z tree.
+- Check every selected tool before replacing files. Restore earlier members after a failed move and keep recovery files if rollback fails.
+- Offer an application and DLL upgrade that preserves the other four tools. Retain the application-only option.
+- Supply file checksums, third-party notices and a separate source materials archive. Record [live Windows update results](docs/reports/0.18.0-dev.md) and [distribution limits](docs/third-party.md).
+
 ## 0.17.0-dev (unreleased)
 
 - Correct restored window dimensions and placement when the display scale changes.

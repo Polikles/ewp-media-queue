@@ -4,11 +4,11 @@ Prepare a batch of videos, audio files and source subtitles from YouTube and oth
 
 [English guide](docs/guide.md) · [Polska instrukcja](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Changelog](CHANGELOG.md) · [Engineering notes](docs/README.md)
 
-**Windows x64 · Portable · 0.17.0-dev · English and Polish**
+**Windows x64 · Portable · 0.18.0-dev · English and Polish**
 
 Extract the **full portable ZIP** to a writable folder and open `01 - Start EwP Media Queue.exe`. The archive is self-contained for normal GUI and CLI use. It includes `ewp-fetch.exe`, yt-dlp, FFmpeg, FFprobe, Deno, `7z.dll` and the `queue-tools` plugin folder. No installer, Python, WSL or separate tool setup is required on Windows. Online sources and updates require network access. Optional aria2c and downstream transcription tools are separate.
 
-Keep the folder together. The smaller `-app-only` archive is for updating an existing copy. GitHub's source ZIP contains the project files. See [how to move a queue between versions](docs/guide.md#move-a-queue-between-versions).
+Keep the folder together. For a closed portable installation, use `-app-7zip` to update the application and `7z.dll` while keeping the four other tools. Use `-app-only` to keep all five tools. Back up the folder first. GitHub's source ZIP contains the project files. See [how to move a queue between versions](docs/guide.md#move-a-queue-between-versions).
 
 ## Two views of the same queue
 
@@ -147,7 +147,7 @@ Choose **Settings → Updates...** to open the Updater page. An asterisk on Sett
 - The updater checks the exact Windows asset from the official [Stable](https://github.com/yt-dlp/yt-dlp/releases) or [Nightly](https://github.com/yt-dlp/yt-dlp-nightly-builds/releases) repository over HTTPS. It verifies the staged file against the size and SHA-256 digest in the [GitHub release metadata](https://docs.github.com/en/rest/releases/releases#get-the-latest-release), then checks its reported version before replacing the target in place. The hash and executable come from the same provider. There is no independent signature verification.
 - If a check fails, the file is locked or the download is cancelled, review the status in **Updater** and retry when ready. Custom builds with other executable names require manual updates. The engine check needs no account or private repository token.
 
-The FFmpeg and Deno controls use the same release metadata for size and SHA-256 checks on their respective ZIP files. Keep a backup before updating a multi-file tool. Replacement is per file.
+The FFmpeg and Deno controls use the same release metadata for size and SHA-256 checks on their respective ZIP files. The installer checks the whole selection before replacement. If a later move fails, it tries to restore the previous files. Keep a backup in case restoration fails or the process is interrupted.
 
 ## Maintenance and privacy
 
@@ -161,7 +161,7 @@ See [outgoing traffic during downloads](docs/guide.md#why-does-a-download-send-d
 
 Treat settings, output logs and the `unfinished_qitems` folder as private. They can contain source URLs and inspection metadata. Keep them out of commits, test packages and screenshots.
 
-See [build instructions](docs/build.md), [Windows checks](docs/testing.md), the [local website preview](docs/pages.md) and the [security review](docs/reports/security-0.17.md). The development package is for local evaluation. Runtime provenance and third-party distribution checks remain open.
+See [build instructions](docs/build.md), [Windows checks](docs/testing.md), the [local website preview](docs/pages.md) and the [security review](docs/reports/security-0.17.md). The development package is for local evaluation. See the [verified tool origins, notices and remaining redistribution checks](docs/third-party.md) and the [live update results](docs/reports/0.18.0-dev.md).
 
 ## Code, artwork and brand
 

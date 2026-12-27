@@ -47,6 +47,6 @@
   "state": "Wersja rozwojowa. Dla tego wydania nie ma jeszcze publicznego pliku ZIP.",
   "portable": "Pełny ZIP dla Windows x64 zawiera wszystko, czego potrzebujesz do pracy. W środku są GUI, CLI, wtyczka multimediów, yt-dlp, FFmpeg, FFprobe, Deno i 7z.dll. Program działa bez instalatora, WSL i osobnej instalacji Pythona.",
   "open": "Rozpakuj całe archiwum do folderu z prawem zapisu i otwórz",
-  "upgrade": "Przed wymianą plików zrób kopię kolejki. Mniejszy ZIP app-only wymaga narzędzi z pełnej wersji.",
+  "upgrade": "Zamknij program i zrób kopię folderu. Archiwum app-7zip aktualizuje aplikację i 7z.dll. Wariant app-only zachowuje wszystkie narzędzia. Obie aktualizacje wymagają wcześniejszej pełnej wersji.",
   "readguide": "Zobacz instrukcję uruchomienia i aktualizacji"
 }

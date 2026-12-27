@@ -16,15 +16,32 @@ The script detects a recent Visual Studio installation and Windows SDK on the Wi
 
 ## Local portable test archive
 
-Build first, then point the packaging script at a directory containing the Windows runtime files. Supply a trusted copy of each required tool. The script runs offline and uses the version defined in [version.h](../ytdlp-interface/version.h).
+Run the full build first. From the repository root in WSL, create and check the following local artifacts.
 
 ```bash
-python3 scripts/package-portable.py /path/to/portable-runtime
+python3 -B scripts/package-portable.py
+python3 -B scripts/package-portable.py --app-7zip
+python3 -B scripts/package-portable.py --app-only
+python3 -B scripts/package-portable.py --sources
+python3 -B scripts/test-portable.py
 ```
 
-The `dist/ewp-media-queue-<version>-win64.zip` archive contains both executables, the English and Polish user guides with three dark-theme screenshots per language, the CLI reference, the project license, the Montserrat license, the EwP artwork credits and terms, the five named runtime files and the [media extension](../queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py). The GUI passes its own plugin directory to yt-dlp for original-first audio and language matching. The Windows yt-dlp executable loads the extension without a separate Python installation. The wrapper locates the adjacent engine. Raw yt-dlp remains available for advanced options. For the full archive the script reuses the builder’s cached Linux 7-Zip with standard ZIP Deflate at level 9. The Python Deflate fallback and the smaller upgrade use level 9 as well. Allow space for a temporary copy of the selected files. The script checks the ZIP entry list, reads every file back, compares the contents against the source with SHA-256 and prints an archive digest. Compression backends and timestamps can change that digest. Extract it to a new writable folder for the [Windows smoke test](testing.md). The archive is intended for local tests. Review third-party redistribution requirements before publishing any bundled runtime.
+All filenames start with `dist/ewp-media-queue-<version>-win64`. The version comes from [version.h](../ytdlp-interface/version.h).
 
-For a portable upgrade run `python3 scripts/package-portable.py --app-only` in WSL. The `-app-only.zip` contains the GUI, CLI, media extension, guides and notices. Extract it over a **copy** of a closed portable installation. The existing runtime, settings and queue remain in the copied folder. This archive needs an existing runtime.
+| Suffix | Intended use | Runtime files included |
+| --- | --- | --- |
+| `.zip` | Fresh, self-contained Windows folder | yt-dlp, FFmpeg, FFprobe, Deno and 7z.dll |
+| `-app-7zip.zip` | Upgrade a closed installation including its archive reader | 7z.dll |
+| `-app-only.zip` | Upgrade a closed installation and preserve every installed tool | None |
+| `-source-materials.zip` | Review upstream notices, sources, scripts, checksums and dependency references | No runnable application |
+
+Use a copy of the previous portable installation for either small upgrade. Back up the entire folder and queue before overwriting files. The [guides](guide.md#move-a-queue-between-versions) cover migration. Keep the original ZIPs. Each archive's `SHA256SUMS` applies only to its own files at creation time.
+
+The first run obtains public files from [the reviewed list](../packaging/inputs.json). The builder checks the inherited archive before using selected libraries, then obtains the selected bit7z and 7-Zip sources. The full packager verifies the published yt-dlp, FFmpeg and Deno checksum files and the extracted Windows files. It reads `7z.dll` and the original license from the official installer as archive members without executing it. An optional runtime directory argument to the full command must provide all five exact binaries. It cannot change the approved versions. Archive and license inputs are still required.
+
+The cache lives under `$XDG_CACHE_HOME/ytdlp-interface-wsl` or `~/.cache/ytdlp-interface-wsl`. After populating it, use `EWP_OFFLINE=1` for repeated packaging. This switch makes missing locked source inputs fail immediately. The separate compiler and Linux archiver bootstrap needs its own populated cache. Review a new upstream file before changing the lock. See the [inventory and outstanding checks](third-party.md).
+
+All three application ZIPs carry the GUI, CLI, guides, example screenshots, [media extension](../queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py), application license, library notices, font and brand terms. Each includes its own runtime inventory. The full ZIP uses standard Deflate level 9 via Linux 7-Zip. The other archives use Python Deflate. Leave room for temporary staging. The packager reads back the member list and bytes before replacing the output. File timestamps can change the archive digest. Run the [Windows checks](testing.md#companion-tools-and-public-artifacts) against an isolated extraction. Public distribution is a separate decision.
 
 ## Windows artwork
 
@@ -43,4 +60,4 @@ The GUI embeds [Montserrat](../ytdlp-interface/fonts/Montserrat-Variable.ttf) fr
 
 ## Dependencies
 
-The bundled source archive includes a modified [Nana GUI library](https://github.com/cnjinhao/nana), [libjpeg-turbo](https://github.com/libjpeg-turbo/libjpeg-turbo), libpng and [bit7z](https://github.com/rikyoz/bit7z). The application includes [JSON for Modern C++](https://github.com/nlohmann/json). The upstream Visual Studio projects remain in the tree. The WSL script is the tested build path for this fork.
+The inherited archive supplies the modified [Nana GUI library](https://github.com/cnjinhao/nana), [libjpeg-turbo](https://github.com/libjpeg-turbo/libjpeg-turbo), libpng and zlib. The project includes [JSON for Modern C++](https://github.com/nlohmann/json). The WSL builder excludes historical bit7z sources and builds bit7z 4.1.0 with 7-Zip 26.06 headers. Use a fresh WSL build for packaging. The inherited Visual Studio projects do not implement this dependency selection.

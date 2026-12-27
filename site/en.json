@@ -47,6 +47,6 @@
   "state": "Development build. There is no public ZIP for this version yet.",
   "portable": "The full Windows x64 ZIP is self-contained. It includes the GUI, CLI, media plugin, yt-dlp, FFmpeg, FFprobe, Deno and 7z.dll. No installer, WSL or separate Python setup is needed.",
   "open": "Extract the entire archive to a writable folder and open",
-  "upgrade": "Back up the queue before replacing files. The app-only ZIP requires the tools from a full copy.",
+  "upgrade": "Close the app and back up your portable folder. The app-7zip ZIP updates the app and 7z.dll. The app-only ZIP keeps all five tools. Both upgrades require an existing full copy.",
   "readguide": "Read setup and upgrade instructions"
 }
