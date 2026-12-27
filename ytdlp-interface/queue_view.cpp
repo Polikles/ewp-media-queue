@@ -681,11 +681,12 @@ void GUI::draw_table(nana::paint::graphics &g)
 			rect(0,y,width,geo.row,bar);
 			tick(cy,line.selected == line.count,line.selected && line.selected != line.count,bar,muted);
 			chevron(title_x,cy,folded.contains(r.folder));
-			g.typeface(strong);
-			const int w = scale(194);
-			text(title_x+pad,cy,geo.end-title_x-w-pad,r.folder+L"   ("+std::to_wstring(line.count)+L")",accent,true);
 			g.typeface(small);
-			text(geo.end-w,cy,w,to_wstring(estimate_label(line.subtotal)),muted,false,true);
+			const auto subtotal = to_wstring(estimate_label(line.subtotal));
+			const int w = (std::min)(int(g.text_extent_size(subtotal).width) + pad, geo.end / 2);
+			text(geo.end-w,cy,w,subtotal,muted,false,true);
+			g.typeface(strong);
+			text(title_x+pad,cy,geo.end-title_x-w-pad,r.folder+L"   ("+std::to_wstring(line.count)+L")",accent,true);
 			continue;
 		}
 		const bool hover = static_cast<int>(i - offset) == hover_line;

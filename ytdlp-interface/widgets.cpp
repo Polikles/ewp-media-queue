@@ -805,6 +805,12 @@ void Menu::menu_renderer::item(graph_reference g, const nana::rectangle &r, cons
 void Menu::menu_renderer::item_text(graph_reference g, const nana::point &pos, const std::string &text, unsigned pixels, const attr &attr)
 {
 	const auto ink = attr.enabled ? theme::lbfg : theme::lbfg.blend(popup_surface(false), .48);
+	// Nana reserves the ellipsis width even for a label that fits exactly.
+	if(g.text_extent_size(text).width <= pixels)
+	{
+		g.string(pos, text, ink);
+		return;
+	}
 	g.palette(true, ink);
 	nana::paint::text_renderer renderer(g);
 	const auto label = nana::to_wstring(text);
