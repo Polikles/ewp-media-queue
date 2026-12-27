@@ -1049,24 +1049,25 @@ void JSON_Tree::populate()
 	clear();
 	auto root {insert("root", "JSON").expand(true).icon("json")};
 
-	std::function<void(item_proxy, json)> recpop = [&](item_proxy parent, const json &j)
+	std::function<void(item_proxy, const json &)> recpop = [&](item_proxy parent, const json &j)
 	{
 		for(const auto &el : j.items())
 		{
 			auto key {el.key()};
-			auto val {el.value()};
+			// Braced JSON construction can wrap a scalar in a one-element array.
+			const auto &val = el.value();
 
 			if(val.is_object())
 			{
 				auto node {parent.append(key, key)};
 				node.icon("object");
-				recpop(node, el.value());
+				recpop(node, val);
 			}
 			else if(val.is_array())
 			{
 				auto node {parent.append(key, key + " (" + std::to_string(val.size()) + ")")};
 				node.icon("array");
-				recpop(node, el.value());
+				recpop(node, val);
 			}
 			else if(val.is_string())
 			{
