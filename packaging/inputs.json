@@ -186,6 +186,30 @@
       "url": "https://raw.githubusercontent.com/denoland/rusty_v8/v158.0.0/LICENSE",
       "bytes": 1078,
       "sha256": "1c6356fb751d45f0c53093ebf8a7f5e580e802f51999178e19d60f3ec39e147d"
+    },
+    "cpython": {
+      "filename": "Python-3.14.11.tar.xz",
+      "version": "3.14.11",
+      "release": "https://www.python.org/downloads/release/python-31411/",
+      "url": "https://www.python.org/ftp/python/3.14.11/Python-3.14.11.tar.xz",
+      "bytes": 24249692,
+      "sha256": "700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335"
+    },
+    "websockets": {
+      "filename": "websockets-17.4.tar.gz",
+      "version": "17.4",
+      "release": "https://pypi.org/project/websockets/17.4/",
+      "url": "https://files.pythonhosted.org/packages/75/79/590c5f0cc7d1661195aeefccb0e342b79f4c77d368d526d028821a390332/websockets-17.4.tar.gz",
+      "bytes": 191391,
+      "sha256": "09d3939b70df0c8ad2da145ebd50978bccaee1d565e838b0e7921a34d38571eb"
+    },
+    "curl-cffi": {
+      "filename": "curl_cffi-0.17.0.tar.gz",
+      "version": "0.17.0",
+      "release": "https://pypi.org/project/curl-cffi/0.17.0/",
+      "url": "https://files.pythonhosted.org/packages/96/4c/69074f9797d83a5401b3c6bc58c5de5aad6d1a085d0497b87a093a152e87/curl_cffi-0.17.0.tar.gz",
+      "bytes": 282294,
+      "sha256": "31ee8500d06d6502ce1ec0b7ded1c5aa8e8f3401bbe37ccd78d6153d859d8f3c"
     }
   },
   "files": {

@@ -43,7 +43,10 @@ def main():
         hashes = inspect(path)
         assert {k for k in hashes if k.lower().endswith(('.dll', '.exe'))} == apps | tools
         record = f'licenses/PROVENANCE-{mode}.json'
-        assert {k for k in hashes if k.endswith('.json')} == {record}
+        records = {record}
+        if mode == 'full':
+            records.add('licenses/yt-dlp/bundle.json')
+        assert {k for k in hashes if k.endswith('.json')} == records
         with zipfile.ZipFile(path) as archive:
             inventory = json.loads(archive.read(record))
             assert inventory['files'] == {n: LOCK['files'][n] for n in tools}
@@ -56,6 +59,15 @@ def main():
                 assert b'unRAR' in archive.read('licenses/7zip/License.txt')
             if mode == 'full':
                 assert inventory['inputs'] == LOCK['inputs']
+                bundle = json.loads(archive.read('licenses/yt-dlp/bundle.json'))
+                assert bundle['executable'] == hashes['yt-dlp.exe']
+                members = bundle['members']
+                assert members['python314.dll']['product_version'] == LOCK['inputs']['cpython']['version']
+                assert 'VCRUNTIME140.dll' in members and 'ucrtbase.dll' in members
+                for mod, key in [('curl_cffi', 'curl-cffi'), ('websockets', 'websockets')]:
+                    entry = f"{mod}-{LOCK['inputs'][key]['version']}.dist-info/licenses/LICENSE"
+                    assert members[entry]['sha256'] == hashes[f'licenses/yt-dlp/{key}-LICENSE.txt']
+                assert b'PYTHON SOFTWARE FOUNDATION' in archive.read('licenses/yt-dlp/CPython-LICENSE.txt')
                 assert b'GENERAL PUBLIC LICENSE' in archive.read('licenses/GPL-3.0.txt')
                 assert b'Python | PSF' in archive.read('licenses/yt-dlp/THIRD_PARTY_LICENSES.txt')
                 assert b'MIT License' in archive.read('licenses/deno/LICENSE.md')
@@ -81,9 +93,10 @@ def main():
         assert any(p['name'] == 'v8' and len(p['sha256']) == 64 for p in index['deno'])
         assert 'libx264' in index['ffmpeg']['enabled']
         assert any(p['script'].endswith('-x264.sh') and p['revision'] for p in index['ffmpeg']['recipes'])
+    assert material['notices/yt-dlp/bundle.json'] == hashes['licenses/yt-dlp/bundle.json']
     assert material['upstream/' + DEPS.name] == LOCK['source_archive_sha256']
     assert material['inputs.json'] == sha(ROOT / 'packaging/inputs.json')
-    for key in ('7zip-source', 'bit7z', 'ffmpeg-source', 'ffmpeg-build', 'deno-source', 'yt-dlp-source'):
+    for key in ('7zip-source', 'bit7z', 'cpython', 'curl-cffi', 'websockets', 'ffmpeg-source', 'ffmpeg-build', 'deno-source', 'yt-dlp-source'):
         item = LOCK['inputs'][key]
         assert material[key + '/' + item['filename']] == item['sha256']
     print('Checksums, notices, runtime, application overlays and source inputs passed.')
