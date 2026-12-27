@@ -1,0 +1,64 @@
+EwP Media Queue | Third-party software and source locations
+==========================================================
+
+The root MIT license applies to the application code. The upstream copyright
+belongs to ErrorFlynn. Preserve that notice. See licenses/ewp for separate
+conditions on the EwP name, brand and artwork, and licenses/Montserrat-OFL.txt
+for the font. Each third-party work retains its own terms.
+
+Use licenses/PROVENANCE-*.json for the files actually included in this archive,
+the original URLs, selected archive members, versions and SHA-256 values.
+SHA256SUMS covers the initial contents of this package. User-installed updates
+can change the tools on disk. A small update archive says nothing about the
+other tools already installed. Keep the original ZIPs and notices.
+
+Application libraries
+---------------------
+* Nana 1.8 (custom) | Boost Software License 1.0 | Jinhao and contributors
+  https://github.com/cnjinhao/nana
+  The upstream snapshot and the fork's build patches are used.
+* libjpeg-turbo 3.1.2 | IJG, modified BSD and zlib terms as documented
+  https://github.com/libjpeg-turbo/libjpeg-turbo/tree/3.1.2
+  This software is based in part on the work of the Independent JPEG Group.
+* libpng 1.6.37 | PNG Reference Library License | libpng contributors
+  https://libpng.sourceforge.io/
+* zlib 1.2.5 | zlib license | Jean-loup Gailly and Mark Adler
+  https://www.zlib.net/
+* JSON for Modern C++ 3.12.0 | MIT | Niels Lohmann and contributors
+  https://github.com/nlohmann/json/tree/v3.12.0
+* bit7z 4.1.0 | Mozilla Public License 2.0 | Riccardo Ostani
+  The covered source files are available unmodified at
+  https://github.com/rikyoz/bit7z/tree/c81c6c1cbf44e148cd4b06f4bb69d7ea1e299742
+  The exact source tarball is also in the local source materials package.
+  See licenses/libraries/bit7z-MPL-2.0.txt. The historical bit7z 3.x code
+  inside the upstream development archive is excluded from this build.
+
+The original GUI dependency snapshot is in ytdlp-interface dependencies.7z
+from ErrorFlynn/ytdlp-interface, revision 35cf9a4. See licenses/libraries
+for the original library texts and the source inventory for exact inputs.
+
+Portable tools, where included
+------------------------------
+* 7z.dll 26.06 | 7-Zip, Copyright (C) 1999-2026 Igor Pavlov
+  https://github.com/ip7z/7zip/releases/tag/26.06
+  The application uses this replaceable shared library to read ZIP archives.
+  GNU LGPL 2.1 or later applies to most of the code. Some code has additional
+  unRAR restrictions or BSD terms. Retain the full 7-Zip license and LGPL
+  text in licenses/7zip. See the 7z2606-src.tar.xz release for sources.
+* yt-dlp.exe 2026.12.12 | standalone Windows build under GPL 3 or later
+  https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12
+  The project's own code is under the Unlicense. The bundled build includes
+  other software. See licenses/yt-dlp and licenses/GPL-3.0.txt.
+* FFmpeg and FFprobe N-130957-gd1fe912794-20261226 | GPL 3 or later
+  https://github.com/yt-dlp/FFmpeg-Builds/releases/tag/autobuild-2026-12-26-18-48
+  Static Windows x64 GPL build. See licenses/ffmpeg and licenses/GPL-3.0.txt.
+  Follow the upstream source and build recipe revisions in the inventory.
+* Deno 2.9.10 | MIT for Deno, additional terms for its dependencies
+  https://github.com/denoland/deno/releases/tag/v2.9.10
+  See licenses/deno for Deno, V8, TypeScript and related notices.
+
+The GPL and LGPL tools and libraries are supplied without warranty to the
+extent permitted by their licenses. No EwP brand condition restricts rights
+in third-party works. The local source materials package is an engineering
+collection. Redistribution review of bundled dependencies is still open.
+Do not treat this notice as a written offer for missing source materials.

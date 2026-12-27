@@ -1,83 +1,103 @@
-"""Assemble a local Windows test archive from a WSL build and a portable runtime."""
-
+"""Assemble a verified local Windows archive in WSL. No installation or push."""
 import argparse
 import hashlib
-import os
-import shutil
-import subprocess
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import tempfile
 import zipfile
 
+from portable_release import archiver, prepare, sources
+from portable_sources import LOCK, ROOT, sha, verify
 
-REPO = Path(__file__).resolve().parents[1]
-TOOLS = ('yt-dlp.exe', 'ffmpeg.exe', 'ffprobe.exe', 'deno.exe', '7z.dll')
+
+def app_files(dist):
+    plugin = 'queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py'
+    files = {'01 - Start EwP Media Queue.exe': dist / '01 - Start EwP Media Queue.exe',
+             'LICENSE': ROOT / 'LICENSE', 'ewp-fetch.exe': dist / 'ewp-fetch.exe',
+             plugin: dist / plugin}
+    files['licenses/Montserrat-OFL.txt'] = ROOT / 'ytdlp-interface/fonts/OFL.txt'
+    for name in ('LICENSE-ASSETS.txt', 'CREDITS.txt'):
+        files[f'licenses/ewp/{name}'] = ROOT / 'ytdlp-interface/brand' / name
+    for guide in ('docs/guide.md', 'docs/pl/guide.md', 'docs/cli.md'):
+        files[guide] = ROOT / guide
+    for language in ('en', 'pl'):
+        for view in ('add', 'batch', 'format'):
+            picture = f'docs/images/{language}-{view}.png'
+            files[picture] = ROOT / picture
+    if files[plugin].read_bytes() != (ROOT / plugin).read_bytes():
+        raise ValueError('Media plugin changed since the last build. Run build-wsl.py first.')
+    return files
+
+
+def assemble(work, files, mode, target):
+    stage = work / 'payload'
+    checksums = []
+    for name, path in sorted(files.items()):
+        if path.is_symlink() or not path.is_file() or not path.stat().st_size:
+            raise ValueError(f'Missing or empty input: {name}')
+        dest = stage / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, dest)
+        if name in LOCK['files']:
+            verify(dest, LOCK['files'][name]['sha256'])
+        checksums.append(f'{sha(dest)}  {name}\n')
+    sums = stage / 'SHA256SUMS'
+    sums.write_text(''.join(checksums))
+    files['SHA256SUMS'] = sums
+    staged = work / target.name
+    if mode == 'full':
+        subprocess.run([archiver(), 'a', '-tzip', '-mm=Deflate', '-mx=9', '-mmt=5', '-mtc=off',
+                        '-bso0', '-bsp0', staged, *files], cwd=stage, check=True)
+    else:
+        with zipfile.ZipFile(staged, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+            for name in files:
+                archive.write(stage / name, name)
+    with zipfile.ZipFile(staged) as archive:
+        if sorted(archive.namelist()) != sorted(files):
+            raise ValueError('Unexpected ZIP entries')
+        for name, path in files.items():
+            with archive.open(name) as packed:
+                if hashlib.file_digest(packed, 'sha256').hexdigest() != sha(path):
+                    raise ValueError(f'Archive verification failed for {name}')
+    staged.replace(target)
+    print(sha(target), target, flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('runtime', nargs='?', type=Path, help='Directory containing the five portable runtime files')
-    parser.add_argument('--app-only', action='store_true', help='Upgrade a portable copy without replacing its installed tools')
+    parser.add_argument('runtime', nargs='?', type=Path, help='Optional local copy of exactly the locked runtime')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--app-only', dest='mode', action='store_const', const='app-only',
+                      help='Update the app while preserving all five runtime files')
+    mode.add_argument('--app-7zip', dest='mode', action='store_const', const='app-7zip',
+                      help='Update the app and 7z.dll, keeping the other four tools')
+    mode.add_argument('--sources', dest='mode', action='store_const', const='source-materials',
+                      help='Collect upstream source materials for redistribution review')
+    parser.set_defaults(mode='full')
     args = parser.parse_args()
-    if args.app_only == bool(args.runtime):
-        parser.error('Choose either a runtime directory or --app-only')
+    if args.mode != 'full' and args.runtime:
+        parser.error('A runtime directory is only supported for the full ZIP')
     version = re.search(r'^#define YTDLP_INTERFACE_VERSION "([0-9A-Za-z.-]+)"$',
-                        (REPO / 'ytdlp-interface/version.h').read_text(), re.MULTILINE)
+                        (ROOT / 'ytdlp-interface/version.h').read_text(), re.MULTILINE)
     if not version:
         parser.error('Cannot read the fork version')
-    dist = REPO / 'dist'
-    suffix = '-app-only' if args.app_only else ''
+    dist = ROOT / 'dist'
+    dist.mkdir(exist_ok=True)
+    suffix = '' if args.mode == 'full' else '-' + args.mode
     target = dist / f'ewp-media-queue-{version[1]}-win64{suffix}.zip'
-    # Never include settings, queue records, caches, or media from the test directory.
-    plugin = 'queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py'
-    files = {'01 - Start EwP Media Queue.exe': dist / '01 - Start EwP Media Queue.exe', 'LICENSE': REPO / 'LICENSE',
-             'ewp-fetch.exe': dist / 'ewp-fetch.exe',
-             plugin: dist / plugin}
-    if not args.app_only:
-        files.update({name: args.runtime / name for name in TOOLS})
-    files['licenses/Montserrat-OFL.txt'] = REPO / 'ytdlp-interface/fonts/OFL.txt'
-    for name in ('LICENSE-ASSETS.txt', 'CREDITS.txt'):
-        files[f'licenses/ewp/{name}'] = REPO / 'ytdlp-interface/brand' / name
-    for guide in ('docs/guide.md', 'docs/pl/guide.md', 'docs/cli.md'):
-        files[guide] = REPO / guide
-    for language in ('en', 'pl'):
-        for view in ('add', 'batch', 'format'):
-            picture = f'docs/images/{language}-{view}.png'
-            files[picture] = REPO / picture
-    for path in files.values():
-        if not path.is_file() or not path.stat().st_size:
-            parser.error(f'Missing or empty input {path}')
-    if files[plugin].read_bytes() != (REPO / plugin).read_bytes():
-        parser.error('Media plugin changed since the last build. Run build-wsl.py first.')
-    with tempfile.TemporaryDirectory(dir=dist) as work:
-        staged = Path(work) / target.name
-        # Reuse the WSL builder's pinned archiver. Deflate retains Windows
-        # Explorer compatibility. Stage only allowlisted paths, never the runtime tree.
-        cache = Path(os.environ.get('XDG_CACHE_HOME', Path.home() / '.cache'))
-        archiver = cache / 'ytdlp-interface-wsl/7zip-26.06/7zz'
-        if archiver.is_file() and not args.app_only:
-            stage = Path(work) / 'payload'
-            for name, path in files.items():
-                dest = stage / name
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(path, dest)
-            subprocess.run([archiver, 'a', '-tzip', '-mm=Deflate', '-mx=9', '-mmt=5', '-mtc=off',
-                            '-bso0', '-bsp0', staged, *files], cwd=stage, check=True)
-        else:
-            with zipfile.ZipFile(staged, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-                for name, path in files.items():
-                    archive.write(path, name)
-        with zipfile.ZipFile(staged) as archive:
-            if sorted(archive.namelist()) != sorted(files):
-                parser.error('Unexpected ZIP entries')
-            for name, path in files.items():
-                with archive.open(name) as packed, path.open('rb') as original:
-                    if hashlib.file_digest(packed, 'sha256').digest() != hashlib.file_digest(original, 'sha256').digest():
-                        parser.error(f'Archive verification failed for {name}')
-        staged.replace(target)
-    with target.open('rb') as stream:
-        print(hashlib.file_digest(stream, 'sha256').hexdigest(), target)
+    try:
+        with tempfile.TemporaryDirectory(dir=dist) as temp:
+            work = Path(temp)
+            if args.mode == 'source-materials':
+                files = sources()
+            else:
+                files = app_files(dist)
+                files.update(prepare(work, args.mode, args.runtime))
+            assemble(work, files, args.mode, target)
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        parser.error(str(error))
 
 
 if __name__ == '__main__':

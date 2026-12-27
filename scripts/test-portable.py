@@ -1,0 +1,85 @@
+"""Verify the four local 0.18+ artifacts against the checkout and one another."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import zipfile
+
+from portable_sources import DEPS, LOCK, ROOT, sha
+
+
+def inspect(path):
+    with zipfile.ZipFile(path) as archive:
+        names = archive.namelist()
+        assert len(set(names)) == len(names)
+        for name in names:
+            assert not name.startswith('/') and '\\' not in name and ':' not in name
+            assert not set(name.split('/')) & {'', '.', '..', 'unfinished_qitems', '.git'}
+            assert not name.endswith(('.ewpq', '.part', '.ytdl', '.pdb', 'debug_log.txt', 'cookies.txt'))
+        expected = {}
+        for line in archive.read('SHA256SUMS').decode().splitlines():
+            digest, name = line.split('  ', 1)
+            assert name not in expected
+            expected[name] = digest
+        assert set(names) == set(expected) | {'SHA256SUMS'}
+        for name, digest in expected.items():
+            with archive.open(name) as packed:
+                assert hashlib.file_digest(packed, 'sha256').hexdigest() == digest, name
+        print(path.name, path.stat().st_size, sha(path), len(names), 'entries', flush=True)
+        return expected
+
+
+def main():
+    if not __debug__:
+        raise RuntimeError('Assertions required')
+    version = re.search(r'YTDLP_INTERFACE_VERSION "([^"]+)"', (ROOT / 'ytdlp-interface/version.h').read_text())[1]
+    dist = ROOT / 'dist'
+    stem = f'ewp-media-queue-{version}-win64'
+    runtime = set(LOCK['files'])
+    apps = {'01 - Start EwP Media Queue.exe', 'ewp-fetch.exe'}
+    common = {}
+    for mode, tools in [('app-only', set()), ('app-7zip', {'7z.dll'}), ('full', runtime)]:
+        path = dist / (stem + ('' if mode == 'full' else '-' + mode) + '.zip')
+        hashes = inspect(path)
+        assert {k for k in hashes if k.lower().endswith(('.dll', '.exe'))} == apps | tools
+        record = f'licenses/PROVENANCE-{mode}.json'
+        assert {k for k in hashes if k.endswith('.json')} == {record}
+        with zipfile.ZipFile(path) as archive:
+            inventory = json.loads(archive.read(record))
+            assert inventory['files'] == {n: LOCK['files'][n] for n in tools}
+            assert inventory['package'] == mode
+            for key, value in inventory['inputs'].items():
+                assert value == LOCK['inputs'][key]
+            assert b'Mozilla Public License' in archive.read('licenses/libraries/bit7z-MPL-2.0.txt')
+            assert b'Independent JPEG Group' in archive.read('THIRD-PARTY.txt')
+            if tools:
+                assert b'unRAR' in archive.read('licenses/7zip/License.txt')
+            if mode == 'full':
+                assert inventory['inputs'] == LOCK['inputs']
+                assert b'GENERAL PUBLIC LICENSE' in archive.read('licenses/GPL-3.0.txt')
+                assert b'Python | PSF' in archive.read('licenses/yt-dlp/THIRD_PARTY_LICENSES.txt')
+                assert b'MIT License' in archive.read('licenses/deno/LICENSE.md')
+                assert b'--enable-gpl' in archive.read('licenses/ffmpeg/build.txt')
+        for tool in tools:
+            assert hashes[tool] == LOCK['files'][tool]['sha256']
+        for name in apps:
+            assert hashes[name] == sha(dist / name)
+        for name in hashes:
+            if name.startswith(('docs/', 'queue-tools/')):
+                assert hashes[name] == sha(ROOT / name)
+        for name, digest in common.items():
+            assert hashes[name] == digest, name
+        if mode == 'app-only':
+            common = {k: v for k, v in hashes.items() if k != record}
+
+    material = inspect(dist / (stem + '-source-materials.zip'))
+    assert material['upstream/' + DEPS.name] == LOCK['source_archive_sha256']
+    assert material['inputs.json'] == sha(ROOT / 'packaging/inputs.json')
+    for key in ('7zip-source', 'bit7z', 'ffmpeg-source', 'ffmpeg-build', 'deno-source', 'yt-dlp-source'):
+        item = LOCK['inputs'][key]
+        assert material[key + '/' + item['filename']] == item['sha256']
+    print('Checksums, notices, runtime, application overlays and source inputs passed.')
+
+
+if __name__ == '__main__':
+    main()
