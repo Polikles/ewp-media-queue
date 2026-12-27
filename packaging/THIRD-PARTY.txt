@@ -60,8 +60,11 @@ Portable tools, where included
   https://github.com/denoland/deno/releases/tag/v2.9.10
   See licenses/deno for Deno, V8, TypeScript and related notices.
   registry.json maps Cargo.lock packages to registry-notices.txt by SHA-256.
-  Repository candidates need separate review. This cross-platform inventory
-  includes optional dependencies and does not establish Windows linkage.
+  workspace.json lists Deno's local package manifests and license fields.
+  A shared_text reference points to common license terms already present
+  in registry-notices.txt. Additional attribution may still be necessary.
+  Review repository candidates separately. These cross-platform records
+  include optional dependencies and do not establish Windows linkage.
 
 The GPL and LGPL tools and libraries are supplied without warranty to the
 extent permitted by their licenses. No EwP brand condition restricts rights

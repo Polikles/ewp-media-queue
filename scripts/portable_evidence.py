@@ -142,6 +142,8 @@ def review_deno():
                         if 'copyright' in line.lower() and 15 <= len(line) <= 200:
                             headers.setdefault(line.strip(), member.name.split('/', 1)[-1])
             record['header_leads'] = headers
+            if 'shared_text' in p:
+                record['shared_text'] = p['shared_text']
         rows[key] = record
     if not names or names - rows.keys():
         raise ValueError('Unrecognized Deno registry paths')

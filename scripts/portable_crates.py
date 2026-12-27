@@ -13,7 +13,7 @@ from urllib.error import URLError
 from urllib.request import urlopen
 
 from portable_inventory import cargo_lock
-from portable_sources import CACHE, LOCK, ROOT, obtain_item, verify
+from portable_sources import CACHE, LOCK, ROOT, obtain, obtain_item, verify
 
 
 def source(package):
@@ -63,6 +63,55 @@ def populate(package):
     except (OSError, ValueError) as error:
         return f"{package['name']} {package['version']}: {error}"
 
+
+
+def workspace_notices():
+    """Trace path packages in Deno's lock to their actual package manifests."""
+    pending = {(p['name'], p['version']) for p in cargo_lock() if p['source'] == 'local path in the upstream workspace'}
+    records = {}
+    with tarfile.open(obtain('deno-source')) as archive:
+        workspace = tomllib.load(archive.extractfile('deno/Cargo.toml'))['workspace']['package']
+        for item in archive:
+            if not item.isfile() or not item.name.endswith('/Cargo.toml'):
+                continue
+            if '/testdata/' in item.name or ('/tests/specs/' in item.name and item.name != 'deno/tests/specs/Cargo.toml'):
+                continue
+            body = archive.extractfile(item).read()
+            package = tomllib.loads(body.decode()).get('package', {})
+            name, version = package.get('name'), package.get('version')
+            if not isinstance(version, str) or (name, version) not in pending:
+                continue
+            key = f'{name}-{version}'
+            if key in records:
+                raise ValueError(f'Ambiguous Deno workspace path for {key}')
+            license = package.get('license')
+            inherited = license == {'workspace': True}
+            records[key] = dict(manifest=item.name, sha256=hashlib.sha256(body).hexdigest(),
+                                license=workspace['license'] if inherited else license, inherited=inherited)
+    if {f'{n}-{v}' for n, v in pending} != records.keys():
+        raise ValueError(f'Check workspace paths: {sorted({f"{n}-{v}" for n, v in pending} - records.keys())}')
+    result = dict(deno_source=LOCK['inputs']['deno-source']['sha256'], packages=records,
+                  scope='Workspace members including tests and examples. Null means no package license field.')
+    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+
+
+def shared_text(license, texts):
+    # Explicitly separate references from package-specific attribution.
+    apache = 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'
+    cc0 = 'a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499'
+    llvm = '268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5'
+    if license == 'Apache-2.0 WITH LLVM-exception':
+        key, digest = license, llvm
+    elif license == 'CC0-1.0':
+        key, digest = license, cc0
+    elif license in ('Apache-2.0', 'MIT OR Apache-2.0', 'MIT/Apache-2.0',
+                     'Apache-2.0 OR BSL-1.0 OR MIT', 'MIT OR Apache-2.0 OR Zlib'):
+        key, digest = 'Apache-2.0', apache
+    else:
+        return None
+    if digest not in texts:
+        raise ValueError(f'Missing shared license text for {key}')
+    return dict(license=key, sha256=digest)
 
 
 def crate_notices():
@@ -117,13 +166,19 @@ def crate_notices():
                              license_file=manifest.get('license-file'), files=files, repository_candidate=candidate))
     if candidates:
         raise ValueError(f'Unmatched crate notices: {list(candidates)}')
-    index = dict(scope='Cargo.lock across targets and features. Presence does not establish Windows linkage. '
+    for package in packages:
+        if not package['files'] and not package['repository_candidate']:
+            package['shared_text'] = shared_text(package['license'], texts)
+    index = dict(shared_text_scope='A common license text for one declared option. '
+                                   'It does not replace project notices or identify authors.',
+                 scope='Cargo.lock across targets and features. Presence does not establish Windows linkage. '
                        'Missing files and additional terms require review before redistribution.',
                  deno_source=LOCK['inputs']['deno-source']['sha256'], packages=packages)
     body = bytearray(b'Crate notice texts keyed by SHA-256. See registry.json for attribution and original paths.\n')
     for digest, data in sorted(texts.items()):
         body.extend(f'\n===== SHA-256 {digest} ({len(data)} bytes) =====\n'.encode() + data + b'\n')
-    return {'deno/registry.json': (json.dumps(index, indent=2) + '\n').encode(),
+    return {'deno/workspace.json': workspace_notices(),
+            'deno/registry.json': (json.dumps(index, indent=2) + '\n').encode(),
             'deno/registry-notices.txt': bytes(body)}
 
 if __name__ == '__main__':

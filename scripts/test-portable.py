@@ -44,6 +44,10 @@ def check_notices(packages, data):
         seen.add(digest)
         offset = end + 1
     assert seen == expected and seen
+    for row in packages:
+        if row.get('shared_text'):
+            assert not row['files'] and not row['repository_candidate']
+            assert row['shared_text']['sha256'] in seen
 
 
 def main():
@@ -91,6 +95,12 @@ def main():
                 rust = json.loads(archive.read('licenses/deno/registry.json'))
                 assert rust['deno_source'] == LOCK['inputs']['deno-source']['sha256']
                 check_notices(rust['packages'], archive.read('licenses/deno/registry-notices.txt'))
+                assert sum(bool(p.get('shared_text')) for p in rust['packages']) == 38
+                assert [p['license'] for p in rust['packages'] if 'shared_text' in p and not p['shared_text']] == ['MIT'] * 11
+                workspace = json.loads(archive.read('licenses/deno/workspace.json'))
+                assert workspace['deno_source'] == rust['deno_source']
+                assert len(workspace['packages']) == 81
+                assert sum(p['license'] == 'MIT' for p in workspace['packages'].values()) == 79
                 assert b'--enable-gpl' in archive.read('licenses/ffmpeg/build.txt')
         for tool in tools:
             assert hashes[tool] == LOCK['files'][tool]['sha256']
@@ -116,7 +126,9 @@ def main():
         assert any(p['name'] == 'v8' and len(p['sha256']) == 64 for p in index['deno'])
         assert sorted((p['name'], p['version'], p['sha256']) for p in index['deno'] if 'url' in p) == sorted(
             (p['name'], p['version'], p['sha256']) for p in rust['packages'])
-        for name in ('registry.json', 'registry-notices.txt'):
+        local = {p['name'] + '-' + p['version'] for p in index['deno'] if p['source'].startswith('local path')}
+        assert local == workspace['packages'].keys()
+        for name in ('registry.json', 'registry-notices.txt', 'workspace.json'):
             assert material['notices/deno/' + name] == hashes['licenses/deno/' + name]
         assert 'libx264' in index['ffmpeg']['enabled']
         assert any(p['script'].endswith('-x264.sh') and p['revision'] for p in index['ffmpeg']['recipes'])
