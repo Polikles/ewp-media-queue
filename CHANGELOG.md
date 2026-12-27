@@ -2,6 +2,12 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.23.0-dev (unreleased)
+
+- Include a Deno workspace license index and shared license text references in the portable distribution.
+- Preserve the icon renderer in the source materials. Check additional FFmpeg inputs, candidate notices and nested Python modules in the separate local evidence bundle.
+- Record [Windows results and remaining distribution checks](docs/reports/0.23.0-dev.md). The five runtime tools are unchanged.
+
 ## 0.22.0-dev (unreleased)
 
 - Replace inherited interface artwork with Kontur for controls, links and JSON types and Dwuton for message dialogs. Render both themes and disabled controls at nine scales.
