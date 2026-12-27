@@ -1,72 +1,111 @@
-# EwP Media Queue · Windows user guide
+# EwP Media Queue for Windows
 
 [Polska instrukcja](pl/guide.md) · [CLI reference](cli.md)
 
 ## Start and upgrade
 
-Extract the complete Windows x64 ZIP to a writable folder. Keep the two EwP executables, yt-dlp, FFmpeg, FFprobe, Deno, 7z.dll and `queue-tools` together. Double-click `01 - Start EwP Media Queue.exe`. The app runs without WSL, Python or an account. Some sources require sign-in. Use media you have permission to download.
+Extract the full Windows x64 ZIP to a writable folder. Open **01 - Start EwP Media Queue.exe**. Keep the two EwP executables, `queue-tools`, yt-dlp, FFmpeg, FFprobe, Deno and 7z.dll together. The portable app runs without WSL or a separate Python installation. Use media you have permission to download. A valid unlisted link is usually sufficient if you can open it while signed out. A restricted source can still require an account.
 
-To add a shortcut, place the portable folder where you intend to keep it. Choose **Settings → Add desktop shortcut**. If the folder moves, rename or remove the old shortcut and create a new one. The app preserves any existing shortcut of the same name.
-
-To upgrade, close the old app and back up the entire folder first. Extract the new ZIP separately. Copy your settings file and the `unfinished_qitems` folder together. Keep the same relative layout for destinations. On first launch the app copies a local `ytdlp-interface.json` to `ewp-media-queue.json` if the new file is absent. It leaves the old file in place. Check the engine path, output folders and pending jobs before starting. Avoid running two versions against the same queue.
+- **Already using a portable copy?** Stop transfers and close the app. Follow [Move a queue between versions](#move-a-queue-between-versions) before replacing any files.
+- **Language and theme.** New profiles start in English with a dark theme. Open **Settings → Preferences... → Interface**. Select **Polski** under **Language** and reopen the app. To switch back, choose **Ustawienia → Preferencje... → Interfejs → Język aplikacji → English** and restart. You can try Light, Dark or the system setting immediately. Custom colors take precedence over the built-in palette.
+- **Desktop shortcut.** Move the folder to its permanent location, then select **Settings → Add desktop shortcut**. If the folder moves later, rename or remove the old shortcut before recreating it.
 
 ## Prepare a queue
 
-1. Open **Add links**, press Ctrl+V or drag a link from a browser onto the queue. You can continue using the browser during the review. Paste one or more HTTP(S) links or use **Import TXT...** to append a UTF-8 file. Review any invalid or duplicate entries before adding. The example uses placeholder URLs.
-2. Select **Output** and a folder. **Browse...** changes the last location. **Default** selects your Windows Downloads folder. Select **Add to queue**.
-3. For YouTube lists, select **Review playlists...**. The list shows **Please wait** while yt-dlp reads the playlist. **Back** cancels the review. Choose **This video only** for a linked video, **Entire playlist** for the available entries or check several rows and choose **Use selected**. Each video has its own queue entry.
-4. Click a row's **Output** to choose audio, video, a resolution limit, subtitles or a separate audio file. Click **Destination** to change its folder. Check several rows or use Ctrl-click or Shift-click. In the side panel, change only the fields you want and choose **Apply changes**. A height limit alone affects only videos. **Cancel** clears the selection. Keep **Each queue item has its own download options** enabled in Preferences.
-5. Check **Remaining** and **Disk space...**. Unknown estimates are marked separately. Merging and conversion may need additional temporary space.
+1. Click **Add links**, paste with Ctrl+V or drop a link from your browser. In the dialog paste one HTTP(S) link per line, separate links with a comma and space, or use **Import TXT...** for UTF-8 lists. Check the link count and review invalid or duplicate entries.
+2. Choose **Output** and a destination. **Browse...** changes the folder. The app remembers your last choice. **Default** selects your Windows Downloads folder. These choices apply to the incoming batch.
+3. For a YouTube playlist, choose **Review playlists...**. Reading a long list can take time. **Back** cancels review. Choose **This video only** for a linked video, **Entire playlist** for available entries, or check rows and choose **Use selected**. Each video gets a separate editable row.
+4. Choose **Add to queue**. Inspection contacts the source for metadata, formats and sizes. Wait for the titles and ready count. Downloads wait for a start command.
 
-**View → Group by folder** groups jobs without changing the order used for downloads and TXT exports. Click a folder header to collapse it or its checkbox to select the group. **View → Show advanced settings** reveals more options below the queue. Use **View → Detailed columns and reordering** for the technical table and drag-and-drop. Open **Settings → Preferences...** for the application settings. An asterisk on Settings signals an available yt-dlp update.
+![Add links with two example URLs, a destination, a video preset and subtitle options](images/en-add.png)
+
+### Use the same list in the GUI and CLI
 
 ```text
 # Module 1
 https://example.org/lesson-1.mp4
 
-  # This whole line is ignored, https://example.org/disabled.mp4
+  # This line is ignored
 https://example.org/lesson-2.mp4#chapter
 ```
 
-Blank and comment lines are ignored. A comma followed by a space separates links on one line. A bare comma or a fragment within a URL stays intact. For portable lists use one URL per line. **Queue actions → Export links to TXT** writes unfinished jobs excluding skipped rows, the current selection or the entire queue. Exported URLs retain order. Subsets selected from playlists stay individual links. Format choices and folders stay in the app.
+Replace these example addresses with your links. Blank lines and lines starting with `#` after indentation are ignored. A comma inside a URL and a fragment such as `#chapter` stay intact.
 
-## Move a queue between versions
+## Edit one recording or several
 
-For an existing portable installation, close the app, copy the **whole folder** and extract the matching `-app-only.zip` over the copy. Start the launcher in the copy. Your runtime tools, settings and unfinished jobs stay together. The smaller archive needs the installed runtime. Leave the old folder untouched until you have checked the new copy. Stop both apps before switching versions.
+Click **Output** in a row to change the preset, or **Destination** to send that item to a different folder. Right-click a row and choose **Select formats** for more control. If a job is waiting for a transfer slot or already downloading, stop that item first. The rest can continue.
 
-For a separate queue backup, wait for inspection to finish and stop downloads. Choose **Queue actions → Export queue backup...**. The private `.ewpq` file contains JSON with up to 1,000 current rows (32 MiB maximum), in queue order. It includes links, titles, output choices, destination paths, custom filenames, stream selections, subtitles and sections. If prompted, omit custom arguments unless you need them and can protect the file. They may contain credentials. Store the file privately.
+For a batch, check at least two rows. Ctrl-click and Shift-click also work. In the side panel set only the fields you want to change, then click **Apply changes**. For example, change only the destination to keep each recording's format. **Cancel** clears the selection. If individual editing is unavailable, enable **Settings → Preferences... → Queuing → Each queue item has its own download options**.
 
-In the other installation choose **Queue actions → Import queue backup...**. Open a file you trust and confirm the item count. Existing rows win when links match. The app appends new rows and checks unfinished sources again. Expect network requests for inspection. No media downloads start. Failed items wait for a retry. Completed rows are history only and cannot authorize deletion. Review imported paths and any disabled custom arguments before starting. Global preferences, cookies, tools, media and partial downloads are separate from the backup.
+![Two selected jobs with the batch editor, fields to change and estimated sizes](images/en-batch.png)
 
-## Download and manage files
+- **View → Group by folder** adds folder subtotals. Click a heading to collapse it or its checkbox to select all jobs in the group, including hidden rows. Grouping preserves download and export order.
+- **View → Detailed columns and reordering** opens the technical table for drag-and-drop ordering. **Queue actions → Extra columns → Format** also works in the compact queue.
+- **View → Show advanced settings** exposes extra controls. A check at the right of a menu label marks an active choice. A chevron opens a submenu.
 
-- **Parallel** sets the same limit as **Preferences → Queuing**. Start with two or three transfers for a large batch. The default is one. Lowering the limit lets current transfers finish. Post-processing may overlap with new transfers if enabled. A single selected job still starts just one download.
-- **In progress** counts processed jobs in this run and shows how many are active. The second line shows the selected active row or the first active row and its current transfer stage or percentage. Individual streams can report separate percentages. Check each row for errors.
-- **Size** prefixes estimates with `~`. When bytes are missing, the app can use duration and bitrate. A verified download replaces the estimate with the total of recorded files including separate audio and captions. **Remaining** excludes completed and skipped rows.
+## Choose the files to save
 
-- After **Add to queue**, the queue shows **Inspecting** until source details arrive. Right-click a row and enable **Extra columns → Format** to see the file format in the compact view.
-- **Select formats** offers MP4, MKV and Automatic. **Max height → Preferences** uses your current settings. In **Settings → Preferences... → yt-dlp → Preferred resolution**, choose **Best available** to prioritize resolution without a fixed target or **none** for the usual yt-dlp ranking. **Best available** removes the height preference. A 2160p limit selects up to 2160p, so a source that tops out at 1080p stays at 1080p. Use **Advanced streams...** to choose individual streams where available. Custom format arguments can override the presets.
-- **Video + original audio**, **Video + WAV** and **Video + MP3** save the movie with sound and extract a second file from its first audio track, for example `Lesson.audio.wav`. Both files go to the same folder. Original copies the encoded stream where possible and falls back to MP3. Choose High, Medium or Low for MP3 encoding. Check both files before requesting removal from disk.
-- **Video** normally saves a movie with sound. **Audio (original first)** copies the audio stream where possible and falls back to MP3 if copying fails. Choose **Audio (WAV)** or **Audio (MP3)** for a specific format.
-- Choose **Subtitles only** or enable **Save subtitle files** alongside media. The default follows the audio language and prefers authored tracks. Right-click and choose **Select subtitles** to override it. The first group includes authored tracks and matches for the audio language. To filter the second group, enter codes such as `pl, en` in **Settings → Subtitle languages...**. A blank field shows all languages. Already checked tracks remain visible. A missing track may require a different selection. Only existing source captions are available.
-- Use **Start queue** or **Queue actions → Start selected**. **Stop queue** holds work. Unfinished jobs return idle after restart. Retry failed jobs explicitly. Use **Show output** for details.
-- Right-click a finished row and choose **Show in File Explorer**. To remove rows use Delete, **Remove completed items** or **Clear queue**. Leave **Delete files from disk** unchecked to keep files. Opting in requests the Windows Recycle Bin for verified outputs on local fixed drives. Review any retained rows after an error.
+| Goal | Output | Files |
+| --- | --- | --- |
+| Watch the recording | **Video** | A movie with sound when available |
+| Prepare audio for a local transcriber | **Audio (WAV)** | A WAV file, which can be large |
+| Keep the source audio | **Audio (original first)** | A copy of the encoded audio when possible, with MP3 conversion on failure |
+| Save compressed audio | **Audio (MP3)** | An MP3 at High, Medium or Low quality |
+| Keep a movie and separate audio | **Video + original audio**, **Video + WAV** or **Video + MP3** | A movie with sound and a second file from its first audio track, for example `Lesson.audio.wav`, in the same folder |
+| Get existing captions | **Subtitles only** | Selected caption files, if available |
 
-### Keep completed jobs and choose a container
+**Video + original audio** uses the same MP3 fallback. For a fixed video container, choose **MP4** or **MKV**. **Automatic** can produce WebM even if inspection suggested MP4. To apply MP4 to several videos use **Video container → MP4** in the batch editor.
 
-After a normal restart, verified downloads remain **done** with their last measured size. **Show in File Explorer** uses the saved local file records. Leave **Settings → Preferences... → Queuing → Automatically remove completed queue entries (always keep files)** off to keep these rows. Earlier versions could omit them on exit. Upgrading does not scan your disk for missing history. A separately imported queue backup contains history without permission to open or remove local files.
+![Select formats with output, resolution limit, container and MP3 quality](images/en-format.png)
 
-**Auto** means yt-dlp chooses the container. A video can end up as WebM even if inspection suggested MP4. To request MP4 for a batch, select the editable videos, choose **Video container → MP4** in the side panel and click **Apply changes**. Review any advanced stream selections or custom format arguments separately. To change a job already waiting for a slot or downloading, stop that item in its context menu, then open **Select formats** again.
+**Max height** caps resolution. A 2160p maximum can yield 1080p on a 1080p source. **Best available** prioritizes resolution without a fixed cap. **Preferences** uses **Settings → Preferences... → yt-dlp → Preferred resolution**, where **none** keeps yt-dlp's usual ranking. Click the information button for an explanation. Manual choices under **Advanced streams...** and custom format arguments can override the presets.
+
+### Captions and language filters
+
+Enable **Save subtitle files** to keep captions alongside media, or use **Subtitles only**. Right-click a job and choose **Select subtitles**. Without an explicit selection the app looks for the audio language and prefers authored captions. Clear a saved default selection if you want to return to automatic matching.
+
+**Settings → Filter subtitle list...** limits the choices under **Other subtitles**. Both `pl,en` and `pl, en` show Polish and English where available. Leave the field blank for every language. Author tracks, matches for the audio language and checked tracks remain visible. Filtering the list does not select tracks or translate the recording. If a track is unavailable, choose another or save the audio for a separate transcription tool.
+
+## Start, pause and verify
+
+- **Parallel** sets the limit from 1 to 10, initially 1. Try two or three transfers for a larger batch. Reducing the limit lets current transfers finish. Processing can overlap if enabled in **Preferences... → Queuing**. The inspection limit is separate.
+- Check **Remaining** and **Disk space...** before starting. The total excludes completed and skipped rows. Unknown sizes are counted separately. Merging and conversion may require extra space.
+- Use **Start queue** or **Queue actions → Start selected**. **In progress** counts processed jobs in this run and shows the active count. The second line follows the selected active row or the first active job.
+- **Stop queue** holds work. Restored jobs wait after restart. Resume with **Start queue**. Keep partial files and the same output path for a possible resume. Failed jobs require an explicit retry. Use **View → Show output** to investigate.
 
 ### Read the percentage and size
 
 For a two-stream download, **1/2 100%** finishes the first stream, typically video. **2/2 5%** means the second stream, typically audio, is 5% complete. Joining and processing can still take time. A single stream has no stage counter. Custom arguments, external downloaders and section downloads may only show ordinary progress.
 
+An estimate starts with `~`. After a verified download the size includes all recorded files, including separate audio and captions.
+
 A [manifest estimate](https://github.com/yt-dlp/yt-dlp#differences-in-default-behavior) can be far off for a recorded live event. A listed bitrate may be much higher than the average. Where available, the app prefers exact lengths for matching streams. For regular video downloads it revises **~** using stream lengths and fragment estimates reported by yt-dlp during transfer. Merging and extra files can still change the final size. No separate media probe is sent for this correction.
+
+### Find or remove files
+
+Right-click a finished row and choose **Show in File Explorer**. To remove rows use Delete, **Remove completed items** or **Clear queue**. Leave **Delete files from disk** unchecked to keep files. If you opt in, check every listed path, including companions and captions. The app requests the Windows Recycle Bin for verified outputs on local fixed drives. Review any retained rows after an error.
+
+Verified downloads normally remain **done** after restart. To keep them, leave **Settings → Preferences... → Queuing → Automatically remove completed queue entries (always keep files)** off. Upgrading cannot recover history omitted by earlier versions. An imported history entry has no local file permissions.
+
+## Move a queue between versions
+
+| What you need | How to do it |
+| --- | --- |
+| A URL list for another tool | **Queue actions → Export links to TXT**. Choose unfinished jobs excluding skipped rows, the selection, or the whole queue. Each video keeps its place in queue order. TXT contains only URLs. |
+| A list with job options | Export and import a private `.ewpq` backup as described below. |
+| An upgrade with tools, preferences and local file history | Close the app, copy the **whole portable folder** and extract the matching `-app-only.zip` over the copy. Start the copy and check its engine path, folders and jobs. Retain the original until verified. |
+
+For a separate full installation, extract the full ZIP to a new folder. With both apps closed, copy `ewp-media-queue.json` and `unfinished_qitems` together. Preserve relative destinations and partial files. When the current settings file is missing the app can import a local `ytdlp-interface.json`, keeping the original. Avoid running two versions against the same queue.
+
+### Back up individual choices
+
+For a separate queue backup, wait for inspection to finish and stop downloads. Choose **Queue actions → Export queue backup...**. The private `.ewpq` file contains JSON with up to 1,000 current rows (32 MiB maximum), in queue order. It includes links, titles, output choices, destination paths, custom filenames, stream selections, subtitles and sections. If prompted, omit custom arguments unless you need them and can protect the file. They may contain credentials. Store the file privately.
+
+In the other installation choose **Queue actions → Import queue backup...**. Open a file you trust and confirm the item count. Existing rows win when links match. The app appends new rows and checks unfinished sources again. Expect network requests for inspection. No media downloads start. Failed items wait for a retry. Completed rows are history only and cannot authorize deletion. Review imported paths and any disabled custom arguments before starting. Global preferences, cookies, tools, media and partial downloads are separate from the backup.
 
 ## Repeat a batch in PowerShell
 
-Open PowerShell in the portable folder. Run `.\ewp-fetch.exe --help` or `.\ewp-fetch.exe -h` for options, examples and exit codes. Save a list as `queue.txt`. Preview it without network access, then run a WAV batch. Use the same command later to skip successful URLs.
+Open PowerShell in the portable folder. Run `.\ewp-fetch.exe --help` or `.\ewp-fetch.exe -h` for options, examples and exit codes. Export individual video links to `queue.txt` in the same folder. Replace the sample address below before running the single-item example. Preview it without network access, then run a WAV batch. Use the same command later to skip successful URLs.
 
 ```powershell
 .\ewp-fetch.exe --batch-file .\queue.txt --plan
@@ -88,8 +127,8 @@ To investigate, open Windows Resource Monitor (resmon.exe), choose **Network**, 
 
 ## Updates and privacy
 
-Open **Settings → Updates...** to check versions. The startup check is optional. **Update yt-dlp** installs a newer version after you click while jobs are idle. Close independent CLI jobs first. The CLI uses the adjacent `yt-dlp.exe`. Check the GUI points to the same file. Install EwP Media Queue updates manually.
+Open **Settings → Updates...** to check versions. The default **Check yt-dlp at startup** checks for releases. Turn it off to skip that request. An asterisk on Settings signals an available update. **Update yt-dlp** installs a newer version after you click while jobs are idle. Close independent CLI jobs first. The CLI uses the adjacent `yt-dlp.exe`. Check the GUI points to the same file. Install EwP Media Queue updates manually.
 
-Queue icons are local. Restoring inspected jobs does not fetch icons. An unfinished inspection may still need the source. Opening **Updater** can check FFmpeg and Deno on GitHub even with the yt-dlp startup check off. Leave the optional token blank for public checks. If entered, it applies only to FFmpeg and Deno for this session. Earlier settings and backups may contain an old token. The app ignores that field and leaves original migration files untouched.
+The language setting leaves the CLI, raw engine logs and source metadata unchanged. Queue icons are local. Restoring inspected jobs does not fetch icons. An unfinished inspection may still need the source. Opening **Updater** can check FFmpeg and Deno on GitHub even with the yt-dlp startup check off. Leave the optional token blank for public checks. If entered, it applies only to FFmpeg and Deno for this session. Earlier settings and backups may contain an old token. The app ignores that field and leaves original migration files untouched.
 
 Keep TXT lists, settings, job records, logs and JSON results private. Links can grant access to unlisted materials. A separate application handles transcription and further processing.

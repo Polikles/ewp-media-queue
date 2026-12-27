@@ -1,74 +1,112 @@
-# EwP Media Queue · Instrukcja użytkownika Windows
+# EwP Media Queue dla Windows
 
-[English guide](../guide.md) · [Dokumentacja techniczna CLI po angielsku](../cli.md)
+[English guide](../guide.md) · [Dokumentacja CLI po angielsku](../cli.md)
 
-## Pierwsze uruchomienie i przeniesienie kolejki
+## Uruchomienie i język
 
-Rozpakuj cały ZIP dla Windows x64 do folderu, w którym możesz zapisywać pliki. Zostaw razem oba programy EwP, yt-dlp, FFmpeg, FFprobe, Deno, 7z.dll i folder `queue-tools`. Uruchom `01 - Start EwP Media Queue.exe`. Do pracy nie potrzebujesz WSL, Pythona ani konta w aplikacji. Niektóre serwisy wymagają logowania. Pobieraj materiały, do których masz uprawnienia.
+Rozpakuj pełną paczkę Windows x64 do folderu z prawem zapisu. Uruchom **01 - Start EwP Media Queue.exe**. Zachowaj razem oba programy EwP, folder `queue-tools`, yt-dlp, FFmpeg, FFprobe, Deno i 7z.dll. Wersja portable działa bez WSL i osobnej instalacji Pythona. Pobieraj materiały, do których masz uprawnienia. Jeśli niepubliczny film otwiera się w przeglądarce bez logowania, zwykle wystarczy jego adres. Dostęp do materiałów z ograniczeniami może wymagać konta.
 
-Aby dodać skrót na pulpicie, umieść folder programu w docelowym miejscu i wybierz **Settings → Add desktop shortcut**. Jeśli później przeniesiesz folder, zmień nazwę starego skrótu lub go usuń, a następnie utwórz nowy. Aplikacja zachowuje istniejący skrót o tej samej nazwie.
-
-Przy zmianie wersji zamknij aplikację i zrób kopię całego folderu. Rozpakuj nowy ZIP do osobnego katalogu. Skopiuj do niego plik ustawień i folder `unfinished_qitems`. Zachowaj układ folderów, jeśli używasz ścieżek względnych. Gdy brakuje pliku `ewp-media-queue.json`, program przy pierwszym uruchomieniu skopiuje ustawienia z pliku `ytdlp-interface.json` w tym samym katalogu. Oryginał pozostanie na miejscu. Przed rozpoczęciem sprawdź ścieżkę yt-dlp, foldery docelowe i kolejkę. Nie uruchamiaj dwóch wersji na tej samej kolejce.
+- **Masz starszą wersję?** Zatrzymaj pobieranie i zamknij program. Przed podmianą plików sprawdź, [jak przenieść kolejkę](#przenoszenie-kolejki-między-wersjami).
+- **Język.** Przy pierwszym uruchomieniu zobaczysz angielski interfejs i ciemny motyw. Wybierz **Settings → Preferences... → Interface → Language → Polski**. Zamknij i ponownie uruchom program. Aby wrócić do angielskiego, wybierz **Ustawienia → Preferencje... → Interfejs → Język aplikacji → English** i uruchom program ponownie.
+- **Wygląd.** W zakładce **Interfejs** możesz od razu wypróbować motyw ciemny, jasny lub zgodny z ustawieniami systemu. Jeśli korzystasz z własnego motywu, wyłącz go, żeby zobaczyć domyślne kolory.
+- **Skrót.** Umieść folder programu w docelowym miejscu i wybierz **Ustawienia → Dodaj skrót na pulpicie**. Po przeniesieniu folderu zmień nazwę starego skrótu lub usuń go przed utworzeniem nowego.
 
 ## Przygotowanie kolejki
 
-1. Wybierz **Add links**, naciśnij Ctrl+V lub przeciągnij link z przeglądarki do kolejki. Podczas przeglądania opcji nadal możesz korzystać z przeglądarki. Wklej adresy HTTP(S) albo kliknij **Import TXT...**, aby dopisać do edytora listę w UTF-8. Sprawdź zgłoszone błędy i duplikaty. Poniższe adresy są przykładowe.
-2. Wybierz format w polu **Output** i katalog docelowy. Program pamięta ostatni folder. **Browse...** pozwala go zmienić, a **Default** wskazuje systemowy folder Pobrane. Kliknij **Add to queue**.
-3. Dla playlisty YouTube wybierz **Review playlists...**. Podczas odczytu listy widać komunikat **Please wait**. Przycisk **Back** przerywa odczyt. Opcja **This video only** dotyczy filmu z linku. **Entire playlist** dodaje dostępne pozycje. Możesz też zaznaczyć kilka filmów i wybrać **Use selected**. Każdy dostaje osobny wiersz.
-4. Kliknij pole **Output** w wierszu, aby wybrać audio, wideo, limit rozdzielczości, napisy lub film z dodatkowym plikiem audio. Kliknij **Destination**, aby zmienić folder. Zaznacz kilka wierszy polami wyboru lub kliknięciami z Ctrl albo Shift. W panelu bocznym ustaw tylko pola do zmiany i wybierz **Apply changes**. Sam limit wysokości dotyczy tylko wideo. **Cancel** czyści zaznaczenie. W preferencjach pozostaw włączone **Each queue item has its own download options**.
-5. Sprawdź sumę w **Remaining** i miejsce na dyskach w **Disk space...**. Program osobno oznacza brakujące oszacowania. Łączenie strumieni i konwersja mogą wymagać dodatkowego miejsca na pliki tymczasowe.
+1. Kliknij **Dodaj linki**, wklej adres przez Ctrl+V albo przeciągnij link z przeglądarki. W oknie dodawania wklej po jednym adresie HTTP(S) w wierszu, rozdziel je przecinkiem ze spacją lub kliknij **Importuj TXT...** i wskaż plik UTF-8. Sprawdź liczbę adresów, błędy i duplikaty.
+2. Wybierz **Zapisz jako** i **Folder** dla całej dodawanej partii. Przycisk **Przeglądaj...** zmienia folder. Program zapamiętuje ostatni wybór. Przycisk **Domyślny** wskazuje systemowy folder Pobrane.
+3. Dla playlisty YouTube wybierz **Sprawdź playlisty...**. Odczyt długiej listy może potrwać. Przycisk **Wstecz** przerywa sprawdzanie. Dla linku do filmu z playlisty możesz wybrać **Tylko ten film**. Możesz też wybrać **Cała playlista** lub zaznaczyć interesujące Cię filmy i kliknąć **Zaznaczone**. Każdy film otrzyma osobny wiersz.
+4. Wybierz **Dodaj do kolejki**. Program łączy się ze źródłem, żeby ustalić tytuły, formaty i dostępne rozmiary. Zaczekaj na wyniki. Pobieranie uruchomisz osobno.
 
-**View → Group by folder** grupuje zadania bez zmiany kolejności pobierania i eksportu TXT. Kliknij nagłówek folderu, żeby go zwinąć, lub pole wyboru, żeby zaznaczyć grupę. **View → Show advanced settings** odsłania dodatkowe opcje pod kolejką. **View → Detailed columns and reordering** otwiera tabelę techniczną z możliwością przeciągania pozycji. Ustawienia aplikacji są w **Settings → Preferences...**. Gwiazdka przy Settings oznacza dostępną aktualizację yt-dlp.
+![Okno dodawania dwóch przykładowych adresów z wyborem folderu, wideo i napisów](../images/pl-add.png)
+
+### Jedna lista dla GUI i CLI
 
 ```text
 # Moduł 1
-https://example.org/lekcja-1.mp4
+https://example.org/lesson-1.mp4
 
-  # Cały ten wiersz zostanie pominięty, https://example.org/pomin.mp4
-https://example.org/lekcja-2.mp4#rozdzial
+  # Program pominie ten wiersz
+https://example.org/lesson-2.mp4#rozdzial
 ```
 
-Program pomija puste wiersze i komentarze rozpoczynające się od `#`, również po wcięciu. Adresy w tym samym wierszu rozdzielaj przecinkiem ze spacją. Przecinek bez spacji i fragment po `#` w adresie pozostają jego częścią.
+Zastąp przykładowe adresy własnymi linkami. Program pomija puste wiersze i komentarze rozpoczynające się od `#`, również po wcięciu. Przecinek wewnątrz adresu oraz fragment, np. `#rozdzial`, pozostają częścią linku.
 
-W **Queue actions → Export links to TXT** wybierz niezakończone zadania bez pominiętych, zaznaczone wiersze albo całą kolejkę. Plik zawiera po jednym adresie na wiersz, w kolejności z programu. Wybrane filmy z playlisty zachowują osobne adresy. Ustawienia formatów i folderów pozostają w GUI.
+## Edycja pojedynczych nagrań i całych grup
 
-## Przenoszenie kolejki między wersjami
+Kliknij **Zapisz jako** w wierszu, aby zmienić format, albo **Folder docelowy**, aby skierować nagranie do innego katalogu. W wąskim widoku ta kolumna ma podpis **Folder**. Więcej opcji znajdziesz po kliknięciu wiersza prawym przyciskiem i wybraniu **Wybierz format**. Jeśli pozycja czeka na wolne miejsce w aktywnej kolejce lub już się pobiera, zatrzymaj najpierw tę pozycję. Pozostałe mogą nadal się pobierać.
 
-Przy aktualizacji wersji portable zamknij aplikację, skopiuj **cały folder programu** i rozpakuj pasującą paczkę `-app-only.zip` do kopii. Uruchom program z kopii. W ten sposób zachowasz narzędzia, ustawienia i niedokończoną kolejkę. Mniejsza paczka wymaga już zainstalowanych narzędzi. Zachowaj oryginalny folder do czasu sprawdzenia nowej wersji. Przed przełączeniem wersji zamknij obie aplikacje.
+Zaznacz co najmniej dwa wiersze polami wyboru lub kliknięciami z Ctrl albo Shift. W panelu bocznym ustaw tylko pola do zmiany i kliknij **Zastosuj zmiany**. Przykładowo, zmiana samego folderu zachowa format każdego nagrania. **Anuluj** czyści zaznaczenie. Jeśli edycja pojedynczych wierszy jest niedostępna, włącz **Ustawienia → Preferencje... → Kolejka → Osobne opcje pobierania dla każdej pozycji**.
 
-Aby zapisać osobną kopię kolejki, poczekaj na zakończenie sprawdzania linków i zatrzymaj pobieranie. Wybierz **Queue actions → Export queue backup...**. Prywatny plik `.ewpq` w formacie JSON mieści do 1000 pozycji (maksymalnie 32 MiB) w kolejności z programu. Zawiera linki, tytuły, formaty, ścieżki docelowe, własne nazwy plików, wybór strumieni, ustawienia napisów i zakresy czasu. Opcjonalne argumenty mogą zawierać dane logowania. Dodawaj je tylko wtedy, gdy są potrzebne. Chroń kopię przed dostępem osób postronnych.
+![Dwa zaznaczone nagrania, panel wspólnej edycji i szacowany rozmiar wyboru](../images/pl-batch.png)
 
-W drugiej instalacji wybierz **Queue actions → Import queue backup...**. Otwórz zaufaną kopię i potwierdź liczbę pozycji. Program zachowa istniejące wpisy, pominie powtórzone adresy i dopisze nowe. Ponowne sprawdzenie niedokończonych zadań wymaga połączenia ze źródłem. Program nie zacznie sam pobierać materiałów. Błędne pozycje czekają na ręczne ponowienie. Ukończone wpisy wracają jako historia bez możliwości kasowania plików z dysku. Przed startem sprawdź foldery i ewentualne wyłączone argumenty. Kopia nie przenosi globalnych preferencji programu, cookies, narzędzi ani plików pobranych w całości lub częściowo.
+- **Widok → Grupuj według folderów** pokazuje sumy dla katalogów. Kliknięcie nagłówka zwija grupę, a pole wyboru zaznacza wszystkie jej pozycje, również ukryte. Grupowanie zachowuje kolejność pobierania i eksportu.
+- **Widok → Szczegóły i zmiana kolejności** otwiera tabelę, w której możesz przeciągać pozycje. **Opcje kolejki → Dodatkowe kolumny → Format** działa także w zwykłym widoku.
+- **Widok → Pokaż ustawienia zaawansowane** odsłania dodatkowe opcje. Znacznik po prawej stronie etykiety w menu wskazuje aktywny wybór. Strzałka prowadzi do podmenu.
 
-## Pobieranie i pliki
+## Wybór plików
 
-- **Parallel** zmienia ten sam limit co **Preferences → Queuing**. Domyślnie program pobiera jeden materiał. Przy dużej kolejce zacznij od dwóch lub trzech. Obniżenie limitu pozwala trwającym transferom się zakończyć. W zależności od ustawień przetwarzanie może się pokrywać z kolejnymi pobraniami. Uruchomienie jednej zaznaczonej pozycji pobiera tylko ją.
-- **In progress** podaje liczbę przetworzonych zadań w bieżącej partii oraz liczbę aktywnych. Niżej widać numer i tytuł wybranego aktywnego zadania lub pierwszego trwającego transferu oraz etap albo procent postępu. Oddzielne strumienie mogą mieć własne wskaźniki. Sprawdź wiersze pod kątem błędów.
-- **Size** oznacza oszacowania znakiem `~`. Gdy brakuje rozmiaru, program może wykorzystać czas trwania i bitrate. Po zweryfikowaniu pobrania pokazuje sumę rozmiarów zapisanych plików, w tym osobnego audio i napisów. **Remaining** pomija pozycje pobrane i pominięte.
+| Cel | Zapisz jako | Wynik |
+| --- | --- | --- |
+| Obejrzenie nagrania | **Wideo** | Film z dźwiękiem, jeśli jest dostępny |
+| Przygotowanie materiału do transkrypcji | **Dźwięk (WAV)** | Plik WAV, który może zajmować dużo miejsca |
+| Zachowanie oryginalnego dźwięku | **Dźwięk (najpierw oryginał)** | Kopia strumienia bez konwersji, a w razie niepowodzenia plik MP3 |
+| Zapis skompresowanego dźwięku | **Dźwięk (MP3)** | MP3 o wysokiej, średniej lub niskiej jakości |
+| Film i osobny plik audio | **Wideo + oryginalny dźwięk**, **Wideo + WAV** lub **Wideo + MP3** | Film z dźwiękiem i osobny plik z pierwszej ścieżki audio, np. `Lekcja.audio.wav`, w tym samym folderze |
+| Zapis dostępnych napisów | **Tylko napisy** | Wybrane pliki napisów, jeśli są dostępne |
 
-- Po wybraniu **Add to queue** zobaczysz wiersze ze statusem **Inspecting**. Kliknij wiersz prawym przyciskiem i włącz **Extra columns → Format**, aby zobaczyć format pliku w zwykłym widoku kolejki.
-- W **Select formats** wybierz MP4, MKV lub Automatic. W polu **Max height** opcja **Preferences** stosuje ustawienia programu, a **Best available** pomija preferowany limit wysokości. W **Settings → Preferences... → yt-dlp → Preferred resolution** wybierz **Best available**, aby nadać priorytet najwyższej dostępnej rozdzielczości, lub **none**, aby zachować standardową kolejność wyboru yt-dlp. Przy limicie 2160p film dostępny maksymalnie w 1080p zachowa 1080p. Poszczególne strumienie można wybrać w **Advanced streams...**, jeśli są dostępne. Własne argumenty wyboru formatu mogą zmienić wynik.
-- **Video + original audio**, **Video + WAV** i **Video + MP3** zapisują film z dźwiękiem i osobny plik z pierwszej ścieżki audio, np. `Lekcja.audio.wav`, w tym samym folderze. Pierwsza opcja próbuje skopiować dźwięk bez konwersji, a w razie niepowodzenia tworzy MP3. Przy kodowaniu MP3 można wybrać jakość High, Medium lub Low. Przed usunięciem z dysku sprawdź oba pliki.
-- **Video** pobiera obraz i dźwięk. **Audio (original first)** próbuje zachować oryginalny strumień audio. Gdy nie da się go skopiować, program konwertuje dźwięk do MP3. Do wyboru są również **Audio (WAV)** i **Audio (MP3)**.
-- **Subtitles only** pobiera same napisy. **Save subtitle files** dodaje je do pobieranego materiału. Domyślnie program szuka napisów w języku nagrania, najpierw przygotowanych przez autora. Aby zmienić wybór, kliknij wiersz prawym przyciskiem i wybierz **Select subtitles**. Pierwsza grupa zawiera napisy od autora i w języku nagrania. Aby ograniczyć drugą grupę, wpisz kody, np. `pl, en`, w **Settings → Subtitle languages...**. Puste pole pokazuje wszystkie języki. Zaznaczone ścieżki pozostają widoczne. Dostępne są wyłącznie napisy ze źródła.
-- Kliknij **Start queue** lub **Queue actions → Start selected**. **Stop queue** zatrzymuje pracę. Po ponownym otwarciu niezakończone zadania czekają na start. Nieudane pobrania ponawiasz ręcznie. Szczegóły znajdziesz w **Show output**.
-- Kliknij ukończony wiersz prawym przyciskiem i wybierz **Show in File Explorer**. Do usuwania z kolejki służą Delete, **Remove completed items** i **Clear queue**. Domyślnie pliki pozostają na dysku. Zaznaczenie **Delete files from disk** zleca przeniesienie zweryfikowanych plików z lokalnego dysku stałego do Kosza. Po błędzie sprawdź zachowane wiersze.
+Opcja **Wideo + oryginalny dźwięk** również korzysta z konwersji do MP3 w razie problemu z kopiowaniem. Aby ustalić kontener wideo, wybierz **MP4** lub **MKV**. Przy ustawieniu **Automatyczny** może powstać WebM, nawet jeśli podczas sprawdzania pojawił się MP4. Dla kilku nagrań wybierz w panelu bocznym **Kontener wideo → MP4**.
 
-### Zachowanie historii i wybór kontenera
+![Okno wyboru formatu z limitem rozdzielczości, kontenerem i jakością MP3](../images/pl-format.png)
 
-Po ponownym uruchomieniu programu zweryfikowane pobrania pozostają na liście ze statusem **done** i ostatnim zmierzonym rozmiarem. **Show in File Explorer** korzysta z lokalnego zapisu plików. Aby zachować wiersze, pozostaw wyłączoną opcję **Settings → Preferences... → Queuing → Automatically remove completed queue entries (always keep files)**. Starsze wersje mogły pominąć ukończone pozycje przy zamykaniu. Aktualizacja nie przeszukuje dysku w celu ich odtworzenia. Historia zaimportowana z kopii kolejki nie daje uprawnień do otwierania ani usuwania plików na dysku.
+**Rozdzielczość** określa górny limit. Przy limicie 2160p nagranie dostępne maksymalnie w 1080p zachowa 1080p. Opcja **Najlepsza dostępna** daje pierwszeństwo najwyższej rozdzielczości bez sztywnego limitu. Opcja **Preferencje** korzysta z ustawienia **Ustawienia → Preferencje... → yt-dlp → Rozdzielczość**. Wartość **brak** pozostawia standardową kolejność wyboru yt-dlp. Przycisk informacji wyjaśnia działanie ustawień. **Wybór strumieni...** oraz własne argumenty formatu mogą zmienić wynik.
 
-**Auto** oznacza, że o kontenerze decyduje yt-dlp. Nawet gdy podczas sprawdzania linku pojawił się MP4, może powstać WebM. Aby wybrać MP4 dla kilku filmów, zaznacz edytowalne pozycje, w panelu bocznym ustaw **Video container → MP4** i kliknij **Apply changes**. Osobno sprawdź ręcznie wybrane strumienie i własne argumenty formatu. Jeżeli pozycja czeka na wolne miejsce w aktywnej kolejce lub już się pobiera, zatrzymaj ją w menu prawego przycisku i ponownie wybierz **Select formats**.
+### Napisy i filtrowanie języków
+
+Włącz **Zapisz pliki napisów**, aby zapisać je obok nagrania, lub wybierz **Tylko napisy**. Kliknij wiersz prawym przyciskiem i wybierz **Wybierz napisy**. Bez wskazania konkretnej ścieżki program szuka napisów w języku nagrania, najpierw przygotowanych przez autora. Jeśli wcześniej zapisano domyślny wybór, wyczyść go, aby wrócić do automatycznego dopasowania.
+
+**Ustawienia → Filtruj listę napisów...** ogranicza listę w sekcji **Pozostałe napisy**. Zarówno `pl,en`, jak i `pl, en` pokażą dostępne napisy polskie i angielskie. Puste pole oznacza wszystkie języki. Zawsze widać napisy autora, napisy w języku nagrania oraz zaznaczone ścieżki. Filtr wpływa tylko na listę. Program nie tłumaczy materiału ani nie generuje transkrypcji. Gdy brakuje napisów, wybierz inną ścieżkę lub pobierz audio do osobnego programu.
+
+## Pobieranie i sprawdzanie wyników
+
+- **Równolegle** ustala limit od 1 do 10 pobrań, domyślnie 1. Przy większej partii wypróbuj dwa lub trzy. Zmniejszenie limitu pozwala trwającym transferom się zakończyć. W zakładce **Kolejka** możesz włączyć **Pobieraj w trakcie obróbki**. Limit sprawdzania linków działa osobno.
+- Przed startem sprawdź **Pozostało** i **Miejsce na dysku...**. Suma pomija pozycje ukończone i pominięte. Program osobno podaje liczbę nieznanych rozmiarów. Łączenie i konwersja mogą wymagać dodatkowego miejsca.
+- Wybierz **Uruchom kolejkę** lub **Opcje kolejki → Uruchom zaznaczone**. Nagłówek pokazuje postęp bieżącej partii i liczbę aktywnych zadań. Drugi wiersz pokazuje zaznaczone aktywne nagranie lub pierwsze z pobieranych.
+- **Zatrzymaj kolejkę** wstrzymuje pracę. Po restarcie kliknij **Uruchom kolejkę**, aby kontynuować. Zachowaj częściowo pobrane pliki i tę samą ścieżkę, jeśli chcesz wznowić pobieranie. Zadania z błędem wymagają ręcznego ponowienia. Szczegóły znajdziesz w **Widok → Pokaż dziennik**.
 
 ### Jak czytać postęp i rozmiar
 
 Przy dwóch strumieniach **1/2 100%** oznacza koniec pierwszego, zwykle obrazu. **2/2 5%** to pięć procent drugiego strumienia, zwykle dźwięku. Po pobraniu obu program może jeszcze łączyć i przetwarzać pliki. Pojedynczy strumień nie wymaga numeracji. Przy własnych argumentach, zewnętrznym programie pobierającym lub wycinaniu fragmentów możesz zobaczyć tylko zwykły postęp.
 
+Znak `~` oznacza oszacowanie. Po zweryfikowaniu pobrania rozmiar obejmuje wszystkie zarejestrowane pliki, w tym osobne audio i napisy.
+
 Przy zapisie transmisji na żywo [szacunek na podstawie manifestu](https://github.com/yt-dlp/yt-dlp#differences-in-default-behavior) może znacznie odbiegać od wyniku. Podana przepływność bywa dużo wyższa od średniej. Program w pierwszej kolejności używa dokładnych rozmiarów pasujących strumieni. Przy zwykłym pobieraniu wideo koryguje wartość **~** na podstawie długości strumieni i szacunków z kolejnych fragmentów podawanych przez yt-dlp. Łączenie i dodatkowe pliki mogą jeszcze zmienić wynik. Korekta nie wymaga dodatkowego połączenia ze źródłem.
+
+### Pliki na dysku i historia
+
+Kliknij ukończony wiersz prawym przyciskiem i wybierz **Pokaż w Eksploratorze plików**. Aby usunąć wpisy z listy, użyj klawisza Delete, **Usuń ukończone pozycje** albo **Wyczyść kolejkę**. Pozostaw **Usuń pliki z dysku** odznaczone, aby zachować pliki. Przed zaznaczeniem tej opcji sprawdź wszystkie ścieżki, również do osobnego audio i napisów. Program zleca przeniesienie zweryfikowanych plików z lokalnych dysków stałych do Kosza. Po błędzie sprawdź zachowane pozycje.
+
+Po restarcie zweryfikowane pobrania zwykle pozostają na liście ze statusem **ukończono**. Aby zachować historię, pozostaw wyłączone **Ustawienia → Preferencje... → Kolejka → Automatycznie usuwaj ukończone pozycje z kolejki (zachowaj pliki)**. Aktualizacja nie odtwarza wpisów pominiętych przez starszą wersję. Historia z importowanej kopii nie pozwala na otwieranie ani usuwanie plików z dysku.
+
+## Przenoszenie kolejki między wersjami
+
+| Co chcesz przenieść | Jak to zrobić |
+| --- | --- |
+| Linki dla innego narzędzia | **Opcje kolejki → Eksportuj linki do TXT**. Wybierz niedokończone zadania bez pominiętych, zaznaczone wiersze lub całą kolejkę. TXT zawiera tylko adresy w kolejności z programu. |
+| Linki, formaty i foldery | Wyeksportuj prywatną kopię `.ewpq` zgodnie z opisem poniżej. |
+| Program wraz z narzędziami, preferencjami i historią lokalną | Zamknij program, skopiuj **cały folder wersji portable** i rozpakuj pasującą paczkę `-app-only.zip` do kopii. Uruchom kopię i sprawdź ścieżkę yt-dlp, foldery i kolejkę. Do tego czasu zachowaj oryginał. |
+
+Jeżeli korzystasz z pełnego ZIP, rozpakuj go do nowego folderu. Przy obu zamkniętych aplikacjach skopiuj razem `ewp-media-queue.json` i katalog `unfinished_qitems`. Zachowaj układ względnych ścieżek i częściowo pobrane pliki. Jeśli brakuje bieżących ustawień, aplikacja może skopiować lokalny `ytdlp-interface.json`, zachowując oryginał. Nie uruchamiaj dwóch wersji na tej samej kolejce.
+
+### Kopia ustawień każdego nagrania
+
+Aby zapisać osobną kopię kolejki, poczekaj na zakończenie sprawdzania linków i zatrzymaj pobieranie. Wybierz **Opcje kolejki → Eksportuj kopię kolejki...**. Prywatny plik `.ewpq` w formacie JSON mieści do 1000 pozycji (maksymalnie 32 MiB) w kolejności z programu. Zawiera linki, tytuły, formaty, ścieżki docelowe, własne nazwy plików, wybór strumieni, ustawienia napisów i zakresy czasu. Opcjonalne argumenty mogą zawierać dane logowania. Dodawaj je tylko wtedy, gdy są potrzebne. Chroń kopię przed dostępem osób postronnych.
+
+W drugiej instalacji wybierz **Opcje kolejki → Importuj kopię kolejki...**. Otwórz zaufaną kopię i potwierdź liczbę pozycji. Program zachowa istniejące wpisy, pominie powtórzone adresy i dopisze nowe. Ponowne sprawdzenie niedokończonych zadań wymaga połączenia ze źródłem. Program nie zacznie sam pobierać materiałów. Błędne pozycje czekają na ręczne ponowienie. Ukończone wpisy wracają jako historia bez możliwości kasowania plików z dysku. Przed startem sprawdź foldery i ewentualne wyłączone argumenty. Kopia nie przenosi globalnych preferencji programu, cookies, narzędzi ani plików pobranych w całości lub częściowo.
 
 ## Pojedynczy adres i cykliczna partia w PowerShellu
 
-Otwórz PowerShell w folderze programu. Polecenia `.\ewp-fetch.exe --help` i `.\ewp-fetch.exe -h` wyświetlają listę opcji, przykłady i kody zakończenia. Zapisz listę jako `queue.txt`. Pierwsze polecenie sprawdza listę bez łączenia się z siecią. Drugie pobiera partię WAV. Trzecie pokazuje pobranie dźwięku z jednego adresu.
+Otwórz PowerShell w folderze programu. Polecenia `.\ewp-fetch.exe --help` i `.\ewp-fetch.exe -h` wyświetlają listę opcji, przykłady i kody zakończenia. Zapisz listę jako `queue.txt`. Pierwsze polecenie sprawdza listę bez łączenia się z siecią. Drugie pobiera partię WAV. W trzecim poleceniu zastąp przykładowy link adresem swojego nagrania.
 
 ```powershell
 .\ewp-fetch.exe --batch-file .\queue.txt --plan
@@ -82,7 +120,7 @@ Program wypisuje jeden obiekt JSON na pozycję. `planned` oznacza plan, `skipped
 
 ## Gdy pobieranie się nie uda
 
-**Sign-in required** oznacza, że źródło wymaga logowania. **Access denied** może wynikać z braku uprawnień. Przy **Unavailable** sprawdź adres i dostępność materiału. Przy **Rate limited** odczekaj przed ponowieniem. Szczegóły znajdziesz w **Show output**. W CLI pole `error_kind` podaje kategorię błędu, a oryginalny komunikat trafia na stderr.
+**Wymagane logowanie** oznacza, że źródło wymaga logowania. **Odmowa dostępu** może wynikać z braku uprawnień. Przy **Materiał niedostępny** sprawdź adres i dostępność materiału. Przy **Limit zapytań** odczekaj przed ponowieniem. Szczegóły znajdziesz w **Widok → Pokaż dziennik**. W CLI pole `error_kind` podaje kategorię błędu, a oryginalny komunikat trafia na stderr.
 
 ## Dlaczego podczas pobierania widać wysyłanie?
 
@@ -92,8 +130,8 @@ W **Monitorze zasobów** Windows (resmon.exe) otwórz kartę **Sieć**. Porówna
 
 ## Aktualizacje i prywatność
 
-Przejdź do **Settings → Updates...**. Możesz wyłączyć sprawdzanie przy starcie. **Update yt-dlp** instaluje nowszą wersję po kliknięciu, gdy aplikacja nie sprawdza ani nie pobiera materiałów. Wcześniej zakończ zadania CLI. Program konsolowy korzysta z sąsiedniego `yt-dlp.exe`. Upewnij się, że GUI wskazuje ten sam plik. Samą aplikację aktualizujesz ręcznie.
+Przejdź do **Ustawienia → Aktualizacje...**. Opcja **Sprawdzaj przy starcie** jest domyślnie włączona. Możesz ją wyłączyć. Gwiazdka przy przycisku ustawień wskazuje dostępną aktualizację yt-dlp. **Aktualizuj yt-dlp** instaluje nowszą wersję po kliknięciu, gdy aplikacja nie sprawdza ani nie pobiera materiałów. Wcześniej zakończ zadania CLI. Program konsolowy korzysta z sąsiedniego `yt-dlp.exe`. Upewnij się, że GUI wskazuje ten sam plik. Samą aplikację aktualizujesz ręcznie.
 
-Ikony kolejki są lokalne. Przywracanie sprawdzonych zadań nie pobiera ikon. Niedokończona inspekcja może ponownie połączyć się ze źródłem. Po otwarciu **Updater** aplikacja może sprawdzić wersje FFmpeg i Deno w GitHubie, nawet gdy wyłączysz sprawdzanie yt-dlp przy starcie. Pole tokenu możesz pozostawić puste. Jeżeli go wpiszesz, aplikacja użyje go wyłącznie w bieżącej sesji do sprawdzania FFmpeg i Deno. Wcześniejsze pliki ustawień i kopie zapasowe mogą nadal zawierać stary token. Program ignoruje dawne pole tokenu i zachowuje oryginalny plik z poprzedniej wersji.
+Zmiana języka nie zmienia CLI, surowych komunikatów yt-dlp ani danych opisowych ze źródła. Ikony kolejki są lokalne. Przywracanie sprawdzonych zadań nie pobiera ikon. Niedokończona inspekcja może ponownie połączyć się ze źródłem. Po otwarciu karty **Aktualizacje** aplikacja może sprawdzić wersje FFmpeg i Deno w GitHubie, nawet gdy wyłączysz sprawdzanie yt-dlp przy starcie. Pole tokenu możesz pozostawić puste. Jeżeli go wpiszesz, aplikacja użyje go wyłącznie w bieżącej sesji do sprawdzania FFmpeg i Deno. Wcześniejsze pliki ustawień i kopie zapasowe mogą nadal zawierać stary token. Program ignoruje dawne pole tokenu i zachowuje oryginalny plik z poprzedniej wersji.
 
 Chroń listy TXT, ustawienia, kolejkę, logi i wyniki JSON. Adresy mogą zapewniać dostęp do materiałów niepublicznych. Za transkrypcję i dalsze przetwarzanie odpowiada osobny program.
