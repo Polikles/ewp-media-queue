@@ -110,8 +110,17 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 	if(fs::exists(source))
 	{
 		std::ifstream f {source};
-		try { f >> jconf; }
-		catch(const nlohmann::detail::exception &)
+		try
+		{
+			f >> jconf;
+			if(!jconf.is_object()) throw std::invalid_argument("Expected a settings object");
+			if(!jconf.empty())
+			{
+				jconf.erase("github_token");
+				GUI::conf.from_json(jconf);
+			}
+		}
+		catch(const std::exception &)
 		{
 			msgbox mbox {l10n::tr("EwP Media Queue JSON error")};
 			mbox.icon(msgbox::icon_error);
@@ -120,8 +129,6 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 		}
 		if(!jconf.empty())
 		{
-			jconf.erase("github_token");
-			GUI::conf.from_json(jconf);
 			if(source != confpath && !queue_storage::write_json(confpath, jconf, 4))
 			{
 				msgbox box {"EwP Media Queue"};

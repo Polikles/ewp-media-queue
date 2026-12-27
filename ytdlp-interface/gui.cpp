@@ -647,7 +647,7 @@ void GUI::start_download(std::wstring url)
 		// Status stays on this job's pipe. No shell, window ID or URL callback.
 		if(!bottom.is_ytplaylist && !bottom.is_scplaylist && !bottom.is_gen_playlist && !bottom.is_bcplaylist && !bottom.is_bcchan && !bottom.is_ytchan)
 			cmd += L"--print before_dl:[ewp-downloading] --print after_video:[ewp-processing] "
-				L"--no-simulate --no-quiet --progress ";
+				L"--no-quiet --progress ";
 		fs::path tempfile;
 		std::error_code temp_error;
 		auto tempdir = fs::temp_directory_path(temp_error);

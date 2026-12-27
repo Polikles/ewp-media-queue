@@ -1,1 +1,15 @@
 /dist/
+# Local portable state and exports
+ewp-media-queue.json
+ytdlp-interface.json
+unfinished_qitems/
+unfinished_qitems_data.json
+debug_log.txt
+cookies.txt
+*.ewpq
+*.ewpq.json
+*.part
+*.ytdl
+__pycache__/
+.env
+.env.local

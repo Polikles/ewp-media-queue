@@ -270,48 +270,48 @@ void theme_t::to_json(nlohmann::json &j) const
 
 void theme_t::from_json(const nlohmann::json &j)
 {
-	nimbus = j["nimbus"];
-	fmbg_raw = j["fmbg_raw"];
-	tbfg = j["tbfg"];
-	btn_bg_raw = j["btn_bg_raw"];
-	Label_fg = j["Label_fg"];
-	btn_fg = j["btn_fg"];
-	cbox_fg = j["cbox_fg"];
-	Text_fg = j["Text_fg"];
-	Text_fg_error = j["Text_fg_error"];
-	path_fg = j["path_fg"];
-	sep_bg = j["sep_bg"];
-	expcol_fg = j["expcol_fg"];
-	gpfg = j["gpfg"];
-	lb_headerbg_raw = j["lb_headerbg_raw"];
-	title_fg = j["title_fg"];
-	path_link_fg = j["path_link_fg"];
-	tbkw = j["tbkw"];
-	tbkw_id = j["tbkw_id"];
-	tbkw_special = j["tbkw_special"];
-	tbkw_warning = j["tbkw_warning"];
-	tbkw_error = j["tbkw_error"];
-	overlay_fg = j["overlay_fg"];
-	border = j["border"];
-	tb_selbg = j["tb_selbg"];
-	tree_selbg = j["tree_selbg"];
-	tree_selfg = j["tree_selfg"];
-	tree_hilitebg = j["tree_hilitebg"];
-	tree_hilitefg = j["tree_hilitefg"];
-	tree_selhilitebg = j["tree_selhilitebg"];
-	tree_selhilitefg = j["tree_selhilitefg"];
-	tree_parent_node = j["tree_parent_node"];
-	tree_expander = j["tree_expander"];
-	tree_expander_hovered = j["tree_expander_hovered"];
-	tree_key_fg = j["tree_key_fg"];
-	tree_val_fg = j["tree_val_fg"];
-	list_check_highlight_fg = j["list_check_highlight_fg"];
-	list_check_highlight_bg = j["list_check_highlight_bg"];
-	msg_label_fg = j["msg_label_fg"];
-	lbselbg = j["lbselbg"];
-	lbselfg = j["lbselfg"];
-	lbhilite = j["lbhilite"];
-	lbfg = j["lbfg"];
+	nimbus = j.at("nimbus");
+	fmbg_raw = j.at("fmbg_raw");
+	tbfg = j.at("tbfg");
+	btn_bg_raw = j.at("btn_bg_raw");
+	Label_fg = j.at("Label_fg");
+	btn_fg = j.at("btn_fg");
+	cbox_fg = j.at("cbox_fg");
+	Text_fg = j.at("Text_fg");
+	Text_fg_error = j.at("Text_fg_error");
+	path_fg = j.at("path_fg");
+	sep_bg = j.at("sep_bg");
+	expcol_fg = j.at("expcol_fg");
+	gpfg = j.at("gpfg");
+	lb_headerbg_raw = j.at("lb_headerbg_raw");
+	title_fg = j.at("title_fg");
+	path_link_fg = j.at("path_link_fg");
+	tbkw = j.at("tbkw");
+	tbkw_id = j.at("tbkw_id");
+	tbkw_special = j.at("tbkw_special");
+	tbkw_warning = j.at("tbkw_warning");
+	tbkw_error = j.at("tbkw_error");
+	overlay_fg = j.at("overlay_fg");
+	border = j.at("border");
+	tb_selbg = j.at("tb_selbg");
+	tree_selbg = j.at("tree_selbg");
+	tree_selfg = j.at("tree_selfg");
+	tree_hilitebg = j.at("tree_hilitebg");
+	tree_hilitefg = j.at("tree_hilitefg");
+	tree_selhilitebg = j.at("tree_selhilitebg");
+	tree_selhilitefg = j.at("tree_selhilitefg");
+	tree_parent_node = j.at("tree_parent_node");
+	tree_expander = j.at("tree_expander");
+	tree_expander_hovered = j.at("tree_expander_hovered");
+	tree_key_fg = j.at("tree_key_fg");
+	tree_val_fg = j.at("tree_val_fg");
+	list_check_highlight_fg = j.at("list_check_highlight_fg");
+	list_check_highlight_bg = j.at("list_check_highlight_bg");
+	msg_label_fg = j.at("msg_label_fg");
+	lbselbg = j.at("lbselbg");
+	lbselfg = j.at("lbselfg");
+	lbhilite = j.at("lbhilite");
+	lbfg = j.at("lbfg");
 }
 
 
@@ -383,64 +383,64 @@ void settings_t::to_jpreset(nlohmann::json &j) const
 void settings_t::from_jpreset(const nlohmann::json &j)
 {
 	using nana::to_wstring;
-	outpath = j["outpath"].get<std::string>();
-	fmt1 = to_wstring(j["fmt1"].get<std::string>());
-	fmt2 = to_wstring(j["fmt2"].get<std::string>());
-	ratelim = j["ratelim"];
-	ratelim_unit = j["ratelim_unit"];
-	cbsubs = j["cbsubs"];
-	cbthumb = j["cbthumb"];
-	cbtime = j["cbtime"];
-	cbkeyframes = j["cbkeyframes"];
+	outpath = j.at("outpath").get<std::string>();
+	fmt1 = to_wstring(j.at("fmt1").get<std::string>());
+	fmt2 = to_wstring(j.at("fmt2").get<std::string>());
+	ratelim = j.at("ratelim");
+	ratelim_unit = j.at("ratelim_unit");
+	cbsubs = j.at("cbsubs");
+	cbthumb = j.at("cbthumb");
+	cbtime = j.at("cbtime");
+	cbkeyframes = j.at("cbkeyframes");
 	mode = j.value("output_mode", j.value("cbmp3", false) ? output_mode::mp3 : output_mode::video);
-	pref_res = j["pref_res"];
-	pref_video = j["pref_video"];
-	pref_audio = j["pref_audio"];
-	pref_fps = j["pref_fps"];
-	cbargs = j["cbargs"];
-	for(auto &el : j["argsets"])
+	pref_res = j.at("pref_res");
+	pref_video = j.at("pref_video");
+	pref_audio = j.at("pref_audio");
+	pref_fps = j.at("pref_fps");
+	cbargs = j.at("cbargs");
+	for(auto &el : j.at("argsets"))
 		argsets.push_back(el.get<std::string>());
-	output_template = to_wstring(j["output_template"].get<std::string>());
-	max_concurrent_downloads = j["max_concurrent_downloads"];
-	cb_lengthyproc = j["cb_lengthyproc"];
-	max_proc_dur = std::chrono::milliseconds {j["max_proc_dur"].get<int>()};
+	output_template = to_wstring(j.at("output_template").get<std::string>());
+	max_concurrent_downloads = j.at("max_concurrent_downloads");
+	cb_lengthyproc = j.at("cb_lengthyproc");
+	max_proc_dur = std::chrono::milliseconds {j.at("max_proc_dur").get<int>()};
 	if(j.contains("outpaths"))
-		for(auto &el : j["outpaths"])
+		for(auto &el : j.at("outpaths"))
 			outpaths.insert(to_wstring(el.get<std::string>()));
-	common_dl_options = j["common_dl_options"];
-	open_dialog_origin = j["open_dialog_origin"];
-	playlist_indexing = to_wstring(j["playlist_indexing"].get<std::string>());
-	cb_zeropadding = j["cb_zeropadding"];
-	cb_playlist_folder = j["cb_playlist_folder"];
-	output_template_bandcamp = to_wstring(j["output_template_bandcamp"].get<std::string>());
-	json_hide_null = j["json_hide_null"];
-	audio_multistreams = j["audio_multistreams"];
-	const auto &jblock {j["sblock"]};
+	common_dl_options = j.at("common_dl_options");
+	open_dialog_origin = j.at("open_dialog_origin");
+	playlist_indexing = to_wstring(j.at("playlist_indexing").get<std::string>());
+	cb_zeropadding = j.at("cb_zeropadding");
+	cb_playlist_folder = j.at("cb_playlist_folder");
+	output_template_bandcamp = to_wstring(j.at("output_template_bandcamp").get<std::string>());
+	json_hide_null = j.at("json_hide_null");
+	audio_multistreams = j.at("audio_multistreams");
+	const auto &jblock {j.at("sblock")};
 	if(jblock.contains("mark"))
-		for(auto &el : jblock["mark"])
+		for(auto &el : jblock.at("mark"))
 			sblock_mark.push_back(el.get<int>());
 	if(jblock.contains("remove"))
-		for(auto &el : jblock["remove"])
+		for(auto &el : jblock.at("remove"))
 			sblock_remove.push_back(el.get<int>());
-	cb_sblock_mark = j["sblock"]["cb_mark"];
-	cb_sblock_remove = j["sblock"]["cb_remove"];
-	cb_proxy = j["proxy"]["enabled"];
-	proxy = to_wstring(j["proxy"]["URL"].get<std::string>());
-	pref_vcodec = j["pref_vcodec"];
-	pref_acodec = j["pref_acodec"];
-	argset = j["argset"];
-	cb_premium = j["cb_premium"];
-	cb_save_errors = j["cb_save_errors"];
-	cb_clear_done = j["cb_clear_done"];
-	cb_add_on_focus = j["cb_add_on_focus"];
-	com_chap = j["com_chap"];
-	com_cookies = j["com_cookies"];
-	max_data_threads = j["max_data_threads"];
-	cookie_options = j["cookie_options"].get<std::string>();
+	cb_sblock_mark = j.at("sblock").at("cb_mark");
+	cb_sblock_remove = j.at("sblock").at("cb_remove");
+	cb_proxy = j.at("proxy").at("enabled");
+	proxy = to_wstring(j.at("proxy").at("URL").get<std::string>());
+	pref_vcodec = j.at("pref_vcodec");
+	pref_acodec = j.at("pref_acodec");
+	argset = j.at("argset");
+	cb_premium = j.at("cb_premium");
+	cb_save_errors = j.at("cb_save_errors");
+	cb_clear_done = j.at("cb_clear_done");
+	cb_add_on_focus = j.at("cb_add_on_focus");
+	com_chap = j.at("com_chap");
+	com_cookies = j.at("com_cookies");
+	max_data_threads = j.at("max_data_threads");
+	cookie_options = j.at("cookie_options").get<std::string>();
 	/*if(j.contains("cb_aria")); // inexplicably fails (returns true when key "cb_aria" doesn't exist)
 	{
-		cb_aria = j["cb_aria"];
-		aria_options = j["aria_options"].get<std::string>();
+		cb_aria = j.at("cb_aria");
+		aria_options = j.at("aria_options").get<std::string>();
 	}*/
 	try
 	{
@@ -455,7 +455,7 @@ void settings_t::from_jpreset(const nlohmann::json &j)
 	}
 	catch(const nlohmann::json::out_of_range) {}
 	if(jblock.contains("cb_display_custom_filenames"))
-		cb_display_custom_filenames = j["cb_display_custom_filenames"];
+		cb_display_custom_filenames = j.at("cb_display_custom_filenames");
 }
 
 
@@ -703,7 +703,7 @@ void settings_t::from_json(const nlohmann::json &j)
 {
 	using nana::to_wstring;
 
-	ytdlp_path = j["ytdlp_path"].get<std::string>();
+	ytdlp_path = j.at("ytdlp_path").get<std::string>();
 	if(!ytdlp_path.empty())
 		ytdlp_path = util::to_relative_path(ytdlp_path);
 	if(ytdlp_path.empty() || !fs::exists(ytdlp_path))
@@ -714,56 +714,56 @@ void settings_t::from_json(const nlohmann::json &j)
 		else if(fs::exists(appdir / ytdlp_fname))
 			ytdlp_path = ".\\" + ytdlp_fname;
 	}
-	outpath = util::to_relative_path(j["outpath"].get<std::string>());
-	fmt1 = to_wstring(j["fmt1"].get<std::string>());
-	fmt2 = to_wstring(j["fmt2"].get<std::string>());
-	ratelim = j["ratelim"];
-	ratelim_unit = j["ratelim_unit"];
+	outpath = util::to_relative_path(j.at("outpath").get<std::string>());
+	fmt1 = to_wstring(j.at("fmt1").get<std::string>());
+	fmt2 = to_wstring(j.at("fmt2").get<std::string>());
+	ratelim = j.at("ratelim");
+	ratelim_unit = j.at("ratelim_unit");
 	if(j.contains("cbkeyframes")) // v1.1
 	{
-		cbsubs = j["cbsubs"];
-		cbthumb = j["cbthumb"];
-		cbtime = j["cbtime"];
-		cbkeyframes = j["cbkeyframes"];
+		cbsubs = j.at("cbsubs");
+		cbthumb = j.at("cbthumb");
+		cbtime = j.at("cbtime");
+		cbkeyframes = j.at("cbkeyframes");
 		mode = j.value("output_mode", j.value("cbmp3", false) ? output_mode::mp3 : output_mode::video);
 	}
 	if(j.contains("pref_res")) // v1.2
 	{
 		if(!j.contains("json_hide_null")) // v2.2 added two options at the top
-			pref_res = j["pref_res"].get<unsigned>() + 2;
-		else pref_res = j["pref_res"];
-		pref_video = j["pref_video"];
-		pref_audio = j["pref_audio"];
-		pref_fps = j["pref_fps"];
+			pref_res = j.at("pref_res").get<unsigned>() + 2;
+		else pref_res = j.at("pref_res");
+		pref_video = j.at("pref_video");
+		pref_audio = j.at("pref_audio");
+		pref_fps = j.at("pref_fps");
 	}
 	if(j.contains("cbtheme")) // v1.3
-		cbtheme = j["cbtheme"];
+		cbtheme = j.at("cbtheme");
 	if(j.contains("contrast")) // v1.4
 	{
-		contrast = j["contrast"];
-		cbargs = j["cbargs"];
+		contrast = j.at("contrast");
+		cbargs = j.at("cbargs");
 		if(j.contains("args"))
 		{
-			argsets.push_back(j["args"].get<std::string>());
+			argsets.push_back(j.at("args").get<std::string>());
 		}
 	}
 	if(j.contains("kwhilite")) // v1.5
 	{
-		kwhilite = j["kwhilite"];
-		for(auto &el : j["argsets"])
+		kwhilite = j.at("kwhilite");
+		for(auto &el : j.at("argsets"))
 			argsets.push_back(el.get<std::string>());
 	}
 	if(j.contains("output_template")) // v1.6
 	{
-		output_template = to_wstring(j["output_template"].get<std::string>());
-		max_concurrent_downloads = j["max_concurrent_downloads"];
-		cb_lengthyproc = j["cb_lengthyproc"];
-		max_proc_dur = std::chrono::milliseconds {j["max_proc_dur"].get<int>()};
-		if(!j["unfinished_queue_items"].empty())
+		output_template = to_wstring(j.at("output_template").get<std::string>());
+		max_concurrent_downloads = j.at("max_concurrent_downloads");
+		cb_lengthyproc = j.at("cb_lengthyproc");
+		max_proc_dur = std::chrono::milliseconds {j.at("max_proc_dur").get<int>()};
+		if(!j.at("unfinished_queue_items").empty())
 		{
 			const auto cat0 {unfinished_queue_items.size()};
 			unfinished_queue_items.emplace_back("", std::vector<std::string>{});
-			for(auto &el : j["unfinished_queue_items"])
+			for(auto &el : j.at("unfinished_queue_items"))
 			{
 				if(el.is_string())
 					unfinished_queue_items[cat0].second.push_back(el);
@@ -776,9 +776,9 @@ void settings_t::from_json(const nlohmann::json &j)
 			}
 		}
 		if(j.contains("outpaths"))
-			for(auto &el : j["outpaths"])
+			for(auto &el : j.at("outpaths"))
 				outpaths.insert(to_wstring(el.get<std::string>()));
-		common_dl_options = j["common_dl_options"];
+		common_dl_options = j.at("common_dl_options");
 	}
 	else
 	{
@@ -788,140 +788,140 @@ void settings_t::from_json(const nlohmann::json &j)
 	group_by_folder = j.value("group_by_folder", false);
 	if(j.contains("open_dialog_origin")) // v1.7
 	{
-		gpopt_hidden = j["gpopt_hidden"];
-		open_dialog_origin = j["open_dialog_origin"];
-		playlist_indexing = to_wstring(j["playlist_indexing"].get<std::string>());
+		gpopt_hidden = j.at("gpopt_hidden");
+		open_dialog_origin = j.at("open_dialog_origin");
+		playlist_indexing = to_wstring(j.at("playlist_indexing").get<std::string>());
 	}
 	if(j.contains("cb_zeropadding")) // v1.8
 	{
-		cb_zeropadding = j["cb_zeropadding"];
-		cb_playlist_folder = j["cb_playlist_folder"];
-		winrect.x = j["window"]["x"];
-		winrect.y = j["window"]["y"];
-		winrect.width = j["window"]["w"];
-		winrect.height = j["window"]["h"];
-		zoomed = j["window"]["zoomed"];
-		if(j["window"].contains("dpi"))
-			dpi = j["window"]["dpi"];
+		cb_zeropadding = j.at("cb_zeropadding");
+		cb_playlist_folder = j.at("cb_playlist_folder");
+		winrect.x = j.at("window").at("x");
+		winrect.y = j.at("window").at("y");
+		winrect.width = j.at("window").at("w");
+		winrect.height = j.at("window").at("h");
+		zoomed = j.at("window").at("zoomed");
+		if(j.at("window").contains("dpi"))
+			dpi = j.at("window").at("dpi");
 		else dpi = nana::api::screen_dpi(true);
 	}
-	if(j.contains("queue_columns") && j["queue_columns"].contains("format"))
+	if(j.contains("queue_columns") && j.at("queue_columns").contains("format"))
 	{
-		col_format = j["queue_columns"]["format"];
-		col_format_note = j["queue_columns"]["format_note"];
-		col_ext = j["queue_columns"]["ext"];
-		col_fsize = j["queue_columns"]["fsize"];
+		col_format = j.at("queue_columns").at("format");
+		col_format_note = j.at("queue_columns").at("format_note");
+		col_ext = j.at("queue_columns").at("ext");
+		col_fsize = j.at("queue_columns").at("fsize");
 	}
 	if(j.contains("output_template_bandcamp")) // v2.1
 	{
-		output_template_bandcamp = to_wstring(j["output_template_bandcamp"].get<std::string>());
+		output_template_bandcamp = to_wstring(j.at("output_template_bandcamp").get<std::string>());
 	}
 	if(j.contains("json_hide_null")) // v2.2
 	{
-		json_hide_null = j["json_hide_null"];
+		json_hide_null = j.at("json_hide_null");
 	}
-	polish_ui = j.contains("ui_language") && j["ui_language"] == "pl";
+	polish_ui = j.contains("ui_language") && j.at("ui_language") == "pl";
 	subtitle_filter = j.value("subtitle_filter", std::string{});
 	check_yt_dlp_on_startup = j.value("check_yt_dlp_on_startup", true);
 	if(j.contains("ytdlp_nightly")) // v2.3
 	{
-		col_site_icon = j["queue_columns"]["website_icon"];
-		col_site_text = j["queue_columns"]["website_text"];
-		ytdlp_nightly = j["ytdlp_nightly"];
-		audio_multistreams = j["audio_multistreams"];
+		col_site_icon = j.at("queue_columns").at("website_icon");
+		col_site_text = j.at("queue_columns").at("website_text");
+		ytdlp_nightly = j.at("ytdlp_nightly");
+		audio_multistreams = j.at("audio_multistreams");
 	}
 	if(j.contains("sblock")) // v2.4
 	{
-		const auto &jblock {j["sblock"]};
+		const auto &jblock {j.at("sblock")};
 		if(jblock.contains("mark"))
-			for(auto &el : jblock["mark"])
+			for(auto &el : jblock.at("mark"))
 				sblock_mark.push_back(el.get<int>());
 		if(jblock.contains("remove"))
-			for(auto &el : jblock["remove"])
+			for(auto &el : jblock.at("remove"))
 				sblock_remove.push_back(el.get<int>());
-		cb_sblock_mark = j["sblock"]["cb_mark"];
-		cb_sblock_remove = j["sblock"]["cb_remove"];
-		cb_proxy = j["proxy"]["enabled"];
-		proxy = to_wstring(j["proxy"]["URL"].get<std::string>());
+		cb_sblock_mark = j.at("sblock").at("cb_mark");
+		cb_sblock_remove = j.at("sblock").at("cb_remove");
+		cb_proxy = j.at("proxy").at("enabled");
+		proxy = to_wstring(j.at("proxy").at("URL").get<std::string>());
 	}
 	if(j.contains("cbsnap")) // v2.5
 	{
-		cbsnap = j["cbsnap"];
+		cbsnap = j.at("cbsnap");
 	}
 	if(j.contains("limit_output_buffer")) // v2.6
 	{
-		limit_output_buffer = j["limit_output_buffer"];
-		output_buffer_size = j["output_buffer_size"];
+		limit_output_buffer = j.at("limit_output_buffer");
+		output_buffer_size = j.at("output_buffer_size");
 	}
 	if(j.contains("pref_vcodec"))
 	{
-		pref_vcodec = j["pref_vcodec"];
-		pref_acodec = j["pref_acodec"];
-		argset = j["argset"];
+		pref_vcodec = j.at("pref_vcodec");
+		pref_acodec = j.at("pref_acodec");
+		argset = j.at("argset");
 	}
 	if(j.contains("cb_premium")) // v2.8
 	{
-		cb_premium = j["cb_premium"];
-		cbminw = j["cbminw"];
-		cb_save_errors = j["cb_save_errors"];
-		cb_ffplay = j["cb_ffplay"];
+		cb_premium = j.at("cb_premium");
+		cbminw = j.at("cbminw");
+		cb_save_errors = j.at("cb_save_errors");
+		cb_ffplay = j.at("cb_ffplay");
 	}
 	if(j.contains("ffmpeg_path")) // v2.9
 	{
-		ffmpeg_path = j["ffmpeg_path"].get<std::string>();
+		ffmpeg_path = j.at("ffmpeg_path").get<std::string>();
 		if(!ffmpeg_path.empty())
 			ffmpeg_path = util::to_relative_path(ffmpeg_path);
 	}
 	if(j.contains("cb_clear_done")) // v2.11
 	{
-		cb_clear_done = j["cb_clear_done"];
-		cb_formats_fsize_bytes = j["cb_formats_fsize_bytes"];
-		cb_add_on_focus = j["cb_add_on_focus"];
+		cb_clear_done = j.at("cb_clear_done");
+		cb_formats_fsize_bytes = j.at("cb_formats_fsize_bytes");
+		cb_add_on_focus = j.at("cb_add_on_focus");
 	}
 	if(j.contains("theme")) // v2.13
 	{
-		cb_custom_dark_theme = j["cb_custom_dark_theme"];
-		cb_custom_light_theme = j["cb_custom_light_theme"];
-		theme_dark.from_json(j["theme"]["dark"]);
+		cb_custom_dark_theme = j.at("cb_custom_dark_theme");
+		cb_custom_light_theme = j.at("cb_custom_light_theme");
+		theme_dark.from_json(j.at("theme").at("dark"));
 		theme_dark.contrast(contrast, true);
-		theme_light.from_json(j["theme"]["light"]);
+		theme_light.from_json(j.at("theme").at("light"));
 		theme_light.contrast(contrast, false);
 	}
 	if(j.contains("com_chap")) // v2.13.3
 	{
-		com_chap = j["com_chap"];
+		com_chap = j.at("com_chap");
 	}
 	if(j.contains("com_cookies")) // v2.14
 	{
-		com_cookies = j["com_cookies"];
+		com_cookies = j.at("com_cookies");
 	}
 	if(j.contains("max_data_threads")) // v2.15
 	{
-		max_data_threads = j["max_data_threads"];
-		cookie_options = j["cookie_options"].get<std::string>();
+		max_data_threads = j.at("max_data_threads");
+		cookie_options = j.at("cookie_options").get<std::string>();
 	}
 	if(j.contains("presets")) // v2.16
 	{
-		for(auto &jpreset : j["presets"])
+		for(auto &jpreset : j.at("presets"))
 		{
 			settings_t tempset;
-			tempset.from_jpreset(jpreset["data"]);
-			GUI::conf_presets[jpreset["name"]] = std::move(tempset);
+			tempset.from_jpreset(jpreset.at("data"));
+			GUI::conf_presets[jpreset.at("name")] = std::move(tempset);
 		}
 	}
 	if(j.contains("cb_display_custom_filenames")) // v2.17
 	{
-		cb_display_custom_filenames = j["cb_display_custom_filenames"];
+		cb_display_custom_filenames = j.at("cb_display_custom_filenames");
 	}
 	if(j.contains("cb_aria")) // v2.18
 	{
-		cb_aria = j["cb_aria"];
-		aria_options = j["aria_options"].get<std::string>();
-		sub_format = j["sub_format"].get<std::string>();
-		sub_langs = j["sub_langs"].get<std::string>();
-		cb_cookies = j["cb_cookies"];
-		cookies_path = j["cookies_path"].get<std::string>();
+		cb_aria = j.at("cb_aria");
+		aria_options = j.at("aria_options").get<std::string>();
+		sub_format = j.at("sub_format").get<std::string>();
+		sub_langs = j.at("sub_langs").get<std::string>();
+		cb_cookies = j.at("cb_cookies");
+		cookies_path = j.at("cookies_path").get<std::string>();
 	}
-	if(j.contains("queue_columns") && j["queue_columns"].contains("eta"))
-		col_eta = j["queue_columns"]["eta"];
+	if(j.contains("queue_columns") && j.at("queue_columns").contains("eta"))
+		col_eta = j.at("queue_columns").at("eta");
 }
