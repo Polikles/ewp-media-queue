@@ -37,7 +37,6 @@ void GUI::fm_subs()
 	::widgets::Button btn_ok {fm, "OK"}, btn_cancel {fm, l10n::tr("Cancel")}, btn_clear {fm};
 	nana::picture pic_help {fm};
 
-	const auto dpi {nana::api::screen_dpi(true)};
 	pic_help.transparent(true);
 	nana::drawing {pic_help}.draw([](nana::paint::graphics &g)
 	{
@@ -80,26 +79,7 @@ void GUI::fm_subs()
 		fm.collocate();
 	});
 
-	if(dpi >= 240)
-	{
-		btn_clear.image(arr_erase48_png, sizeof arr_erase48_png);
-		btn_clear.image_disabled(arr_erase48_disabled_png, sizeof arr_erase48_disabled_png);
-	}
-	else if(dpi >= 192)
-	{
-		btn_clear.image(arr_erase32_png, sizeof arr_erase32_png);
-		btn_clear.image_disabled(arr_erase32_disabled_png, sizeof arr_erase32_disabled_png);
-	}
-	else if(dpi > 96)
-	{
-		btn_clear.image(arr_erase22_ico, sizeof arr_erase22_ico);
-		btn_clear.image_disabled(arr_erase22_disabled_ico, sizeof arr_erase22_disabled_ico);
-	}
-	else
-	{
-		btn_clear.image(arr_erase16_ico, sizeof arr_erase16_ico);
-		btn_clear.image_disabled(arr_erase16_disabled_ico, sizeof arr_erase16_disabled_ico);
-	}
+	btn_clear.symbol("clear");
 
 	fm["pic_help"] << pic_help;
 	fm["l_help"] << l_help;

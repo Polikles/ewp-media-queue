@@ -2,7 +2,7 @@
 #include "ui_language.hpp"
 
 #include "themed_form.hpp"
-#include "msgbox_icons.hpp"
+#include "widgets.hpp"
 
 #ifdef max
 	#undef max
@@ -31,6 +31,7 @@ namespace widgets
 		std::stringstream msg;
 		msg_label l_msg;
 		nana::picture pic;
+		std::string symbol_name {"info"};
 		Button btn1, btn2, btn3;
 		nana::panel<true> bot_panel;
 		nana::place plc_bot;
@@ -58,11 +59,10 @@ namespace widgets
 			pic.stretchable(true);
 			pic.transparent(true);
 			pic.align(align::center, align_v::top);
-			paint::image img;
-			if(buttons == MB_YESNO || buttons == MB_YESNOCANCEL)
-				img.open(arr_question48_png, sizeof arr_question48_png);
-			else img.open(arr_info48_png, sizeof arr_info48_png);
-			pic.load(img);
+			if(buttons == MB_YESNO || buttons == MB_YESNOCANCEL ||
+				buttons == nana::msgbox::yes_no || buttons == nana::msgbox::yes_no_cancel)
+				symbol_name = "question";
+			pic.load(ui_icon(symbol_name, theme::is_dark()));
 
 			l_msg.create(*this);
 
@@ -106,6 +106,7 @@ namespace widgets
 
 			theme_callback([&](bool dark)
 			{
+				pic.load(ui_icon(symbol_name, dark));
 				bgcolor(theme::fmbg);
 				bot_panel.bgcolor(theme::fmbg.blend(colors::grey, .1));
 				return true;
@@ -137,33 +138,32 @@ namespace widgets
 		auto &icon(int icon)
 		{
 			using namespace nana;
-			paint::image img;
 
 			switch(icon)
 			{
 			case nana::msgbox::icon_error:
 			case MB_ICONERROR:
-				img.open(arr_error48_png, sizeof arr_error48_png);
+				symbol_name = "error";
 				break;
 
 			case nana::msgbox::icon_warning:
 			case MB_ICONWARNING:
-				img.open(arr_warning48_png, sizeof arr_warning48_png);
+				symbol_name = "warning";
 				break;
 
 			case nana::msgbox::icon_question:
 			case MB_ICONQUESTION:
-				img.open(arr_question48_png, sizeof arr_question48_png);
+				symbol_name = "question";
 				break;
 
 			default:
 			case nana::msgbox::icon_information:
 			case MB_ICONINFORMATION:
-				img.open(arr_info48_png, sizeof arr_info48_png);
+				symbol_name = "info";
 				break;
 			}
 
-			pic.load(img);
+			pic.load(ui_icon(symbol_name, theme::is_dark()));
 			return *this;
 		}
 

@@ -757,27 +757,7 @@ void mybtn::create(nana::window parent)
 		nana::api::get_widget(parent)->events().mouse_down.emit(arg, parent);
 	});
 
-	const auto dpi {nana::api::screen_dpi(true)};
-	if(dpi >= 240)
-	{
-		image(arr_erase48_png, sizeof arr_erase48_png);
-		image_disabled(arr_erase48_disabled_png, sizeof arr_erase48_disabled_png);
-	}
-	else if(dpi >= 192)
-	{
-		image(arr_erase32_png, sizeof arr_erase32_png);
-		image_disabled(arr_erase32_disabled_png, sizeof arr_erase32_disabled_png);
-	}
-	else if(dpi > 96)
-	{
-		image(arr_erase22_ico, sizeof arr_erase22_ico);
-		image_disabled(arr_erase22_disabled_ico, sizeof arr_erase22_disabled_ico);
-	}
-	else
-	{
-		image(arr_erase16_ico, sizeof arr_erase16_ico);
-		image_disabled(arr_erase16_disabled_ico, sizeof arr_erase16_disabled_ico);
-	}
+	symbol("clear");
 }
 
 

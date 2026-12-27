@@ -251,11 +251,9 @@
     <ClInclude Include="transfer_progress.hpp" />
     <ClInclude Include="playlists.hpp" />
     <ClInclude Include="hsl_picker.hpp" />
-    <ClInclude Include="icons.hpp" />
     <ClInclude Include="json.hpp" />
     <ClInclude Include="log.hpp" />
     <ClInclude Include="msgbox.hpp" />
-    <ClInclude Include="msgbox_icons.hpp" />
     <ClInclude Include="progress_ex.hpp" />
     <ClInclude Include="queue_storage.hpp" />
     <ClInclude Include="resource.h" />

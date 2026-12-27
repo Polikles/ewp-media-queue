@@ -64,15 +64,6 @@ void GUI::make_form()
 	plc_queue["btn_settings"] << btn_settings;
 	apply_theme(::widgets::theme::is_dark());
 
-	const auto dpi {API::screen_dpi(true)};
-	if(dpi == 288)
-		btnlabel.image(arr_text_field_48_png, sizeof arr_text_field_48_png);
-	else if(dpi >= 192)
-		btnlabel.image(arr_text_field_32_png, sizeof arr_text_field_32_png);
-	else if(dpi > 96)
-		btnlabel.image(arr_text_field_22_png, sizeof arr_text_field_22_png);
-	else btnlabel.image(arr_text_field_16_png, sizeof arr_text_field_16_png);
-
 	btn_settings.events().click([this]
 	{
 		::widgets::Menu menu;
@@ -335,27 +326,8 @@ void GUI::make_form_bottom()
 	gpopt["btnlabel"] << btnlabel;
 	gpopt["btnerase"] << btnerase;
 
-		const auto dpi {API::screen_dpi(true)};
-		if(dpi >= 240)
-		{
-			btnerase.image(arr_erase48_png, sizeof arr_erase48_png);
-			btnerase.image_disabled(arr_erase48_disabled_png, sizeof arr_erase48_disabled_png);
-		}
-		else if(dpi >= 192)
-		{
-			btnerase.image(arr_erase32_png, sizeof arr_erase32_png);
-			btnerase.image_disabled(arr_erase32_disabled_png, sizeof arr_erase32_disabled_png);
-		}
-		else if(dpi > 96)
-		{
-			btnerase.image(arr_erase22_ico, sizeof arr_erase22_ico);
-			btnerase.image_disabled(arr_erase22_disabled_ico, sizeof arr_erase22_disabled_ico);
-		}
-		else
-		{
-			btnerase.image(arr_erase16_ico, sizeof arr_erase16_ico);
-			btnerase.image_disabled(arr_erase16_disabled_ico, sizeof arr_erase16_disabled_ico);
-		}
+	btnlabel.symbol("label");
+	btnerase.symbol("clear");
 
 	tbrate.multi_lines(false);
 

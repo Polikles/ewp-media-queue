@@ -2,7 +2,6 @@
 #include "queue_access.hpp"
 #include "transfer_progress.hpp"
 #include "diagnostics.hpp"
-#include "icons.hpp"
 #include "intake.hpp"
 
 #include <regex>

@@ -23,7 +23,6 @@
 
 #include "progress_ex.hpp"
 #include "queue_font.hpp"
-#include "icons.hpp"
 #include "types.hpp"
 
 #pragma warning(disable : 4267)
@@ -180,9 +179,13 @@ namespace widgets
 	};
 
 
+	nana::paint::image ui_icon(const std::string &name, bool dark);
+
 	class Button : public nana::button
 	{
 		nana::paint::image img, img_disabled;
+		std::string symbol_name;
+		bool symbol_dark {};
 		bool accent {false};
 
 		struct btn_bg : nana::element::element_interface
@@ -203,7 +206,7 @@ namespace widgets
 		void create(nana::window parent, std::string_view text = "", bool small = false);
 		void refresh_theme();
 		void image(const void *data, unsigned size);
-		void image_disabled(const void *data, unsigned size);
+		void symbol(const std::string &name);
 		void primary(bool value) { accent = value; refresh_theme(); }
 		void enable(bool state);
 	};
@@ -774,7 +777,7 @@ class inline_widget : public nana::listbox::inline_notifier_interface
 	index_type pos_;
 	nana::label text;
 	nana::picture pic;
-	nana::paint::image link_icon;
+	bool link_dark {};
 	widgets::Listbox *lb {nullptr};
 	int conf {3};
 	HWND hwnd {nullptr};

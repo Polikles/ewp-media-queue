@@ -293,6 +293,20 @@ void cbox::refresh_theme()
 }
 
 
+// The WSL renderer embeds a PNG at every standard quarter scale.
+nana::paint::image widgets::ui_icon(const std::string &name, bool dark)
+{
+	const unsigned step = std::clamp((nana::API::screen_dpi(true) + 12u) / 24u, 4u, 12u);
+	const std::string key = (dark ? "ui_dark_" : "ui_light_") + name + "_" + std::to_string(step * 25);
+	auto module = GetModuleHandleW(nullptr);
+	nana::paint::image image;
+	if(auto resource = FindResourceA(module, key.c_str(), MAKEINTRESOURCEA(10)))
+		if(auto data = LoadResource(module, resource))
+			image.open(LockResource(data), SizeofResource(module, resource));
+	return image;
+}
+
+
 bool Button::btn_bg::draw(nana::paint::graphics &g, const nana::color &bg,
 	const nana::color &fg, const nana::rectangle &r, nana::element_state state)
 {
@@ -337,6 +351,8 @@ void Button::refresh_theme()
 	bgcolor(highlight ? nana::color {theme::is_dark() ? "#65efa6" : "#005638"} : theme::btn_bg);
 	scheme().activated = theme::nimbus;
 	set_bground(btn_bg {});
+	if(!symbol_name.empty() && symbol_dark != theme::is_dark())
+		symbol(symbol_name);
 }
 
 
@@ -347,10 +363,13 @@ void Button::image(const void *data, unsigned size)
 }
 
 
-void Button::image_disabled(const void *data, unsigned size)
+void Button::symbol(const std::string &name)
 {
-	img_disabled.open(data, size);
-	if(!enabled()) icon(img_disabled);
+	symbol_name = name;
+	symbol_dark = theme::is_dark();
+	img = ui_icon(name, symbol_dark);
+	img_disabled = ui_icon(name + "_disabled", symbol_dark);
+	icon(enabled() ? img : img_disabled);
 }
 
 
@@ -1001,20 +1020,7 @@ void JSON_Tree::create(nana::window parent, const json &data, bool hide_null)
 	typeface(nana::paint::font_info {::widgets::queue_font, 10.5, {500}});
 	placer(jtree_placer {placer()});
 	renderer(jtree_renderer {renderer()});
-	icon("json_light").normal.open(arr_json_light_ico, sizeof arr_json_light_ico);
-	icon("array_light").normal.open(arr_array_light_ico, sizeof arr_array_light_ico);
-	icon("object_light").normal.open(arr_object_light_ico, sizeof arr_object_light_ico);
-	icon("text_light").normal.open(arr_text_light_ico, sizeof arr_text_light_ico);
-	icon("number_light").normal.open(arr_number_light_ico, sizeof arr_number_light_ico);
-	icon("bool_light").normal.open(arr_bool_light_ico, sizeof arr_bool_light_ico);
-	icon("null_light").normal.open(arr_null_light_ico, sizeof arr_null_light_ico);
-	icon("json_dark").normal.open(arr_json_dark_ico, sizeof arr_json_dark_ico);
-	icon("array_dark").normal.open(arr_array_dark_ico, sizeof arr_array_dark_ico);
-	icon("object_dark").normal.open(arr_object_dark_ico, sizeof arr_object_dark_ico);
-	icon("text_dark").normal.open(arr_text_dark_ico, sizeof arr_text_dark_ico);
-	icon("number_dark").normal.open(arr_number_dark_ico, sizeof arr_number_dark_ico);
-	icon("bool_dark").normal.open(arr_bool_dark_ico, sizeof arr_bool_dark_ico);
-	icon("null_dark").normal.open(arr_null_dark_ico, sizeof arr_null_dark_ico);
+	refresh_theme();
 	events().expose([this] { refresh_theme(); });
 	populate();
 }
@@ -1031,62 +1037,9 @@ void JSON_Tree::refresh_theme()
 	scheme().item_bg_selected_and_highlighted = theme::tree_selhilitebg;
 	scheme().item_fg_selected_and_highlighted = theme::tree_selhilitefg;
 
-	auto root {find("root")};
-	if(!root.empty())
-	{
-		std::string icon_object {"object_light"}, icon_array {"array_light"}, icon_text {"text_light"}, icon_number {"number_light"},
-			icon_bool {"bool_light"}, icon_null {"null_light"};
-		if(theme::is_dark())
-		{
-			icon_object = "object_dark";
-			icon_array = "array_dark";
-			icon_text = "text_dark";
-			icon_number = "number_dark";
-			icon_bool = "bool_dark";
-			icon_null = "null_dark";
-		}
-
-		std::function<void(item_proxy)> recfn = [&](item_proxy parent)
-		{
-			for(auto node : parent)
-			{
-				if(node.size())
-				{
-					if(node.icon().find("array") != -1)
-						node.icon(icon_array);
-					else if(node.icon().find("object") != -1)
-						node.icon(icon_object);
-					recfn(node);
-				}
-				else if(node.icon().find("text") != -1)
-					node.icon(icon_text);
-				else if(node.icon().find("number") != -1)
-					node.icon(icon_number);
-				else if(node.icon().find("bool") != -1)
-					node.icon(icon_bool);
-				else if(node.icon().find("null") != -1)
-					node.icon(icon_null);
-			}
-		};
-
-		if(theme::is_dark())
-		{
-			if(root.icon().find("dark") == -1)
-			{
-				root.icon("json_dark");
-				auto_draw(false);
-				recfn(root);
-				auto_draw(true);
-			}
-		}
-		else if(root.icon().find("light") == -1)
-		{
-			root.icon("json_light");
-			auto_draw(false);
-			recfn(root);
-			auto_draw(true);
-		}
-	}
+	// Refresh the shared images, including collapsed and empty containers.
+	for(auto name : {"json", "array", "object", "text", "number", "bool", "null"})
+		icon(name).normal = ui_icon(name, theme::is_dark());
 }
 
 
@@ -1094,8 +1047,7 @@ void JSON_Tree::populate()
 {
 	if(jptr == nullptr) return;
 	clear();
-	const auto dark {theme::is_dark()};
-	auto root {insert("root", "JSON").expand(true).icon(dark ? "json_dark" : "json_light")};
+	auto root {insert("root", "JSON").expand(true).icon("json")};
 
 	std::function<void(item_proxy, json)> recpop = [&](item_proxy parent, const json &j)
 	{
@@ -1107,13 +1059,13 @@ void JSON_Tree::populate()
 			if(val.is_object())
 			{
 				auto node {parent.append(key, key)};
-				node.icon(dark ? "object_dark" : "object_light");
+				node.icon("object");
 				recpop(node, el.value());
 			}
 			else if(val.is_array())
 			{
 				auto node {parent.append(key, key + " (" + std::to_string(val.size()) + ")")};
-				node.icon(dark ? "array_dark" : "array_light");
+				node.icon("array");
 				recpop(node, el.value());
 			}
 			else if(val.is_string())
@@ -1129,32 +1081,32 @@ void JSON_Tree::populate()
 					str = u8conv.to_bytes(wstr);
 				}
 				auto node {parent.append(key, key + ":  \"" + str + '\"')};
-				node.icon(dark ? "text_dark" : "text_light");
+				node.icon("text");
 			}
 			else if(val.is_boolean())
 			{
 				auto node {parent.append(key, key + ":  " + (val.get<bool>() ? "true" : "false"))};
-				node.icon(dark ? "bool_dark" : "bool_light");
+				node.icon("bool");
 			}
 			else if(val.is_number_unsigned())
 			{
 				auto node {parent.append(key, key + ":  " + std::to_string(val.get<std::uint64_t>()))};
-				node.icon(dark ? "number_dark" : "number_light");
+				node.icon("number");
 			}
 			else if(val.is_number_integer())
 			{
 				auto node {parent.append(key, key + ":  " + std::to_string(val.get<std::int64_t>()))};
-				node.icon(dark ? "number_dark" : "number_light");
+				node.icon("number");
 			}
 			else if(val.is_number_float())
 			{
 				auto node {parent.append(key, key + ":  " + std::to_string(val.get<float>()))};
-				node.icon(dark ? "number_dark" : "number_light");
+				node.icon("number");
 			}
 			else if(val.is_null())
 			{
 				auto node {parent.append(key, key + ":  null")};
-				node.icon(dark ? "null_dark" : "null_light");
+				node.icon("null");
 				if(no_nulls)
 					node.hide(true);
 			}
@@ -1389,8 +1341,16 @@ void inline_widget::create(nana::window wd)
 
 	pic.create(wd);
 	// Queue rendering and restoration must not contact the source for an icon.
-	link_icon.open(arr_url22_png, sizeof arr_url22_png);
-	pic.load(link_icon);
+	link_dark = theme::is_dark();
+	pic.load(widgets::ui_icon("link", link_dark));
+	pic.events().expose([this]
+	{
+		if(link_dark != theme::is_dark())
+		{
+			link_dark = theme::is_dark();
+			pic.load(widgets::ui_icon("link", link_dark));
+		}
+	});
 	pic.align(nana::align::center, nana::align_v::center);
 	pic.transparent(true);
 	pic.stretchable(true);
@@ -1417,12 +1377,14 @@ void inline_widget::activate(inline_indicator &ind, index_type pos)
 
 void inline_widget::resize(const nana::size &sz)
 {
-	const unsigned picsz {std::min(util::scale_uint(18), sz.height)};
-	int pic_centered {int(sz.width - picsz) / 2};
-	if(conf)
+	if(!conf) return;
+	const unsigned picsz = std::min({util::scale_uint(18), sz.width, sz.height});
+	const int x = conf > 1 ? 1 : int(sz.width - picsz) / 2;
+	pic.move({x, int(sz.height - picsz) / 2, picsz, picsz});
+	if(conf > 1)
 	{
-		pic.move({conf > 1 ? 1 : int(sz.width - picsz) / 2, (sz.height > picsz ? int(sz.height - picsz) / 2 + 1 : int(picsz) + 1), picsz, picsz});
-		if(conf > 1) text.move({conf == 2 ? 4 : int(picsz) + 6, 0, conf == 2 ? sz.width - 4 : sz.width - (picsz + 5), sz.height});
+		const unsigned offset = std::min(sz.width, conf == 2 ? 4u : picsz + 6u);
+		text.move({int(offset), 0, sz.width - offset, sz.height});
 	}
 }
 
