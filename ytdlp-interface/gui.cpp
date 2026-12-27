@@ -179,23 +179,37 @@ GUI::GUI() : themed_form {std::bind(&GUI::apply_theme, this, std::placeholders::
 	minh = sz.height;
 	if(!conf.winrect.empty())
 	{
-		if(!conf.cbminw && conf.winrect.width < minw)
-			conf.winrect.width = dpi_scale(minw, conf.dpi);
-		else conf.winrect.width = dpi_scale(conf.winrect.width, conf.dpi);
-		conf.winrect.height = dpi_scale(conf.winrect.height, conf.dpi);
-		const auto maxh {screen {}.from_window(*this).area().dimension().height};
-		if(conf.winrect.height < size().height)
-			conf.winrect.height = size().height;
-		move(conf.winrect);
-		size(conf.winrect.dimension());
-		sz = api::window_outline_size(*this);
-		if(sz.height > maxh)
-		{
-			sz.height = maxh;
-			api::window_outline_size(*this, sz);
-		}
+		// Saved values are client pixels at the previous DPI. The minimum
+		// client size has already been scaled by center() for this display.
+		const auto minimum = size();
+		const auto old_dpi = conf.dpi ? conf.dpi : 96;
+		auto restored = conf.winrect;
+		restored.width = dpi_scale(restored.width, old_dpi);
+		restored.height = dpi_scale(restored.height, old_dpi);
+		if(!conf.cbminw && restored.width < minimum.width) restored.width = minimum.width;
+		if(restored.height < minimum.height) restored.height = minimum.height;
+		move(restored);
+		size(restored.dimension());
 	}
 	else center(1000, 703);
+
+	// Preserve the saved monitor where possible and keep the frame reachable
+	// when the work area or scale has changed, including negative origins.
+	RECT frame {};
+	MONITORINFO monitor {};
+	monitor.cbSize = sizeof(monitor);
+	if(GetWindowRect(hwnd, &frame) &&
+		GetMonitorInfoW(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &monitor))
+	{
+		const auto &area = monitor.rcWork;
+		const auto width = (std::min)(frame.right - frame.left, area.right - area.left);
+		const auto height = (std::min)(frame.bottom - frame.top, area.bottom - area.top);
+		minw = (std::min)(minw, area.right - area.left);
+		minh = (std::min)(minh, area.bottom - area.top);
+		const auto x = std::clamp(frame.left, area.left, area.right - width);
+		const auto y = std::clamp(frame.top, area.top, area.bottom - height);
+		SetWindowPos(hwnd, nullptr, x, y, width, height, SWP_NOZORDER | SWP_NOACTIVATE);
+	}
 	bring_top(true);
 	if(conf.zoomed) zoom(true);
 
