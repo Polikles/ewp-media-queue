@@ -11,6 +11,7 @@ from pathlib import Path
 
 from portable_crates import acquire, crate_notices
 from portable_python import members
+from portable_nested import compare_nested
 from portable_release import archiver
 from portable_sources import LOCK, ROOT, obtain, obtain_item, verify
 
@@ -79,11 +80,13 @@ def compare_python(paths, refs):
                 raise ValueError(f'No Windows requirements hash for {key}')
 
     exe = obtain('yt-dlp').read_bytes()
-    bundled = {}
+    bundled, nested = {}, {}
     for name, _, raw in members(exe):
         if name.casefold() in bundled:
             raise ValueError(f'Case-insensitive path collision: {name}')
         bundled[name.casefold()] = digest(raw)
+        if name.casefold() in ('base_library.zip', 'pyz.pyz'):
+            nested[name.casefold()] = raw
     matches = {}
     for key, path in paths.items():
         if not (key.endswith('-wheel') or key == 'cpython-windows'):
@@ -105,8 +108,9 @@ def compare_python(paths, refs):
     unmatched = sorted(k for k in bundled if k.endswith(('.dll', '.pyd')) and k not in matches)
     return dict(executable=digest(exe), build_revision=revision, release_tag_commit=LOCK['inputs']['yt-dlp-source']['commit'],
                 matching_members=matches, unmatched_native_members=unmatched,
+                nested=compare_nested(nested['pyz.pyz'], nested['base_library.zip'], paths),
                 differing_bootloader_sections=differences,
-                scope='Case-insensitive paths and exact member bytes. Does not inspect nested PYZ code. '
+                scope='Case-insensitive paths and exact member bytes. Nested Python paths are compared separately. '
                       'A source hash in requirements alone does not establish linkage.')
 
 

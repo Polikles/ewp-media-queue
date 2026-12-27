@@ -40,6 +40,13 @@ def main():
         assert python['matching_members']['python314.dll'] == 'cpython-windows'
         assert python['differing_bootloader_sections'] == ['.rsrc']
         assert len(python['matching_members']) == 91
+        nested = python['nested']
+        assert len(nested['pyz']) == 1575 and len(nested['base_library']) == 155
+        assert all(len(entry['candidates']) == 1 for group in ('pyz', 'base_library')
+                   for entry in nested[group].values())
+        assert all(entry['candidates'][0]['input'] == 'cpython' for entry in nested['base_library'].values())
+        assert nested['pyz']['yt_dlp']['candidates'][0]['input'] == 'yt-dlp-source'
+        assert len(python['unmatched_native_members']) == 43
         assert all(n.startswith('api-ms-') or n == 'ucrtbase.dll' for n in python['unmatched_native_members'])
         deno = read('deno-review')
         assert deno['executable'] == LOCK['files']['deno.exe']['sha256']
