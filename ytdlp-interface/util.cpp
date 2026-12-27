@@ -283,7 +283,7 @@ std::string util::run_piped_process
 									if(*working)
 										cbappend(text, true);
 								}
-								if(text == "[Exec]" && text.find("ytdlp_status") != 1)
+								if(text == "[Exec]")
 									continue;
 								if(text == "[ExtractAudio]" || text.starts_with("[Fixup") || text == "[Merger]")
 									cbprog(-1, -1, text, 0, 0);

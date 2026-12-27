@@ -811,7 +811,10 @@ void GUI::make_message_handlers()
 	msg.make_after(WM_COPYDATA, [&](UINT, WPARAM, LPARAM lparam, LRESULT *)
 	{
 		auto pcds {reinterpret_cast<PCOPYDATASTRUCT>(lparam)};
-		std::wstring url {reinterpret_cast<LPCWSTR>(pcds->lpData), pcds->cbData / 2};
+		if(!pcds || !pcds->lpData || !pcds->cbData || pcds->cbData % sizeof(wchar_t) ||
+			pcds->cbData > 32768 * sizeof(wchar_t) || pcds->dwData > ADD_URL) return true;
+		std::wstring url {reinterpret_cast<LPCWSTR>(pcds->lpData), pcds->cbData / sizeof(wchar_t)};
+		if(url.find(L'\0') != url.npos) return true;
 		auto item {lbq.item_from_value(url)};
 		if(!item.empty())
 		{

@@ -31,8 +31,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 	fs::path modpath {util::app_path()}, appdir {modpath.parent_path()};
 	fs::current_path(appdir);
 	std::error_code ec;
-	if(fs::exists(appdir / "7zxa.dll"))
-		fs::remove(appdir / "7zxa.dll", ec);
+	if(!argv) return 1;
 
 	if(argc > 1)
 	{
@@ -40,20 +39,6 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 		if(first_arg == L"debug_log")
 		{
 			g_enable_log = true;
-		}
-		else if(first_arg == L"ytdlp_status")
-		{
-			if(argc > 3)
-			{
-				auto hwnd {reinterpret_cast<HWND>(std::stoull(argv[3], 0, 16))};
-				std::wstring url {argv[4]};
-				COPYDATASTRUCT cds;
-				cds.dwData = std::stoi(argv[2]);
-				cds.cbData = url.size()*2;
-				cds.lpData = url.data();
-				SendMessageW(hwnd, WM_COPYDATA, NULL, reinterpret_cast<LPARAM>(&cds));
-			}
-			return 0;
 		}
 		else GUI::conf.url_passed_as_arg = argv[1];
 	}

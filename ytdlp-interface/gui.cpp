@@ -630,17 +630,10 @@ void GUI::start_download(std::wstring url)
 		const bool track_streams = !subtitles_only && !conf.cb_aria && argset.empty() && bottom.sections.empty();
 		if(track_streams) cmd += transfer_progress::arguments;
 
-		std::wstringstream ss;
-		ss << hwnd;
-		auto strhwnd {ss.str()};
-		strhwnd.erase(0, strhwnd.find_first_not_of('0'));
+		// Status stays on this job's pipe. No shell, window ID or URL callback.
 		if(!bottom.is_ytplaylist && !bottom.is_scplaylist && !bottom.is_gen_playlist && !bottom.is_bcplaylist && !bottom.is_bcchan && !bottom.is_ytchan)
-		{
-			cmd += L"--exec \"after_video:\\\"" + self_path.wstring() + L"\\\" ytdlp_status " + std::to_wstring(YTDLP_POSTPROCESS)
-				+ L" " + strhwnd + L" \\\"" + url + L"\\\"\" ";
-			cmd += L"--exec \"before_dl:\\\"" + self_path.wstring() + L"\\\" ytdlp_status " + std::to_wstring(YTDLP_DOWNLOAD)
-				+ L" " + strhwnd + L" \\\"" + url + L"\\\"\" ";
-		}
+			cmd += L"--print before_dl:[ewp-downloading] --print after_video:[ewp-processing] "
+				L"--no-simulate --no-quiet --progress ";
 		fs::path tempfile;
 		std::error_code temp_error;
 		auto tempdir = fs::temp_directory_path(temp_error);
@@ -925,6 +918,16 @@ void GUI::start_download(std::wstring url)
 			};
 			auto progress_line = [&](std::string &line)
 			{
+				if(line == "[ewp-downloading]\n" || line == "[ewp-processing]\n")
+				{
+					COPYDATASTRUCT status {};
+					status.dwData = line == "[ewp-downloading]\n" ? YTDLP_DOWNLOAD : YTDLP_POSTPROCESS;
+					status.cbData = static_cast<DWORD>(url.size() * sizeof(wchar_t));
+					status.lpData = const_cast<wchar_t *>(url.data());
+					line.clear();
+					SendMessageW(hwnd, WM_COPYDATA, 0, reinterpret_cast<LPARAM>(&status));
+					return false;
+				}
 				if(!track_streams || !transfer.update(line)) return false;
 				bottom.live_bytes = transfer.total();
 				return true;
