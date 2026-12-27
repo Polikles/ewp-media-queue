@@ -48,7 +48,7 @@ def check(app, root, server):
         assert help_text is None or help_text == help_run.stdout
         help_text = help_run.stdout
         for term in (version, 'Usage:', '--output-dir DIR', '--batch-file FILE', '--completed-file FILE',
-                     '--mode MODE', '--plan', '--version', '--help', '-h', 'video', 'wav', 'mp3', 'original',
+                     '--mode MODE', '--skip-duplicates', '--plan', '--version', '--help', '-h', 'video', 'wav', 'mp3', 'original',
                      'Examples:', 'JSON Lines', 'stderr', '0 success', '1 item', '2 invalid'):
             assert term in help_text, term
     for args in ([], ['--unknown'], ['--help', '--plan'], ['--mode', '-h']):
@@ -67,6 +67,14 @@ def check(app, root, server):
     assert [r['url'] for r in rows] == [first, last] and all(r['status'] == 'planned' for r in rows)
     assert run(first, '--plan')[0]['index'] == 1
     assert not out.exists()
+    repeated = root / 'repeated.txt'
+    repeated.write_text(f'{first}, {last}\n# comment\n{first}\n', encoding='utf-8')
+    preview = run('--batch-file', repeated, '--skip-duplicates', '--plan')
+    assert [r['status'] for r in preview] == ['planned', 'planned', 'skipped']
+    assert preview[2]['index'] == 3 and preview[2]['reason'] == 'duplicate'
+    bad_mix = root / 'bad-repeat.txt'
+    bad_mix.write_text(f'{first}\n{first}\ninvalid', encoding='utf-8')
+    assert not run('--batch-file', bad_mix, '--skip-duplicates', '--output-dir', out, expected=2)
     empty = root / 'empty.txt'
     empty.write_text('# none\n\n', encoding='utf-8')
     assert not run('--batch-file', empty, '--output-dir', out)
@@ -92,7 +100,9 @@ def check(app, root, server):
 
     opts = ['--batch-file', batch, '--output-dir', out, '--mode', 'wav', '--completed-file', root / 'wav-done.txt']
     (root / 'wav-done.txt').write_text('# completed downloads', encoding='utf-8')
-    rows = run(*opts)
+    with_repeat = run('--batch-file', repeated, '--skip-duplicates', *opts[2:])
+    assert with_repeat[2]['status'] == 'skipped' and with_repeat[2]['reason'] == 'duplicate'
+    rows = with_repeat[:2]
     assert [r['index'] for r in rows] == [1, 2]
     for row in rows:
         verify(row, '.wav', 'pcm_s16le')

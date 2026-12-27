@@ -26,9 +26,12 @@ namespace intake
 	}
 
 	// A bare comma is legal in a URL. Split only on a comma followed by horizontal space.
+	enum class duplicates { reject, keep };
+
 	template<class AlreadyQueued>
 	batch parse(std::wstring_view text, AlreadyQueued queued,
-		const wchar_t *(*translate)(const wchar_t *) = [](const wchar_t *value) { return value; })
+		const wchar_t *(*translate)(const wchar_t *) = [](const wchar_t *value) { return value; },
+		duplicates repeats = duplicates::reject)
 	{
 		batch result;
 		std::unordered_set<std::wstring> seen;
@@ -66,7 +69,7 @@ namespace intake
 					result.issues.push_back(label + translate(L" - expected an HTTP or HTTPS URL"));
 				else if(queued(url))
 					result.issues.push_back(label + translate(L" - already in queue"));
-				else if(!seen.insert(url).second)
+				else if(repeats == duplicates::reject && !seen.insert(url).second)
 					result.issues.push_back(label + translate(L" - duplicate link"));
 				else result.urls.push_back(std::move(url));
 			}

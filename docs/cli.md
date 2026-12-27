@@ -12,8 +12,8 @@ Run `ewp-fetch.exe --help` or `ewp-fetch.exe -h` to list all options and example
 .\ewp-fetch.exe --help
 .\ewp-fetch.exe --version
 .\ewp-fetch.exe "https://example.org/lesson.mp4" --mode video --output-dir .\video
-.\ewp-fetch.exe --batch-file .\queue.txt --plan --completed-file .\wav-done.txt
-.\ewp-fetch.exe --batch-file .\queue.txt --output-dir .\audio --mode wav --completed-file .\wav-done.txt
+.\ewp-fetch.exe --batch-file .\queue.txt --skip-duplicates --plan --completed-file .\wav-done.txt
+.\ewp-fetch.exe --batch-file .\queue.txt --skip-duplicates --output-dir .\audio --mode wav --completed-file .\wav-done.txt
 ```
 
 | Argument | Meaning |
@@ -22,6 +22,7 @@ Run `ewp-fetch.exe --help` or `ewp-fetch.exe -h` to list all options and example
 | `--plan` | Validate input locally and print the ordered plan. No engine call, metadata lookup, folder creation or changes to the success list. Availability and formats are unknown until a download runs. |
 | `--output-dir DIR` | Required for downloads. Missing directories are created. Paths are relative to the caller's working directory unless absolute. |
 | `--mode MODE` | One of `video` (default), `wav`, `mp3` or `original` for stream copy with MP3 fallback. Use separate invocations for different output recipes. |
+| `--skip-duplicates` | Keep the first occurrence of each exact input URL. Mark later rows as skipped, even when the first attempt failed. Without this option duplicates invalidate the batch. |
 | `--completed-file FILE` | Optional UTF-8 TXT list of exact URLs already completed. Its parent directory must exist. Use a file distinct from the input. Omit for a one-off run. |
 
 Use individual media links. Resolve playlist-only YouTube links in the GUI and export the selected videos. A watch link with playlist context targets the linked video. Collection expansion and source subtitle selection belong to the GUI or direct yt-dlp. Pass custom engine arguments directly to yt-dlp.
@@ -37,7 +38,7 @@ Read stdout as UTF-8 JSON Lines. Each row has a one-based `index`, the input `ur
 | Status | Action |
 | --- | --- |
 | `planned` | The URL is eligible in preview mode. |
-| `skipped` | An exact URL was already in the supplied success list. No request was made for this row. |
+| `skipped` | The URL was in the success list or was repeated with `--skip-duplicates`. Repeats include `"reason":"duplicate"`. No request was made for this row. |
 | `completed` | yt-dlp reported a final file that exists. Use the returned absolute `path`. It can refer to an existing file. Never infer the extension from the mode. |
 | `failed` | Inspect diagnostics and retry deliberately. The process continues after an individual engine failure. A file may already exist after a recording error. |
 
@@ -59,7 +60,7 @@ The optional `engine_exit` is the yt-dlp process result. A zero value alone does
 
 - Exit 0 means the invocation succeeded. Empty and comment-only batches return 0 without rows.
 - Exit 1 means at least one item failed. Keep the successful records.
-- Exit 2 means invalid input, setup failure or a reporting problem. Invalid UTF-8, duplicate URLs and malformed links reject the entire batch before transfer. A later write failure can leave partial results.
+- Exit 2 means invalid input, setup failure or a reporting problem. Invalid UTF-8 and malformed links reject the entire batch before transfer. Duplicate input URLs also reject it unless you use `--skip-duplicates`. The success list always requires unique URLs. A later write failure can leave partial results.
 
 ## Repeated jobs
 

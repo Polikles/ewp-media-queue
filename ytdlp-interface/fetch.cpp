@@ -24,7 +24,7 @@ namespace
 	{
 		std::wstring url, mode = L"video";
 		fs::path batch, folder, completed;
-		bool plan {};
+		bool plan {}, skip_duplicates {};
 	};
 
 	void usage()
@@ -40,7 +40,8 @@ namespace
 			"  --output-dir DIR       Required for downloads. Creates missing folders.\n"
 			"  --mode MODE            video (default), wav, mp3 or original (MP3 fallback).\n"
 			"  --plan                 Validate locally without network access or file writes.\n"
-			"  --completed-file FILE  Skip exact URLs listed here. Append successful URLs.\n"
+			"  --skip-duplicates      Skip later occurrences of exact URLs in this batch.\n"
+		"  --completed-file FILE  Skip exact URLs listed here. Append successful URLs.\n"
 			"                         Use a separate TXT file per mode and output folder.\n"
 			"  -h, --help             Show this help and exit.\n"
 			"  --version              Show the application version and exit.\n\n"
@@ -49,7 +50,7 @@ namespace
 			"  ewp-fetch --batch-file queue.txt --plan --completed-file done.txt\n"
 			"  ewp-fetch --batch-file queue.txt --mode wav --output-dir .\\audio --completed-file done.txt\n\n"
 			"Use individual links. Choose playlist entries in the GUI and export TXT.\n"
-			"Invalid or duplicate links stop the batch before downloading.\n"
+			"Invalid links stop the batch. Duplicates also stop it unless --skip-duplicates is set.\n"
 			"Results: JSON Lines on stdout (planned, skipped, completed or failed).\n"
 			"Only completed results are ready for handoff. Keep URLs and paths private.\n"
 			"Diagnostics go to stderr. See docs/cli.md for the full contract.\n"
@@ -93,6 +94,7 @@ namespace
 				continue;
 			}
 			if(!seen.insert(flag).second) throw std::runtime_error("Repeated option.");
+			if(flag == L"--skip-duplicates") { opt.skip_duplicates = true; continue; }
 			if(flag == L"--plan") { opt.plan = true; continue; }
 			if(++i == argc || !*argv[i] || std::wstring_view(argv[i]) == L"-h" || std::wstring_view(argv[i]).starts_with(L"--"))
 				throw std::runtime_error("Unknown option or missing value. See --help.");
@@ -122,9 +124,10 @@ namespace
 		return wide(bytes);
 	}
 
-	std::vector<std::wstring> inputs(const std::wstring &body)
+	std::vector<std::wstring> inputs(const std::wstring &body, bool skip_duplicates = false)
 	{
-		auto list = intake::parse(body, [](const auto &) { return false; });
+		auto list = intake::parse(body, [](const auto &) { return false; },
+			[](const wchar_t *text) { return text; }, skip_duplicates ? intake::duplicates::keep : intake::duplicates::reject);
 		for(const auto &message : list.issues) std::cerr << utf8(message) << '\n';
 		if(!list.issues.empty()) throw std::runtime_error("Fix the list before starting a batch.");
 		for(const auto &url : list.urls)
@@ -257,7 +260,7 @@ int wmain(int argc, wchar_t **argv)
 			return 0;
 		}
 		const auto opt = arguments(argc, argv);
-		const auto urls = inputs(opt.batch.empty() ? opt.url : read_file(opt.batch));
+		const auto urls = inputs(opt.batch.empty() ? opt.url : read_file(opt.batch), opt.skip_duplicates);
 		if(urls.empty()) return 0;
 		std::unordered_set<std::wstring> completed;
 		bool separator = false;
@@ -286,10 +289,16 @@ int wmain(int argc, wchar_t **argv)
 		}
 		bool failed = false;
 		size_t index = 0;
+		std::unordered_set<std::wstring> seen;
 		for(const auto &url : urls)
 		{
 			json result {{"index", ++index}, {"url", utf8(url)}, {"mode", utf8(opt.mode)}, {"status", "planned"}};
-			if(completed.contains(url)) result["status"] = "skipped";
+			if(opt.skip_duplicates && !seen.insert(url).second)
+			{
+				result["status"] = "skipped";
+				result["reason"] = "duplicate";
+			}
+			else if(completed.contains(url)) result["status"] = "skipped";
 			else if(!opt.plan)
 			{
 				try
