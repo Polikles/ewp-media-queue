@@ -66,7 +66,8 @@ def main():
         record = f'licenses/PROVENANCE-{mode}.json'
         records = {record}
         if mode == 'full':
-            records.update({'licenses/yt-dlp/bundle.json', 'licenses/deno/registry.json'})
+            records.update({'licenses/yt-dlp/bundle.json', 'licenses/deno/registry.json',
+                            'licenses/deno/workspace.json'})
         assert {k for k in hashes if k.endswith('.json')} == records
         with zipfile.ZipFile(path) as archive:
             inventory = json.loads(archive.read(record))
