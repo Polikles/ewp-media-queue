@@ -1283,7 +1283,7 @@ void widgets::conf_page::refresh_theme()
 
 sblock_listbox::sblock_listbox(nana::window parent, bool high_contrast) : listbox {parent}, hicontrast {high_contrast}
 {
-	nana::drawing {*this}.draw([](paint::graphics &g) { g.rectangle(false, theme::border); });
+	nana::drawing {*this}.draw([](nana::paint::graphics &g) { g.rectangle(false, theme::border); });
 	refresh_theme();
 	events().expose([this] { refresh_theme(); });
 	checkable(true);
