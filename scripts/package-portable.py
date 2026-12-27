@@ -2,6 +2,9 @@
 
 import argparse
 import hashlib
+import os
+import shutil
+import subprocess
 from pathlib import Path
 import re
 import tempfile
@@ -49,12 +52,29 @@ def main():
         parser.error('Media plugin changed since the last build. Run build-wsl.py first.')
     with tempfile.TemporaryDirectory(dir=dist) as work:
         staged = Path(work) / target.name
-        with zipfile.ZipFile(staged, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=3) as archive:
+        # Reuse the WSL builder's pinned archiver. Deflate retains Windows
+        # Explorer compatibility. Stage only allowlisted paths, never the runtime tree.
+        cache = Path(os.environ.get('XDG_CACHE_HOME', Path.home() / '.cache'))
+        archiver = cache / 'ytdlp-interface-wsl/7zip-26.06/7zz'
+        if archiver.is_file() and not args.app_only:
+            stage = Path(work) / 'payload'
             for name, path in files.items():
-                archive.write(path, name)
+                dest = stage / name
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, dest)
+            subprocess.run([archiver, 'a', '-tzip', '-mm=Deflate', '-mx=9', '-mmt=5', '-mtc=off',
+                            '-bso0', '-bsp0', staged, *files], cwd=stage, check=True)
+        else:
+            with zipfile.ZipFile(staged, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+                for name, path in files.items():
+                    archive.write(path, name)
         with zipfile.ZipFile(staged) as archive:
-            if archive.testzip() is not None or archive.namelist() != list(files):
-                parser.error('Archive verification failed')
+            if sorted(archive.namelist()) != sorted(files):
+                parser.error('Unexpected ZIP entries')
+            for name, path in files.items():
+                with archive.open(name) as packed, path.open('rb') as original:
+                    if hashlib.file_digest(packed, 'sha256').digest() != hashlib.file_digest(original, 'sha256').digest():
+                        parser.error(f'Archive verification failed for {name}')
         staged.replace(target)
     with target.open('rb') as stream:
         print(hashlib.file_digest(stream, 'sha256').hexdigest(), target)
