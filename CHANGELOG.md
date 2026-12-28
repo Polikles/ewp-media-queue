@@ -2,6 +2,12 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+## 0.24.0-dev (unreleased)
+
+- Document and test a fresh portable setup with app-7zip and the existing updater. Keep the full ZIP for offline setup with fixed tool versions.
+- Include the matching bit7z and 7-Zip sources in all three application ZIPs. Add an independent check for the two small packages.
+- Simplify the [official source list](docs/third-party.md) and retain the [technical findings](docs/reports/0.23-dependencies.md) separately. See the [Windows results and ZIP hashes](docs/reports/0.24.0-dev.md).
+
 ## 0.23.0-dev (unreleased)
 
 - Include a Deno workspace license index and shared license text references in the portable distribution.
