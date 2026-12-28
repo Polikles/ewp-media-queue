@@ -19,7 +19,7 @@
 - [ADR 0008](adr/0008-portable-tools.md) covers the portable ZIP and companion tool updates.
 - [ADR 0009](adr/0009-verified-distribution.md) covers verified inputs, overlays and tool recovery.
 - [ADR 0010](adr/0010-source-evidence.md) explains why review archives remain separate from the portable download.
-- [Third-party review](third-party.md) maps binaries to sources, license texts and unresolved distribution checks.
+- [Tool sources and licenses](third-party.md) lists the official releases. The [0.23 dependency review](reports/0.23-dependencies.md) preserves the detailed findings for the full ZIP.
 - [0.23.0-dev verification report](reports/0.23.0-dev.md) covers the secondary FFmpeg inputs, nested Python modules, Deno manifests, Windows tests and five archive digests.
 - [0.22.0-dev verification report](reports/0.22.0-dev.md) covers the new interface icons, JSON viewer fix and Windows checks from 100% to 300%.
 - [0.21.0-dev verification report](reports/0.21.0-dev.md) covers the FFmpeg source comparison, Python and Deno checks, live captions, upgrade tests and five archive digests.

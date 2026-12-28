@@ -32,9 +32,13 @@ All filenames start with `dist/ewp-media-queue-<version>-win64`. The version com
 | Suffix | Intended use | Runtime files included |
 | --- | --- | --- |
 | `.zip` | Fresh, self-contained Windows folder | yt-dlp, FFmpeg, FFprobe, Deno and 7z.dll |
-| `-app-7zip.zip` | Upgrade a closed installation including its archive reader | 7z.dll |
+| `-app-7zip.zip` | Start with online tool setup or upgrade the app and archive reader | 7z.dll |
 | `-app-only.zip` | Upgrade a closed installation and preserve every installed tool | None |
 | `-source-materials.zip` | Review upstream notices, sources, scripts, checksums and dependency references | No runnable application |
+
+For the smaller packages alone, run the two commands with `--app-7zip` and `--app-only` after compilation, then `python3 -B scripts/test-portable.py --small`. They use the application library inputs and omit the external media tools. All application ZIPs include the verified bit7z and 7-Zip sources under `licenses/sources/`. The small-package test requires neither a prior full ZIP nor the Rust or FFmpeg cache.
+
+To start with app-7zip, extract it to an empty writable folder and use the [first-run instructions](guide.md#start-and-upgrade). Keep the completed folder together. To reproduce the pinned media tools offline, use the full ZIP.
 
 Use a copy of the previous portable installation for either small upgrade. Back up the entire folder and queue before overwriting files. The [guides](guide.md#move-a-queue-between-versions) cover migration. Keep the original ZIPs. Each archive's `SHA256SUMS` applies only to its own files at creation time.
 
@@ -48,7 +52,7 @@ All three application ZIPs carry the GUI, CLI, guides, example screenshots, [med
 
 ## Supplemental source review
 
-This optional WSL step works independently of the four standard artifacts. Use Python 3.12 with SQLite support and the verified release inputs. Obtain the [matching cache](third-party.md#ffmpeg-build-cache) separately. Keep it in a persistent directory outside Git. Set `cache` to that directory.
+This optional WSL step works independently of the four standard artifacts. Use Python 3.12 with SQLite support and the verified release inputs. Obtain the [matching cache](reports/0.23-dependencies.md#ffmpeg-build-cache) separately. Keep it in a persistent directory outside Git. Set `cache` to that directory.
 
 ```bash
 set -e
