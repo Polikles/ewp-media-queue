@@ -4,7 +4,7 @@
 
 - [English guide](guide.md) and [Polska instrukcja](pl/guide.md) cover installation, migration, GUI controls, lists, single and repeated downloads, and updates.
 - [CLI contract](cli.md) covers arguments, JSON Lines, exit codes and retry semantics.
-- [Fork overview](../README.md) compares this project with [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface). The [changelog](../CHANGELOG.md) tracks releases from the [upstream baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Preserve the [MIT notice](../LICENSE).
+- [Fork overview](../README.md) compares this project with [ErrorFlynn/ytdlp-interface](https://github.com/ErrorFlynn/ytdlp-interface). The [development changelog](CHANGELOG.md) summarizes each milestone. The [detailed changelog](../CHANGELOG.md) lists individual changes. Preserve the [MIT notice](../LICENSE).
 
 ## Maintain the fork
 

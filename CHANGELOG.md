@@ -2,6 +2,15 @@
 
 Entries describe changes since the [ErrorFlynn baseline](https://github.com/ErrorFlynn/ytdlp-interface/commit/35cf9a4). Fork version numbers are independent of upstream and yt-dlp versions.
 
+See the [development timeline](docs/CHANGELOG.md) for a short comparison of successive builds. Earlier packaging options below describe local tests.
+
+## 1.0.0 (prepared locally)
+
+- Use a single **App + 7-Zip** ZIP for new installations and upgrades. The GUI, CLI, media plugin, archive reader, guides, notices and matching archive library sources travel together.
+- Install yt-dlp, Deno and FFmpeg with FFprobe through **Settings → Updates...** on first use. Upgrading a closed installation keeps these tools, settings and queue files.
+- Align the [English](docs/guide.md) and [Polish](docs/pl/guide.md) guides, CLI reference and website. Check the exact ZIP contents and the links in local website previews.
+- Retire the separate application-only update. Keep full portable packaging available for internal evaluation.
+
 ## 0.24.0-dev (unreleased)
 
 - Document and test a fresh portable setup with app-7zip and the existing updater. Keep the full ZIP for offline setup with fixed tool versions.

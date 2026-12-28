@@ -2,7 +2,7 @@
 
 **EwP Media Queue** is a portable Windows app for downloading video, audio and subtitles from YouTube and other sites supported by yt-dlp. It helps you organize recordings from courses, playlists and other sources before you download them. You can edit several jobs together, group them by folder or run recurring batches from the command line with `ewp-fetch`.
 
-[English guide](docs/guide.md) · [Polska instrukcja](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Changelog](CHANGELOG.md) · [Engineering notes](docs/README.md)
+[English guide](docs/guide.md) · [Polska instrukcja](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Development history](docs/CHANGELOG.md) · [Changelog](CHANGELOG.md) · [Engineering notes](docs/README.md)
 
 **Windows x64 · Portable · 1.0.0 · English and Polish**
 
