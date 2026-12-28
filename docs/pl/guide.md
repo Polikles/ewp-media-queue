@@ -8,6 +8,8 @@
 2. Rozpakuj całe archiwum do wybranego folderu z prawem zapisu.
 3. Uruchom **01 - Start EwP Media Queue.exe**.
 
+**Zaczynasz od mniejszej paczki `-app-7zip.zip`?** Rozpakuj ją do pustego folderu z prawem zapisu. Otwórz **Settings → Updates...** (po polsku **Ustawienia → Aktualizacje...**). Zaczekaj na sprawdzenie wersji. Kliknij kolejno **Update yt-dlp**, **Update Deno** i **Update FFmpeg**. Za każdym razem poczekaj na zakończenie pobierania. FFprobe pobierze się razem z FFmpeg. Zostaw domyślne ścieżki, żeby CLI korzystało z tych samych narzędzi. Ten krok wymaga internetu i pobiera bieżące wydania z oficjalnych źródeł. Pełny ZIP zawiera już te narzędzia.
+
 Pobieraj tylko materiały, do których masz prawo dostępu. To szczególnie ważne w przypadku materiałów niepublicznych. Dostęp do materiałów z ograniczeniami może wymagać logowania (tbd).
 
 - **Masz starszą wersję?** Zatrzymaj pobieranie i zamknij program. Przed podmianą plików sprawdź, [jak przenieść kolejkę](#przenoszenie-kolejki-między-wersjami).
@@ -136,7 +138,7 @@ W **Monitorze zasobów** Windows (resmon.exe) otwórz kartę **Sieć**. Porówna
 
 Przejdź do **Ustawienia → Aktualizacje...**. Opcja **Sprawdzaj przy starcie** jest domyślnie włączona. Możesz ją wyłączyć. Gwiazdka przy przycisku ustawień wskazuje dostępną aktualizację yt-dlp. Przycisk **Aktualizuj yt-dlp** instaluje nowszą wersję po kliknięciu **tylko wtedy, gdy program nie sprawdza linków ani nie pobiera materiałów z kolejki**. Przed aktualizacją zakończ zadania CLI. Program konsolowy korzysta z lokalnej kopii `yt-dlp.exe`. Upewnij się, że GUI wskazuje ten sam plik. Samą aplikację Media Queue aktualizuje się ręcznie.
 
-Pakiet `-app-7zip.zip` aktualizuje GUI, CLI, wtyczkę, dokumentację i plik 7z.dll. Pozostawia obecne wersje yt-dlp, Deno, FFmpeg i FFprobe. Pakiet `-app-only.zip` pozostawia również dotychczasowy plik 7z.dll. Obie aktualizacje wymagają pełnej wersji programu. Zakończ zadania, zamknij aplikację i rozpakuj aktualizację do kopii dotychczasowego folderu. Archiwum `-source-materials.zip` zawiera materiały dla programistów. Listę dołączonych narzędzi znajdziesz w `THIRD-PARTY.txt` i odpowiednim pliku `licenses/PROVENANCE-*.json` w archiwum.
+Pakiet `-app-7zip.zip` aktualizuje GUI, CLI, wtyczkę, dokumentację i plik 7z.dll. Pozostawia obecne wersje yt-dlp, Deno, FFmpeg i FFprobe. Pakiet `-app-only.zip` pozostawia również dotychczasowy plik 7z.dll. Wariant app-only służy wyłącznie do aktualizacji. Przed każdą aktualizacją zakończ zadania, zamknij aplikację i rozpakuj archiwum do kopii dotychczasowego folderu. Archiwum `-source-materials.zip` zawiera materiały dla programistów. Listę dołączonych narzędzi znajdziesz w `THIRD-PARTY.txt` i odpowiednim pliku `licenses/PROVENANCE-*.json` w archiwum.
 
 FFmpeg i Deno aktualizujesz niezależnie od yt-dlp oraz samej aplikacji. Użyj przycisków w ustawieniach **dopiero po zakończeniu sprawdzania linków i pobierania**. Program porównuje rozmiar i sumę SHA-256 pobranego archiwum z danymi opublikowanymi na GitHubie. Jeżeli weryfikacja się nie powiedzie, zachowaj bieżącą wersję i spróbuj później. Program najpierw sprawdza blokady plików, a w razie późniejszego błędu wymiany próbuje przywrócić poprzedni zestaw. Jeśli pojawi się komunikat o nieudanym przywróceniu, zamknij narzędzia i sprawdź kopie w podfolderze `.ewp-update-*/previous` w katalogu narzędzi. Przed kolejną próbą sprawdź wersje FFmpeg i FFprobe.
 

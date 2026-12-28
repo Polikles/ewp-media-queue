@@ -49,7 +49,7 @@
   "upgrade": "Zamknij program i zrób kopię jego folderu. Rozpakuj wybrane archiwum aktualizacji*, przenieś z niego pliki do folderu programu i potwierdź zastąpienie plików. Boom! Program zaktualizowany!",
   "readguide": "Instrukcja użytkownika →",
   "upgradeTitle": "Jak zaktualizować program",
-  "footnote": "* Archiwum app-7zip aktualizuje aplikację i bibliotekę 7z.dll. Archiwum app-only aktualizuje tylko aplikację. Oba warianty wymagają wcześniejszej pełnej wersji programu.",
+  "footnote": "* Paczka app-7zip zawiera aplikację i 7z.dll. Przy pierwszym uruchomieniu pobierz narzędzia od wydawców w menu Ustawienia → Aktualizacje. Oba mniejsze pakiety zachowują pobrane narzędzia. Wariant app-only służy wyłącznie do aktualizacji.",
   "repo": "Repozytorium na GitHubie ↗",
   "localZip": "Pobierz lokalny ZIP testowy dla Windows x64"
 }

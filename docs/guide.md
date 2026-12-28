@@ -8,6 +8,8 @@
 2. Extract the entire archive to a writable folder of your choice.
 3. Open **01 - Start EwP Media Queue.exe**.
 
+**Starting with the smaller `-app-7zip.zip`?** Extract it to an empty writable folder. Open the app and choose **Settings → Updates...**. Wait for the version checks. Click **Update yt-dlp**, **Update Deno** and **Update FFmpeg** in turn, waiting for each to finish. FFprobe comes with FFmpeg. Keep the default paths so the CLI finds the same tools. This step requires an internet connection and downloads the current upstream versions. The full ZIP already includes the tools.
+
 Only download material you have permission to access. This is especially important for unlisted recordings. Restricted material may require signing in (TBD).
 
 - **Already using a portable copy?** Stop transfers and close the app. Follow [Move a queue between versions](#move-a-queue-between-versions) before replacing any files.
@@ -134,7 +136,7 @@ To investigate, open Windows Resource Monitor (resmon.exe), choose **Network**, 
 
 Open **Settings → Updates...** to check versions. The default **Check yt-dlp at startup** checks for releases. Turn it off to skip that request. An asterisk on Settings signals an available update. **Update yt-dlp** installs a newer version when you click it **only while no links are being inspected and no downloads are running**. Close independent CLI jobs first. The CLI uses the adjacent `yt-dlp.exe`. Check the GUI points to the same file. Install EwP Media Queue updates manually.
 
-For a portable upgrade, the `-app-7zip.zip` overlay updates the GUI, CLI, plugin, documentation and 7z.dll. It keeps your installed yt-dlp, Deno, FFmpeg and FFprobe. The `-app-only.zip` overlay also leaves 7z.dll untouched. Both require an existing full folder. Close all jobs and extract an overlay over a backup copy. The `-source-materials.zip` archive is for maintainers. To see the included software, read `THIRD-PARTY.txt` and the matching `licenses/PROVENANCE-*.json` in the ZIP.
+For a portable upgrade, the `-app-7zip.zip` overlay updates the GUI, CLI, plugin, documentation and 7z.dll. It keeps your installed yt-dlp, Deno, FFmpeg and FFprobe. The `-app-only.zip` overlay also leaves 7z.dll untouched. Use app-only with an existing installation. For either upgrade, close all jobs and extract the archive over a backup copy. The `-source-materials.zip` archive is for maintainers. To see the included software, read `THIRD-PARTY.txt` and the matching `licenses/PROVENANCE-*.json` in the ZIP.
 
 FFmpeg and Deno updates are independent of yt-dlp and application updates. Use the buttons in Settings **only after inspections and transfers finish**. The app compares each archive’s size and SHA-256 digest with the values published on GitHub. If verification fails, keep your current copy and try again later. The updater checks for locked files first and attempts to restore the previous set on a later replacement error. If it reports a rollback failure, close the tools and check the previous files under `.ewp-update-*/previous` in the tool folder. Verify both FFmpeg and FFprobe before retrying.
 

@@ -49,7 +49,7 @@
   "upgrade": "Close the app and back up its folder. Extract the update archive you chose*, copy its contents into the app folder and confirm that you want to replace the existing files. Boom! You’re up to date!",
   "readguide": "User guide →",
   "upgradeTitle": "How to update the app",
-  "footnote": "* The app-7zip archive updates the app and the 7z.dll library. The app-only archive updates just the app. Both upgrades require an existing full portable copy.",
+  "footnote": "* The app-7zip ZIP includes the app and 7z.dll. For a fresh start, use Settings → Updates to download the media tools from their publishers. Both app-7zip and app-only preserve installed media tools. Use app-only for upgrades only.",
   "repo": "GitHub repository ↗",
   "localZip": "Download the local Windows x64 test ZIP"
 }
