@@ -148,7 +148,8 @@ def render(folder, package=None):
             raise ValueError(f'Unresolved template in {path.name}')
         for link in re.findall(r'(?:href|src)="([^"]+)"', page):
             parsed = urlsplit(link)
-            if package and link == '../' + PACKAGE_NAME and (path.parent / link).resolve() == package.resolve():
+            # The completed site moves from staging to OUTPUT beside the local ZIP.
+            if package and link == '../' + PACKAGE_NAME and (OUTPUT / link).resolve() == package.resolve():
                 continue
             if parsed.scheme == 'https':
                 continue
