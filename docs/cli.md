@@ -2,6 +2,8 @@
 
 [English guide](guide.md) · [Polska instrukcja](pl/guide.md)
 
+**First use.** Extract the **App + 7-Zip** ZIP for Windows x64. Open the GUI once and follow the [tool setup steps](guide.md#start-and-upgrade) or [instrukcja po polsku](pl/guide.md#uruchomienie-i-język). With the default locations, `yt-dlp.exe`, `deno.exe`, `ffmpeg.exe` and `ffprobe.exe` sit beside `ewp-fetch.exe`. Help, version and `--plan` work before setup. Downloads require the engine. Upgrading the application preserves the media tools.
+
 Use the Windows console program beside the portable tools. It runs one yt-dlp process per eligible URL, in input order. The GUI can remain closed. No GUI settings, pending jobs or custom yt-dlp configuration files are read. Only original-first mode loads the packaged media plugin. If the GUI uses an external engine, this CLI still calls the adjacent `yt-dlp.exe`.
 
 ## Commands

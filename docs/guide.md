@@ -4,15 +4,14 @@
 
 ## Start and upgrade
 
-1. [Download the full Windows x64 ZIP from Releases](https://github.com/Polikles/ytdlp-interface/releases). The first public release, 1.0.0, is in preparation.
-2. Extract the entire archive to a writable folder of your choice.
-3. Open **01 - Start EwP Media Queue.exe**.
-
-**Starting with the smaller `-app-7zip.zip`?** Extract it to an empty writable folder. Open the app and choose **Settings → Updates...**. Wait for the version checks. Click **Update yt-dlp**, **Update Deno** and **Update FFmpeg** in turn, waiting for each to finish. FFprobe comes with FFmpeg. Keep the default paths so the CLI finds the same tools. This step requires an internet connection and downloads the current upstream versions. The full ZIP already includes the tools.
+1. [Open Releases for Windows x64](https://github.com/Polikles/ytdlp-interface/releases). Choose **App + 7-Zip** (`ewp-media-queue-1.0.0-win64-app-7zip.zip`). Use this same file for [upgrades](#move-a-queue-between-versions).
+2. For first use, extract the entire ZIP into an empty writable folder. Open **01 - Start EwP Media Queue.exe**. The GUI, CLI, media plugin and 7-Zip library are included. No installer, external 7-Zip, Python or WSL is required.
+3. Connect to the internet. Go to **Settings → Updates...** and wait for version checks. Click **Update yt-dlp**, **Update Deno** and **Update FFmpeg**, one at a time. Wait for each to finish. FFprobe comes with FFmpeg. These buttons also install missing tools directly from their publishers.
+4. Keep the default locations. Check that `yt-dlp.exe`, `deno.exe`, `ffmpeg.exe` and `ffprobe.exe` are beside `ewp-fetch.exe` before using the queue or running CLI downloads. Move the entire folder together.
 
 Only download material you have permission to access. This is especially important for unlisted recordings. Restricted material may require signing in (TBD).
 
-- **Already using a portable copy?** Stop transfers and close the app. Follow [Move a queue between versions](#move-a-queue-between-versions) before replacing any files.
+- **Screenshots.** The examples use a development build with sample data. The version number may differ.
 - **Language.** New profiles start in English with a dark theme. Open **Settings → Preferences... → Interface**. Select **Polski** under **Language** and reopen the app. To switch back, choose **Ustawienia → Preferencje... → Interfejs → Język aplikacji → English** and restart.
 - **Appearance.** Try the dark or light theme on the **Interface** tab. Turn off your custom theme to see the built-in colors.
 - **Desktop shortcut.** Move the folder to its permanent location, then select **Settings → Add desktop shortcut**. If the folder moves later, rename or remove the old shortcut before recreating it.
@@ -100,9 +99,9 @@ Verified downloads normally remain **done** after restart. To keep them, leave *
 | --- | --- |
 | A URL list for another tool | **Queue actions → Export links to TXT**. Choose unfinished jobs excluding skipped rows, the selection, or the whole queue. Each video keeps its place in queue order. TXT contains only URLs. |
 | A list with job options | Export and import a private `.ewpq` backup as described below. |
-| An upgrade with tools, preferences and local file history | Close the app, copy the **whole portable folder** and extract the matching `-app-only.zip` over the copy. Start the copy and check its engine path, folders and jobs. Retain the original until verified. |
+| Upgrade the app and keep your tools and history | Finish transfers and close the GUI and CLI. Copy the **whole portable folder**. Extract the new App + 7-Zip ZIP over the copy and confirm replacement. Start the copy and check tool paths, folders and jobs. Keep the original until verified. |
 
-For a separate full installation, extract the full ZIP to a new folder. With both apps closed, copy `ewp-media-queue.json` and `unfinished_qitems` together. Preserve relative destinations and partial files. When the current settings file is missing the app can import a local `ytdlp-interface.json`, keeping the original. Avoid running two versions against the same queue.
+To move just the queue to a separate installation, [set up the new folder](#start-and-upgrade) first. With both apps closed, copy `ewp-media-queue.json` and `unfinished_qitems` together. Preserve relative destinations and partial files. When the current settings file is missing the app can import a local `ytdlp-interface.json`, keeping the original. Avoid running two versions against the same queue.
 
 ### Back up individual choices
 
@@ -136,7 +135,7 @@ To investigate, open Windows Resource Monitor (resmon.exe), choose **Network**, 
 
 Open **Settings → Updates...** to check versions. The default **Check yt-dlp at startup** checks for releases. Turn it off to skip that request. An asterisk on Settings signals an available update. **Update yt-dlp** installs a newer version when you click it **only while no links are being inspected and no downloads are running**. Close independent CLI jobs first. The CLI uses the adjacent `yt-dlp.exe`. Check the GUI points to the same file. Install EwP Media Queue updates manually.
 
-For a portable upgrade, the `-app-7zip.zip` overlay updates the GUI, CLI, plugin, documentation and 7z.dll. It keeps your installed yt-dlp, Deno, FFmpeg and FFprobe. The `-app-only.zip` overlay also leaves 7z.dll untouched. Use app-only with an existing installation. For either upgrade, close all jobs and extract the archive over a backup copy. The `-source-materials.zip` archive is for maintainers. To see the included software, read `THIRD-PARTY.txt` and the matching `licenses/PROVENANCE-*.json` in the ZIP.
+Use the same **App + 7-Zip** archive for every [application upgrade](#move-a-queue-between-versions). It replaces the GUI, CLI, plugin, documentation and `7z.dll`. Installed media tools keep their versions until you update them separately. See `THIRD-PARTY.txt` and `licenses/PROVENANCE-app-7zip.json` for the package contents.
 
 FFmpeg and Deno updates are independent of yt-dlp and application updates. Use the buttons in Settings **only after inspections and transfers finish**. The app compares each archive’s size and SHA-256 digest with the values published on GitHub. If verification fails, keep your current copy and try again later. The updater checks for locked files first and attempts to restore the previous set on a later replacement error. If it reports a rollback failure, close the tools and check the previous files under `.ewp-update-*/previous` in the tool folder. Verify both FFmpeg and FFprobe before retrying.
 

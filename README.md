@@ -4,21 +4,23 @@
 
 [English guide](docs/guide.md) · [Polska instrukcja](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Changelog](CHANGELOG.md) · [Engineering notes](docs/README.md)
 
-**Windows x64 · Portable · 0.24.0-dev · English and Polish**
+**Windows x64 · Portable · 1.0.0 · English and Polish**
 
 ## Get the app
 
-The first public release, **1.0.0**, is in preparation. The [Releases page](https://github.com/Polikles/ytdlp-interface/releases) will list the Windows x64 downloads.
+**App + 7-Zip** is the single Windows x64 package for first use and upgrades. Look for `ewp-media-queue-1.0.0-win64-app-7zip.zip` in [Releases](https://github.com/Polikles/ytdlp-interface/releases). GitHub’s source archives are for developers.
 
-Extract the **full portable ZIP** to a writable folder and open `01 - Start EwP Media Queue.exe`. The archive is self-contained for normal GUI and CLI use. It includes `ewp-fetch.exe`, yt-dlp, FFmpeg, FFprobe, Deno, `7z.dll` and the `queue-tools` plugin folder. No installer, Python, WSL or separate tool setup is required on Windows. Online sources and updates require network access. Optional aria2c and downstream transcription tools are separate.
+**First use**
 
-**Smaller first download.** Extract `-app-7zip.zip` to an empty writable folder. Open **Settings → Updates...** and click **Update yt-dlp**, **Update Deno** and **Update FFmpeg**, one at a time. This downloads current releases directly from the [yt-dlp](https://github.com/yt-dlp/yt-dlp/releases), [Deno](https://github.com/denoland/deno/releases) and [FFmpeg Builds](https://github.com/yt-dlp/FFmpeg-Builds/releases) projects. FFprobe comes with FFmpeg. These versions can differ from the full ZIP. After setup the folder is portable.
+1. Extract the entire ZIP into an empty writable folder and run `01 - Start EwP Media Queue.exe`. The ZIP includes the GUI, CLI, media plugin and `7z.dll`. You do not need an installer, Python, WSL or a separate copy of 7-Zip.
+2. Connect to the internet and open **Settings → Updates...**. Wait for the version checks. Click **Update yt-dlp**, then **Update Deno**, then **Update FFmpeg**. Wait for each to finish. FFprobe comes with FFmpeg.
+3. Keep the default paths so both the GUI and CLI find the tools. You can now move the entire folder together. The [media tools](docs/third-party.md) come directly from their publishers and may change independently of the app.
 
-Keep the folder together. For a closed portable installation, use `-app-7zip` to update the application and `7z.dll` while keeping the four other tools. Use `-app-only` to keep all five tools. Back up the folder first. GitHub's source ZIP contains the project files. See [how to move a queue between versions](docs/guide.md#move-a-queue-between-versions).
+**Upgrading an existing copy?** Finish active jobs, close the GUI and CLI, and copy the entire portable folder. Extract the new App + 7-Zip archive over that copy. It replaces the application and `7z.dll` while keeping the installed media tools, settings and queue. Check the copy before removing the original. See [Move a queue between versions](docs/guide.md#move-a-queue-between-versions).
 
 ## Two views of the same queue
 
-The app starts in English with the dark theme. Open **Settings → Preferences... → Interface** to change the theme or language. The examples below use Polish and a fictional training batch. Click either screenshot to enlarge it.
+The app starts in English with the dark theme. Open **Settings → Preferences... → Interface** to change the theme or language. The screenshots show a Polish sample queue from a development build. The version in the title bar differs from 1.0.0. Click either screenshot to enlarge it.
 
 | Dark (default) | Light |
 | --- | --- |
@@ -57,7 +59,7 @@ The comparison uses the [upstream revision this fork started from](https://githu
 
 ## Get started
 
-1. Extract the full portable ZIP to a new writable folder. Keep the executable, companion tools and `queue-tools` folder together. Launch `01 - Start EwP Media Queue.exe` directly on Windows. Optionally select **Settings → Add desktop shortcut** once the folder is in its final location. WSL is only needed for [building and packaging](docs/build.md).
+1. [Set up the media tools](#get-the-app) before adding links. To create a shortcut after choosing a permanent folder, select **Settings → Add desktop shortcut**.
 2. Choose **Add links** or press Ctrl+V in the main window. Type or paste HTTP(S) links on separate lines or separate them with a comma and space. **Import TXT...** appends a UTF-8 list to the editor. Blank lines and lines starting with `#` after optional spaces or tabs are ignored. Review duplicates and malformed entries, choose the output and folder, then select **Add to queue** or [**Review playlists...**](#youtube-playlists).
 3. Select rows with Ctrl-click or Shift-click. Keep **Each queue item has its own download options** enabled for independent editing. Click **Output** or **Destination** in a row to edit it. For several items use the checkboxes, edit just the fields you need in the side panel and choose **Apply changes**.
 4. Choose **Parallel** to set the number of simultaneous transfers (1–10). Use **Queue actions → Start selected** for a subset or **Start queue** for all ready items. Items added later wait for a new start request.
@@ -167,7 +169,7 @@ See [outgoing traffic during downloads](docs/guide.md#why-does-a-download-send-d
 
 Treat settings, output logs and the `unfinished_qitems` folder as private. They can contain source URLs and inspection metadata. Keep them out of commits, test packages and screenshots.
 
-See [build instructions](docs/build.md), [Windows checks](docs/testing.md), the [local website preview](docs/pages.md) and the [security review](docs/reports/security-0.17.md). The development package is for local evaluation. See the [tool sources and licenses](docs/third-party.md) and the [live update results](docs/reports/0.18.0-dev.md).
+See [build instructions](docs/build.md), [Windows checks](docs/testing.md), the [local website preview](docs/pages.md) and the [security review](docs/reports/security-0.17.md). See the [tool sources and licenses](docs/third-party.md) and the [live update results](docs/reports/0.18.0-dev.md).
 
 ## Code, artwork and brand
 

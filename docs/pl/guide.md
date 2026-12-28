@@ -4,15 +4,14 @@
 
 ## Uruchomienie i język
 
-1. [Pobierz pełny ZIP dla Windows x64 z zakładki Releases](https://github.com/Polikles/ytdlp-interface/releases). Pierwsze publiczne wydanie 1.0.0 jest w przygotowaniu.
-2. Rozpakuj całe archiwum do wybranego folderu z prawem zapisu.
-3. Uruchom **01 - Start EwP Media Queue.exe**.
-
-**Zaczynasz od mniejszej paczki `-app-7zip.zip`?** Rozpakuj ją do pustego folderu z prawem zapisu. Otwórz **Settings → Updates...** (po polsku **Ustawienia → Aktualizacje...**). Zaczekaj na sprawdzenie wersji. Kliknij kolejno **Update yt-dlp**, **Update Deno** i **Update FFmpeg**. Za każdym razem poczekaj na zakończenie pobierania. FFprobe pobierze się razem z FFmpeg. Zostaw domyślne ścieżki, żeby CLI korzystało z tych samych narzędzi. Ten krok wymaga internetu i pobiera bieżące wydania z oficjalnych źródeł. Pełny ZIP zawiera już te narzędzia.
+1. [Otwórz zakładkę Releases](https://github.com/Polikles/ytdlp-interface/releases). Wybierz **App + 7-Zip** dla Windows x64 (`ewp-media-queue-1.0.0-win64-app-7zip.zip`). Ten sam plik służy do [aktualizacji programu](#przenoszenie-kolejki-między-wersjami).
+2. Przy pierwszym uruchomieniu rozpakuj całe archiwum do pustego folderu z prawem zapisu. Otwórz **01 - Start EwP Media Queue.exe**. Paczka zawiera GUI, CLI, wtyczkę i bibliotekę 7-Zip. Nie musisz instalować 7-Zip, Pythona ani WSL.
+3. Połącz się z internetem. Otwórz **Settings → Updates...** (po polsku **Ustawienia → Aktualizacje...**) i poczekaj na sprawdzenie wersji. Kliknij kolejno **Update yt-dlp**, **Update Deno** i **Update FFmpeg**. Za każdym razem zaczekaj na zakończenie pobierania. Program pobierze narzędzia bezpośrednio od wydawców. Razem z FFmpeg pobierze się FFprobe.
+4. Zostaw domyślne ścieżki. Przed dodaniem linków lub pobieraniem z CLI sprawdź, czy obok `ewp-fetch.exe` znajdują się `yt-dlp.exe`, `deno.exe`, `ffmpeg.exe` i `ffprobe.exe`. Jeśli chcesz przenieść program, przenieś cały folder.
 
 Pobieraj tylko materiały, do których masz prawo dostępu. To szczególnie ważne w przypadku materiałów niepublicznych. Dostęp do materiałów z ograniczeniami może wymagać logowania (tbd).
 
-- **Masz starszą wersję?** Zatrzymaj pobieranie i zamknij program. Przed podmianą plików sprawdź, [jak przenieść kolejkę](#przenoszenie-kolejki-między-wersjami).
+- **Zrzuty ekranu.** Przykłady pokazują dane testowe w wersji rozwojowej. Numer wersji w tytule okna może się różnić.
 - **Język.** Przy pierwszym uruchomieniu zobaczysz angielski interfejs i ciemny motyw. Wybierz **Settings → Preferences... → Interface → Language → Polski**. Zamknij i ponownie uruchom program. Aby wrócić do angielskiego, wybierz **Ustawienia → Preferencje... → Interfejs → Język aplikacji → English** i uruchom program ponownie.
 - **Wygląd.** W zakładce **Interfejs** możesz od razu wypróbować motyw ciemny lub jasny. Jeśli korzystasz z własnego motywu, wyłącz go, żeby zobaczyć domyślne kolory.
 - **Skrót.** Umieść folder programu w docelowym miejscu i wybierz **Ustawienia → Dodaj skrót na pulpicie**. Po przeniesieniu folderu zmień nazwę starego skrótu lub usuń go przed utworzeniem nowego.
@@ -100,9 +99,9 @@ Po restarcie zweryfikowane pobrania zwykle pozostają na liście ze statusem **u
 | --- | --- |
 | Linki dla innego narzędzia | **Opcje kolejki → Eksportuj linki do TXT**. Wybierz niedokończone zadania bez pominiętych, zaznaczone wiersze lub całą kolejkę. TXT zawiera tylko adresy w kolejności z programu. |
 | Linki, formaty i foldery | Wyeksportuj prywatną kopię `.ewpq` zgodnie z opisem poniżej. |
-| Program wraz z narzędziami, preferencjami i historią lokalną | Zamknij program, skopiuj **cały folder wersji portable** i rozpakuj pasującą paczkę `-app-only.zip` do kopii. Uruchom kopię i sprawdź ścieżkę yt-dlp, foldery i kolejkę. Do tego czasu zachowaj oryginał. |
+| Aktualizacja z zachowaniem narzędzi i historii | Zakończ pobieranie i zamknij GUI oraz CLI. Skopiuj **cały folder programu**. Rozpakuj nowy ZIP App + 7-Zip do kopii i potwierdź zastąpienie plików. Uruchom kopię i sprawdź ścieżki narzędzi, foldery i kolejkę. Do tego czasu zachowaj oryginał. |
 
-Jeżeli korzystasz z pełnego ZIP, rozpakuj go do nowego folderu. Przy obu zamkniętych aplikacjach skopiuj razem `ewp-media-queue.json` i katalog `unfinished_qitems`. Zachowaj układ względnych ścieżek i częściowo pobrane pliki. Jeśli brakuje bieżących ustawień, aplikacja może skopiować lokalny `ytdlp-interface.json`, zachowując oryginał. Nie uruchamiaj dwóch wersji na tej samej kolejce.
+Jeśli chcesz przenieść samą kolejkę do innej kopii programu, najpierw [przygotuj nowy folder](#uruchomienie-i-język). Przy obu zamkniętych aplikacjach skopiuj razem `ewp-media-queue.json` i katalog `unfinished_qitems`. Zachowaj układ względnych ścieżek i częściowo pobrane pliki. Jeśli brakuje bieżących ustawień, aplikacja może skopiować lokalny `ytdlp-interface.json`, zachowując oryginał. Nie uruchamiaj dwóch wersji na tej samej kolejce.
 
 ### Kopia ustawień każdego nagrania
 
@@ -138,7 +137,7 @@ W **Monitorze zasobów** Windows (resmon.exe) otwórz kartę **Sieć**. Porówna
 
 Przejdź do **Ustawienia → Aktualizacje...**. Opcja **Sprawdzaj przy starcie** jest domyślnie włączona. Możesz ją wyłączyć. Gwiazdka przy przycisku ustawień wskazuje dostępną aktualizację yt-dlp. Przycisk **Aktualizuj yt-dlp** instaluje nowszą wersję po kliknięciu **tylko wtedy, gdy program nie sprawdza linków ani nie pobiera materiałów z kolejki**. Przed aktualizacją zakończ zadania CLI. Program konsolowy korzysta z lokalnej kopii `yt-dlp.exe`. Upewnij się, że GUI wskazuje ten sam plik. Samą aplikację Media Queue aktualizuje się ręcznie.
 
-Pakiet `-app-7zip.zip` aktualizuje GUI, CLI, wtyczkę, dokumentację i plik 7z.dll. Pozostawia obecne wersje yt-dlp, Deno, FFmpeg i FFprobe. Pakiet `-app-only.zip` pozostawia również dotychczasowy plik 7z.dll. Wariant app-only służy wyłącznie do aktualizacji. Przed każdą aktualizacją zakończ zadania, zamknij aplikację i rozpakuj archiwum do kopii dotychczasowego folderu. Archiwum `-source-materials.zip` zawiera materiały dla programistów. Listę dołączonych narzędzi znajdziesz w `THIRD-PARTY.txt` i odpowiednim pliku `licenses/PROVENANCE-*.json` w archiwum.
+Do [aktualizacji programu](#przenoszenie-kolejki-między-wersjami) użyj tej samej paczki **App + 7-Zip**. Zastąpi ona GUI, CLI, wtyczkę, dokumentację i plik `7z.dll`. Narzędzia do pobierania i przetwarzania multimediów zachowają dotychczasowe wersje. Możesz je zaktualizować osobno. Zawartość paczki opisują pliki `THIRD-PARTY.txt` i `licenses/PROVENANCE-app-7zip.json`.
 
 FFmpeg i Deno aktualizujesz niezależnie od yt-dlp oraz samej aplikacji. Użyj przycisków w ustawieniach **dopiero po zakończeniu sprawdzania linków i pobierania**. Program porównuje rozmiar i sumę SHA-256 pobranego archiwum z danymi opublikowanymi na GitHubie. Jeżeli weryfikacja się nie powiedzie, zachowaj bieżącą wersję i spróbuj później. Program najpierw sprawdza blokady plików, a w razie późniejszego błędu wymiany próbuje przywrócić poprzedni zestaw. Jeśli pojawi się komunikat o nieudanym przywróceniu, zamknij narzędzia i sprawdź kopie w podfolderze `.ewp-update-*/previous` w katalogu narzędzi. Przed kolejną próbą sprawdź wersje FFmpeg i FFprobe.
 
