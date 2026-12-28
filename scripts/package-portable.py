@@ -73,15 +73,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('runtime', nargs='?', type=Path, help='Optional local copy of exactly the locked runtime')
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument('--app-only', dest='mode', action='store_const', const='app-only',
-                      help='Update the app while preserving all five runtime files')
     mode.add_argument('--app-7zip', dest='mode', action='store_const', const='app-7zip',
-                      help='Update the app and 7z.dll, keeping the other four tools')
+                      help='Build the Windows package for first use and upgrades (default)')
+    mode.add_argument('--full', dest='mode', action='store_const', const='full',
+                      help='Build a separate internal bundle with the four media executables')
     mode.add_argument('--sources', dest='mode', action='store_const', const='source-materials',
                       help='Collect upstream source materials for redistribution review')
     mode.add_argument('--evidence', type=Path, metavar='FFMPEG_REPORT',
                       help='Assemble supplemental source evidence using a verified FFmpeg report')
-    parser.set_defaults(mode='full')
+    parser.set_defaults(mode='app-7zip')
     args = parser.parse_args()
     if args.evidence:
         args.mode = 'source-evidence'
@@ -93,7 +93,7 @@ def main():
         parser.error('Cannot read the fork version')
     dist = ROOT / 'dist'
     dist.mkdir(exist_ok=True)
-    suffix = '' if args.mode == 'full' else '-' + args.mode
+    suffix = '-full-portable' if args.mode == 'full' else '-' + args.mode
     target = dist / f'ewp-media-queue-{version[1]}-win64{suffix}.zip'
     try:
         with tempfile.TemporaryDirectory(dir=dist) as temp:

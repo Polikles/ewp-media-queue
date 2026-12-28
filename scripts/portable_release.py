@@ -113,25 +113,23 @@ def prepare(work, mode, supplied=None):
         notices = build_notices(deps)
     files = {'THIRD-PARTY.txt': ROOT / 'packaging/THIRD-PARTY.txt'}
     full = mode == 'full'
-    seven = full or mode == 'app-7zip'
-    # Both application builds use bit7z and the 7-Zip SDK headers. Preserve
-    # their exact unmodified archives even when the update omits 7z.dll.
+    if mode not in ('app-7zip', 'full'):
+        raise ValueError(f'Unsupported application package: {mode}')
+    # Preserve the exact archives for bit7z and the 7-Zip DLL and headers.
     source_keys = ('bit7z', '7zip-source')
     for key in source_keys:
         archive = obtain(key)
         files['licenses/sources/' + archive.name] = archive
-    keys = [*source_keys, 'json-license', 'lgpl']
-    tools = {}
-    if seven:
-        keys.append('7zip')
-        target = work / 'runtime'
-        target.mkdir()
-        # The Windows installer is a container only. Never run it in the builder.
-        subprocess.run([tool, 'x', '-y', '-bso0', '-bsp0', f'-o{target}',
-                        obtain('7zip'), '7z.dll', 'License.txt'], check=True)
-        notices['7zip/License.txt'] = (target / 'License.txt').read_bytes()
-        tools['7z.dll'] = LOCK['files']['7z.dll']
+    keys = [*source_keys, 'json-license', 'lgpl', '7zip']
+    target = work / 'runtime'
+    target.mkdir()
+    # Read the official installer as a container without running it.
+    subprocess.run([tool, 'x', '-y', '-bso0', '-bsp0', f'-o{target}',
+                    obtain('7zip'), '7z.dll', 'License.txt'], check=True)
+    notices['7zip/License.txt'] = (target / 'License.txt').read_bytes()
+    tools = {'7z.dll': LOCK['files']['7z.dll']}
     if full:
+        files['MEDIA-TOOLS.txt'] = ROOT / 'packaging/MEDIA-TOOLS.txt'
         check_published_sums()
         notices.update(runtime_notices())
         keys = sorted(LOCK['inputs'])
@@ -164,6 +162,7 @@ def prepare(work, mode, supplied=None):
 def sources(work):
     files = {'inputs.json': MANIFEST, 'ffmpeg-build.txt': ROOT / 'packaging/ffmpeg-build.txt', 'THIRD-PARTY.txt': ROOT / 'packaging/THIRD-PARTY.txt',
              'SCOPE.md': ROOT / 'docs/third-party.md'}
+    files['MEDIA-TOOLS.txt'] = ROOT / 'packaging/MEDIA-TOOLS.txt'
     files['dependency-review.json'] = review_index(work)
     files['ffmpeg-cache.json'] = ROOT / 'packaging/ffmpeg-cache.json'
     files['build/verify-ffmpeg-cache.py'] = ROOT / 'scripts/verify-ffmpeg-cache.py'

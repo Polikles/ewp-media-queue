@@ -9,8 +9,7 @@ for the font. Each third-party work retains its own terms.
 Use licenses/PROVENANCE-*.json for the files actually included in this archive,
 the original URLs, selected archive members, versions and SHA-256 values.
 SHA256SUMS covers the initial contents of this package. User-installed updates
-can change the tools on disk. A small update archive says nothing about the
-other tools already installed. Keep the original ZIPs and notices.
+can change the tools on disk. Keep the original ZIPs and notices.
 
 Application libraries
 ---------------------
@@ -46,40 +45,19 @@ Archive support
   GNU LGPL 2.1 or later applies to most of the code. Some code has additional
   unRAR restrictions or BSD terms. Retain the full 7-Zip license and LGPL
   text in licenses/7zip. All application ZIPs include the SDK and DLL
-  sources in licenses/sources/7z2606-src.tar.xz. The app-only update
-  leaves the installed DLL in place. You may replace the DLL with a
-  compatible version and debug your own modifications to the library.
+  sources in licenses/sources/7z2606-src.tar.xz. You may replace the DLL
+  with a compatible version and debug your own modifications to the library.
 
-Media tools in the full ZIP
----------------------------
-The two smaller archives omit these four executables. Use Settings >
-Updates to obtain them directly from their projects. Installed versions
-can differ from the versions listed here.
+Media tools
+-----------
+The Windows App + 7-Zip package includes the GUI, CLI, media plugin and
+7z.dll. For a new folder use Settings > Updates to fetch yt-dlp, Deno and
+FFmpeg with FFprobe directly from their publishers. Each action requires
+a click. Keep the default paths so both the GUI and CLI can use the tools.
 
-* yt-dlp.exe 2026.12.12 | standalone Windows build under GPL 3 or later
-  https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12
-  The project's own code is under the Unlicense. The bundled build includes
-  other software. See licenses/yt-dlp and licenses/GPL-3.0.txt.
-  The bundle inventory covers outer PyInstaller members. Additional texts
-  include CPython, curl_cffi and websockets.
-  Source https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp.tar.gz
-* FFmpeg and FFprobe N-130957-gd1fe912794-20261226 | GPL 3 or later
-  https://github.com/yt-dlp/FFmpeg-Builds/releases/tag/autobuild-2026-12-26-18-48
-  Static Windows x64 GPL build. See licenses/ffmpeg and licenses/GPL-3.0.txt.
-  Source https://github.com/FFmpeg/FFmpeg/tree/d1fe9127943b4556c4b08a9da66933394a913e57
-  Recipe https://github.com/yt-dlp/FFmpeg-Builds/tree/d3f4736d0d6d4b6cb18681c5df810befa32b5aff
-* Deno 2.9.10 | MIT for Deno, additional terms for its dependencies
-  https://github.com/denoland/deno/releases/tag/v2.9.10
-  Source https://github.com/denoland/deno/releases/download/v2.9.10/deno_src.tar.gz
-  See licenses/deno for Deno, V8, TypeScript and related notices.
-  registry.json maps Cargo.lock packages to registry-notices.txt by SHA-256.
-  workspace.json lists Deno's local package manifests and license fields.
-  A shared_text reference points to common license terms already present
-  in registry-notices.txt. Additional attribution may still be necessary.
-  Review repository candidates separately. These cross-platform records
-  include optional dependencies and do not establish Windows linkage.
+  https://github.com/yt-dlp/yt-dlp/releases
+  https://github.com/denoland/deno/releases
+  https://github.com/yt-dlp/FFmpeg-Builds/releases
 
-The GPL and LGPL tools and libraries are supplied without warranty to the
-extent permitted by their licenses. No EwP brand condition restricts rights
-in third-party works. The links above identify upstream inputs. For full
-ZIP redistribution, check the sources and notices for the exact build.
+The downloaded tools have their own licenses. The EwP artwork and brand
+terms do not restrict third-party software.
