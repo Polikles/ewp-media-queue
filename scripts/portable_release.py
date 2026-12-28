@@ -114,7 +114,13 @@ def prepare(work, mode, supplied=None):
     files = {'THIRD-PARTY.txt': ROOT / 'packaging/THIRD-PARTY.txt'}
     full = mode == 'full'
     seven = full or mode == 'app-7zip'
-    keys = ['bit7z', '7zip-source', 'json-license', 'lgpl']
+    # Both application builds use bit7z and the 7-Zip SDK headers. Preserve
+    # their exact unmodified archives even when the update omits 7z.dll.
+    source_keys = ('bit7z', '7zip-source')
+    for key in source_keys:
+        archive = obtain(key)
+        files['licenses/sources/' + archive.name] = archive
+    keys = [*source_keys, 'json-license', 'lgpl']
     tools = {}
     if seven:
         keys.append('7zip')

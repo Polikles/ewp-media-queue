@@ -1,4 +1,5 @@
 """Verify the four local 0.18+ artifacts against the checkout and one another."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -51,6 +52,9 @@ def check_notices(packages, data):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--small', action='store_true', help='Check app-only and app-7zip without the full runtime or review archives')
+    args = parser.parse_args()
     if not __debug__:
         raise RuntimeError('Assertions required')
     version = re.search(r'YTDLP_INTERFACE_VERSION "([^"]+)"', (ROOT / 'ytdlp-interface/version.h').read_text())[1]
@@ -59,10 +63,16 @@ def main():
     runtime = set(LOCK['files'])
     apps = {'01 - Start EwP Media Queue.exe', 'ewp-fetch.exe'}
     common = {}
-    for mode, tools in [('app-only', set()), ('app-7zip', {'7z.dll'}), ('full', runtime)]:
+    modes = [('app-only', set()), ('app-7zip', {'7z.dll'})]
+    if not args.small:
+        modes.append(('full', runtime))
+    for mode, tools in modes:
         path = dist / (stem + ('' if mode == 'full' else '-' + mode) + '.zip')
         hashes = inspect(path)
         assert {k for k in hashes if k.lower().endswith(('.dll', '.exe'))} == apps | tools
+        expected_sources = {'licenses/sources/' + LOCK['inputs'][key]['filename']: LOCK['inputs'][key]['sha256']
+                            for key in ('bit7z', '7zip-source')}
+        assert {k: v for k, v in hashes.items() if k.startswith('licenses/sources/')} == expected_sources
         record = f'licenses/PROVENANCE-{mode}.json'
         records = {record}
         if mode == 'full':
@@ -73,6 +83,12 @@ def main():
             inventory = json.loads(archive.read(record))
             assert inventory['files'] == {n: LOCK['files'][n] for n in tools}
             assert inventory['package'] == mode
+            if mode != 'full':
+                keys = {'bit7z', '7zip-source', 'json-license', 'lgpl'}
+                if mode == 'app-7zip':
+                    keys.add('7zip')
+                assert set(inventory['inputs']) == keys
+                assert not any(n.startswith(('licenses/deno/', 'licenses/yt-dlp/', 'licenses/ffmpeg/')) for n in hashes)
             for key, value in inventory['inputs'].items():
                 assert value == LOCK['inputs'][key]
             assert b'Mozilla Public License' in archive.read('licenses/libraries/bit7z-MPL-2.0.txt')
@@ -115,6 +131,9 @@ def main():
         if mode == 'app-only':
             common = {k: v for k, v in hashes.items() if k != record}
 
+    if args.small:
+        print('Both small packages, source archives and runtime boundaries passed.')
+        return
     material = inspect(dist / (stem + '-source-materials.zip'))
     with zipfile.ZipFile(dist / (stem + '-source-materials.zip')) as archive:
         index = json.loads(archive.read('dependency-review.json'))
