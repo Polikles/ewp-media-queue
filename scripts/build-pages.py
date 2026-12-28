@@ -26,7 +26,7 @@ def template(name, values):
     return re.sub(r'{{(\w+)}}', lambda m: values[m[1]], (SITE / name).read_text())
 
 
-REPOSITORY = 'https://github.com/Polikles/ytdlp-interface'
+REPOSITORY = 'https://github.com/Polikles/ewp-media-queue'
 
 
 def bind_short_words(text, lang):

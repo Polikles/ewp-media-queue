@@ -85,7 +85,7 @@ void GUI::fm_settings(bool open_updater)
 	)");
 
 	std::string vertext {ver_tag + " (" + (X64 ? "64-bit)" : "32-bit)") + l10n::tr("  -  Fork of ErrorFlynn/ytdlp-interface") +
-		"\n<color=0x url=\"https://github.com/Polikles/ytdlp-interface\">https://github.com/Polikles/ytdlp-interface</>"};
+		"\n<color=0x url=\"https://github.com/Polikles/ewp-media-queue\">https://github.com/Polikles/ewp-media-queue</>"};
 	std::string about_text {""};
 
 	about_label l_about_ver {about, ""};
