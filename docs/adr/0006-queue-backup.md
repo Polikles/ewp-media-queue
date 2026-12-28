@@ -2,6 +2,8 @@
 
 Accepted for the local Windows preview.
 
+The 1.0.0 [package decision](0011-one-windows-package.md) supersedes the earlier download choices below.
+
 ## Context
 
 A stopped course queue can contain dozens of links with different formats, languages and destination folders. [ADR 0002](0002-batch-handoff.md) established TXT for URL exchange with automated callers. Upgrades also need to preserve GUI choices and avoid downgrading independently updated tools.

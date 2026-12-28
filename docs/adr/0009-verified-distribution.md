@@ -2,6 +2,8 @@
 
 Status: Accepted for local builds. Extends [ADR 0008](0008-portable-tools.md).
 
+The 1.0.0 [package decision](0011-one-windows-package.md) supersedes the earlier download choices below.
+
 ## Context
 
 The earlier packager proved that the ZIP matched a chosen folder. That folder could contain unknown builds. One rolling release may represent different files tomorrow. The historical development archive also contains a GPL-licensed bit7z version. A real Windows lock on FFprobe exposed a separate issue. The updater could replace FFmpeg alone and leave mismatched tools.

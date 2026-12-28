@@ -2,6 +2,8 @@
 
 Accepted for local preparation. Extends [ADR 0009](0009-verified-distribution.md).
 
+The 1.0.0 [package decision](0011-one-windows-package.md) supersedes the earlier download choices below.
+
 ## Context
 
 The dated FFmpeg release is built from a core tree, patched dependencies and scripts. Its upstream download cache covers several platforms and expires on GitHub Actions. The standalone yt-dlp and Deno executables carry additional components. A local manifest can identify a dependency without demonstrating a right to redistribute it or providing its source.
