@@ -58,17 +58,25 @@
 </section>
 <section class="wrap block pair" id="portable">
   <div>
-    <h2>{{fit_start}}</h2>
+    <h2>App + 7-Zip</h2>
     <p class="tag">Windows x64 / {{version}}</p>
+    <div class="actions">
+      <a class="primary" href="{{package_link}}"{{download_attr}}>{{fit_get}}</a>
+    </div>
+    <code class="filename">{{filename}}</code>
+    {{integrity}}
     <a href="{{repository}}">{{fit_repo}}</a>
   </div>
   <div>
     <p class="notice">{{fit_state}}</p>
     <p>{{fit_portable}}</p>
-    <p>{{fit_open}}</p>
+    <ol class="setup">
+      <li>{{fit_open}}</li>
+      <li>{{fit_install}}</li>
+      <li>{{fit_tools}}</li>
+    </ol>
     <h3>{{fit_upgradeTitle}}</h3>
     <p>{{fit_upgrade}}</p>
-    <p class="note">{{fit_footnote}}</p>
     <a href="{{guide}}">{{fit_readguide}}</a>
   </div>
 </section>

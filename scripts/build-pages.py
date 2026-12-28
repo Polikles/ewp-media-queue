@@ -1,5 +1,6 @@
 """Build the public EN/PL site locally. Never publish or copy the checkout."""
 import argparse
+import hashlib
 import html
 import json
 from pathlib import Path
@@ -16,6 +17,7 @@ SITE = ROOT / 'site'
 APP = ROOT / 'ytdlp-interface'
 OUTPUT = ROOT / 'dist/pages'
 VERSION = re.search(r'YTDLP_INTERFACE_VERSION "([a-zA-Z0-9.-]+)"', (APP / 'version.h').read_text())[1]
+PACKAGE_NAME = f'ewp-media-queue-{VERSION}-win64-app-7zip.zip'
 GUIDES = {'guide.md': 'guide.html', 'pl/guide.md': 'guide-pl.html', 'cli.md': 'cli.html'}
 HOMES = {'en': 'index.html', 'pl': 'pl.html'}
 
@@ -106,6 +108,12 @@ def render(folder, package=None):
     translations = {lang: json.loads((SITE / f'{lang}.json').read_text()) for lang in HOMES}
     if translations['pl'].keys() != translations['en'].keys():
         raise ValueError('Translation keys do not match')
+    if package and (package.name != PACKAGE_NAME or package.is_symlink() or not package.is_file()):
+        raise ValueError(f'Expected the App + 7-Zip release: {PACKAGE_NAME}')
+    checksum = ''
+    if package:
+        with package.open('rb') as stream:
+            checksum = hashlib.file_digest(stream, 'sha256').hexdigest()
     for lang, home in HOMES.items():
         alt = 'pl' if lang == 'en' else 'en'
         copy = translations[lang]
@@ -114,6 +122,12 @@ def render(folder, package=None):
         for label in ('brand', 'art', 'credits'):
             values['alt_' + label] = html.escape(translations[alt][label])
         values['repository'] = REPOSITORY
+        values['filename'] = PACKAGE_NAME
+        values['package_link'] = ('../' + package.name) if package else REPOSITORY + '/releases'
+        values['download_attr'] = f' download="{package.name}"' if package else ''
+        values['fit_get'] = values['fit_localZip'] if package else values['fit_releases']
+        values['integrity'] = (f'<details><summary>SHA-256</summary><code>{checksum}</code></details>'
+                               if package else '')
         values.update(lang=lang, home=home, altlang=alt, other=HOMES[alt], version=VERSION,
                       guide='guide.html' if lang == 'en' else 'guide-pl.html', code=alt.upper(),
                       langname='Polski' if alt == 'pl' else 'English')
@@ -134,7 +148,7 @@ def render(folder, package=None):
             raise ValueError(f'Unresolved template in {path.name}')
         for link in re.findall(r'(?:href|src)="([^"]+)"', page):
             parsed = urlsplit(link)
-            if package and path.name in ('guide.html', 'guide-pl.html') and link == '../' + package.name:
+            if package and link == '../' + PACKAGE_NAME and (path.parent / link).resolve() == package.resolve():
                 continue
             if parsed.scheme == 'https':
                 continue
@@ -148,9 +162,9 @@ def render(folder, package=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--local-package', action='store_true',
-                        help='Link the two guides to the adjacent local test ZIP. Never deploy this preview.')
+                        help='Link the home pages and guides to the adjacent local App + 7-Zip ZIP. Never deploy this preview.')
     local = parser.parse_args().local_package
-    package = OUTPUT.parent / f'ewp-media-queue-{VERSION}-win64.zip' if local else None
+    package = OUTPUT.parent / PACKAGE_NAME if local else None
     if package and (package.is_symlink() or not package.is_file()):
         parser.error(f'Build the portable ZIP first: {package.name}')
     OUTPUT.parent.mkdir(exist_ok=True)

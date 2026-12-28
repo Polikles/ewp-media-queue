@@ -76,7 +76,16 @@ a:not(.primary):not(.secondary) > .fit > span:first-child { text-decoration: inh
 .hero h1 .fit { overflow-wrap: anywhere }
 #portable h3 { margin-top: 1.65rem }
 #portable .notice { color: var(--green); font-weight: 630 }
-#portable .note { font-size: .9rem; padding-left: 1rem; border-left: 2px solid var(--line) }
+#portable .filename, #portable details code {
+  display: block; overflow-wrap: anywhere; font: .89rem/1.6 var(--mono);
+  color: var(--soft); margin: .85rem 0 1.15rem;
+}
+#portable details { margin-bottom: 1.1rem }
+#portable summary { cursor: pointer; color: var(--green); font: .9rem var(--mono) }
+#portable .setup { padding-left: 1.5em }
+#portable .setup li { padding-left: .35em; margin: .75rem 0; text-align: justify; hyphens: auto }
+#portable .setup li::marker { color: var(--green); font-weight: 650 }
+#portable .setup .fit { display: grid }
 .pair, .steps { overflow-wrap: break-word }
 .terminal pre { white-space: pre; overflow-x: auto }
 .terminal pre, .terminal code { font-size: clamp(.85rem, 1.45vw, .95rem) }
