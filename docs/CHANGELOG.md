@@ -31,4 +31,4 @@ For current setup, see the [English guide](guide.md) or [Polish guide](pl/guide.
 | 0.22.0-dev | Replaced inherited interface icons with Kontur and Dwuton and corrected scalar values in the JSON viewer. | [Report](reports/0.22.0-dev.md) |
 | 0.23.0-dev | Indexed Deno workspace licenses and extended the review of FFmpeg inputs and embedded Python modules. | [Report](reports/0.23.0-dev.md) |
 | 0.24.0-dev | Tested online tool setup from a clean App + 7-Zip folder and included matching bit7z and 7-Zip sources. | [Report](reports/0.24.0-dev.md) |
-| 1.0.0 | Selected one App + 7-Zip archive for first use and upgrades. Aligned packaging, guides and the bilingual site. | — |
+| 1.0.0 | Selected one App + 7-Zip archive for first use and upgrades. Aligned packaging, guides and the bilingual site. | [Report](reports/1.0.0.md) |

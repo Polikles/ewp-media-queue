@@ -169,7 +169,7 @@ See [outgoing traffic during downloads](docs/guide.md#why-does-a-download-send-d
 
 Treat settings, output logs and the `unfinished_qitems` folder as private. They can contain source URLs and inspection metadata. Keep them out of commits, test packages and screenshots.
 
-See [build instructions](docs/build.md), [Windows checks](docs/testing.md), the [local website preview](docs/pages.md) and the [security review](docs/reports/security-0.17.md). See the [tool sources and licenses](docs/third-party.md) and the [live update results](docs/reports/0.18.0-dev.md).
+See the [1.0.0 checks and ZIP digest](docs/reports/1.0.0.md), [build instructions](docs/build.md), [Windows checks](docs/testing.md), the [local website preview](docs/pages.md) and the [security review](docs/reports/security-0.17.md). See the [tool sources and licenses](docs/third-party.md) and the [live update results](docs/reports/0.18.0-dev.md).
 
 ## Code, artwork and brand
 
