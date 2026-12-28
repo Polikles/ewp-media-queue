@@ -8,7 +8,7 @@
 
 ## Get the app
 
-**App + 7-Zip** is the single Windows x64 package for first use and upgrades. Look for `ewp-media-queue-1.0.0-win64-app-7zip.zip` in [Releases](https://github.com/Polikles/ytdlp-interface/releases). GitHub’s source archives are for developers.
+**App + 7-Zip** is the single Windows x64 package for first use and upgrades. Look for `ewp-media-queue-1.0.0-win64-app-7zip.zip` in [Releases](https://github.com/Polikles/ewp-media-queue/releases). GitHub’s source archives are for developers.
 
 **First use**
 

@@ -4,7 +4,7 @@
 
 ## Start and upgrade
 
-1. [Open Releases for Windows x64](https://github.com/Polikles/ytdlp-interface/releases). Choose **App + 7-Zip** (`ewp-media-queue-1.0.0-win64-app-7zip.zip`). Use this same file for [upgrades](#move-a-queue-between-versions).
+1. [Open Releases for Windows x64](https://github.com/Polikles/ewp-media-queue/releases). Choose **App + 7-Zip** (`ewp-media-queue-1.0.0-win64-app-7zip.zip`). Use this same file for [upgrades](#move-a-queue-between-versions).
 2. For first use, extract the entire ZIP into an empty writable folder. Open **01 - Start EwP Media Queue.exe**. The GUI, CLI, media plugin and 7-Zip library are included. No installer, external 7-Zip, Python or WSL is required.
 3. Connect to the internet. Go to **Settings → Updates...** and wait for version checks. Click **Update yt-dlp**, **Update Deno** and **Update FFmpeg**, one at a time. Wait for each to finish. FFprobe comes with FFmpeg. These buttons also install missing tools directly from their publishers.
 4. Keep the default locations. Check that `yt-dlp.exe`, `deno.exe`, `ffmpeg.exe` and `ffprobe.exe` are beside `ewp-fetch.exe` before using the queue or running CLI downloads. Move the entire folder together.

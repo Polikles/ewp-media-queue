@@ -11,6 +11,7 @@ See the [development timeline](docs/CHANGELOG.md) for a short comparison of succ
 - Use a single **App + 7-Zip** ZIP for new installations and upgrades. The GUI, CLI, media plugin, archive reader, guides, notices and matching archive library sources travel together.
 - Install yt-dlp, Deno and FFmpeg with FFprobe through **Settings → Updates...** on first use. Upgrading a closed installation keeps these tools, settings and queue files.
 - Align the [English](docs/guide.md) and [Polish](docs/pl/guide.md) guides, CLI reference and website. Check the exact ZIP contents and the links in local website previews.
+- Point the About dialog, guides, README and site to [Polikles/ewp-media-queue](https://github.com/Polikles/ewp-media-queue).
 - Retire the separate application-only update. Keep full portable packaging available for internal evaluation.
 
 ## 0.24.0-dev (unreleased)
