@@ -12,7 +12,9 @@ On first use, **Settings → Updates...** downloads the media tools separately a
 
 The [application code](../LICENSE) retains the upstream MIT notice. The [EwP artwork terms](../ytdlp-interface/brand/LICENSE-ASSETS.txt) and [credits](../ytdlp-interface/brand/CREDITS.txt) apply separately. Third-party components retain their own licenses.
 
-## What remains before public distribution
+<a id="what-remains-before-public-distribution"></a>
+
+## Distribution checks
 
 The [1.0.0 release verification](reports/1.0.0.md) covers the published App + 7-Zip archive. For future releases, verify the [archive contents](build.md#local-portable-test-archive), notices and digest against the selected file. Keep all notices and credits with the application.
 
