@@ -23,9 +23,11 @@ python3 -B scripts/package-portable.py
 python3 -B scripts/test-portable.py
 ```
 
-The default and the explicit `--app-7zip` option produce the same package type. For [version 1.0.0](../ytdlp-interface/version.h) the only planned Windows asset is `dist/ewp-media-queue-1.0.0-win64-app-7zip.zip`. It includes the GUI, CLI, [media extension](../queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py), guides, example screenshots, `7z.dll`, notices, library source archives and integrity records. The test checks the exact file list. No media executables, Rust crate cache or FFmpeg build cache are required.
+The default and the explicit `--app-7zip` option produce the same package type. For [version 1.0.0](../ytdlp-interface/version.h) the published Windows asset is `dist/ewp-media-queue-1.0.0-win64-app-7zip.zip`. It includes the GUI, CLI, [media extension](../queue-tools/media/yt_dlp_plugins/postprocessor/queue_media.py), guides, example screenshots, `7z.dll`, notices, library source archives and integrity records. The test checks the exact file list. No media executables, Rust crate cache or FFmpeg build cache are required.
 
 The first run obtains inputs from the [reviewed list](../packaging/inputs.json). The packager reads the DLL and license from the official installer without running it. It verifies staged members before replacing the output. File timestamps can change the archive digest. Record the SHA-256 of the actual ZIP and keep that copy for the [Windows checks](testing.md#companion-tools-and-public-artifacts). Test both a fresh setup and an [upgrade](guide.md#move-a-queue-between-versions) using that same archive. The internal `SHA256SUMS` describes files as packed.
+
+For the published 1.0.0 archive, compare its SHA-256 with the [release report](reports/1.0.0.md). The build test compares packaged files with the checkout. Use the tagged sources for the original bundled guides. The guides on `main` now include the direct link and digest of the published ZIP.
 
 The WSL cache lives under `$XDG_CACHE_HOME/ytdlp-interface-wsl` or `~/.cache/ytdlp-interface-wsl`. After populating the required caches, set `EWP_OFFLINE=1` to fail on missing inputs.
 

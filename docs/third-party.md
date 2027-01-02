@@ -14,6 +14,6 @@ The [application code](../LICENSE) retains the upstream MIT notice. The [EwP art
 
 ## What remains before public distribution
 
-Verify the [archive contents](build.md#local-portable-test-archive), notices and digest against the actual file selected for release. Keep all notices and credits with the application.
+The [1.0.0 release verification](reports/1.0.0.md) covers the published App + 7-Zip archive. For future releases, verify the [archive contents](build.md#local-portable-test-archive), notices and digest against the selected file. Keep all notices and credits with the application.
 
 A future full portable package would also distribute the four media executables. Revisit the [separate dependency review](reports/0.23-dependencies.md) for the exact builds before adding that variant to Releases.

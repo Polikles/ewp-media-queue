@@ -4,7 +4,7 @@ Entries describe changes since the [ErrorFlynn baseline](https://github.com/Erro
 
 See the [development timeline](docs/CHANGELOG.md) for a short comparison of successive builds. Earlier packaging options below describe local tests.
 
-## 1.0.0 (prepared locally)
+## [1.0.0](https://github.com/Polikles/ewp-media-queue/releases/tag/ewp-v1.0.0) · 2027-01-02
 
 [Windows checks and ZIP digest](docs/reports/1.0.0.md)
 
