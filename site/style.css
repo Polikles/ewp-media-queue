@@ -82,6 +82,7 @@ a:not(.primary):not(.secondary) > .fit > span:first-child { text-decoration: inh
 }
 #portable details { margin-bottom: 1.1rem }
 #portable summary { cursor: pointer; color: var(--green); font: .9rem var(--mono) }
+#portable .release-links { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem }
 #portable .setup { padding-left: 1.5em }
 #portable .setup li { padding-left: .35em; margin: .75rem 0; text-align: justify; hyphens: auto }
 #portable .setup li::marker { color: var(--green); font-weight: 650 }

@@ -4,10 +4,12 @@
 
 ## Uruchomienie i język
 
-1. [Otwórz zakładkę Releases](https://github.com/Polikles/ewp-media-queue/releases). Wybierz **App + 7-Zip** dla Windows x64 (`ewp-media-queue-1.0.0-win64-app-7zip.zip`). Ten sam plik służy do [aktualizacji programu](#przenoszenie-kolejki-między-wersjami).
+1. [Pobierz App + 7-Zip dla Windows x64](https://github.com/Polikles/ewp-media-queue/releases/download/ewp-v1.0.0/ewp-media-queue-1.0.0-win64-app-7zip.zip) (`ewp-media-queue-1.0.0-win64-app-7zip.zip`). Ten sam plik służy do [aktualizacji programu](#przenoszenie-kolejki-między-wersjami).
 2. Przy pierwszym uruchomieniu rozpakuj całe archiwum do pustego folderu z prawem zapisu. Otwórz **01 - Start EwP Media Queue.exe**. Paczka zawiera GUI, CLI, wtyczkę i bibliotekę 7-Zip. Nie musisz instalować 7-Zip, Pythona ani WSL.
 3. Połącz się z internetem. Otwórz **Settings → Updates...** (po polsku **Ustawienia → Aktualizacje...**) i poczekaj na sprawdzenie wersji. Kliknij kolejno **Update yt-dlp**, **Update Deno** i **Update FFmpeg**. Za każdym razem zaczekaj na zakończenie pobierania. Program pobierze narzędzia bezpośrednio od wydawców. Razem z FFmpeg pobierze się FFprobe.
 4. Zostaw domyślne ścieżki. Przed dodaniem linków lub pobieraniem z CLI sprawdź, czy obok `ewp-fetch.exe` znajdują się `yt-dlp.exe`, `deno.exe`, `ffmpeg.exe` i `ffprobe.exe`. Jeśli chcesz przenieść program, przenieś cały folder.
+
+[Informacje o wydaniu](https://github.com/Polikles/ewp-media-queue/releases/tag/ewp-v1.0.0) · SHA-256 pliku ZIP `ca25b04a68468616573c996d0ebf5f9636459f466bc1d00f81f8653ceaa4c43d`
 
 Pobieraj tylko materiały, do których masz prawo dostępu. To szczególnie ważne w przypadku materiałów niepublicznych. Dostęp do materiałów z ograniczeniami może wymagać logowania (tbd).
 

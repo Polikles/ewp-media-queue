@@ -53,5 +53,6 @@
   "localZip": "Download local ZIP",
   "install": "Go to Settings → Updates and wait for the version checks. Click Update yt-dlp, Update Deno and Update FFmpeg in turn. Wait for each download to finish.",
   "tools": "FFprobe comes with FFmpeg. Keep the default paths so the GUI and CLI use the same tools. You can now move the entire folder together.",
-  "releases": "View releases on GitHub"
+  "downloadZip": "Download ZIP for Windows",
+  "releaseNotes": "Release notes ↗"
 }

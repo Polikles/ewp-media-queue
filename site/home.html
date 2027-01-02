@@ -64,8 +64,11 @@
       <a class="primary" href="{{package_link}}"{{download_attr}}>{{fit_get}}</a>
     </div>
     <code class="filename">{{filename}}</code>
-    {{integrity}}
-    <a href="{{repository}}">{{fit_repo}}</a>
+    <details><summary>SHA-256</summary><code>{{checksum}}</code></details>
+    <div class="release-links">
+      <a href="{{release_link}}">{{fit_releaseNotes}}</a>
+      <a href="{{repository}}">{{fit_repo}}</a>
+    </div>
   </div>
   <div>
     <p class="notice">{{fit_state}}</p>

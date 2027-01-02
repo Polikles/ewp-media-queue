@@ -27,6 +27,13 @@ def template(name, values):
 
 
 REPOSITORY = 'https://github.com/Polikles/ewp-media-queue'
+# The next development build may have a different version from the public ZIP.
+RELEASE = json.loads((SITE / 'release.json').read_text())
+if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', RELEASE['version']) or not re.fullmatch(r'[a-f0-9]{64}', RELEASE['sha256']):
+    raise ValueError('Invalid published version or SHA-256 in site/release.json')
+PUBLISHED_NAME = f"ewp-media-queue-{RELEASE['version']}-win64-app-7zip.zip"
+RELEASE_URL = f"{REPOSITORY}/releases/tag/ewp-v{RELEASE['version']}"
+DOWNLOAD_URL = f"{REPOSITORY}/releases/download/ewp-v{RELEASE['version']}/{PUBLISHED_NAME}"
 
 
 def bind_short_words(text, lang):
@@ -57,13 +64,18 @@ def paired(key, current, other, lang, alt):
             f'<span lang="{alt}" aria-hidden="true">{label(other, False)}</span></span>')
 
 
-def guide(source, package, copy):
+def guide(source, package, copy, checksum):
     text = (ROOT / 'docs' / source).read_text()
-    if package and source != 'cli.md':
-        text, changes = re.subn(r'(?m)^1\. \[[^\]]+\]\(' + re.escape(REPOSITORY) + r'/releases\)',
-                                f"1. [{copy['localZip']}]({REPOSITORY}/releases)", text, count=1)
-        if not changes:
-            raise ValueError(f'Missing download step in {source}')
+    if source != 'cli.md':
+        for required in (f']({DOWNLOAD_URL})', f']({RELEASE_URL})', RELEASE['sha256'], f'`{PUBLISHED_NAME}`'):
+            if text.count(required) != 1:
+                raise ValueError(f'Check release details in {source}: {required}')
+        if package:
+            # Override only the asset link. Keep the release notes on GitHub.
+            text = re.sub(r'\[[^\]]+\](?=\(' + re.escape(DOWNLOAD_URL) + r'\))',
+                          lambda _: f"[{copy['localZip']}]", text)
+            text = text.replace(f'`{PUBLISHED_NAME}`', f'`{package.name}`')
+            text = text.replace(RELEASE['sha256'], checksum)
     md = MarkdownIt('commonmark', {'html': False}).enable('table')
     tokens = md.parse(text)
     lang = 'pl' if source.startswith('pl/') else 'en'
@@ -78,7 +90,7 @@ def guide(source, package, copy):
                 continue
             key = 'src' if child.type == 'image' else 'href'
             link = child.attrGet(key)
-            if package and link == REPOSITORY + '/releases':
+            if package and link == DOWNLOAD_URL:
                 child.attrSet('href', '../' + package.name)
                 child.attrSet('download', package.name)
                 continue
@@ -110,7 +122,7 @@ def render(folder, package=None):
         raise ValueError('Translation keys do not match')
     if package and (package.name != PACKAGE_NAME or package.is_symlink() or not package.is_file()):
         raise ValueError(f'Expected the App + 7-Zip release: {PACKAGE_NAME}')
-    checksum = ''
+    checksum = RELEASE['sha256']
     if package:
         with package.open('rb') as stream:
             checksum = hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -122,13 +134,14 @@ def render(folder, package=None):
         for label in ('brand', 'art', 'credits'):
             values['alt_' + label] = html.escape(translations[alt][label])
         values['repository'] = REPOSITORY
-        values['filename'] = PACKAGE_NAME
-        values['package_link'] = ('../' + package.name) if package else REPOSITORY + '/releases'
+        values['filename'] = package.name if package else PUBLISHED_NAME
+        values['release_link'] = RELEASE_URL
+        values['package_link'] = ('../' + package.name) if package else DOWNLOAD_URL
         values['download_attr'] = f' download="{package.name}"' if package else ''
-        values['fit_get'] = values['fit_localZip'] if package else values['fit_releases']
-        values['integrity'] = (f'<details><summary>SHA-256</summary><code>{checksum}</code></details>'
-                               if package else '')
-        values.update(lang=lang, home=home, altlang=alt, other=HOMES[alt], version=VERSION,
+        values['fit_get'] = values['fit_localZip'] if package else values['fit_downloadZip']
+        values['checksum'] = checksum
+        values.update(lang=lang, home=home, altlang=alt, other=HOMES[alt],
+                      version=VERSION if package else RELEASE['version'],
                       guide='guide.html' if lang == 'en' else 'guide-pl.html', code=alt.upper(),
                       langname='Polski' if alt == 'pl' else 'English')
         values['content'] = template('home.html', values)
@@ -136,7 +149,7 @@ def render(folder, package=None):
         for source, output in GUIDES.items():
             if source.startswith('pl/') != (lang == 'pl'):
                 continue
-            doc = dict(values, content=guide(source, package, copy), title=('CLI' if source == 'cli.md' else values['manual'])
+            doc = dict(values, content=guide(source, package, copy, checksum), title=('CLI' if source == 'cli.md' else values['manual'])
                        + ' · EwP Media Queue')
             if source != 'cli.md':
                 doc['other'] = 'guide-pl.html' if lang == 'en' else 'guide.html'
