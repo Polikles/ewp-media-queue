@@ -105,9 +105,13 @@ def guide(source, package, copy, checksum):
 
 def render(folder, package=None):
     for source in [SITE / 'theme.js', SITE / 'style.css', APP / 'brand/media-queue.svg',
-                   APP / 'brand/CREDITS.txt', APP / 'brand/LICENSE-ASSETS.txt',
                    APP / 'fonts/Montserrat-Variable.ttf', APP / 'fonts/OFL.txt']:
         shutil.copyfile(source, folder / source.name)
+    # Give plain-text notices an encoding marker for file URLs and servers
+    # that send text/plain without a charset. Preserve the original line endings.
+    for name in ('CREDITS.txt', 'LICENSE-ASSETS.txt'):
+        notice = (APP / 'brand' / name).read_bytes().decode('utf-8-sig')
+        (folder / name).write_bytes(notice.encode('utf-8-sig'))
     shutil.copyfile(ROOT / 'LICENSE', folder / 'LICENSE.txt')
     (folder / '.nojekyll').touch()
     (folder / 'images').mkdir()
