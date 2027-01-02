@@ -8,7 +8,16 @@
 
 ## Get the app
 
-**App + 7-Zip** is the single Windows x64 package for first use and upgrades. Look for `ewp-media-queue-1.0.0-win64-app-7zip.zip` in [Releases](https://github.com/Polikles/ewp-media-queue/releases). GitHub’s source archives are for developers.
+**[Download EwP Media Queue 1.0.0 for Windows x64](https://github.com/Polikles/ewp-media-queue/releases/download/ewp-v1.0.0/ewp-media-queue-1.0.0-win64-app-7zip.zip)** · 6.08 MB · [Release notes](https://github.com/Polikles/ewp-media-queue/releases/tag/ewp-v1.0.0)
+
+Use the **App + 7-Zip** archive (`ewp-media-queue-1.0.0-win64-app-7zip.zip`) for both first use and upgrades. GitHub’s source archives are for developers.
+
+<details>
+<summary>SHA-256 for the Windows ZIP</summary>
+
+`ca25b04a68468616573c996d0ebf5f9636459f466bc1d00f81f8653ceaa4c43d`
+
+</details>
 
 **First use**
 
