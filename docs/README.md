@@ -29,7 +29,7 @@
 - [0.20.0-dev verification report](reports/0.20.0-dev.md) records the local site review, dependency evidence, upgrade tests, privacy checks and package hashes.
 - [0.19.0-dev verification report](reports/0.19.0-dev.md) covers the four upstream commits, repeat handling, website checks and package hashes.
 - [0.18.0-dev verification report](reports/0.18.0-dev.md) records real release installations, file locks, recovery and package hashes.
-- [Local website preview](pages.md) explains how to build and check the English and Polish pages without publishing.
+- [Website build and publication](pages.md) covers local previews and the separate deployment of the [English](https://polikles.github.io/ewp-media-queue/) and [Polish](https://polikles.github.io/ewp-media-queue/pl.html) pages.
 - [Build and packaging](build.md) and [acceptance procedures](testing.md) cover WSL and Windows respectively.
 - [0.17.0-dev verification report](reports/0.17.0-dev.md) covers scaling, compression, tests and documentation.
 - [Privacy review](reports/privacy-0.17.md) maps network triggers, sensitive local files and history checks.

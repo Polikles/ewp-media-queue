@@ -2,7 +2,7 @@
 
 **EwP Media Queue** is a portable Windows app for downloading video, audio and subtitles from YouTube and other sites supported by yt-dlp. It helps you organize recordings from courses, playlists and other sources before you download them. You can edit several jobs together, group them by folder or run recurring batches from the command line with `ewp-fetch`.
 
-[English guide](docs/guide.md) · [Polska instrukcja](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Development history](docs/CHANGELOG.md) · [Changelog](CHANGELOG.md) · [Engineering notes](docs/README.md)
+[Website](https://polikles.github.io/ewp-media-queue/) · [Strona po polsku](https://polikles.github.io/ewp-media-queue/pl.html) · [English guide](docs/guide.md) · [Polska instrukcja](docs/pl/guide.md) · [CLI reference](docs/cli.md) · [Development history](docs/CHANGELOG.md) · [Changelog](CHANGELOG.md) · [Engineering notes](docs/README.md)
 
 **Windows x64 · Portable · 1.0.0 · English and Polish**
 
@@ -178,7 +178,7 @@ See [outgoing traffic during downloads](docs/guide.md#why-does-a-download-send-d
 
 Treat settings, output logs and the `unfinished_qitems` folder as private. They can contain source URLs and inspection metadata. Keep them out of commits, test packages and screenshots.
 
-See the [1.0.0 checks and ZIP digest](docs/reports/1.0.0.md), [build instructions](docs/build.md), [Windows checks](docs/testing.md), the [local website preview](docs/pages.md) and the [security review](docs/reports/security-0.17.md). See the [tool sources and licenses](docs/third-party.md) and the [live update results](docs/reports/0.18.0-dev.md).
+See the [1.0.0 checks and ZIP digest](docs/reports/1.0.0.md), [build instructions](docs/build.md), [Windows checks](docs/testing.md), the [website build and publishing guide](docs/pages.md) and the [security review](docs/reports/security-0.17.md). See the [tool sources and licenses](docs/third-party.md) and the [live update results](docs/reports/0.18.0-dev.md).
 
 ## Code, artwork and brand
 
