@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Set up EwP Media Queue for Windows x64 with one portable ZIP. Organize yt-dlp downloads by folder and automate repeat batches from the command line.">
+  <title>EwP Media Queue · Portable media downloader for Windows</title>
+  <link rel="icon" href="media-queue.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="index.html"><img src="media-queue.svg" width="44" height="44" alt="">EwP Media Queue</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#workflow"><span class="fit"><span>How it works</span><span lang="pl" aria-hidden="true">Jak to działa</span></span></a>
+        <a href="index.html#privacy"><span class="fit"><span>Privacy</span><span lang="pl" aria-hidden="true">Prywatność</span></span></a>
+        <a href="guide.html"><span class="fit"><span>User guide</span><span lang="pl" aria-hidden="true">Instrukcja</span></span></a>
+        <a href="cli.html">CLI</a>
+      </nav>
+      <div class="switches">
+        <a href="pl.html" hreflang="pl" lang="pl" aria-label="Polski">PL</a>
+        <button id="theme" type="button" aria-label="Switch to light theme" title="Switch to light theme" data-dark="Switch to dark theme" data-light="Switch to light theme" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="content"><section class="hero">
+  <div class="wrap split">
+    <div>
+      <div class="tag"><i></i> Windows x64 <b>/</b> Portable <b>/</b> 1.0.0</div>
+      <h1><span class="fit"><span>Build a queue.</span><span lang="pl" aria-hidden="true">Ułóż kolejkę.</span></span><em><span class="fit"><span>Pick the formats.</span><span lang="pl" aria-hidden="true">Wybierz formaty.</span></span></em></h1>
+      <p class="lead"><span class="fit"><span>Add recordings from YouTube and other sites supported by yt-dlp to your queue. Choose a video format, audio or subtitles and set a destination folder for each file. Use the graphical interface or the command line.</span><span lang="pl" aria-hidden="true">Dodaj do kolejki nagrania z YouTube i innych serwisów obsługiwanych przez yt-dlp. Wybierz format wideo, dźwięk lub napisy i ustaw folder docelowy dla każdego pliku. Działaj przez wygodny interfejs graficzny lub program konsolowy.</span></span></p>
+      <div class="actions">
+        <a class="primary" href="#portable"><span class="fit"><span>Download and setup</span><span lang="pl" aria-hidden="true">Pobieranie i konfiguracja</span></span> <span aria-hidden="true">↓</span></a>
+        <a class="secondary" href="guide.html"><span class="fit"><span>User guide</span><span lang="pl" aria-hidden="true">Instrukcja</span></span></a>
+      </div>
+    </div>
+    <figure>
+      <a href="images/queue-dark.png" id="preview">
+        <img src="images/queue-dark.png" width="1522" height="1111" alt="Polish queue with six example recordings, formats, destinations and size estimates">
+      </a>
+      <figcaption><span class="fit"><span>Open a full-size screenshot</span><span lang="pl" aria-hidden="true">Otwórz zrzut w pełnym rozmiarze</span></span> <span><a href="images/queue-dark.png"><span class="fit"><span>Dark</span><span lang="pl" aria-hidden="true">Ciemny</span></span></a> · <a href="images/queue-light.png"><span class="fit"><span>Light</span><span lang="pl" aria-hidden="true">Jasny</span></span></a></span></figcaption>
+    </figure>
+  </div>
+</section>
+<section class="wrap block" id="workflow">
+  <h2><span class="fit"><span>How it works</span><span lang="pl" aria-hidden="true">Jak to działa</span></span></h2>
+  <ol class="steps">
+    <li><h3><span class="fit"><span>Add links</span><span lang="pl" aria-hidden="true">Dodaj linki</span></span></h3><p><span class="fit"><span>Paste a link, drag it from your browser or load a list from a TXT file. For a YouTube playlist, choose the linked video, the entire playlist or just the entries you want.</span><span lang="pl" aria-hidden="true">Możesz wkleić link, przeciągnąć go z przeglądarki lub podać listę linków w pliku TXT. Jeśli wklejasz link do playlisty, możesz wybrać wskazany film, całą listę lub kilka wybranych pozycji.</span></span></p></li>
+    <li><h3><span class="fit"><span>Check your settings</span><span lang="pl" aria-hidden="true">Sprawdź ustawienia</span></span></h3><p><span class="fit"><span>Check the available file formats and estimated sizes. Change settings for one file or several at once. Group files by destination folder to keep the queue easy to read.</span><span lang="pl" aria-hidden="true">Sprawdź dostępne formaty plików i szacowany rozmiar. Możesz zmienić ustawienia jednego lub kilku plików jednocześnie. Grupowanie według folderu docelowego zapewnia przejrzysty podgląd.</span></span></p></li>
+    <li><h3><span class="fit"><span>Start downloading</span><span lang="pl" aria-hidden="true">Rozpocznij pobieranie</span></span></h3><p><span class="fit"><span>Start selected jobs or the whole queue. You can download several recordings at once. Stop and resume downloads whenever you like, even after closing and reopening the app.</span><span lang="pl" aria-hidden="true">Uruchom wybrane zadania lub całą kolejkę. Możesz pobierać wiele pozycji jednocześnie. Pobieranie możesz zatrzymać i wznowić w dowolnym momencie, także po ponownym otwarciu programu.</span></span></p></li>
+  </ol>
+</section>
+<section class="stripe" id="modes">
+  <div class="wrap block">
+    <h2><span class="fit"><span>Two ways to work</span><span lang="pl" aria-hidden="true">Dwa sposoby pracy</span></span></h2>
+    <div class="modes">
+      <article>
+        <h3><span class="fit"><span>Work in the Windows app</span><span lang="pl" aria-hidden="true">Praca w aplikacji Windows</span></span></h3>
+        <p><span class="fit"><span>Choose settings from the menu or use the side panel to change several items at once. Save video, audio and available subtitles as separate files or combine them in a single MKV file.</span><span lang="pl" aria-hidden="true">Wybierz ustawienia w menu lub zmień je dla kilku pozycji jednocześnie w panelu bocznym. Wideo, dźwięk i dostępne napisy możesz zapisać jako osobne pliki albo połączyć w jednym pliku MKV.</span></span></p>
+        <a href="images/en-batch.png"><img loading="lazy" src="images/en-batch.png" width="1872" height="1111" alt="The selection editor beside an English queue"></a>
+      </article>
+      <article>
+        <h3><span class="fit"><span>Easy automation with ewp-fetch</span><span lang="pl" aria-hidden="true">Łatwa automatyzacja z ewp-fetch</span></span></h3>
+        <p><span class="fit"><span>This lightweight command-line wrapper runs independently of the GUI. Use it in your own pipeline or run it on a schedule. Plan a batch offline, skip duplicates and previous downloads, and get the results as JSON Lines.</span><span lang="pl" aria-hidden="true">Prosta nakładka CLI działa niezależnie od GUI. Możesz włączyć ją do własnego procesu lub uruchamiać według harmonogramu. Zaplanuj kolejkę bez dostępu do sieci, pomiń duplikaty i już pobrane pozycje, a wyniki odbierz w formacie JSON Lines.</span></span></p>
+        <div class="terminal">
+          <div>PowerShell</div>
+          <pre><code><span># Show options</span>
+.\ewp-fetch.exe --help
+
+<span># Check the queue offline</span>
+.\ewp-fetch.exe --batch-file queue.txt `
+  --plan --skip-duplicates
+
+<span># Save audio and record completed URLs</span>
+.\ewp-fetch.exe --batch-file queue.txt `
+  --mode wav --output-dir .\audio `
+  --skip-duplicates --completed-file done.txt</code></pre>
+        </div>
+        <p><a href="cli.html"><span class="fit"><span>Usage example and CLI contract (EN) →</span><span lang="pl" aria-hidden="true">Przykład użycia i kontrakt CLI (EN) →</span></span></a></p>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="wrap block pair" id="portable">
+  <div>
+    <h2>App + 7-Zip</h2>
+    <p class="tag">Windows x64 / 1.0.0</p>
+    <div class="actions">
+      <a class="primary" href="https://github.com/Polikles/ewp-media-queue/releases/download/ewp-v1.0.0/ewp-media-queue-1.0.0-win64-app-7zip.zip"><span class="fit"><span>Download ZIP for Windows</span><span lang="pl" aria-hidden="true">Pobierz ZIP dla Windows</span></span></a>
+    </div>
+    <code class="filename">ewp-media-queue-1.0.0-win64-app-7zip.zip</code>
+    <details><summary>SHA-256</summary><code>ca25b04a68468616573c996d0ebf5f9636459f466bc1d00f81f8653ceaa4c43d</code></details>
+    <div class="release-links">
+      <a href="https://github.com/Polikles/ewp-media-queue/releases/tag/ewp-v1.0.0"><span class="fit"><span>Release notes ↗</span><span lang="pl" aria-hidden="true">Informacje o wydaniu ↗</span></span></a>
+      <a href="https://github.com/Polikles/ewp-media-queue"><span class="fit"><span>GitHub repository ↗</span><span lang="pl" aria-hidden="true">Repozytorium na GitHubie ↗</span></span></a>
+    </div>
+  </div>
+  <div>
+    <p class="notice"><span class="fit"><span>One Windows ZIP for first use and upgrades</span><span lang="pl" aria-hidden="true">Jeden ZIP na start i do aktualizacji</span></span></p>
+    <p><span class="fit"><span>The ZIP includes a full-featured GUI and CLI. You’ll need an internet connection to download the tools on first use. No installation is required.</span><span lang="pl" aria-hidden="true">Archiwum zawiera w pełni funkcjonalne GUI i CLI. Do pobrania narzędzi przy pierwszym uruchomieniu potrzebujesz internetu. Program nie wymaga instalacji.</span></span></p>
+    <ol class="setup">
+      <li><span class="fit"><span>Extract the ZIP to a folder of your choice. Run <strong>01 - Start EwP Media Queue.exe</strong>.</span><span lang="pl" aria-hidden="true">Rozpakuj ZIP do wybranego folderu. Uruchom <strong>01 - Start EwP Media Queue.exe</strong>.</span></span></li>
+      <li><span class="fit"><span>Go to Settings → Updates and wait for the version checks. Click Update yt-dlp, Update Deno and Update FFmpeg in turn. Wait for each download to finish.</span><span lang="pl" aria-hidden="true">Otwórz Settings → Updates (Ustawienia → Aktualizacje) i zaczekaj na sprawdzenie wersji. Kliknij kolejno Update yt-dlp, Update Deno i Update FFmpeg. Za każdym razem poczekaj na zakończenie pobierania.</span></span></li>
+      <li><span class="fit"><span>FFprobe comes with FFmpeg. Keep the default paths so the GUI and CLI use the same tools. Once the tools have downloaded, you can move the entire folder wherever you like.</span><span lang="pl" aria-hidden="true">FFprobe pobierze się razem z FFmpeg. Zostaw domyślne ścieżki, aby GUI i CLI korzystały z tych samych narzędzi. Po pobraniu narzędzi możesz przenieść cały folder w dowolne miejsce.</span></span></li>
+    </ol>
+    <h3><span class="fit"><span>How to update the app</span><span lang="pl" aria-hidden="true">Jak zaktualizować program</span></span></h3>
+    <p><span class="fit"><span>Close the GUI and CLI. Back up the entire program folder, extract the new ZIP into the copy and confirm file replacement. Check your queue and tool paths before removing the original. Your media tools keep their installed versions.</span><span lang="pl" aria-hidden="true">Zamknij GUI i CLI. Zrób kopię zapasową całego folderu programu, rozpakuj nowy ZIP do kopii i potwierdź zastąpienie plików. Zanim usuniesz oryginał, sprawdź kolejkę i ścieżki narzędzi. Narzędzia do pobierania i przetwarzania nagrań zachowają dotychczasowe wersje.</span></span></p>
+    <a href="guide.html"><span class="fit"><span>User guide →</span><span lang="pl" aria-hidden="true">Instrukcja użytkownika →</span></span></a>
+  </div>
+</section>
+<section class="wrap block pair" id="why">
+  <h2><span class="fit"><span>Why I built this app</span><span lang="pl" aria-hidden="true">Dlaczego ten program</span></span></h2>
+  <div>
+    <p><span class="fit"><span>I tried a lot of video downloaders. Each one lacked something important to me. Eventually I decided to build a tool of my own.</span><span lang="pl" aria-hidden="true">Przetestowałem wiele programów do pobierania wideo. W każdym brakowało mi jakiejś istotnej funkcji. W końcu stwierdziłem, że muszę zbudować własne narzędzie.</span></span></p>
+    <p><span class="fit"><span>I found <a href="https://github.com/ErrorFlynn/ytdlp-interface">ErrorFlynn/ytdlp-interface</a>. It already had many of the features I wanted, but I still needed a few more. Its MIT license let me fork it and adapt it to my workflow. I added folder grouping, editing several items at once, separate jobs for playlist videos, queue backups and a CLI wrapper.</span><span lang="pl" aria-hidden="true">Znalazłem projekt ErrorFlynn/ytdlp-interface z wieloma potrzebnymi mi funkcjami, ale nadal brakowało w nim kilku istotnych dla mnie rzeczy. Dzięki licencji MIT mogłem zrobić fork i dopasować go do siebie. Dodałem m.in. grupowanie według folderów, edycję wielu pozycji naraz, osobne zadania dla filmów z playlisty, kopie kolejki i nakładkę CLI.</span></span></p>
+    <p><span class="fit"><span>I’ll use the command line in KnowledgeDB, another project I’m working on. It brings together data from different sources and formats to build a knowledge base from the courses I’ve taken and my doctoral research. My pipeline also uses <a href="https://polikles.github.io/ewp-transcripts/">EwP Transcripts</a> for transcription alongside other tools.</span><span lang="pl" aria-hidden="true">Obsługa z wiersza poleceń przyda mi się w KnowledgeDB. To mój kolejny projekt, nad którym nadal pracuję. Łączę w nim dane z różnych źródeł i w różnych formatach, żeby zbudować bazę wiedzy ze szkoleń i badań, które prowadzę w ramach doktoratu. W tym procesie korzystam też z programu do transkrypcji EwP Transcripts i innych narzędzi.</span></span></p>
+  </div>
+</section>
+<section class="stripe" id="privacy">
+  <div class="wrap block pair">
+    <h2><span class="fit"><span>Files and network traffic</span><span lang="pl" aria-hidden="true">Pliki i ruch sieciowy</span></span></h2>
+    <div>
+      <p><span class="fit"><span>Your queue stays on your computer. Protect its backups, TXT files and logs. They may contain local paths and links to unlisted recordings you may not have permission to share. The app has no built-in analytics and sends me no information about how you use it.</span><span lang="pl" aria-hidden="true">Kolejka istnieje tylko na Twoim komputerze. Chroń jej kopie, pliki TXT i dzienniki, bo mogą zawierać lokalne ścieżki oraz linki do niepublicznych nagrań, których możesz nie mieć prawa rozpowszechniać. Program nie ma wbudowanej analityki i nie wysyła do mnie żadnych informacji o jego użyciu.</span></span></p>
+      <p><span class="fit"><span>Checking links and downloading files require a connection to the source site. You can turn off the startup check for yt-dlp updates. Opening the updater may still contact GitHub about FFmpeg and Deno. You start each update manually. A version check alone never installs anything.</span><span lang="pl" aria-hidden="true">Sprawdzanie linków i pobieranie wymagają połączenia z serwisem źródłowym. Możesz wyłączyć sprawdzanie aktualizacji yt-dlp przy starcie. Otwarcie aktualizatora nadal może wysłać do GitHuba zapytania o FFmpeg i Deno. Każdą aktualizację uruchamiasz ręcznie. Samo sprawdzenie wersji niczego nie instaluje.</span></span></p>
+    </div>
+  </div>
+</section>
+</main>
+  <footer>
+    <div class="wrap">
+      <div><strong>EwP Media Queue</strong> · <span class="fit"><a href="https://ethicsintheloop.eu/">Damian Szczęch / Ethics in the Loop</a><span aria-hidden="true">Damian Szczęch / Etyka w Pętli</span></span></div>
+      <div><a href="https://github.com/Polikles/ewp-media-queue">GitHub</a> · <a href="LICENSE.txt">MIT</a> · <span class="fit"><a href="LICENSE-ASSETS.txt">Artwork and brand</a><span aria-hidden="true">Grafiki i marka</span></span> · <span class="fit"><a href="CREDITS.txt">Credits</a><span aria-hidden="true">Twórcy</span></span> · <a href="OFL.txt">Montserrat</a></div>
+    </div>
+  </footer>
+</body>
+</html>

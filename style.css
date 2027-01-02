@@ -1,0 +1,192 @@
+@font-face {
+  font-family: Montserrat;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("Montserrat-Variable.ttf") format("truetype");
+}
+:root {
+  color-scheme: dark;
+  --bg: #0c111a;
+  --panel: #121d2b;
+  --ink: #edf3fa;
+  --soft: #bccad9;
+  --line: #314359;
+  --green: #67efad;
+  --strong: #07241c;
+  --tint: #103529;
+  --shadow: #060c14;
+  --mono: Consolas, "Liberation Mono", monospace;
+}
+:root.light {
+  color-scheme: light;
+  --bg: #eeede7;
+  --panel: #e0e0d7;
+  --ink: #102131;
+  --soft: #364658;
+  --line: #a4aca5;
+  --green: #005b42;
+  --strong: #f4fff5;
+  --tint: #c7e9d1;
+  --shadow: #afb7b0;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 475 1rem/1.65 Montserrat, sans-serif }
+a { color: var(--green); text-underline-offset: .22em; text-decoration-thickness: 1px }
+a:hover { text-decoration-thickness: 2px }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 4px }
+.skip { position: absolute; top: -100px; background: var(--panel); padding: 1rem; z-index: 1 }
+.skip:focus { top: 0 }
+.wrap { width: min(1190px, 90%); margin-inline: auto }
+header, footer { font-size: .9rem }
+header { border-bottom: 1px solid var(--line) }
+.bar, nav, .brand, .switches, .actions, figcaption, footer .wrap {
+  display: flex; align-items: center; gap: 1.25rem;
+}
+.bar { min-height: 84px }
+header a { text-decoration: none; color: var(--ink); font-weight: 600 }
+header a:hover { color: var(--green) }
+.brand { font-size: 1.06rem; font-weight: 730; letter-spacing: -.025em; gap: .65rem; margin-right: auto }
+nav { gap: clamp(1rem, 2.4vw, 2.4rem) }
+.switches { gap: .4rem; margin-left: .5rem }
+.switches > * {
+  background: var(--panel); border: 1px solid var(--line); padding: 0; border-radius: 4px;
+  font: 600 .95rem var(--mono); color: var(--ink); width: 42px; height: 40px; cursor: pointer;
+}
+.switches > :not([hidden]) { display: grid; place-items: center }
+.switches > *:hover { border-color: var(--green); color: var(--green) }
+.hero {
+  background: linear-gradient(90deg, var(--bg) 26%, transparent 90%),
+    radial-gradient(var(--line) .8px, transparent .9px) center / 18px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.split { display: grid; grid-template-columns: 1fr 1.19fr; gap: 4%; align-items: center; padding-block: clamp(3rem, 5.5vw, 5.5rem) }
+.split > *, .pair > *, .modes > * { min-width: 0 }
+h1, h2, h3, figure, p { margin: 0 }
+h1, h2, h3 { line-height: 1.1; text-wrap: balance }
+h1 { font-size: clamp(2.15rem, 4vw, 3.48rem); font-weight: 730; letter-spacing: -.06em; margin: 1.45rem 0 }
+/* Let the longer translation size each box, including navigation and buttons. */
+.fit { display: inline-grid; grid-template-columns: minmax(0, 1fr); vertical-align: top; max-width: 100% }
+.fit > :is(span, a) { grid-area: 1 / 1; min-width: 0 }
+a:not(.primary):not(.secondary) > .fit > span:first-child { text-decoration: inherit }
+.fit > [aria-hidden] { visibility: hidden; user-select: none; pointer-events: none }
+:is(h1,h2,h3,p) > .fit { display: grid }
+.hero h1 em { display: block }
+.hero h1 { font-size: clamp(2rem, 4vw, 3.48rem) }
+.hero h1 .fit { overflow-wrap: anywhere }
+#portable h3 { margin-top: 1.65rem }
+#portable .notice { color: var(--green); font-weight: 630 }
+#portable .filename, #portable details code {
+  display: block; overflow-wrap: anywhere; font: .89rem/1.6 var(--mono);
+  color: var(--soft); margin: .85rem 0 1.15rem;
+}
+#portable details { margin-bottom: 1.1rem }
+#portable summary { cursor: pointer; color: var(--green); font: .9rem var(--mono) }
+#portable .release-links { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem }
+#portable .setup { padding-left: 1.5em }
+#portable .setup li { padding-left: .35em; margin: .75rem 0; text-align: justify; hyphens: auto }
+#portable .setup li::marker { color: var(--green); font-weight: 650 }
+#portable .setup .fit { display: grid }
+.pair, .steps { overflow-wrap: break-word }
+.terminal pre { white-space: pre; overflow-x: auto }
+.terminal pre, .terminal code { font-size: clamp(.85rem, 1.45vw, .95rem) }
+h1 em { font-style: normal; color: var(--green) }
+h2 { font-size: clamp(1.75rem, 3.1vw, 2.65rem); letter-spacing: -.045em }
+h3 { font-size: 1.22rem; letter-spacing: -.025em; margin-bottom: .85rem }
+p { color: var(--soft); margin-bottom: 1rem }
+strong { color: var(--ink) }
+p:last-child { margin-bottom: 0 }
+.lead { font-size: clamp(1rem, 1.38vw, 1.15rem); max-width: 43ch }
+.tag, figcaption { color: var(--soft); font: .9rem/1.45 var(--mono) }
+.tag { display: flex; align-items: center; gap: .65em; margin-block: 1rem; flex-wrap: wrap }
+.tag i { width: .62rem; height: .62rem; background: var(--green); box-shadow: 0 0 0 4px var(--tint); margin: 0 .32rem }
+.tag b { color: var(--green) }
+.actions { margin-top: 2rem; flex-wrap: wrap; gap: .75rem }
+.actions a { text-align: center; font-size: .91rem; padding: .8rem 1.12rem; border-radius: 4px; font-weight: 660; text-decoration: none }
+.primary { background: var(--green); color: var(--strong); border: 1px solid var(--green) }
+.primary > [aria-hidden] { margin-left: .3em }
+.secondary { background: var(--panel); border: 1px solid var(--line); color: var(--ink) }
+.actions a:hover { box-shadow: 0 3px var(--line); transform: translateY(-2px) }
+figure img, article img, .prose img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 6px }
+#preview { display: block; box-shadow: 8px 8px var(--shadow); cursor: zoom-in }
+figcaption { margin-top: 1.25rem; justify-content: space-between; gap: .5rem; flex-wrap: wrap; font-size: .84rem }
+.block { padding-block: clamp(3rem, 6vw, 5rem) }
+.stripe { background: var(--panel); border-block: 1px solid var(--line) }
+.steps, .modes, .pair { display: grid; gap: clamp(1.5rem, 4.5vw, 4rem) }
+.steps, .modes { margin: 2.5rem 0 0 }
+.steps { list-style: none; padding: 0; grid-template-columns: repeat(3, 1fr); counter-reset: step }
+.steps li { border-top: 1px solid var(--line); counter-increment: step }
+.steps li::before {
+  content: "0" counter(step); color: var(--green); font: 600 1rem var(--mono);
+  display: block; width: fit-content; padding: .95rem 0 1.2rem; border-top: 3px solid; margin-top: -2px;
+}
+.modes { grid-template-columns: 1fr 1fr }
+.pair { grid-template-columns: 1fr 1.8fr }
+.pair + .pair { border-top: 1px solid var(--line) }
+.terminal { background: #0a1119; border: 1px solid #384759; color: #e9f4f4; border-radius: 6px; margin: 1.5rem 0 }
+.terminal div { color: #73edb4; font: 1rem var(--mono); padding: .85rem 1.2rem; border-bottom: 1px solid #384759 }
+pre, code { font: .95rem/1.65 var(--mono); overflow-wrap: anywhere }
+code { color: var(--ink); background: var(--panel); padding: .12em .26em }
+pre { white-space: pre-wrap; padding: 1.25rem; margin: 0; background: var(--panel) }
+pre, pre code { color: inherit }
+pre code { background: none; padding: 0 }
+.terminal pre { background: none }
+.terminal span { color: #8bc0b2 }
+article img { margin-top: 1.5rem }
+footer .wrap { padding-block: 2.25rem; justify-content: space-between; flex-wrap: wrap }
+.prose { max-width: 860px; padding-block: 3rem; overflow-wrap: anywhere }
+.prose h2, .prose h3 { margin: 2em 0 .8em; scroll-margin-top: 2rem }
+.prose h2 { font-size: 1.8rem }
+.prose h1 { font-size: clamp(1.85rem,4vw,3rem) }
+.prose p, .prose li { margin-block: 1em }
+main p:not(.tag), .prose :is(li, td:not(:first-child)) { text-align: justify; hyphens: auto }
+main p .fit > span { text-align: inherit }
+footer .fit a { justify-self: center }
+footer a { text-decoration-line: underline; text-decoration-skip-ink: none; text-underline-offset: .2em }
+footer .wrap > div:last-child a { white-space: nowrap }
+.prose :is(pre, code) { text-align: left; hyphens: none }
+.prose table { border-collapse: collapse; width: 100% }
+.guide table { table-layout: fixed }
+.guide th:first-child { width: 27% }
+.guide th:nth-child(2):not(:last-child) { width: 34% }
+.guide td { hyphens: auto; overflow-wrap: break-word }
+.guide td:nth-child(2):not(:last-child) { text-align: left }
+.cli :is(th,td):first-child { width: 1%; min-width: 12.5rem; white-space: nowrap; overflow-wrap: normal }
+.prose td:first-child code { white-space: nowrap; overflow-wrap: normal }
+th, td { padding: .7rem; border: 1px solid var(--line); text-align: left; vertical-align: top }
+th { background: var(--panel) }
+@media (max-width: 970px) {
+  .bar { flex-wrap: wrap; padding-block: 1rem; gap: 1rem }
+  nav { order: 3; width: 100%; flex-wrap: wrap; gap: .65rem 1.45rem }
+  .split { grid-template-columns: 1fr; gap: 2.5rem }
+  .split > * { width: min(100%, 710px); margin-inline: auto }
+  .lead { max-width: 57ch }
+  .hero h1 { font-size: clamp(1.75rem, 8.8vw, 3.48rem) }
+  .modes, .pair { grid-template-columns: 1fr }
+  .modes article { max-width: 710px }
+  .hero { background: var(--bg) }
+}
+@media (max-width: 700px) {
+  .steps { grid-template-columns: 1fr }
+  .brand { font-size: .88rem; gap: .35rem }
+  .brand img { width: 32px; height: 32px }
+  .bar { gap: .75rem .25rem }
+  .switches { gap: .25rem; margin: 0 }
+  .switches > * { width: 37px; height: 37px }
+  nav { font-size: .8rem; justify-content: space-between; gap: .55rem }
+  .tag { font-size: .78rem }
+  .actions a { text-align: center; font-size: .86rem; padding: .72rem .8rem }
+  .prose ul, .prose ol { padding-left: 1.3rem }
+  .prose table, .prose tbody, .prose tr, .prose td { display: block }
+  .prose thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+  .prose tr td:first-child { width: 100%; background: var(--panel); font-weight: 650; white-space: normal }
+  .prose td + td { border-top: 0 }
+  .prose tr + tr { margin-top: .8rem }
+  .prose pre, .terminal pre { padding: .8rem }
+}
+@media (max-width: 390px) {
+  nav { font-size: .73rem; gap: .28rem }
+  .actions { display: grid }
+  .bar .brand { font-size: .82rem }
+  .tag { gap: .4em; font-size: .73rem }
+}

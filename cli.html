@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Set up EwP Media Queue for Windows x64 with one portable ZIP. Organize yt-dlp downloads by folder and automate repeat batches from the command line.">
+  <title>CLI · EwP Media Queue</title>
+  <link rel="icon" href="media-queue.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="index.html"><img src="media-queue.svg" width="44" height="44" alt="">EwP Media Queue</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#workflow"><span class="fit"><span>How it works</span><span lang="pl" aria-hidden="true">Jak to działa</span></span></a>
+        <a href="index.html#privacy"><span class="fit"><span>Privacy</span><span lang="pl" aria-hidden="true">Prywatność</span></span></a>
+        <a href="guide.html"><span class="fit"><span>User guide</span><span lang="pl" aria-hidden="true">Instrukcja</span></span></a>
+        <a href="cli.html">CLI</a>
+      </nav>
+      <div class="switches">
+        <a href="pl.html" hreflang="pl" lang="pl" aria-label="Polski">PL</a>
+        <button id="theme" type="button" aria-label="Switch to light theme" title="Switch to light theme" data-dark="Switch to dark theme" data-light="Switch to light theme" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="content"><article class="wrap prose cli"><h1 id="ewp-fetch-cli-contract">ewp-fetch CLI contract</h1>
+<p><a href="guide.html">English guide</a> · <a href="guide-pl.html">Polska instrukcja</a></p>
+<p><strong>First use.</strong> Extract the <strong>App + 7-Zip</strong> ZIP for Windows x64. Open the GUI once and follow the <a href="guide.html#start-and-upgrade">tool setup steps</a> or <a href="guide-pl.html#uruchomienie-i-j%C4%99zyk">instrukcja po polsku</a>. With the default locations, <code>yt-dlp.exe</code>, <code>deno.exe</code>, <code>ffmpeg.exe</code> and <code>ffprobe.exe</code> sit beside <code>ewp-fetch.exe</code>. Help, version and <code>--plan</code> work before setup. Downloads require the engine. Upgrading the application preserves the media tools.</p>
+<p>Use the Windows console program beside the portable tools. It runs one yt-dlp process per eligible URL, in input order. The GUI can remain closed. No GUI settings, pending jobs or custom yt-dlp configuration files are read. Only original-first mode loads the packaged media plugin. If the GUI uses an external engine, this CLI still calls the adjacent <code>yt-dlp.exe</code>.</p>
+<h2 id="commands">Commands</h2>
+<p>Run <code>ewp-fetch.exe --help</code> or <code>ewp-fetch.exe -h</code> to list all options and examples. Both forms and <code>--version</code> work without yt-dlp. Use them on their own. They write to stdout and return 0. Unknown options, no arguments or mixing help with a download return 2 with diagnostics on stderr.</p>
+<pre><code class="language-powershell">.\ewp-fetch.exe --help
+.\ewp-fetch.exe --version
+.\ewp-fetch.exe &quot;https://example.org/lesson.mp4&quot; --mode video --output-dir .\video
+.\ewp-fetch.exe --batch-file .\queue.txt --skip-duplicates --plan --completed-file .\wav-done.txt
+.\ewp-fetch.exe --batch-file .\queue.txt --skip-duplicates --output-dir .\audio --mode wav --completed-file .\wav-done.txt
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>URL or <code>--batch-file FILE</code></td>
+<td>Choose exactly one. Use HTTP(S) links or UTF-8 text with optional BOM. Blank lines and lines beginning with <code>#</code> after spaces or tabs are ignored. Comma plus space or tab separates links. A fragment within a URL is preserved.</td>
+</tr>
+<tr>
+<td><code>--plan</code></td>
+<td>Validate input locally and print the ordered plan. No engine call, metadata lookup, folder creation or changes to the success list. Availability and formats are unknown until a download runs.</td>
+</tr>
+<tr>
+<td><code>--output-dir DIR</code></td>
+<td>Required for downloads. Missing directories are created. Paths are relative to the caller's working directory unless absolute.</td>
+</tr>
+<tr>
+<td><code>--mode MODE</code></td>
+<td>One of <code>video</code> (default), <code>wav</code>, <code>mp3</code> or <code>original</code> for stream copy with MP3 fallback. Use separate invocations for different output recipes.</td>
+</tr>
+<tr>
+<td><code>--skip-duplicates</code></td>
+<td>Keep the first occurrence of each exact input URL. Mark later rows as skipped, even when the first attempt failed. Without this option duplicates invalidate the batch.</td>
+</tr>
+<tr>
+<td><code>--completed-file FILE</code></td>
+<td>Optional UTF-8 TXT list of exact URLs already completed. Its parent directory must exist. Use a file distinct from the input. Omit for a one-off run.</td>
+</tr>
+</tbody>
+</table>
+<p>Use individual media links. Resolve playlist-only YouTube links in the GUI and export the selected videos. A watch link with playlist context targets the linked video. Collection expansion and source subtitle selection belong to the GUI or direct yt-dlp. Pass custom engine arguments directly to yt-dlp.</p>
+<h2 id="results-for-a-caller">Results for a caller</h2>
+<p>Read stdout as UTF-8 JSON Lines. Each row has a one-based <code>index</code>, the input <code>url</code>, the requested <code>mode</code> and a <code>status</code>. Read diagnostic text from stderr separately. Keep both private. Do not mix the two streams. A syntactically valid example record follows.</p>
+<pre><code class="language-json">{&quot;index&quot;:1,&quot;url&quot;:&quot;https://example.org/lesson.mp4&quot;,&quot;mode&quot;:&quot;wav&quot;,&quot;status&quot;:&quot;completed&quot;,&quot;path&quot;:&quot;C:\\Audio\\lesson.wav&quot;,&quot;engine_exit&quot;:0}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>planned</code></td>
+<td>The URL is eligible in preview mode.</td>
+</tr>
+<tr>
+<td><code>skipped</code></td>
+<td>The URL was in the success list or was repeated with <code>--skip-duplicates</code>. Repeats include <code>&quot;reason&quot;:&quot;duplicate&quot;</code>. No request was made for this row.</td>
+</tr>
+<tr>
+<td><code>completed</code></td>
+<td>yt-dlp reported a final file that exists. Use the returned absolute <code>path</code>. It can refer to an existing file. Never infer the extension from the mode.</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td>Inspect diagnostics and retry deliberately. The process continues after an individual engine failure. A file may already exist after a recording error.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="failure-details">Failure details</h3>
+<p>When <code>status</code> is <code>failed</code>, use <code>error_kind</code> for triage and keep stderr for the original diagnostic. These categories interpret the final English yt-dlp error. Different sites and engine releases may use different wording.</p>
+<table>
+<thead>
+<tr>
+<th><code>error_kind</code></th>
+<th>Evidence or action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sign_in_required</code></td>
+<td>HTTP 401 or an explicit request to sign in. Review authorized access manually.</td>
+</tr>
+<tr>
+<td><code>access_denied</code></td>
+<td>HTTP 403 or restricted media. Login alone may be insufficient.</td>
+</tr>
+<tr>
+<td><code>unavailable</code></td>
+<td>HTTP 404, HTTP 410 or an explicit removal or unavailability message. Check the URL.</td>
+</tr>
+<tr>
+<td><code>rate_limited</code></td>
+<td>HTTP 429 or an equivalent response. Defer the job.</td>
+</tr>
+<tr>
+<td><code>unsupported_url</code></td>
+<td>The engine rejected the URL. Malformed input caught before launch instead returns 2 without a job record.</td>
+</tr>
+<tr>
+<td><code>engine_error</code></td>
+<td>Other engine failure. Inspect stderr before deciding whether to retry.</td>
+</tr>
+<tr>
+<td><code>local_error</code></td>
+<td>A local problem prevented launch, verification or recording. Check the executable, output and success list.</td>
+</tr>
+</tbody>
+</table>
+<p>The optional <code>engine_exit</code> is the yt-dlp process result. A zero value alone does not establish a valid handoff. Require <code>status == &quot;completed&quot;</code> and verify the path. Output names include the source ID, a stable URL key and the mode to distinguish different lessons with the same basename.</p>
+<ul>
+<li>Exit 0 means the invocation succeeded. Empty and comment-only batches return 0 without rows.</li>
+<li>Exit 1 means at least one item failed. Keep the successful records.</li>
+<li>Exit 2 means invalid input, setup failure or a reporting problem. Invalid UTF-8 and malformed links reject the entire batch before transfer. Duplicate input URLs also reject it unless you use <code>--skip-duplicates</code>. The success list always requires unique URLs. A later write failure can leave partial results.</li>
+</ul>
+<h2 id="repeated-jobs">Repeated jobs</h2>
+<p>Keep one writer and a separate success list for each mode and destination. The CLI appends and flushes each successful URL. Failed downloads stay eligible. The list records downloads only. It does not check whether files still exist or whether another application processed them. A changed query string makes a new URL. Use a new list or remove a line deliberately to fetch an item again.</p>
+<p>A scheduler such as a future KnowledgeDB wrapper supplies approved URLs, captures each result and manages its own downstream retry state. A crash between writing a file, recording success and delivering stdout may require reconciliation. Keep job results until downstream processing has acknowledged them. This program never runs transcription, schedules itself or updates dependencies during a batch.</p>
+</article></main>
+  <footer>
+    <div class="wrap">
+      <div><strong>EwP Media Queue</strong> · <span class="fit"><a href="https://ethicsintheloop.eu/">Damian Szczęch / Ethics in the Loop</a><span aria-hidden="true">Damian Szczęch / Etyka w Pętli</span></span></div>
+      <div><a href="https://github.com/Polikles/ewp-media-queue">GitHub</a> · <a href="LICENSE.txt">MIT</a> · <span class="fit"><a href="LICENSE-ASSETS.txt">Artwork and brand</a><span aria-hidden="true">Grafiki i marka</span></span> · <span class="fit"><a href="CREDITS.txt">Credits</a><span aria-hidden="true">Twórcy</span></span> · <a href="OFL.txt">Montserrat</a></div>
+    </div>
+  </footer>
+</body>
+</html>

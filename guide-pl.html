@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Skonfiguruj EwP Media Queue dla Windows x64 z jednej paczki ZIP. Grupuj nagrania według folderów i automatyzuj pobieranie przez CLI.">
+  <title>Instrukcja · EwP Media Queue</title>
+  <link rel="icon" href="media-queue.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Przejdź do treści</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="pl.html"><img src="media-queue.svg" width="44" height="44" alt="">EwP Media Queue</a>
+      <nav aria-label="Nawigacja główna">
+        <a href="pl.html#workflow"><span class="fit"><span>Jak to działa</span><span lang="en" aria-hidden="true">How it works</span></span></a>
+        <a href="pl.html#privacy"><span class="fit"><span>Prywatność</span><span lang="en" aria-hidden="true">Privacy</span></span></a>
+        <a href="guide-pl.html"><span class="fit"><span>Instrukcja</span><span lang="en" aria-hidden="true">User guide</span></span></a>
+        <a href="cli.html">CLI</a>
+      </nav>
+      <div class="switches">
+        <a href="guide.html" hreflang="en" lang="en" aria-label="English">EN</a>
+        <button id="theme" type="button" aria-label="Włącz jasny motyw" title="Włącz jasny motyw" data-dark="Włącz ciemny motyw" data-light="Włącz jasny motyw" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="content"><article class="wrap prose guide"><h1 id="ewp-media-queue-dla-windows">EwP Media Queue dla Windows</h1>
+<p><a href="guide.html">English guide</a> · <a href="cli.html">Dokumentacja CLI po angielsku</a></p>
+<h2 id="uruchomienie-i-język">Uruchomienie i język</h2>
+<ol>
+<li><a href="https://github.com/Polikles/ewp-media-queue/releases/download/ewp-v1.0.0/ewp-media-queue-1.0.0-win64-app-7zip.zip">Pobierz App + 7-Zip dla Windows x64</a> (<code>ewp-media-queue-1.0.0-win64-app-7zip.zip</code>). Ten sam plik służy do <a href="#przenoszenie-kolejki-mi%C4%99dzy-wersjami">aktualizacji programu</a>.</li>
+<li>Przy pierwszym uruchomieniu rozpakuj całe archiwum do pustego folderu z prawem zapisu. Otwórz <strong>01 - Start EwP Media Queue.exe</strong>. Paczka zawiera GUI, CLI, wtyczkę i bibliotekę 7-Zip. Nie musisz instalować 7-Zip, Pythona ani WSL.</li>
+<li>Połącz się z internetem. Otwórz <strong>Settings → Updates...</strong> (po polsku <strong>Ustawienia → Aktualizacje...</strong>) i poczekaj na sprawdzenie wersji. Kliknij kolejno <strong>Update yt-dlp</strong>, <strong>Update Deno</strong> i <strong>Update FFmpeg</strong>. Za każdym razem zaczekaj na zakończenie pobierania. Program pobierze narzędzia bezpośrednio od wydawców. Razem z FFmpeg pobierze się FFprobe.</li>
+<li>Zostaw domyślne ścieżki. Przed dodaniem linków lub pobieraniem z CLI sprawdź, czy obok <code>ewp-fetch.exe</code> znajdują się <code>yt-dlp.exe</code>, <code>deno.exe</code>, <code>ffmpeg.exe</code> i <code>ffprobe.exe</code>. Jeśli chcesz przenieść program, przenieś cały folder.</li>
+</ol>
+<p><a href="https://github.com/Polikles/ewp-media-queue/releases/tag/ewp-v1.0.0">Informacje o wydaniu</a> · SHA-256 pliku ZIP <code>ca25b04a68468616573c996d0ebf5f9636459f466bc1d00f81f8653ceaa4c43d</code></p>
+<p>Pobieraj tylko materiały, do których masz prawo dostępu. To szczególnie ważne w przypadku materiałów niepublicznych. Dostęp do materiałów z ograniczeniami może wymagać logowania (tbd).</p>
+<ul>
+<li><strong>Zrzuty ekranu.</strong> Przykłady pokazują dane testowe w wersji rozwojowej. Numer wersji w tytule okna może się różnić.</li>
+<li><strong>Język.</strong> Przy pierwszym uruchomieniu zobaczysz angielski interfejs i ciemny motyw. Wybierz <strong>Settings → Preferences... → Interface → Language → Polski</strong>. Zamknij i ponownie uruchom program. Aby wrócić do angielskiego, wybierz <strong>Ustawienia → Preferencje... → Interfejs → Język aplikacji → English</strong> i uruchom program ponownie.</li>
+<li><strong>Wygląd.</strong> W zakładce <strong>Interfejs</strong> możesz od razu wypróbować motyw ciemny lub jasny. Jeśli korzystasz z własnego motywu, wyłącz go, żeby zobaczyć domyślne kolory.</li>
+<li><strong>Skrót.</strong> Umieść folder programu w docelowym miejscu i wybierz <strong>Ustawienia → Dodaj skrót na pulpicie</strong>. Po przeniesieniu folderu zmień nazwę starego skrótu lub usuń go przed utworzeniem nowego.</li>
+</ul>
+<h2 id="przygotowanie-kolejki">Przygotowanie kolejki</h2>
+<ol>
+<li>Kliknij <strong>Dodaj linki</strong>, wklej adres przez Ctrl+V albo przeciągnij link z przeglądarki. W oknie dodawania wklej po jednym adresie HTTP(S) w wierszu, rozdziel je przecinkiem ze spacją lub kliknij <strong>Importuj TXT...</strong> i wskaż plik TXT.</li>
+<li>Wybierz <strong>Zapisz jako</strong> i <strong>Folder</strong> dla całej dodawanej partii. Przycisk <strong>Przeglądaj...</strong> zmienia folder. Program zapamiętuje ostatni wybór. Przycisk <strong>Domyślny</strong> wskazuje systemowy folder Pobrane.</li>
+<li>Dla playlisty YouTube wybierz <strong>Sprawdź playlisty...</strong>. Odczyt długiej listy może potrwać dłużej. Przycisk <strong>Wstecz</strong> przerywa sprawdzanie. Dla linku do filmu z playlisty możesz wybrać <strong>Tylko ten film</strong>. Możesz też wybrać <strong>Cała playlista</strong> lub zaznaczyć interesujące Cię filmy i kliknąć <strong>Zaznaczone</strong>. Każdy film trafi do osobnego wiersza w kolejce.</li>
+<li>Wybierz <strong>Dodaj do kolejki</strong>. Program łączy się ze źródłem, żeby ustalić tytuły, formaty i dostępne rozmiary. Zaczekaj na wyniki. Pobieranie uruchomisz osobno.</li>
+</ol>
+<p><img src="images/pl-add.png" alt="Okno dodawania dwóch przykładowych adresów z wyborem folderu, wideo i napisów" /></p>
+<h3 id="jedna-lista-dla-gui-i-cli">Jedna lista dla GUI i CLI</h3>
+<pre><code class="language-text"># Moduł 1
+https://example.org/lesson-1.mp4
+
+  # Program pominie ten wiersz
+https://example.org/lesson-2.mp4#rozdzial
+</code></pre>
+<p>Zastąp przykładowe adresy własnymi linkami. Program pomija puste wiersze i komentarze rozpoczynające się od <code>#</code>, również po wcięciu. Przecinek wewnątrz adresu oraz fragment, np. <code>#rozdzial</code>, pozostają częścią linku.</p>
+<h2 id="edycja-pojedynczych-nagrań-i-całych-grup">Edycja pojedynczych nagrań i całych grup</h2>
+<p>Kliknij <strong>Zapisz jako</strong> w wierszu, aby zmienić format, albo <strong>Folder docelowy</strong>, aby skierować nagranie do innego katalogu. W wąskim widoku ta kolumna ma podpis <strong>Folder</strong>. Więcej opcji znajdziesz po kliknięciu wiersza prawym przyciskiem i wybraniu <strong>Wybierz format</strong>. Jeśli pozycja czeka w aktywnej kolejce lub już się pobiera, zatrzymaj najpierw tę pozycję, aby móc wprowadzić zmiany.</p>
+<p>Zaznacz co najmniej dwa wiersze polami wyboru lub kliknięciami z Ctrl albo Shift. W panelu bocznym ustaw tylko pola do zmiany i kliknij <strong>Zastosuj zmiany</strong>. Przykładowo, zmiana samego folderu zachowa format każdego nagrania. <strong>Anuluj</strong> czyści zaznaczenie. Jeśli edycja pojedynczych wierszy jest niedostępna, włącz <strong>Ustawienia → Preferencje... → Kolejka → Osobne opcje pobierania dla każdej pozycji</strong>.</p>
+<p><img src="images/pl-batch.png" alt="Dwa zaznaczone nagrania, panel wspólnej edycji i szacowany rozmiar wyboru" /></p>
+<ul>
+<li><strong>Widok → Grupuj według folderów</strong> pokazuje sumy dla katalogów. Kliknięcie nagłówka zwija grupę, a pole wyboru zaznacza wszystkie jej pozycje, również ukryte. Grupowanie zachowuje kolejność pobierania i eksportu.</li>
+<li><strong>Widok → Szczegóły i zmiana kolejności</strong> otwiera tabelę, w której możesz przeciągać pozycje. <strong>Opcje kolejki → Dodatkowe kolumny → Format</strong> działa także w zwykłym widoku.</li>
+<li><strong>Widok → Pokaż ustawienia zaawansowane</strong> odsłania dodatkowe opcje. Znacznik po prawej stronie etykiety w menu wskazuje aktywny wybór. Strzałka prowadzi do podmenu.</li>
+</ul>
+<h2 id="wybór-plików">Wybór plików</h2>
+<table>
+<thead>
+<tr>
+<th>Cel</th>
+<th>Zapisz jako</th>
+<th>Wynik</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Obejrzenie nagrania</td>
+<td><strong>Wideo</strong></td>
+<td>Film z dźwiękiem, jeśli jest dostępny</td>
+</tr>
+<tr>
+<td>Przygotowanie materiału do transkrypcji</td>
+<td><strong>Dźwięk (WAV)</strong></td>
+<td>Plik WAV, który może zajmować dużo miejsca</td>
+</tr>
+<tr>
+<td>Zachowanie oryginalnego dźwięku</td>
+<td><strong>Dźwięk (najpierw oryginał)</strong></td>
+<td>Kopia strumienia bez konwersji, a w razie niepowodzenia plik MP3</td>
+</tr>
+<tr>
+<td>Zapis skompresowanego dźwięku</td>
+<td><strong>Dźwięk (MP3)</strong></td>
+<td>MP3 o wysokiej, średniej lub niskiej jakości</td>
+</tr>
+<tr>
+<td>Film i osobny plik audio</td>
+<td><strong>Wideo + oryginalny dźwięk</strong>, <strong>Wideo + WAV</strong> lub <strong>Wideo + MP3</strong></td>
+<td>Film z dźwiękiem i osobny plik z pierwszej ścieżki audio, np. <code>Lekcja.audio.wav</code>, w tym samym folderze</td>
+</tr>
+<tr>
+<td>Zapis dostępnych napisów</td>
+<td><strong>Tylko napisy</strong></td>
+<td>Wybrane pliki napisów, jeśli są dostępne</td>
+</tr>
+</tbody>
+</table>
+<p>Opcja <strong>Wideo + oryginalny dźwięk</strong> również korzysta z konwersji do MP3 w razie problemu z kopiowaniem. Aby ustalić kontener wideo, wybierz <strong>MP4</strong> lub <strong>MKV</strong>. Przy ustawieniu <strong>Automatyczny</strong> może powstać WebM, nawet jeśli podczas sprawdzania pojawił się MP4. Dla kilku nagrań wybierz w panelu bocznym <strong>Kontener wideo → MP4</strong>.</p>
+<p><img src="images/pl-format.png" alt="Okno wyboru formatu z limitem rozdzielczości, kontenerem i jakością MP3" /></p>
+<p><strong>Rozdzielczość</strong> określa górny limit. Przy limicie 2160p nagranie dostępne maksymalnie w 1080p zachowa 1080p. Opcja <strong>Najlepsza dostępna</strong> daje pierwszeństwo najwyższej rozdzielczości bez sztywnego limitu. Opcja <strong>Preferencje</strong> korzysta z ustawienia <strong>Ustawienia → Preferencje... → yt-dlp → Rozdzielczość</strong>. Wartość <strong>brak</strong> pozostawia standardową kolejność wyboru yt-dlp. Przycisk informacji wyjaśnia działanie ustawień. <strong>Wybór strumieni...</strong> oraz własne argumenty formatu mogą zmienić wynik.</p>
+<h3 id="napisy-i-filtrowanie-języków">Napisy i filtrowanie języków</h3>
+<p>Włącz <strong>Zapisz pliki napisów</strong>, aby zapisać je obok nagrania, lub wybierz <strong>Tylko napisy</strong>. Kliknij wiersz prawym przyciskiem i wybierz <strong>Wybierz napisy</strong>. Bez wskazania konkretnej ścieżki program szuka napisów w języku nagrania, najpierw przygotowanych przez autora. Jeśli wcześniej zapisano domyślny wybór, wyczyść go, aby wrócić do automatycznego dopasowania.</p>
+<p><strong>Ustawienia → Filtruj listę napisów...</strong> ogranicza listę w sekcji <strong>Pozostałe napisy</strong>. Zarówno <code>pl,en</code>, jak i <code>pl, en</code> pokażą dostępne napisy polskie i angielskie. Puste pole oznacza wszystkie języki. Zawsze widać napisy autora, napisy w języku nagrania oraz zaznaczone ścieżki. Filtr wpływa tylko na listę. Program nie tłumaczy materiału ani nie generuje transkrypcji. Gdy brakuje napisów, wybierz inną ścieżkę lub pobierz audio do osobnego programu.</p>
+<h2 id="pobieranie-i-sprawdzanie-wyników">Pobieranie i sprawdzanie wyników</h2>
+<ul>
+<li><strong>Równolegle</strong> ustala limit od 1 do 10 pobrań, domyślnie 1. Przy większej partii wypróbuj dwa lub trzy. Zmniejszenie limitu nie zatrzyma trwających pobierań. W zakładce <strong>Kolejka</strong> możesz włączyć <strong>Pobieraj w trakcie obróbki</strong>. Limit sprawdzania linków działa osobno.</li>
+<li>Przed startem sprawdź <strong>Pozostało</strong> i <strong>Miejsce na dysku...</strong>. Suma pomija pozycje ukończone i pominięte. Program osobno podaje liczbę plików o nieznanym rozmiarze. Łączenie i konwersja mogą wymagać dodatkowego miejsca.</li>
+<li>Wybierz <strong>Uruchom kolejkę</strong> lub <strong>Opcje kolejki → Uruchom zaznaczone</strong>. Nagłówek pokazuje postęp bieżącej partii i liczbę aktywnych zadań. Drugi wiersz pokazuje zaznaczone aktywne nagranie lub pierwsze z pobieranych.</li>
+<li><strong>Zatrzymaj kolejkę</strong> wstrzymuje pracę. Po restarcie kliknij <strong>Uruchom kolejkę</strong>, aby kontynuować. Zachowaj częściowo pobrane pliki i tę samą ścieżkę, jeśli chcesz wznowić pobieranie. Zadania z błędem wymagają ręcznego ponowienia. Szczegóły znajdziesz w <strong>Widok → Pokaż dziennik</strong>.</li>
+</ul>
+<h3 id="jak-czytać-postęp-i-rozmiar">Jak czytać postęp i rozmiar</h3>
+<p>Przy dwóch strumieniach <strong>1/2 100%</strong> oznacza koniec pierwszego, zwykle obrazu. <strong>2/2 5%</strong> to pięć procent drugiego strumienia, zwykle dźwięku. Po pobraniu obu program może jeszcze łączyć i przetwarzać pliki. Pojedynczy strumień nie wymaga numeracji. Przy własnych argumentach, zewnętrznym programie pobierającym lub wycinaniu fragmentów możesz zobaczyć tylko zwykły postęp.</p>
+<p>Znak <code>~</code> oznacza oszacowanie. Po zweryfikowaniu pobrania rozmiar obejmuje wszystkie zarejestrowane pliki, w tym osobne audio i napisy.</p>
+<p>Przy zapisie transmisji na żywo <a href="https://github.com/yt-dlp/yt-dlp#differences-in-default-behavior">szacunek na podstawie manifestu</a> może znacznie odbiegać od wyniku. Podana przepływność bywa dużo wyższa od średniej. Program w pierwszej kolejności używa dokładnych rozmiarów pasujących strumieni. Przy zwykłym pobieraniu wideo koryguje wartość <strong>~</strong> na podstawie długości strumieni i szacunków z kolejnych fragmentów podawanych przez yt-dlp. Łączenie i dodatkowe pliki mogą jeszcze zmienić wynik. Korekta nie wymaga dodatkowego połączenia ze źródłem.</p>
+<h3 id="pliki-na-dysku-i-historia">Pliki na dysku i historia</h3>
+<p>Kliknij ukończony wiersz prawym przyciskiem i wybierz <strong>Pokaż w Eksploratorze plików</strong>. Aby usunąć wpisy z listy, użyj klawisza Delete, <strong>Usuń ukończone pozycje</strong> albo <strong>Wyczyść kolejkę</strong>. Pozostaw <strong>Usuń pliki z dysku</strong> odznaczone, aby zachować pliki. Przed zaznaczeniem tej opcji sprawdź wszystkie ścieżki, również do osobnego audio i napisów. Program zleca przeniesienie zweryfikowanych plików z lokalnych dysków stałych do Kosza. Po błędzie sprawdź zachowane pozycje.</p>
+<p>Po restarcie zweryfikowane pobrania zwykle pozostają na liście ze statusem <strong>ukończono</strong>. Aby zachować historię, pozostaw wyłączone <strong>Ustawienia → Preferencje... → Kolejka → Automatycznie usuwaj ukończone pozycje z kolejki (zachowaj pliki)</strong>. Aktualizacja nie odtwarza wpisów pominiętych przez starszą wersję. Historia z importowanej kopii nie pozwala na otwieranie ani usuwanie plików z dysku.</p>
+<h2 id="przenoszenie-kolejki-między-wersjami">Przenoszenie kolejki między wersjami</h2>
+<table>
+<thead>
+<tr>
+<th>Co chcesz przenieść</th>
+<th>Jak to zrobić</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linki dla innego narzędzia</td>
+<td><strong>Opcje kolejki → Eksportuj linki do TXT</strong>. Wybierz niedokończone zadania bez pominiętych, zaznaczone wiersze lub całą kolejkę. TXT zawiera tylko adresy w kolejności z programu.</td>
+</tr>
+<tr>
+<td>Linki, formaty i foldery</td>
+<td>Wyeksportuj prywatną kopię <code>.ewpq</code> zgodnie z opisem poniżej.</td>
+</tr>
+<tr>
+<td>Aktualizacja z zachowaniem narzędzi i historii</td>
+<td>Zakończ pobieranie i zamknij GUI oraz CLI. Skopiuj <strong>cały folder programu</strong>. Rozpakuj nowy ZIP App + 7-Zip do kopii i potwierdź zastąpienie plików. Uruchom kopię i sprawdź ścieżki narzędzi, foldery i kolejkę. Do tego czasu zachowaj oryginał.</td>
+</tr>
+</tbody>
+</table>
+<p>Jeśli chcesz przenieść samą kolejkę do innej kopii programu, najpierw <a href="#uruchomienie-i-j%C4%99zyk">przygotuj nowy folder</a>. Przy obu zamkniętych aplikacjach skopiuj razem <code>ewp-media-queue.json</code> i katalog <code>unfinished_qitems</code>. Zachowaj układ względnych ścieżek i częściowo pobrane pliki. Jeśli brakuje bieżących ustawień, aplikacja może skopiować lokalny <code>ytdlp-interface.json</code>, zachowując oryginał. Nie uruchamiaj dwóch wersji na tej samej kolejce.</p>
+<h3 id="kopia-ustawień-każdego-nagrania">Kopia ustawień każdego nagrania</h3>
+<p>Aby zapisać osobną kopię kolejki, poczekaj na zakończenie sprawdzania linków i zatrzymaj pobieranie. Wybierz <strong>Opcje kolejki → Eksportuj kopię kolejki...</strong>. Prywatny plik <code>.ewpq</code> w formacie JSON mieści do 1000 pozycji (maksymalnie 32 MiB) w kolejności z programu. Zawiera linki, tytuły, formaty, ścieżki docelowe, własne nazwy plików, wybór strumieni, ustawienia napisów i zakresy czasu. Opcjonalne argumenty mogą zawierać dane logowania. Dodawaj je tylko wtedy, gdy są potrzebne. Chroń kopię przed dostępem osób postronnych.</p>
+<p>W drugiej instalacji wybierz <strong>Opcje kolejki → Importuj kopię kolejki...</strong>. Otwórz zaufaną kopię i potwierdź liczbę pozycji. Program zachowa istniejące wpisy, pominie powtórzone adresy i dopisze nowe. Ponowne sprawdzenie niedokończonych zadań wymaga połączenia ze źródłem. Program nie zacznie sam pobierać materiałów. Błędne pozycje czekają na ręczne ponowienie. Ukończone wpisy wracają jako historia bez możliwości kasowania plików z dysku. Przed startem sprawdź foldery i ewentualne wyłączone argumenty. Kopia nie przenosi globalnych preferencji programu, cookies, narzędzi ani plików pobranych w całości lub częściowo.</p>
+<h2 id="pojedynczy-adres-i-cykliczna-partia-w-powershellu">Pojedynczy adres i cykliczna partia w PowerShellu</h2>
+<p>Otwórz PowerShell w folderze programu. Polecenia <code>.\ewp-fetch.exe --help</code> i <code>.\ewp-fetch.exe -h</code> wyświetlają listę opcji, przykłady i kody zakończenia. Zapisz listę jako <code>queue.txt</code>. Pierwsze polecenie sprawdza listę bez łączenia się z siecią. Drugie pobiera partię WAV. W trzecim poleceniu zastąp przykładowy link adresem swojego nagrania.</p>
+<pre><code class="language-powershell">.\ewp-fetch.exe --batch-file .\queue.txt --plan
+.\ewp-fetch.exe --batch-file .\queue.txt --mode wav --output-dir .\audio --completed-file .\wav-done.txt
+.\ewp-fetch.exe &quot;https://example.org/lekcja-1.mp4&quot; --mode original --output-dir .\audio
+</code></pre>
+<p>Wybierz jeden tryb na uruchomienie, domyślnie <code>video</code>. Pozostałe to <code>wav</code>, <code>mp3</code> i <code>original</code>. Przygotuj osobny plik ukończonych adresów dla każdego formatu i folderu. Kolejne wywołanie z tym samym plikiem pominie zapisane adresy nawet po przeniesieniu plików. Aby pobrać brakujący materiał ponownie, usuń odpowiedni wiersz z listy ukończonych. Nie uruchamiaj dwóch procesów zapisujących tę samą listę.</p>
+<p>Program wypisuje jeden obiekt JSON na pozycję. <code>planned</code> oznacza plan, <code>skipped</code> pominięcie, <code>completed</code> gotowy plik ze ścieżką <code>path</code>, a <code>failed</code> błąd. Kod zakończenia 0 oznacza powodzenie, 1 błąd co najmniej jednej pozycji, a 2 problem z wejściem, konfiguracją lub zapisem. Niepoprawny adres lub duplikat zatrzymuje partię przed pobieraniem. Po błędzie pobierania program przechodzi do kolejnego zadania. Playlisty najpierw rozwiń w GUI i wyeksportuj wybrane filmy.</p>
+<h2 id="gdy-pobieranie-się-nie-uda">Gdy pobieranie się nie uda</h2>
+<p><strong>Wymagane logowanie</strong> oznacza, że źródło wymaga logowania. <strong>Odmowa dostępu</strong> może wynikać z braku uprawnień. Przy <strong>Materiał niedostępny</strong> sprawdź adres i dostępność materiału. Przy <strong>Limit zapytań</strong> odczekaj przed ponowieniem. Szczegóły znajdziesz w <strong>Widok → Pokaż dziennik</strong>. W CLI pole <code>error_kind</code> podaje kategorię błędu, a oryginalny komunikat trafia na stderr.</p>
+<h2 id="dlaczego-podczas-pobierania-widać-wysyłanie">Dlaczego podczas pobierania widać wysyłanie?</h2>
+<p>Program wysyła żądania metadanych i <a href="https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/downloader/fragment.py">fragmentów materiału</a>. TCP wysyła także potwierdzenia odbioru. Przykładowo przy łącznym pobieraniu 20 MB/s, 1460 bajtach danych w segmencie i jednym potwierdzeniu o długości 40 bajtów na dwa segmenty same potwierdzenia dają około 274 kB/s. Podczas testów programu obserwowaliśmy wysyłanie rzędu kilkuset kB/s. To przykład <a href="https://www.rfc-editor.org/rfc/rfc5681.html#section-4.2">działania TCP</a>. Wynik zależy od protokołu, wielkości pakietów, sumarycznej prędkości, VPN i sposobu pomiaru. Licznik karty sieciowej obejmuje też inne programy.</p>
+<p>W <strong>Monitorze zasobów</strong> Windows (resmon.exe) otwórz kartę <strong>Sieć</strong>. Porównaj wysyłanie i odbieranie dla yt-dlp.exe, GUI i pozostałych procesów podczas pracy oraz po zakończeniu pobierania, sprawdzania linków i kontroli aktualizacji. Liczniki procesów mogą pomijać część ruchu widocznego na karcie sieciowej. Jeśli wysokie wysyłanie utrzymuje się w spoczynku lub widzisz nieoczekiwane adresy docelowe, warto to sprawdzić. Sama prędkość nie pozwala ustalić źródła ani treści ruchu. Zachowaj dla siebie prywatne adresy i pełne logi.</p>
+<h2 id="aktualizacje-i-prywatność">Aktualizacje i prywatność</h2>
+<p>Przejdź do <strong>Ustawienia → Aktualizacje...</strong>. Opcja <strong>Sprawdzaj przy starcie</strong> jest domyślnie włączona. Możesz ją wyłączyć. Gwiazdka przy przycisku ustawień wskazuje dostępną aktualizację yt-dlp. Przycisk <strong>Aktualizuj yt-dlp</strong> instaluje nowszą wersję po kliknięciu <strong>tylko wtedy, gdy program nie sprawdza linków ani nie pobiera materiałów z kolejki</strong>. Przed aktualizacją zakończ zadania CLI. Program konsolowy korzysta z lokalnej kopii <code>yt-dlp.exe</code>. Upewnij się, że GUI wskazuje ten sam plik. Samą aplikację Media Queue aktualizuje się ręcznie.</p>
+<p>Do <a href="#przenoszenie-kolejki-mi%C4%99dzy-wersjami">aktualizacji programu</a> użyj tej samej paczki <strong>App + 7-Zip</strong>. Zastąpi ona GUI, CLI, wtyczkę, dokumentację i plik <code>7z.dll</code>. Narzędzia do pobierania i przetwarzania multimediów zachowają dotychczasowe wersje. Możesz je zaktualizować osobno. Zawartość paczki opisują pliki <code>THIRD-PARTY.txt</code> i <code>licenses/PROVENANCE-app-7zip.json</code>.</p>
+<p>FFmpeg i Deno aktualizujesz niezależnie od yt-dlp oraz samej aplikacji. Użyj przycisków w ustawieniach <strong>dopiero po zakończeniu sprawdzania linków i pobierania</strong>. Program porównuje rozmiar i sumę SHA-256 pobranego archiwum z danymi opublikowanymi na GitHubie. Jeżeli weryfikacja się nie powiedzie, zachowaj bieżącą wersję i spróbuj później. Program najpierw sprawdza blokady plików, a w razie późniejszego błędu wymiany próbuje przywrócić poprzedni zestaw. Jeśli pojawi się komunikat o nieudanym przywróceniu, zamknij narzędzia i sprawdź kopie w podfolderze <code>.ewp-update-*/previous</code> w katalogu narzędzi. Przed kolejną próbą sprawdź wersje FFmpeg i FFprobe.</p>
+<p>Zmiana języka nie wpływa na CLI, surowe komunikaty yt-dlp ani dane opisowe ze źródła. Niedokończona inspekcja może ponownie połączyć się ze źródłem. Po otwarciu karty <strong>Aktualizacje</strong> aplikacja może sprawdzić wersje FFmpeg i Deno w GitHubie, nawet gdy wyłączysz sprawdzanie yt-dlp przy starcie. Pole tokenu możesz pozostawić puste. Jeżeli go wpiszesz, aplikacja użyje go wyłącznie w bieżącej sesji do sprawdzania FFmpeg i Deno. Wcześniejsze pliki ustawień i kopie zapasowe mogą nadal zawierać stary token. Program ignoruje dawne pole tokenu i zachowuje oryginalny plik z poprzedniej wersji.</p>
+<p>Chroń listy TXT, ustawienia, kolejkę, logi i wyniki JSON. Adresy mogą zapewniać dostęp do materiałów niepublicznych, których możesz nie mieć prawa dalej udostępniać.</p>
+</article></main>
+  <footer>
+    <div class="wrap">
+      <div><strong>EwP Media Queue</strong> · <span class="fit"><a href="https://etykawpetli.pl/">Damian Szczęch / Etyka w Pętli</a><span aria-hidden="true">Damian Szczęch / Ethics in the Loop</span></span></div>
+      <div><a href="https://github.com/Polikles/ewp-media-queue">GitHub</a> · <a href="LICENSE.txt">MIT</a> · <span class="fit"><a href="LICENSE-ASSETS.txt">Grafiki i marka</a><span aria-hidden="true">Artwork and brand</span></span> · <span class="fit"><a href="CREDITS.txt">Twórcy</a><span aria-hidden="true">Credits</span></span> · <a href="OFL.txt">Montserrat</a></div>
+    </div>
+  </footer>
+</body>
+</html>

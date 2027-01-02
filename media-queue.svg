@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256">
+  <title>Media Queue. A person holding a stack of downloads.</title>
+  <rect x="4" y="4" width="248" height="248" rx="46" fill="#192b3e" stroke="#36566b" stroke-width="8"/>
+  <circle cx="128" cy="69" r="36" fill="#f5f2e9"/>
+  <g stroke="#192b3e" stroke-width="5" stroke-linejoin="round">
+    <path fill="#6294b3" d="M44 109q-3-10 8-13l25-7 23 14 29 89-58 14Z"/>
+    <path fill="#6294b3" d="M212 109q3-10-8-13l-25-7-23 14-29 89 58 14Z"/>
+    <rect x="66" y="112" width="124" height="72" rx="13" fill="#acc6e6"/>
+    <rect x="52" y="129" width="152" height="95" rx="17" fill="#70e6b2"/>
+    <rect x="26" y="159" width="45" height="36" rx="16" fill="#f5f2e9"/>
+    <rect x="185" y="159" width="45" height="36" rx="16" fill="#f5f2e9"/>
+  </g>
+  <g fill="none" stroke="#192b3e" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M128 149v37m-22-20 22 22 22-22"/>
+    <path d="M96 205h64" stroke-width="8"/>
+  </g>
+</svg>

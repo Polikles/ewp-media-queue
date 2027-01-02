@@ -1,0 +1,18 @@
+﻿EwP owner assets — distribution conditions
+
+Rights holder/source: Damian Szczęch / Etyka w Pętli — https://etykawpetli.pl/
+English credit: Damian Szczech / Ethics in the Loop — https://ethicsintheloop.eu/
+All rights reserved, subject to the limited permission below and applicable law.
+
+The EwP Media Queue name, EwP branding, launcher artwork, gear artwork
+and Kontur and Dwuton interface icons (including the supplied rendered
+icons and loading frames) belong to the
+rights holder above. The software license grants no permission to modify
+these graphics or the EwP branding. Keep the original credits when
+redistributing the supplied assets with the program.
+
+Supplied EwP-owned branding/artwork may be copied and redistributed with the relevant program, including forks, if the supplied asset files remain unmodified and owner/source and applicable creator credits are retained. The assets may not be redistributed as a standalone asset collection. A fork may replace them with independently supplied assets. Permission to modify the program does not authorize modifying the supplied owner assets.
+
+Credit each creator separately from the rights holder as specified in CREDITS.txt. Credit Cyryl by name for the Settings gear. Retain creator links when supplied with the relevant asset.
+
+This notice covers identified EwP-owned assets only. It does not change the software license, third-party font/icon licenses, existing sample licenses or rights in ordinary user-generated outputs. Include this notice and relevant per-asset credits with a public tool distribution. The private brandbook, source transcript fixtures are not a general public asset license.

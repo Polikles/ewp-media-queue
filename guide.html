@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Set up EwP Media Queue for Windows x64 with one portable ZIP. Organize yt-dlp downloads by folder and automate repeat batches from the command line.">
+  <title>User guide · EwP Media Queue</title>
+  <link rel="icon" href="media-queue.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="index.html"><img src="media-queue.svg" width="44" height="44" alt="">EwP Media Queue</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#workflow"><span class="fit"><span>How it works</span><span lang="pl" aria-hidden="true">Jak to działa</span></span></a>
+        <a href="index.html#privacy"><span class="fit"><span>Privacy</span><span lang="pl" aria-hidden="true">Prywatność</span></span></a>
+        <a href="guide.html"><span class="fit"><span>User guide</span><span lang="pl" aria-hidden="true">Instrukcja</span></span></a>
+        <a href="cli.html">CLI</a>
+      </nav>
+      <div class="switches">
+        <a href="guide-pl.html" hreflang="pl" lang="pl" aria-label="Polski">PL</a>
+        <button id="theme" type="button" aria-label="Switch to light theme" title="Switch to light theme" data-dark="Switch to dark theme" data-light="Switch to light theme" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="content"><article class="wrap prose guide"><h1 id="ewp-media-queue-for-windows">EwP Media Queue for Windows</h1>
+<p><a href="guide-pl.html">Polska instrukcja</a> · <a href="cli.html">CLI reference</a></p>
+<h2 id="start-and-upgrade">Start and upgrade</h2>
+<ol>
+<li><a href="https://github.com/Polikles/ewp-media-queue/releases/download/ewp-v1.0.0/ewp-media-queue-1.0.0-win64-app-7zip.zip">Download App + 7-Zip for Windows x64</a> (<code>ewp-media-queue-1.0.0-win64-app-7zip.zip</code>). Use the same ZIP for <a href="#move-a-queue-between-versions">upgrades</a>.</li>
+<li>For first use, extract the entire ZIP into an empty writable folder. Open <strong>01 - Start EwP Media Queue.exe</strong>. The GUI, CLI, media plugin and 7-Zip library are included. No installer, external 7-Zip, Python or WSL is required.</li>
+<li>Connect to the internet. Go to <strong>Settings → Updates...</strong> and wait for version checks. Click <strong>Update yt-dlp</strong>, <strong>Update Deno</strong> and <strong>Update FFmpeg</strong>, one at a time. Wait for each to finish. FFprobe comes with FFmpeg. These buttons also install missing tools directly from their publishers.</li>
+<li>Keep the default locations. Check that <code>yt-dlp.exe</code>, <code>deno.exe</code>, <code>ffmpeg.exe</code> and <code>ffprobe.exe</code> are beside <code>ewp-fetch.exe</code> before using the queue or running CLI downloads. Move the entire folder together.</li>
+</ol>
+<p><a href="https://github.com/Polikles/ewp-media-queue/releases/tag/ewp-v1.0.0">Release notes</a> · ZIP SHA-256 <code>ca25b04a68468616573c996d0ebf5f9636459f466bc1d00f81f8653ceaa4c43d</code></p>
+<p>Only download material you have permission to access. This is especially important for unlisted recordings. Restricted material may require signing in (TBD).</p>
+<ul>
+<li><strong>Screenshots.</strong> The examples use a development build with sample data. The version number may differ.</li>
+<li><strong>Language.</strong> New profiles start in English with a dark theme. Open <strong>Settings → Preferences... → Interface</strong>. Select <strong>Polski</strong> under <strong>Language</strong> and reopen the app. To switch back, choose <strong>Ustawienia → Preferencje... → Interfejs → Język aplikacji → English</strong> and restart.</li>
+<li><strong>Appearance.</strong> Try the dark or light theme on the <strong>Interface</strong> tab. Turn off your custom theme to see the built-in colors.</li>
+<li><strong>Desktop shortcut.</strong> Move the folder to its permanent location, then select <strong>Settings → Add desktop shortcut</strong>. If the folder moves later, rename or remove the old shortcut before recreating it.</li>
+</ul>
+<h2 id="prepare-a-queue">Prepare a queue</h2>
+<ol>
+<li>Click <strong>Add links</strong>, paste with Ctrl+V or drop a link from your browser. In the dialog paste one HTTP(S) link per line, separate links with a comma and space, or choose <strong>Import TXT...</strong> and select a TXT file.</li>
+<li>Choose <strong>Output</strong> and a destination. <strong>Browse...</strong> changes the folder. The app remembers your last choice. <strong>Default</strong> selects your Windows Downloads folder. These choices apply to the incoming batch.</li>
+<li>For a YouTube playlist, choose <strong>Review playlists...</strong>. Long playlists can take longer to load. <strong>Back</strong> cancels review. Choose <strong>This video only</strong> for a linked video, <strong>Entire playlist</strong> for available entries, or check rows and choose <strong>Use selected</strong>. Each video gets its own row in the queue.</li>
+<li>Choose <strong>Add to queue</strong>. Inspection contacts the source for metadata, formats and sizes. Wait for the titles and ready count. Downloads wait for a start command.</li>
+</ol>
+<p><img src="images/en-add.png" alt="Add links with two example URLs, a destination, a video preset and subtitle options" /></p>
+<h3 id="use-the-same-list-in-the-gui-and-cli">Use the same list in the GUI and CLI</h3>
+<pre><code class="language-text"># Module 1
+https://example.org/lesson-1.mp4
+
+  # This line is ignored
+https://example.org/lesson-2.mp4#chapter
+</code></pre>
+<p>Replace these example addresses with your links. Blank lines and lines starting with <code>#</code> after indentation are ignored. A comma inside a URL and a fragment such as <code>#chapter</code> stay intact.</p>
+<h2 id="edit-one-recording-or-several">Edit one recording or several</h2>
+<p>Click <strong>Output</strong> in a row to change the preset, or <strong>Destination</strong> to send that item to a different folder. Right-click a row and choose <strong>Select formats</strong> for more control. If the item is waiting in an active queue or already downloading, stop that item before editing it.</p>
+<p>For a batch, check at least two rows. Ctrl-click and Shift-click also work. In the side panel set only the fields you want to change, then click <strong>Apply changes</strong>. For example, change only the destination to keep each recording's format. <strong>Cancel</strong> clears the selection. If individual editing is unavailable, enable <strong>Settings → Preferences... → Queuing → Each queue item has its own download options</strong>.</p>
+<p><img src="images/en-batch.png" alt="Two selected jobs with the batch editor, fields to change and estimated sizes" /></p>
+<ul>
+<li><strong>View → Group by folder</strong> adds folder subtotals. Click a heading to collapse it or its checkbox to select all jobs in the group, including hidden rows. Grouping preserves download and export order.</li>
+<li><strong>View → Detailed columns and reordering</strong> opens the technical table for drag-and-drop ordering. <strong>Queue actions → Extra columns → Format</strong> also works in the compact queue.</li>
+<li><strong>View → Show advanced settings</strong> exposes extra controls. A check at the right of a menu label marks an active choice. A chevron opens a submenu.</li>
+</ul>
+<h2 id="choose-the-files-to-save">Choose the files to save</h2>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Output</th>
+<th>Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Watch the recording</td>
+<td><strong>Video</strong></td>
+<td>A movie with sound when available</td>
+</tr>
+<tr>
+<td>Prepare audio for a local transcriber</td>
+<td><strong>Audio (WAV)</strong></td>
+<td>A WAV file, which can be large</td>
+</tr>
+<tr>
+<td>Keep the source audio</td>
+<td><strong>Audio (original first)</strong></td>
+<td>A copy of the encoded audio when possible, with MP3 conversion on failure</td>
+</tr>
+<tr>
+<td>Save compressed audio</td>
+<td><strong>Audio (MP3)</strong></td>
+<td>An MP3 at High, Medium or Low quality</td>
+</tr>
+<tr>
+<td>Keep a movie and separate audio</td>
+<td><strong>Video + original audio</strong>, <strong>Video + WAV</strong> or <strong>Video + MP3</strong></td>
+<td>A movie with sound and a second file from its first audio track, for example <code>Lesson.audio.wav</code>, in the same folder</td>
+</tr>
+<tr>
+<td>Get existing captions</td>
+<td><strong>Subtitles only</strong></td>
+<td>Selected caption files, if available</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Video + original audio</strong> uses the same MP3 fallback. For a fixed video container, choose <strong>MP4</strong> or <strong>MKV</strong>. <strong>Automatic</strong> can produce WebM even if inspection suggested MP4. To apply MP4 to several videos use <strong>Video container → MP4</strong> in the batch editor.</p>
+<p><img src="images/en-format.png" alt="Select formats with output, resolution limit, container and MP3 quality" /></p>
+<p><strong>Max height</strong> caps resolution. A 2160p maximum can yield 1080p on a 1080p source. <strong>Best available</strong> prioritizes resolution without a fixed cap. <strong>Preferences</strong> uses <strong>Settings → Preferences... → yt-dlp → Preferred resolution</strong>, where <strong>none</strong> keeps yt-dlp's usual ranking. Click the information button for an explanation. Manual choices under <strong>Advanced streams...</strong> and custom format arguments can override the presets.</p>
+<h3 id="captions-and-language-filters">Captions and language filters</h3>
+<p>Enable <strong>Save subtitle files</strong> to keep captions alongside media, or use <strong>Subtitles only</strong>. Right-click a job and choose <strong>Select subtitles</strong>. Without an explicit selection the app looks for the audio language and prefers authored captions. Clear a saved default selection if you want to return to automatic matching.</p>
+<p><strong>Settings → Filter subtitle list...</strong> limits the choices under <strong>Other subtitles</strong>. Both <code>pl,en</code> and <code>pl, en</code> show Polish and English where available. Leave the field blank for every language. Author tracks, matches for the audio language and checked tracks remain visible. Filtering the list does not select tracks or translate the recording. If a track is unavailable, choose another or save the audio for a separate transcription tool.</p>
+<h2 id="start-pause-and-verify">Start, pause and verify</h2>
+<ul>
+<li><strong>Parallel</strong> sets the limit from 1 to 10, initially 1. Try two or three transfers for a larger batch. Lowering the limit keeps active downloads running. To overlap downloads with processing, enable <strong>Start next item during processing</strong> on the <strong>Queuing</strong> tab. The inspection limit is separate.</li>
+<li>Check <strong>Remaining</strong> and <strong>Disk space...</strong> before starting. The total excludes completed and skipped rows. The app also shows the number of files with unknown sizes. Merging and conversion may require extra space.</li>
+<li>Use <strong>Start queue</strong> or <strong>Queue actions → Start selected</strong>. <strong>In progress</strong> counts processed jobs in this run and shows the active count. The second line follows the selected active row or the first active job.</li>
+<li><strong>Stop queue</strong> holds work. Restored jobs wait after restart. Resume with <strong>Start queue</strong>. Keep partial files and the same output path for a possible resume. Failed jobs require an explicit retry. Use <strong>View → Show output</strong> to investigate.</li>
+</ul>
+<h3 id="read-the-percentage-and-size">Read the percentage and size</h3>
+<p>For a two-stream download, <strong>1/2 100%</strong> finishes the first stream, typically video. <strong>2/2 5%</strong> means the second stream, typically audio, is 5% complete. Joining and processing can still take time. A single stream has no stage counter. Custom arguments, external downloaders and section downloads may only show ordinary progress.</p>
+<p>An estimate starts with <code>~</code>. After a verified download the size includes all recorded files, including separate audio and captions.</p>
+<p>A <a href="https://github.com/yt-dlp/yt-dlp#differences-in-default-behavior">manifest estimate</a> can be far off for a recorded live event. A listed bitrate may be much higher than the average. Where available, the app prefers exact lengths for matching streams. For regular video downloads it revises <strong>~</strong> using stream lengths and fragment estimates reported by yt-dlp during transfer. Merging and extra files can still change the final size. No separate media probe is sent for this correction.</p>
+<h3 id="find-or-remove-files">Find or remove files</h3>
+<p>Right-click a finished row and choose <strong>Show in File Explorer</strong>. To remove rows use Delete, <strong>Remove completed items</strong> or <strong>Clear queue</strong>. Leave <strong>Delete files from disk</strong> unchecked to keep files. If you opt in, check every listed path, including companions and captions. The app requests the Windows Recycle Bin for verified outputs on local fixed drives. Review any retained rows after an error.</p>
+<p>Verified downloads normally remain <strong>done</strong> after restart. To keep them, leave <strong>Settings → Preferences... → Queuing → Automatically remove completed queue entries (always keep files)</strong> off. Upgrading cannot recover history omitted by earlier versions. An imported history entry has no local file permissions.</p>
+<h2 id="move-a-queue-between-versions">Move a queue between versions</h2>
+<table>
+<thead>
+<tr>
+<th>What you need</th>
+<th>How to do it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A URL list for another tool</td>
+<td><strong>Queue actions → Export links to TXT</strong>. Choose unfinished jobs excluding skipped rows, the selection, or the whole queue. Each video keeps its place in queue order. TXT contains only URLs.</td>
+</tr>
+<tr>
+<td>A list with job options</td>
+<td>Export and import a private <code>.ewpq</code> backup as described below.</td>
+</tr>
+<tr>
+<td>Upgrade the app and keep your tools and history</td>
+<td>Finish transfers and close the GUI and CLI. Copy the <strong>whole portable folder</strong>. Extract the new App + 7-Zip ZIP over the copy and confirm replacement. Start the copy and check tool paths, folders and jobs. Keep the original until verified.</td>
+</tr>
+</tbody>
+</table>
+<p>To move just the queue to a separate installation, <a href="#start-and-upgrade">set up the new folder</a> first. With both apps closed, copy <code>ewp-media-queue.json</code> and <code>unfinished_qitems</code> together. Preserve relative destinations and partial files. When the current settings file is missing the app can import a local <code>ytdlp-interface.json</code>, keeping the original. Avoid running two versions against the same queue.</p>
+<h3 id="back-up-individual-choices">Back up individual choices</h3>
+<p>For a separate queue backup, wait for inspection to finish and stop downloads. Choose <strong>Queue actions → Export queue backup...</strong>. The private <code>.ewpq</code> file contains JSON with up to 1,000 current rows (32 MiB maximum), in queue order. It includes links, titles, output choices, destination paths, custom filenames, stream selections, subtitles and sections. If prompted, omit custom arguments unless you need them and can protect the file. They may contain credentials. Store the file privately.</p>
+<p>In the other installation choose <strong>Queue actions → Import queue backup...</strong>. Open a file you trust and confirm the item count. Existing rows win when links match. The app appends new rows and checks unfinished sources again. Expect network requests for inspection. No media downloads start. Failed items wait for a retry. Completed rows are history only and cannot authorize deletion. Review imported paths and any disabled custom arguments before starting. Global preferences, cookies, tools, media and partial downloads are separate from the backup.</p>
+<h2 id="repeat-a-batch-in-powershell">Repeat a batch in PowerShell</h2>
+<p>Open PowerShell in the portable folder. Run <code>.\ewp-fetch.exe --help</code> or <code>.\ewp-fetch.exe -h</code> for options, examples and exit codes. Export individual video links to <code>queue.txt</code> in the same folder. Replace the sample address below before running the single-item example. Preview it without network access, then run a WAV batch. Use the same command later to skip successful URLs.</p>
+<pre><code class="language-powershell">.\ewp-fetch.exe --batch-file .\queue.txt --plan
+.\ewp-fetch.exe --batch-file .\queue.txt --mode wav --output-dir .\audio --completed-file .\wav-done.txt
+.\ewp-fetch.exe &quot;https://example.org/lesson-1.mp4&quot; --mode original --output-dir .\audio
+</code></pre>
+<p>Each result line is JSON. Only pass a <code>completed</code> result with a valid <code>path</code> to another tool. Use one success list per mode and destination. The list records exact URLs even if a file is later moved. To fetch a missing file again, remove its line from the success list. See the <a href="cli.html">CLI reference</a> for errors and scheduled use.</p>
+<h2 id="troubleshoot-a-failed-item">Troubleshoot a failed item</h2>
+<p><strong>Sign-in required</strong> means the source asks for authentication. <strong>Access denied</strong> can also mean missing permissions. <strong>Unavailable</strong> suggests checking the link. For <strong>Rate limited</strong>, wait before retrying. Use <strong>Show output</strong> for the original reason. In the CLI, look for <code>error_kind</code> on failed rows and read stderr separately.</p>
+<h2 id="why-does-a-download-send-data">Why does a download send data?</h2>
+<p>A download needs outgoing traffic. The client requests metadata and <a href="https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/downloader/fragment.py">media fragments</a>. TCP also sends acknowledgments. For example, receiving 20 MB/s with 1,460 payload bytes per segment and one 40-byte acknowledgment per two segments gives about 274 kB/s in acknowledgments alone. During testing we observed outbound traffic of a few hundred kB/s. This is an illustration of <a href="https://www.rfc-editor.org/rfc/rfc5681.html#section-4.2">TCP behavior</a>. Actual counts depend on the protocol, packet sizes, aggregate speed, VPN and where you measure them. The adapter total also includes other processes.</p>
+<p>To investigate, open Windows Resource Monitor (resmon.exe), choose <strong>Network</strong>, and compare the Send and Receive columns for yt-dlp.exe, the GUI and other processes. Compare an active batch with a quiet period after transfers, inspections and update checks finish. Process counters may omit protocol overhead seen by the adapter. Sustained high sending while idle or unexpected destinations warrant investigation. A rate alone cannot identify the contents or origin of the traffic. Do not share source URLs or unredacted logs.</p>
+<h2 id="updates-and-privacy">Updates and privacy</h2>
+<p>Open <strong>Settings → Updates...</strong> to check versions. The default <strong>Check yt-dlp at startup</strong> checks for releases. Turn it off to skip that request. An asterisk on Settings signals an available update. <strong>Update yt-dlp</strong> installs a newer version when you click it <strong>only while no links are being inspected and no downloads are running</strong>. Close independent CLI jobs first. The CLI uses the adjacent <code>yt-dlp.exe</code>. Check the GUI points to the same file. Install EwP Media Queue updates manually.</p>
+<p>Use the same <strong>App + 7-Zip</strong> archive for every <a href="#move-a-queue-between-versions">application upgrade</a>. It replaces the GUI, CLI, plugin, documentation and <code>7z.dll</code>. Installed media tools keep their versions until you update them separately. See <code>THIRD-PARTY.txt</code> and <code>licenses/PROVENANCE-app-7zip.json</code> for the package contents.</p>
+<p>FFmpeg and Deno updates are independent of yt-dlp and application updates. Use the buttons in Settings <strong>only after inspections and transfers finish</strong>. The app compares each archive’s size and SHA-256 digest with the values published on GitHub. If verification fails, keep your current copy and try again later. The updater checks for locked files first and attempts to restore the previous set on a later replacement error. If it reports a rollback failure, close the tools and check the previous files under <code>.ewp-update-*/previous</code> in the tool folder. Verify both FFmpeg and FFprobe before retrying.</p>
+<p>The language setting leaves the CLI, raw engine logs and source metadata unchanged. An unfinished inspection may reconnect to the source. Opening <strong>Updater</strong> can check FFmpeg and Deno on GitHub even with the yt-dlp startup check off. Leave the optional token blank for public checks. If entered, it applies only to FFmpeg and Deno for this session. Earlier settings and backups may contain an old token. The app ignores that field and leaves original migration files untouched.</p>
+<p>Keep TXT lists, settings, job records, logs and JSON results private. Links can grant access to unlisted recordings that you may not have permission to share.</p>
+</article></main>
+  <footer>
+    <div class="wrap">
+      <div><strong>EwP Media Queue</strong> · <span class="fit"><a href="https://ethicsintheloop.eu/">Damian Szczęch / Ethics in the Loop</a><span aria-hidden="true">Damian Szczęch / Etyka w Pętli</span></span></div>
+      <div><a href="https://github.com/Polikles/ewp-media-queue">GitHub</a> · <a href="LICENSE.txt">MIT</a> · <span class="fit"><a href="LICENSE-ASSETS.txt">Artwork and brand</a><span aria-hidden="true">Grafiki i marka</span></span> · <span class="fit"><a href="CREDITS.txt">Credits</a><span aria-hidden="true">Twórcy</span></span> · <a href="OFL.txt">Montserrat</a></div>
+    </div>
+  </footer>
+</body>
+</html>
